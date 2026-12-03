@@ -1,6 +1,6 @@
 # Core chat UI inventory
 
-Aligned with the chat-session component audit (docx). **Feature-bound** organisms (e.g. `TdsReport`, full conversations) stay in product code and are not exported from `@valyx/chat-ui`.
+Aligned with the chat-session component audit (docx). **Feature-bound** organisms (e.g. `TdsReport`, full conversations) stay in product code and are not exported from `@valyx/znode`.
 
 ## Source parity
 

@@ -1,9 +1,9 @@
 {
-  "name": "@valyx/chat-ui",
+  "name": "@valyx/znode",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Valyx interactive chat component library (Module Federation remote)",
+  "description": "Znode — Valyx interactive chat UI (Module Federation remote)",
   "engines": {
     "node": ">=20"
   },

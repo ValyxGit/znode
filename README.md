@@ -1,6 +1,6 @@
-# @valyx/chat-ui
+# Znode
 
-Valyx interactive **chat session** component library — Tailwind 4 styling ported from [design-ValyxApp](https://github.com/ValyxGit/design-ValyxApp), documented in Storybook, built as a **Module Federation remote** for future [Znode](https://github.com/ValyxGit/Znode) integration.
+**Znode** interactive chat UI — Tailwind 4 styling ported from [design-ValyxApp](https://github.com/ValyxGit/design-ValyxApp), documented in Storybook, built as a Module Federation remote for the Valyx app host.
 
 ## Requirements
 
@@ -20,15 +20,15 @@ npm run verify -- /path/to/design-ValyxApp
 
 ## Module Federation (host contract)
 
-Remote name: `valyx_chat_ui`  
+Remote name: `znode`  
 Artifacts: `dist/remoteEntry.js` + JS/CSS chunks.
 
 Expose map:
 
 | Import path | Description |
 | ----------- | ----------- |
-| `valyx_chat_ui/ChatUI` | Full public API + global CSS side effect |
-| `valyx_chat_ui/styles` | Styles entry only |
+| `znode/ChatUI` | Full public API + global CSS side effect |
+| `znode/styles` | Styles entry only |
 
 Host Vite config (conceptual):
 
@@ -36,7 +36,7 @@ Host Vite config (conceptual):
 federation({
   name: "znode_host",
   remotes: {
-    valyx_chat_ui: "http://localhost:4173/remoteEntry.js",
+    znode: "http://localhost:4173/remoteEntry.js",
   },
   shared: {
     react: { singleton: true },
@@ -48,7 +48,7 @@ federation({
 Load components:
 
 ```ts
-const { AgentConversationLayout, Button } = await import("valyx_chat_ui/ChatUI");
+const { AgentConversationLayout, Button } = await import("znode/ChatUI");
 ```
 
 ## Icons

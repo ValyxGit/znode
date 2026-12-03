@@ -11,7 +11,7 @@ export default defineConfig(({ command }) => ({
     ...(command === "build"
       ? [
           federation({
-      name: "valyx_chat_ui",
+      name: "znode",
       filename: "remoteEntry.js",
       exposes: {
         "./ChatUI": "./src/federation.ts",
