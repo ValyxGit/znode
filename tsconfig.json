@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@hugeicons-pro/core-stroke-standard": ["src/shims/hugeicons-pro-stroke.ts"],
+      "@hugeicons-pro/core-solid-standard": ["src/shims/hugeicons-pro-solid.ts"]
+    }
+  },
+  "include": ["src", ".storybook"],
+  "exclude": ["dist", "node_modules"]
+}

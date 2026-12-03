@@ -1,0 +1,9 @@
+node_modules
+dist
+storybook-static
+.DS_Store
+*.log
+verify-results.tsv
+.env*
+.env.local
+src/_lib_backup/

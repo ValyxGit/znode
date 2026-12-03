@@ -1,0 +1,14 @@
+{
+  "light": { "background": "#FFFFFF", "foreground": "#374151" },
+  "dark": { "background": "#0A0A0A", "foreground": "#E5E7EB" },
+  "white": "#FFFFFF",
+  "black": "#000000",
+  "accents": {
+    "Purple": "#9E3DFB",
+    "Blue": "#2563EB",
+    "Teal": "#0F766E",
+    "Green": "#15803D",
+    "Rose": "#BE185D",
+    "Orange": "#C2410C"
+  }
+}

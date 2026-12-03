@@ -1,0 +1,15 @@
+/* Every table region uses 12px. Header weights retain their hierarchy;
+   body content stays regular, including record links and embedded controls.
+   Important keeps legacy cell and button styles from overriding this contract. */
+table thead :is(td, th),
+table thead :is(td, th) *,
+[data-slot="table-pagination"],
+[data-slot="table-pagination"] * {
+  font-size: var(--text-p-xs) !important;
+}
+
+table :is(tbody, tfoot) :is(td, th),
+table :is(tbody, tfoot) :is(td, th) * {
+  font-size: var(--text-p-xs) !important;
+  font-weight: var(--font-weight-normal) !important;
+}

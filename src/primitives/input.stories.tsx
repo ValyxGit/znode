@@ -1,0 +1,28 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { Input } from "./input";
+import { Label } from "./label";
+import { atomMeta } from "@/storybook/atomMeta";
+
+const meta: Meta<typeof Input> = atomMeta(Input, "Input", {
+  args: { placeholder: "Search customers…", "aria-label": "Search" },
+  argTypes: {
+    placeholder: { control: "text" },
+    disabled: { control: "boolean" },
+    value: { control: "text" },
+  },
+});
+
+export default meta;
+type Story = StoryObj<typeof Input>;
+
+export const Playground: Story = {};
+export const Disabled: Story = { args: { disabled: true, placeholder: "Read only", value: "Acme Corp" } };
+export const WithLabel: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="grid max-w-sm gap-2">
+      <Label htmlFor="chat-filter">Filter</Label>
+      <Input id="chat-filter" placeholder="TAN or customer name" />
+    </div>
+  ),
+};

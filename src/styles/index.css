@@ -1,0 +1,853 @@
+@import "./fonts.css";
+@import "./tailwind.css";
+@import "./theme.css";
+@import "./chat-surfaces.css";
+@import "./buttons.css";
+@import "./dev-tools-motion.css";
+@import "./transitions.css";
+@import "./search-skeleton.css";
+@import "./dark-overrides.css";
+
+/* Radix popper wrapper — must sit above side panels (z-201) AND
+   alert/dialog overlays (z-500/501) so popovers inside modals render. */
+[data-radix-popper-content-wrapper] {
+  z-index: 602 !important;
+}
+
+/* DataGrid scrollbar — no space reserved; appears on hover or while scrolling */
+.datagrid-scroll {
+  scrollbar-width: none;
+} /* Firefox: hidden by default */
+.datagrid-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.datagrid-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.datagrid-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+.datagrid-scroll:hover,
+.datagrid-scroll.is-scrolling {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
+} /* Firefox */
+.datagrid-scroll:hover::-webkit-scrollbar,
+.datagrid-scroll.is-scrolling::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.datagrid-scroll:hover::-webkit-scrollbar-thumb,
+.datagrid-scroll.is-scrolling::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.5);
+}
+
+/* Sidebar collapsed-mode flyout: fade + slight slide-in on mount */
+@keyframes sidebar-flyout-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.sidebar-flyout-in {
+  animation: sidebar-flyout-in 140ms cubic-bezier(0.32, 0.72, 0, 1);
+  transform-origin: left center;
+}
+
+/* Custom field type selector — hover preview animations */
+@keyframes cf-preview-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes cf-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Custom field type selector — animated cursor for preview cards.
+   All animations share a 2.4s cycle: enter → travel → click → linger → fade.
+   Coordinates are tuned for a 200px-wide preview card with 14px padding. */
+
+@keyframes cf-cur-text {
+  0% {
+    transform: translate(-12px, 30px) scale(1);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(8px, 16px) scale(1);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(112px, 16px) scale(1);
+    opacity: 1;
+  }
+  72% {
+    transform: translate(112px, 16px) scale(0.82);
+    opacity: 1;
+  }
+  88% {
+    transform: translate(112px, 16px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(112px, 16px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes cf-cur-textarea {
+  0% {
+    transform: translate(-12px, 0px) scale(1);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(8px, 8px) scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: translate(150px, 8px) scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: translate(8px, 24px) scale(1);
+    opacity: 1;
+  }
+  68% {
+    transform: translate(140px, 24px) scale(1);
+    opacity: 1;
+  }
+  78% {
+    transform: translate(8px, 40px) scale(1);
+    opacity: 1;
+  }
+  92% {
+    transform: translate(80px, 40px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(80px, 40px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Number: cursor visits a format chip first, then the input field */
+@keyframes cf-cur-num {
+  0% {
+    transform: translate(-12px, 26px) scale(1);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(8px, 4px) scale(1);
+    opacity: 1;
+  }
+  24% {
+    transform: translate(60px, 4px) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(60px, 4px) scale(0.82);
+    opacity: 1;
+  }
+  38% {
+    transform: translate(60px, 4px) scale(1);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(48px, 44px) scale(1);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(48px, 44px) scale(0.82);
+    opacity: 1;
+  }
+  88% {
+    transform: translate(48px, 44px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(48px, 44px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes cf-cur-toggle {
+  0% {
+    transform: translate(-12px, 24px) scale(1);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(0px, 4px) scale(1);
+    opacity: 1;
+  }
+  58% {
+    transform: translate(22px, 4px) scale(1);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(22px, 4px) scale(0.8);
+    opacity: 1;
+  }
+  85% {
+    transform: translate(22px, 4px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(22px, 4px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes cf-cur-list {
+  0% {
+    transform: translate(60px, -8px) scale(1);
+    opacity: 0;
+  }
+  10% {
+    transform: translate(60px, 6px) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(60px, 6px) scale(1);
+    opacity: 1;
+  }
+  46% {
+    transform: translate(60px, 32px) scale(1);
+    opacity: 1;
+  }
+  62% {
+    transform: translate(60px, 58px) scale(1);
+    opacity: 1;
+  }
+  74% {
+    transform: translate(60px, 58px) scale(0.82);
+    opacity: 1;
+  }
+  88% {
+    transform: translate(60px, 58px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(60px, 58px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes cf-cur-multi {
+  0% {
+    transform: translate(-12px, -8px) scale(1);
+    opacity: 0;
+  }
+  8% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 1;
+  }
+  16% {
+    transform: translate(0px, 0px) scale(0.8);
+    opacity: 1;
+  }
+  24% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 1;
+  }
+  42% {
+    transform: translate(0px, 22px) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(0px, 22px) scale(0.8);
+    opacity: 1;
+  }
+  58% {
+    transform: translate(0px, 22px) scale(1);
+    opacity: 1;
+  }
+  76% {
+    transform: translate(0px, 44px) scale(1);
+    opacity: 1;
+  }
+  84% {
+    transform: translate(0px, 44px) scale(0.8);
+    opacity: 1;
+  }
+  92% {
+    transform: translate(0px, 44px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0px, 44px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Date: cursor flies straight into the calendar grid and "clicks" a day */
+@keyframes cf-cur-date {
+  0% {
+    transform: translate(-12px, 40px) scale(1);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(40px, 90px) scale(1);
+    opacity: 1;
+  }
+  60% {
+    transform: translate(86px, 124px) scale(1);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(86px, 124px) scale(0.82);
+    opacity: 1;
+  }
+  86% {
+    transform: translate(86px, 124px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(86px, 124px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Soft "ping" ring at the click moment */
+@keyframes cf-click-ring {
+  0%,
+  65% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  72% {
+    transform: scale(0.4);
+    opacity: 0.5;
+  }
+  88% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* Typing reveal — single line. Stays at full width then fades out at cycle end */
+@keyframes cf-type-single {
+  0% {
+    max-width: 0;
+    opacity: 0;
+  }
+  10% {
+    max-width: 0;
+    opacity: 1;
+  }
+  25% {
+    max-width: 0;
+    opacity: 1;
+  }
+  82% {
+    max-width: 220px;
+    opacity: 1;
+  }
+  92% {
+    max-width: 220px;
+    opacity: 1;
+  }
+  98% {
+    max-width: 220px;
+    opacity: 0;
+  }
+  100% {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+
+/* Multi-line text — three lines reveal in sequence */
+@keyframes cf-type-mline-1 {
+  0% {
+    max-width: 0;
+    opacity: 0;
+  }
+  6% {
+    max-width: 0;
+    opacity: 1;
+  }
+  32% {
+    max-width: 220px;
+    opacity: 1;
+  }
+  92% {
+    max-width: 220px;
+    opacity: 1;
+  }
+  98% {
+    max-width: 220px;
+    opacity: 0;
+  }
+  100% {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+@keyframes cf-type-mline-2 {
+  0% {
+    max-width: 0;
+    opacity: 0;
+  }
+  32% {
+    max-width: 0;
+    opacity: 1;
+  }
+  58% {
+    max-width: 220px;
+    opacity: 1;
+  }
+  92% {
+    max-width: 220px;
+    opacity: 1;
+  }
+  98% {
+    max-width: 220px;
+    opacity: 0;
+  }
+  100% {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+@keyframes cf-type-mline-3 {
+  0% {
+    max-width: 0;
+    opacity: 0;
+  }
+  58% {
+    max-width: 0;
+    opacity: 1;
+  }
+  84% {
+    max-width: 220px;
+    opacity: 1;
+  }
+  92% {
+    max-width: 220px;
+    opacity: 1;
+  }
+  98% {
+    max-width: 220px;
+    opacity: 0;
+  }
+  100% {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+
+/* Date: placeholder text in input, swapped for selected date at click moment */
+@keyframes cf-date-placeholder {
+  0%,
+  64% {
+    opacity: 1;
+  }
+  68%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes cf-date-fill {
+  0%,
+  64% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  68% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  78%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Date: calendar pops up once on mount, then stays open for the rest of the hover */
+@keyframes cf-cal-popup {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Date: the selected day cell highlights when the cursor "clicks" it.
+   Runs once per click moment via React re-render of the highlighted cell. */
+@keyframes cf-day-select {
+  0% {
+    background-color: #faf5ff;
+    color: #9e3dfb;
+    transform: scale(0.7);
+  }
+  60% {
+    background-color: #9e3dfb;
+    color: white;
+    transform: scale(1.1);
+  }
+  100% {
+    background-color: #9e3dfb;
+    color: white;
+    transform: scale(1);
+  }
+}
+
+/* Number: format chip pulse-highlight at click moment */
+@keyframes cf-format-pulse {
+  0%,
+  28% {
+    background-color: #f9fafb;
+    color: #6b7280;
+    border-color: #e5e7eb;
+  }
+  32%,
+  100% {
+    background-color: #faf5ff;
+    color: #9e3dfb;
+    border-color: #d8b4fe;
+  }
+}
+@keyframes cf-num-fill {
+  0%,
+  64% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  78%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Status pill — pops in when the value changes (used in AI Fill demo's apply step) */
+@keyframes cf-status-flip {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Sparkle that pings beside the pill at the apply moment — matches the
+   ai-promo-spark feel used in the Upcoming AI Features panel */
+@keyframes cf-apply-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-12deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.3) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1) rotate(8deg);
+  }
+  70% {
+    opacity: 0.6;
+    transform: scale(0.9) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.7) rotate(-6deg);
+  }
+}
+
+/* AI releases — a single staggered twinkle, without moving the button. */
+.ai-release-sparkle .ai-release-star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.group:is(:hover, :focus-visible) .ai-release-sparkle .ai-release-star {
+  animation: ai-release-twinkle var(--duration-very-slow, 500ms)
+    var(--ease-smooth-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.group:is(:hover, :focus-visible) .ai-release-sparkle .ai-release-star-small {
+  animation-delay: var(--duration-micro, 80ms);
+}
+
+@keyframes ai-release-twinkle {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:is(:hover, :focus-visible) .ai-release-sparkle .ai-release-star {
+    animation: none;
+  }
+}
+
+/* AI Fill feature card — looping demo animation (5s cycle) */
+@keyframes ai-promo-prompt {
+  0%,
+  2% {
+    max-width: 0;
+  }
+  30% {
+    max-width: 100%;
+  }
+  100% {
+    max-width: 100%;
+  }
+}
+/* Pill: amber Pending → green Active at 50%, briefly scales up at the moment */
+@keyframes ai-promo-pill-active {
+  0%,
+  44% {
+    background-color: #fef3c7;
+    border-color: #fde68a;
+    transform: scale(1);
+  }
+  48% {
+    transform: scale(0.92);
+  }
+  52% {
+    background-color: #dcfce7;
+    border-color: #86efac;
+    transform: scale(1.1);
+  }
+  60%,
+  100% {
+    background-color: #dcfce7;
+    border-color: #86efac;
+    transform: scale(1);
+  }
+}
+/* Pill: amber Pending → grey Inactive at 50% */
+@keyframes ai-promo-pill-inactive {
+  0%,
+  44% {
+    background-color: #fef3c7;
+    border-color: #fde68a;
+    transform: scale(1);
+  }
+  48% {
+    transform: scale(0.92);
+  }
+  52% {
+    background-color: #f3f4f6;
+    border-color: #d1d5db;
+    transform: scale(1.1);
+  }
+  60%,
+  100% {
+    background-color: #f3f4f6;
+    border-color: #d1d5db;
+    transform: scale(1);
+  }
+}
+/* Label swap — "Pending" fades out at 50%, final label fades in */
+@keyframes ai-promo-label-before {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ai-promo-label-after {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+/* Tiny sparkle that pings at the flip moment */
+@keyframes ai-promo-spark {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  68% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+/* Caret visible only while user is typing (0–30%), then hidden */
+@keyframes ai-promo-caret {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  34%,
+  100% {
+    opacity: 0;
+  }
+}
+/* "Update" button: pressed at 44%, ring pulse pings out, fires the AI Fill */
+@keyframes ai-promo-btn-press {
+  0%,
+  40% {
+    transform: scale(1);
+    background-color: #111827;
+  }
+  44% {
+    transform: scale(0.9);
+    background-color: #1f2937;
+  }
+  50% {
+    transform: scale(1);
+    background-color: #111827;
+  }
+  100% {
+    transform: scale(1);
+    background-color: #111827;
+  }
+}
+@keyframes ai-promo-btn-ring {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  46% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  56% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* Search scope chips: reserve a thin track to avoid movement on hover. */
+.search-scope-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.search-scope-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+.search-scope-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.search-scope-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: transparent;
+}
+.search-scope-row:is(:hover, :focus-within) .search-scope-scroll {
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent) transparent;
+}
+.search-scope-row:is(:hover, :focus-within) .search-scope-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+}
+.search-scope-row .search-scope-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
+}
+
+/* Grow from the header field without stretching the search text. */
+body:has([data-slot="universal-search-panel"]) [data-universal-search-anchor] {
+  visibility: hidden;
+}
+[data-slot="universal-search-panel"] {
+  --search-open-duration: 250ms;
+  --search-close-duration: 150ms;
+  --search-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top left;
+}
+[data-slot="universal-search-panel"][data-state="open"] {
+  animation: search-expand var(--search-open-duration) var(--search-motion-ease) backwards;
+}
+[data-slot="universal-search-panel"][data-state="closed"] {
+  pointer-events: none;
+  animation: search-collapse var(--search-close-duration) var(--search-motion-ease) both;
+}
+@keyframes search-expand {
+  from {
+    opacity: 0.6;
+    clip-path: inset(
+      0 max(0px, calc(100% - var(--search-anchor-width))) calc(100% - 36px) 0 round
+        var(--radius-control)
+    );
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+@keyframes search-collapse {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="universal-search-panel"] {
+    animation: none !important;
+  }
+}
+
+@import "./tables.css";

@@ -1,0 +1,710 @@
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --font-size: 16px;
+  --background: #ffffff;
+  --foreground: oklch(0.145 0 0);
+  --card: #ffffff;
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: #030213;
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.0058 264.53);
+  --secondary-foreground: #030213;
+  --muted: #ececf0;
+  --muted-foreground: #717182;
+  --accent: #e9ebef;
+  --accent-foreground: #030213;
+  --destructive: #d4183d;
+  --destructive-foreground: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --input: transparent;
+  --input-background: #f3f3f5;
+  --switch-background: #cbced4;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: #030213;
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.396 0.141 25.723);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --border: oklch(0.269 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.269 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Finova UI Type System
+   Headings (desktop) — all letter-spacing -2%.
+   Paragraphs — neutral letter-spacing.
+   Overlines — uppercase, slightly looser tracking.
+   Use as Tailwind utilities, e.g. `text-h1`, `text-p-md`, `text-overline`.
+   ──────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Display */
+  --text-display-lg: 52px;
+  --text-display-lg--line-height: 56px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-sm: 44px;
+  --text-display-sm--line-height: 48px;
+  --text-display-sm--letter-spacing: -0.02em;
+
+  /* Headings */
+  --text-h1: 40px;
+  --text-h1--line-height: 48px;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: 36px;
+  --text-h2--line-height: 44px;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: 32px;
+  --text-h3--line-height: 40px;
+  --text-h3--letter-spacing: -0.02em;
+  --text-h4: 28px;
+  --text-h4--line-height: 36px;
+  --text-h4--letter-spacing: -0.02em;
+  --text-h5: 24px;
+  --text-h5--line-height: 32px;
+  --text-h5--letter-spacing: -0.02em;
+  --text-h6: 20px;
+  --text-h6--line-height: 28px;
+  --text-h6--letter-spacing: -0.02em;
+
+  /* Paragraphs */
+  --text-p-lg: 18px;
+  --text-p-lg--line-height: 28px;
+  --text-p-md: 16px;
+  --text-p-md--line-height: 24px;
+  --text-p-sm: 14px;
+  --text-p-sm--line-height: 20px;
+  --text-p-xs: 12px;
+  --text-p-xs--line-height: 20px;
+
+  /* Overlines (uppercase, looser tracking) */
+  --text-overline: 14px;
+  --text-overline--line-height: 16px;
+  --text-overline--letter-spacing: 0.06em;
+  --text-overline-sm: 12px;
+  --text-overline-sm--line-height: 16px;
+  --text-overline-sm--letter-spacing: 0.06em;
+
+  /* Labels — tighter line-height than paragraphs; for UI controls
+     (buttons, chips, table cells, form labels). Use over Paragraph when
+     vertical density matters more than reading rhythm. */
+  --text-l-lg: 16px;
+  --text-l-lg--line-height: 18px;
+  --text-l-md: 14px;
+  --text-l-md--line-height: 16px;
+  --text-l-compact: 13px;
+  --text-l-compact--line-height: 16px;
+  --text-l-sm: 12px;
+  --text-l-sm--line-height: 16px;
+  --text-l-xs: 10px;
+  --text-l-xs--line-height: 14px;
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     Finova UI Color Palette
+     Scale-based tokens — used as Tailwind color utilities, e.g. `bg-brand-500`,
+     `text-neutral-700`, `border-success-300`. These do NOT replace the
+     semantic tokens above (--color-primary etc.); both can coexist.
+     ────────────────────────────────────────────────────────────────────────── */
+
+  /* Brand (purple) */
+  /* ──────────────────────────────────────────────────────────────────────────
+     Finova UI Primary Palette (Figma "Primary Colour Palette")
+     Sourced from Tailwind CSS documentation, per Figma spec.
+     ────────────────────────────────────────────────────────────────────────── */
+
+  /* Brand / Primary (Tailwind purple, with custom 500 = Valyx brand) */
+  --color-brand-50: #faf5ff;
+  --color-brand-100: #f3e8ff;
+  --color-brand-200: #e9d5ff;
+  --color-brand-300: #d8b4fe;
+  --color-brand-400: #c084fc;
+  --color-brand-500: #9e3dfb; /* primary brand color */
+  --color-brand-600: #9333ea;
+  --color-brand-700: #7e22ce;
+  --color-brand-800: #6b21a8;
+  --color-brand-900: #581c87;
+
+  /* Neutral (Tailwind gray) */
+  --color-neutral-0: #ffffff;
+  --color-sidebar-active-hover: #fafafa;
+  --color-neutral-50: #f9fafb;
+  --color-neutral-100: #f3f4f6;
+  --color-neutral-200: #e5e7eb;
+  --color-neutral-300: #d1d5db;
+  --color-neutral-400: #9ca3af;
+  --color-neutral-500: #6b7280;
+  --color-neutral-600: #4b5563; /* primary CTA border */
+  --color-neutral-700: #374151;
+  --color-neutral-800: #1f2937; /* primary CTA hover */
+  --color-neutral-900: #111827; /* primary CTA bg (standard) */
+  --color-neutral-1000: #0f1117; /* near-black, used for tooltips/dark surfaces */
+
+  /* Success (Tailwind green — matches Figma "Success") */
+  --color-success-50: #f0fdf4;
+  --color-success-100: #dcfce7;
+  --color-success-200: #bbf7d0;
+  --color-success-300: #86efac;
+  --color-success-400: #4ade80;
+  --color-success-500: #22c55e;
+  --color-success-600: #16a34a;
+  --color-success-700: #15803d;
+  --color-success-800: #166534;
+  --color-success-900: #14532d;
+
+  /* Danger / Destructive (Tailwind red) */
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-200: #fecaca;
+  --color-danger-300: #fca5a5;
+  --color-danger-400: #f87171;
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+  --color-danger-800: #991b1b;
+  --color-danger-900: #7f1d1d;
+
+  /* Warning (Tailwind amber) */
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-300: #fcd34d;
+  --color-warning-400: #fbbf24;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+  --color-warning-800: #92400e;
+  --color-warning-900: #78350f;
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     Finova UI Secondary Palette (Figma "Secondary Colour Palette")
+     Sourced from Tailwind CSS documentation, per Figma spec.
+     Use these for status badges, accents, charts, decorative surfaces.
+     ────────────────────────────────────────────────────────────────────────── */
+
+  /* Slate */
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+
+  /* Zinc */
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-600: #52525b;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-800: #27272a;
+  --color-zinc-900: #18181b;
+
+  /* Stone */
+  --color-stone-50: #fafaf9;
+  --color-stone-100: #f5f5f4;
+  --color-stone-200: #e7e5e4;
+  --color-stone-300: #d6d3d1;
+  --color-stone-400: #a8a29e;
+  --color-stone-500: #78716c;
+  --color-stone-600: #57534e;
+  --color-stone-700: #44403c;
+  --color-stone-800: #292524;
+  --color-stone-900: #1c1917;
+
+  /* Teal */
+  --color-teal-50: #f0fdfa;
+  --color-teal-100: #ccfbf1;
+  --color-teal-200: #99f6e4;
+  --color-teal-300: #5eead4;
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
+  --color-teal-900: #134e4a;
+
+  /* Emerald (kept as a secondary; Success uses Tailwind green) */
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+
+  /* Lime — used for Partially Paid status */
+  --color-lime-50: #f7fee7;
+  --color-lime-100: #ecfccb;
+  --color-lime-200: #d9f99d;
+  --color-lime-300: #bef264;
+  --color-lime-400: #a3e635;
+  --color-lime-500: #84cc16;
+  --color-lime-600: #65a30d;
+  --color-lime-700: #4d7c0f;
+  --color-lime-800: #3f6212;
+  --color-lime-900: #365314;
+
+  /* Cyan */
+  --color-cyan-50: #ecfeff;
+  --color-cyan-100: #cffafe;
+  --color-cyan-200: #a5f3fc;
+  --color-cyan-300: #67e8f9;
+  --color-cyan-400: #22d3ee;
+  --color-cyan-500: #06b6d4;
+  --color-cyan-600: #0891b2;
+  --color-cyan-700: #0e7490;
+  --color-cyan-800: #155e75;
+  --color-cyan-900: #164e63;
+
+  /* Sky — also exposed as `info-*` (semantic alias below) */
+  --color-sky-50: #f0f9ff;
+  --color-sky-100: #e0f2fe;
+  --color-sky-200: #bae6fd;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-sky-600: #0284c7;
+  --color-sky-700: #0369a1;
+  --color-sky-800: #075985;
+  --color-sky-900: #0c4a6e;
+
+  /* Info (semantic alias of Sky — kept for existing usages) */
+  --color-info-50: #f0f9ff;
+  --color-info-100: #e0f2fe;
+  --color-info-200: #bae6fd;
+  --color-info-300: #7dd3fc;
+  --color-info-400: #38bdf8;
+  --color-info-500: #0ea5e9;
+  --color-info-600: #0284c7;
+  --color-info-700: #0369a1;
+  --color-info-800: #075985;
+  --color-info-900: #0c4a6e;
+
+  /* Violet */
+  --color-violet-50: #f5f3ff;
+  --color-violet-100: #ede9fe;
+  --color-violet-200: #ddd6fe;
+  --color-violet-300: #c4b5fd;
+  --color-violet-400: #a78bfa;
+  --color-violet-500: #8b5cf6;
+  --color-violet-600: #7c3aed;
+  --color-violet-700: #6d28d9;
+  --color-violet-800: #5b21b6;
+  --color-violet-900: #4c1d95;
+
+  /* Fuchsia */
+  --color-fuchsia-50: #fdf4ff;
+  --color-fuchsia-100: #fae8ff;
+  --color-fuchsia-200: #f5d0fe;
+  --color-fuchsia-300: #f0abfc;
+  --color-fuchsia-400: #e879f9;
+  --color-fuchsia-500: #d946ef;
+  --color-fuchsia-600: #c026d3;
+  --color-fuchsia-700: #a21caf;
+  --color-fuchsia-800: #86198f;
+  --color-fuchsia-900: #701a75;
+
+  /* Pink */
+  --color-pink-50: #fdf2f8;
+  --color-pink-100: #fce7f3;
+  --color-pink-200: #fbcfe8;
+  --color-pink-300: #f9a8d4;
+  --color-pink-400: #f472b6;
+  --color-pink-500: #ec4899;
+  --color-pink-600: #db2777;
+  --color-pink-700: #be185d;
+  --color-pink-800: #9d174d;
+  --color-pink-900: #831843;
+
+  /* Rose */
+  --color-rose-50: #fff1f2;
+  --color-rose-100: #ffe4e6;
+  --color-rose-200: #fecdd3;
+  --color-rose-300: #fda4af;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+  --color-rose-600: #e11d48;
+  --color-rose-700: #be123c;
+  --color-rose-800: #9f1239;
+  --color-rose-900: #881337;
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     Finova UI Radius (semantic)
+     Names encode intent, not size. Use these instead of `rounded-[Npx]`.
+     - rounded-chip      → tags, status pills (4px)
+     - rounded-control   → buttons, inputs, badges (6px)
+     - rounded-card      → cards, panels, modals (8px)
+     - rounded-segment   → segmented-control containers / pill-tab wrappers (10px)
+     - rounded-tile      → large surfaces, hero cards (12px)
+     Tailwind defaults (rounded-sm/md/lg/xl, rounded-full) still work.
+     ────────────────────────────────────────────────────────────────────────── */
+  --radius-chip: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-segment: 10px;
+  --radius-tile: 12px;
+
+  /* ──────────────────────────────────────────────────────────────────────────
+     Finova UI Shadow (semantic)
+     Names encode use case. Use these instead of long `shadow-[0px_2px_6px_...]`
+     magic strings. All shadows use the same brand-neutral rgba(16,24,40,...).
+     - shadow-control    → buttons, tight UI elevation (xs)
+     - shadow-button     → elevated/active buttons & active surfaces (xs stacked)
+     - shadow-card       → cards, panels (sm)
+     - shadow-floating-surface → medium floating surfaces and foreground illustration cards
+     - shadow-layered-surface  → receding cards in layered illustrations
+     - shadow-popover    → popovers, dropdowns, tooltips (md)
+     - shadow-overlay    → drawers, dialogs, sheets (lg)
+     ────────────────────────────────────────────────────────────────────────── */
+  --shadow-control: 0px 1px 2px 0px rgba(16, 24, 40, 0.04);
+  --shadow-button: 0px 1px 2px 0px rgba(16, 24, 40, 0.04), 0px 1px 2px 0px rgba(16, 24, 40, 0.04);
+  --shadow-card: 0px 2px 6px 0px rgba(16, 24, 40, 0.06);
+  --shadow-floating-surface:
+    0px 6px 15px -2px rgba(16, 24, 40, 0.08), 0px 6px 15px -2px rgba(16, 24, 40, 0.08);
+  --shadow-layered-surface:
+    0px 8px 24px -3px rgba(16, 24, 40, 0.05), 0px 8px 24px -3px rgba(16, 24, 40, 0.1);
+  --shadow-popover: 0px 8px 24px 0px rgba(16, 24, 40, 0.1);
+  --shadow-overlay: 0px 25px 60px -15px rgba(16, 24, 40, 0.2);
+  --shadow-focus-card:
+    0px 32px 80px -16px rgba(16, 24, 40, 0.28), 0px 8px 24px -8px rgba(16, 24, 40, 0.12);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@utility rounded-full {
+  corner-shape: round;
+}
+
+@layer base {
+  :where(*, *::before, *::after) {
+    corner-shape: squircle;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Rethink Sans", sans-serif;
+  }
+
+  /**
+  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
+  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
+  */
+
+  html {
+    font-size: var(--font-size);
+  }
+
+  body {
+    font-size: var(--text-p-sm);
+    line-height: var(--text-p-sm--line-height);
+  }
+
+  h1 {
+    font-size: var(--text-p-md);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  h2 {
+    font-size: var(--text-p-md);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  h3 {
+    font-size: var(--text-p-md);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  h4 {
+    font-size: var(--text-p-md);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  label {
+    font-size: var(--text-p-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  button {
+    font-size: var(--text-p-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+  input {
+    font-size: var(--text-p-sm);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.5;
+  }
+
+  textarea {
+    font-size: var(--text-p-sm);
+    font-weight: var(--font-weight-normal);
+    line-height: 1.5;
+    resize: none;
+  }
+
+  /*
+   * Default keyboard-focus indicator (WCAG 2.4.7 / 2.4.11).
+   * Uses :where() to keep specificity at 0 so any explicit
+   * `focus-visible:ring-*` Tailwind utility on a component still overrides.
+   * Outline (not box-shadow) avoids layout shift and follows border-radius.
+   */
+  :where(
+    button,
+    [role="button"],
+    a,
+    input,
+    select,
+    textarea,
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+    outline: 2px solid #9e3dfb;
+    outline-offset: 2px;
+    border-radius: inherit;
+  }
+
+  /* Skip-to-main-content link for screen-reader and keyboard users */
+  .skip-to-main {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 10000;
+    padding: 8px 14px;
+    background: #111827;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 6px;
+    transform: translateY(-200%);
+    transition: transform 120ms ease-out;
+  }
+  .skip-to-main:focus,
+  .skip-to-main:focus-visible {
+    transform: translateY(0);
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Tab content fade-in — matches the cashflow scroll-reveal feel */
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.tab-fade-in {
+  animation: tabFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Error shake — used on form submit failure to draw the eye to the
+   field (or button) that rejected. Tiny horizontal shake, fast. */
+@keyframes valyxShake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-3px);
+  }
+  40%,
+  60% {
+    transform: translateX(3px);
+  }
+}
+.animate-shake {
+  animation: valyxShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Skeleton → content crossfade. Pair with `.crossfade-in` on the
+   resolved content; mount unmount handled by React conditional. */
+@keyframes valyxCrossfadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.crossfade-in {
+  animation: valyxCrossfadeIn var(--duration-slow) var(--ease-in-out) both;
+}
+
+/* List row enter — used by lists with optimistic add. Pair with
+   `useTrackNewItems()` to apply only to newly-arrived rows. */
+@keyframes valyxRowEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-row-enter {
+  animation: valyxRowEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* AI diff highlight — flashes a brand-tinted background on a field
+   that an AI step just wrote to, then fades back to default. */
+@keyframes valyxDiffReveal {
+  0% {
+    background-color: rgba(158, 61, 251, 0.18);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.animate-diff-reveal {
+  animation: valyxDiffReveal 1.6s ease-out both;
+}
+
+/* Custom checkbox styling */
+input[type="checkbox"].appearance-none {
+  position: relative;
+  background-color: white;
+  border: 1px solid #d1d5db;
+  cursor: pointer;
+}
+
+input[type="checkbox"].appearance-none:checked {
+  background-color: #9e3dfb;
+  border-color: #9e3dfb;
+}
+
+input[type="checkbox"].appearance-none:checked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -60%) rotate(45deg);
+}
