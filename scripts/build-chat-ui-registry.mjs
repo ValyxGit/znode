@@ -1,0 +1,491 @@
+#!/usr/bin/env node
+/**
+ * Writes schemas/chat-atoms-metadata.json (+ mirror chat-components-metadata.json).
+ * Atoms only — no molecules.
+ * Run: npm run chat-ui-registry
+ */
+import { writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const outPrimary = path.join(root, "schemas/chat-atoms-metadata.json");
+const outLegacy = path.join(root, "schemas/chat-components-metadata.json");
+
+const dynamicImport = {
+  npmPackage: "@valyx/znode",
+  moduleFederation: { remote: "znode", exposedModule: "./ChatUI" },
+  resolveExport: (componentName) => componentName,
+  example: "const ui = await import('znode/ChatUI'); const Component = ui[componentName];",
+};
+
+/** @param {boolean} llm - LLM may set this prop in JSON */
+function prop(name, type, required, llm, controls = "") {
+  return {
+    name,
+    type,
+    required,
+    optional: !required,
+    llmProvides: llm,
+    hostProvides: !llm,
+    controls,
+  };
+}
+
+function c(entry) {
+  const componentName = entry.componentName ?? entry.exportName ?? entry.id;
+  const props = (entry.props ?? []).map((p) => ({
+    name: p.name,
+    type: p.type,
+    required: p.required,
+    optional: p.optional ?? !p.required,
+    llmProvides: p.llmProvides ?? p.llmSerializable ?? false,
+    hostProvides: p.hostProvides ?? !(p.llmProvides ?? p.llmSerializable ?? false),
+    controls: p.controls ?? "",
+  }));
+  return {
+    componentName,
+    layer: entry.layer,
+    description: entry.description,
+    useCase: entry.useCase,
+    props,
+    input: entry.inputs ?? entry.input ?? { type: "object", properties: {} },
+    output: entry.outputs ?? entry.output ?? [],
+    ...(entry.composition ? { composition: entry.composition } : {}),
+    ...(entry.hostHydration ? { hostHydration: entry.hostHydration } : {}),
+  };
+}
+
+const optionSchema = {
+  type: "array",
+  items: {
+    type: "object",
+    required: ["value", "label"],
+    properties: { value: { type: "string" }, label: { type: "string" }, disabled: { type: "boolean" } },
+  },
+};
+
+const atoms = [
+  c({
+    componentName: "Button",
+    layer: "atom",
+    description: "Primary interactive control for submit, choices, chrome.",
+    useCase: "Submit turn, choice rows, header actions.",
+    props: [
+      prop("variant", "ghost|primary|secondary|destructive|link", false, true, "Visual emphasis."),
+      prop("size", "default|sm|lg|icon|icon-sm|icon-lg", false, true, "default=32px; sm=chrome."),
+      prop("loading", "boolean", false, true, "Async submit spinner."),
+      prop("success", "boolean", false, true, "Success flash after submit."),
+      prop("disabled", "boolean", false, true, "Disable interaction."),
+      prop("children", "ReactNode", true, true, "Button label or icon."),
+      prop("onClick", "() => void", false, false, "Click handler (host)."),
+      prop("type", "button|submit", false, true, "Form submit vs button."),
+    ],
+    input: {
+      type: "object",
+      properties: {
+        variant: { type: "string" },
+        size: { type: "string" },
+        loading: { type: "boolean" },
+        success: { type: "boolean" },
+        disabled: { type: "boolean" },
+        children: { type: "string" },
+        type: { type: "string" },
+      },
+    },
+    output: [{ event: "click", payload: { type: "object", properties: {} } }],
+  }),
+  c({
+    componentName: "Checkbox",
+    layer: "atom",
+    description: "Boolean toggle used in customer lists.",
+    useCase: "In-thread multi-select beside customer names.",
+    props: [
+      prop("checked", "boolean | indeterminate", false, true, "Selected state."),
+      prop("defaultChecked", "boolean", false, true, "Uncontrolled initial state."),
+      prop("disabled", "boolean", false, true, "Non-interactive row."),
+      prop("onCheckedChange", "(checked: boolean) => void", false, false, "Selection changed."),
+      prop("aria-label", "string", false, true, "Accessible name when no visible label."),
+    ],
+    input: { type: "object", properties: { checked: { type: "boolean" }, disabled: { type: "boolean" }, "aria-label": { type: "string" } } },
+    output: [{ event: "checkedChange", payload: { type: "object", required: ["checked"], properties: { checked: { type: "boolean" } } } }],
+  }),
+  c({
+    componentName: "Combobox",
+    layer: "atom",
+    description: "Searchable multi-select with chip display.",
+    useCase: "Form-side segment multi-select — not in-thread CustomerQuestion.",
+    props: [
+      prop("options", "ComboboxOption[]", true, true, "value + label pairs."),
+      prop("value", "string[]", true, true, "Selected option values."),
+      prop("onChange", "(value: string[]) => void", true, false, "Chips updated."),
+      prop("placeholder", "string", false, true, "Empty trigger label."),
+      prop("searchPlaceholder", "string", false, true, "Search field placeholder."),
+      prop("emptyText", "string", false, true, "No search results copy."),
+      prop("className", "string", false, true, "Width/layout."),
+    ],
+    input: {
+      type: "object",
+      required: ["options", "value"],
+      properties: {
+        options: optionSchema,
+        value: { type: "array", items: { type: "string" } },
+        placeholder: { type: "string" },
+        searchPlaceholder: { type: "string" },
+      },
+    },
+    output: [{ event: "change", payload: { type: "object", required: ["value"], properties: { value: { type: "array", items: { type: "string" } } } } }],
+  }),
+  c({
+    componentName: "SelectCombobox",
+    layer: "atom",
+    description: "Searchable single-select dropdown.",
+    useCase: "Pick one segment or enum with filtering.",
+    props: [
+      prop("options", "ComboboxOption[]", true, true, "Choices."),
+      prop("value", "string", true, true, "Selected value."),
+      prop("onChange", "(value: string) => void", true, false, "New selection."),
+      prop("placeholder", "string", false, true, "Unset label."),
+      prop("searchPlaceholder", "string", false, true, "Search hint."),
+      prop("disabled", "boolean", false, true, "Read-only."),
+      prop("autoFocus", "boolean", false, true, "Open list after mount."),
+      prop("ariaLabel", "string", false, true, "Trigger a11y name."),
+    ],
+    input: {
+      type: "object",
+      required: ["options", "value"],
+      properties: { options: optionSchema, value: { type: "string" }, placeholder: { type: "string" }, disabled: { type: "boolean" } },
+    },
+    output: [{ event: "change", payload: { type: "object", required: ["value"], properties: { value: { type: "string" } } } }],
+  }),
+  c({
+    componentName: "Select",
+    layer: "atom",
+    description: "Radix single-select for short lists.",
+    useCase: "Period enum without search.",
+    props: [
+      prop("value", "string", false, true, "Controlled value."),
+      prop("defaultValue", "string", false, true, "Initial value."),
+      prop("onValueChange", "(value: string) => void", false, false, "Value picked."),
+      prop("disabled", "boolean", false, true, "Disable."),
+      prop("children", "SelectTrigger/Content/Item", true, false, "Host composes items."),
+    ],
+    input: {
+      type: "object",
+      properties: {
+        value: { type: "string" },
+        items: { type: "array", items: { type: "object", required: ["value", "label"], properties: { value: { type: "string" }, label: { type: "string" } } } },
+      },
+    },
+    output: [{ event: "valueChange", payload: { type: "object", required: ["value"], properties: { value: { type: "string" } } } }],
+  }),
+  c({
+    componentName: "RadioGroup",
+    layer: "atom",
+    description: "Vertical single-choice radio list.",
+    useCase: "Portal vs upload source in a guided branch.",
+    props: [
+      prop("label", "string", true, true, "Fieldset legend text."),
+      prop("description", "string", false, true, "Helper under label."),
+      prop("value", "string", true, true, "Selected option value."),
+      prop("options", "RadioGroupOption[]", true, true, "value, label, optional disabled."),
+      prop("onChange", "(value: string) => void", true, false, "Selection committed."),
+      prop("name", "string", false, true, "Group name for a11y."),
+    ],
+    input: {
+      type: "object",
+      required: ["label", "value", "options"],
+      properties: {
+        label: { type: "string" },
+        value: { type: "string" },
+        description: { type: "string" },
+        options: optionSchema,
+      },
+    },
+    output: [{ event: "change", payload: { type: "object", required: ["value"], properties: { value: { type: "string" } } } }],
+  }),
+  c({
+    componentName: "Input",
+    layer: "atom",
+    description: "Native text input styled for Finova.",
+    useCase: "Customer search, rename field, free-text other.",
+    props: [
+      prop("type", "string", false, true, "search, text, email, etc."),
+      prop("value", "string", false, true, "Controlled value."),
+      prop("defaultValue", "string", false, true, "Uncontrolled initial."),
+      prop("placeholder", "string", false, true, "Placeholder."),
+      prop("disabled", "boolean", false, true, "Disable."),
+      prop("onChange", "ChangeEventHandler", false, false, "Input changed."),
+      prop("aria-label", "string", false, true, "Accessible name."),
+    ],
+    input: { type: "object", properties: { type: { type: "string" }, value: { type: "string" }, placeholder: { type: "string" }, disabled: { type: "boolean" } } },
+    output: [{ event: "change", payload: { type: "object", required: ["value"], properties: { value: { type: "string" } } } }],
+  }),
+  c({
+    componentName: "Textarea",
+    layer: "atom",
+    description: "Multi-line text for composer and drafts.",
+    useCase: "AgentPromptComposer body, email message field.",
+    props: [
+      prop("value", "string", false, true, "Controlled text."),
+      prop("placeholder", "string", false, true, "Hint."),
+      prop("rows", "number", false, true, "Visible height."),
+      prop("disabled", "boolean", false, true, "Disable."),
+      prop("onChange", "ChangeEventHandler", false, false, "Text changed."),
+    ],
+    input: { type: "object", properties: { value: { type: "string" }, placeholder: { type: "string" }, rows: { type: "number" } } },
+    output: [{ event: "change", payload: { type: "object", required: ["value"], properties: { value: { type: "string" } } } }],
+  }),
+  c({
+    componentName: "Label",
+    layer: "atom",
+    description: "Accessible label for form controls.",
+    useCase: "Pair with Input, DateField, Combobox.",
+    props: [
+      prop("htmlFor", "string", false, true, "Associated control id."),
+      prop("children", "ReactNode", true, true, "Label text."),
+    ],
+    input: { type: "object", required: ["children"], properties: { children: { type: "string" }, htmlFor: { type: "string" } } },
+    output: [],
+  }),
+  c({
+    componentName: "DateField",
+    layer: "atom",
+    description: "Date or datetime-local input with calendar icon.",
+    useCase: "DateRangeQuestion custom period.",
+    props: [
+      prop("value", "string", true, true, "ISO date YYYY-MM-DD."),
+      prop("onChange", "(value: string) => void", true, false, "Date picked."),
+      prop("type", "date|datetime-local", false, true, "Precision."),
+      prop("min", "string", false, true, "Min date."),
+      prop("max", "string", false, true, "Max date."),
+      prop("size", "default|sm", false, true, "Row density."),
+      prop("disabled", "boolean", false, true, "Disable."),
+      prop("id", "string", false, true, "For Label htmlFor."),
+    ],
+    input: {
+      type: "object",
+      required: ["value"],
+      properties: { value: { type: "string", format: "date" }, min: { type: "string" }, max: { type: "string" }, type: { type: "string" } },
+    },
+    output: [{ event: "change", payload: { type: "object", required: ["value"], properties: { value: { type: "string" } } } }],
+  }),
+  c({
+    componentName: "PillTabs",
+    layer: "atom",
+    description: "Segmented pill control for sibling views.",
+    useCase: "Customers vs Segments tabs in CustomerQuestion (variant=control, compact).",
+    props: [
+      prop("tabs", "PillTab[]", true, true, "id, label, count, badge, disabled."),
+      prop("activeTab", "string", true, true, "Selected tab id."),
+      prop("onChange", "(id) => void", true, false, "Tab switched."),
+      prop("variant", "nav|control", false, true, "control for in-turn forms."),
+      prop("compact", "boolean", false, true, "Tighter spacing in questions."),
+      prop("stretch", "boolean", false, true, "Equal width tabs."),
+    ],
+    input: {
+      type: "object",
+      required: ["tabs", "activeTab"],
+      properties: {
+        tabs: { type: "array", items: { type: "object", required: ["id", "label"], properties: { id: { type: "string" }, label: { type: "string" }, count: { type: "number" } } } },
+        activeTab: { type: "string" },
+        variant: { enum: ["nav", "control"] },
+        compact: { type: "boolean" },
+      },
+    },
+    output: [{ event: "change", payload: { type: "object", required: ["activeTab"], properties: { activeTab: { type: "string" } } } }],
+  }),
+  c({
+    componentName: "Card",
+    layer: "atom",
+    description: "Bordered surface with Header/Content/Footer slots.",
+    useCase: "In-thread metric or tool summary blocks.",
+    props: [
+      prop("className", "string", false, true, "Layout."),
+      prop("children", "ReactNode", true, false, "CardHeader, CardContent, etc."),
+    ],
+    input: { type: "object", properties: { className: { type: "string" } } },
+    output: [],
+  }),
+  c({
+    componentName: "ChatCardSurface",
+    layer: "token",
+    description: "Styled wrapper matching agent chat card tokens.",
+    useCase: "Outer shell for guided questions and tool cards.",
+    props: [
+      prop("density", "default|padded", false, true, "padded adds inner spacing."),
+      prop("as", "div|section|article", false, true, "Semantic element."),
+      prop("className", "string", false, true, "Extra classes."),
+      prop("children", "ReactNode", true, false, "Turn content."),
+    ],
+    input: { type: "object", properties: { density: { enum: ["default", "padded"] }, className: { type: "string" } } },
+    output: [],
+  }),
+  c({
+    componentName: "ShimmerText",
+    layer: "token",
+    description: "Shimmer styling for loading assistant copy.",
+    useCase: "Working/tool running placeholder text.",
+    props: [
+      prop("children", "ReactNode", true, true, "Text to shimmer."),
+      prop("className", "string", false, true, "Extra classes."),
+    ],
+    input: { type: "object", required: ["children"], properties: { children: { type: "string" } } },
+    output: [],
+  }),
+  c({
+    componentName: "Disclosure",
+    layer: "token",
+    description: "Native details/summary expandable block.",
+    useCase: "Expand step details inside a turn.",
+    props: [
+      prop("summary", "ReactNode", true, true, "Summary row label."),
+      prop("defaultOpen", "boolean", false, true, "Initially expanded."),
+      prop("open", "boolean", false, true, "Controlled open state."),
+      prop("children", "ReactNode", true, false, "Expanded body."),
+    ],
+    input: { type: "object", required: ["summary"], properties: { summary: { type: "string" }, defaultOpen: { type: "boolean" }, open: { type: "boolean" } } },
+    output: [{ event: "toggle", payload: { type: "object", properties: { open: { type: "boolean" } } } }],
+  }),
+  c({
+    componentName: "Kbd",
+    layer: "atom",
+    description: "Keyboard shortcut badge.",
+    useCase: "Numbered choice shortcuts in ChoiceOptionRow.",
+    props: [prop("children", "ReactNode", true, true, "Key label e.g. 1 or ⌘K.")],
+    input: { type: "object", required: ["children"], properties: { children: { type: "string" } } },
+    output: [],
+  }),
+  c({
+    componentName: "Separator",
+    layer: "atom",
+    description: "Horizontal or vertical divider.",
+    useCase: "Between card sections or option groups.",
+    props: [
+      prop("orientation", "horizontal|vertical", false, true, "Layout axis."),
+      prop("className", "string", false, true, "Spacing."),
+    ],
+    input: { type: "object", properties: { orientation: { type: "string" } } },
+    output: [],
+  }),
+  c({
+    componentName: "ScrollArea",
+    layer: "atom",
+    description: "Scrollable region with styled scrollbar.",
+    useCase: "Long customer checkbox lists.",
+    props: [
+      prop("className", "string", false, true, "Height/width."),
+      prop("children", "ReactNode", true, false, "Scrollable content."),
+    ],
+    input: { type: "object", properties: { className: { type: "string" } } },
+    output: [],
+  }),
+  c({
+    componentName: "Skeleton",
+    layer: "atom",
+    description: "Loading placeholder block.",
+    useCase: "Card or row loading shapes.",
+    props: [prop("className", "string", false, true, "Width/height via Tailwind.")],
+    input: { type: "object", properties: { className: { type: "string" } } },
+    output: [],
+  }),
+  c({
+    componentName: "ButtonGroup",
+    layer: "atom",
+    description: "Clusters related header actions.",
+    useCase: "Chat header workflow + menu row.",
+    props: [
+      prop("className", "string", false, true, "Layout."),
+      prop("children", "ReactNode", true, false, "Buttons."),
+    ],
+    input: { type: "object", properties: { className: { type: "string" } } },
+    output: [],
+  }),
+  c({
+    componentName: "InputGroup",
+    layer: "atom",
+    description: "Input with prefix/suffix addons.",
+    useCase: "Currency or search-with-icon fields in questions.",
+    props: [prop("className", "string", false, true, "Wrapper."), prop("children", "ReactNode", true, false, "InputGroupAddon + Input.")],
+    input: { type: "object", properties: {} },
+    output: [],
+  }),
+  c({
+    componentName: "Dialog",
+    layer: "atom",
+    description: "Modal dialog shell (rename chat).",
+    useCase: "ChatActionDialog content.",
+    props: [
+      prop("open", "boolean", false, true, "Visible."),
+      prop("onOpenChange", "(open: boolean) => void", false, false, "Open/close."),
+      prop("children", "ReactNode", true, false, "DialogContent."),
+    ],
+    input: { type: "object", properties: { open: { type: "boolean" } } },
+    output: [{ event: "openChange", payload: { type: "object", properties: { open: { type: "boolean" } } } }],
+  }),
+  c({
+    componentName: "AlertDialog",
+    layer: "atom",
+    description: "Blocking confirm dialog.",
+    useCase: "Delete chat confirmation.",
+    props: [
+      prop("open", "boolean", false, true, "Visible."),
+      prop("onOpenChange", "(open: boolean) => void", false, false, "Dismiss."),
+      prop("children", "ReactNode", true, false, "Title, description, actions."),
+    ],
+    input: { type: "object", properties: { open: { type: "boolean" } } },
+    output: [
+      { event: "confirm", payload: { type: "object", properties: {} } },
+      { event: "cancel", payload: { type: "object", properties: {} } },
+    ],
+  }),
+  c({
+    componentName: "DropdownMenu",
+    layer: "atom",
+    description: "Action menu from trigger button.",
+    useCase: "Chat overflow, upload menu.",
+    props: [
+      prop("open", "boolean", false, true, "Controlled open."),
+      prop("onOpenChange", "(open: boolean) => void", false, false, "Menu toggled."),
+      prop("children", "ReactNode", true, false, "Trigger + DropdownMenuContent."),
+    ],
+    input: { type: "object", properties: { open: { type: "boolean" } } },
+    output: [{ event: "select", payload: { type: "object", properties: { action: { type: "string" } } } }],
+  }),
+  c({
+    componentName: "Popover",
+    layer: "atom",
+    description: "Floating anchored panel.",
+    useCase: "Combobox list surface.",
+    props: [
+      prop("open", "boolean", false, true, "Visible."),
+      prop("onOpenChange", "(open: boolean) => void", false, false, "Open changed."),
+      prop("children", "ReactNode", true, false, "Trigger + content."),
+    ],
+    input: { type: "object", properties: { open: { type: "boolean" } } },
+    output: [{ event: "openChange", payload: { type: "object", properties: { open: { type: "boolean" } } } }],
+  }),
+  c({
+    componentName: "Tooltip",
+    layer: "atom",
+    description: "Hover/focus hint.",
+    useCase: "Icon buttons in chrome.",
+    props: [
+      prop("children", "ReactNode", true, false, "TooltipProvider > Tooltip > Trigger + Content."),
+    ],
+    input: { type: "object", properties: { content: { type: "string" } } },
+    output: [],
+  }),
+];
+
+const metadata = {
+  schemaVersion: "1.0.0",
+  scope: "atoms",
+  description: "Chat-session atoms only (primitives + tokens) for zoolander dynamic import from @valyx/znode / znode/ChatUI.",
+  dynamicImport,
+  atoms,
+};
+
+writeFileSync(outPrimary, JSON.stringify(metadata, null, 2) + "\n");
+writeFileSync(outLegacy, JSON.stringify(metadata, null, 2) + "\n");
+console.log(`Wrote ${outPrimary} (${metadata.atoms.length} atoms)`);

@@ -16,7 +16,8 @@
     "build-storybook": "storybook build",
     "lint": "eslint src/primitives src/tokens src/storybook .storybook '**/*.stories.tsx' --max-warnings 0",
     "verify": "bash scripts/verify-components.sh",
-    "diagnostics": "bash scripts/storybook-diagnostics.sh"
+    "diagnostics": "bash scripts/storybook-diagnostics.sh",
+    "chat-ui-registry": "node scripts/build-chat-ui-registry.mjs"
   },
   "dependencies": {
     "@hugeicons/react": "^1.1.10",
