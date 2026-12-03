@@ -1,9 +1,12 @@
 import type { DetailsHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type DisclosureProps = DetailsHTMLAttributes<HTMLDetailsElement> & {
+export type DisclosureProps = Omit<DetailsHTMLAttributes<HTMLDetailsElement>, "open"> & {
   summary: ReactNode;
   summaryClassName?: string;
+  /** Initial open state for uncontrolled disclosures (maps to the native `open` attribute). */
+  defaultOpen?: boolean;
+  open?: boolean;
 };
 
 export function Disclosure({
@@ -11,10 +14,19 @@ export function Disclosure({
   summaryClassName,
   className,
   children,
+  defaultOpen,
+  open,
   ...props
 }: DisclosureProps) {
+  const openProps =
+    open !== undefined ? { open } : defaultOpen ? { open: true as const } : {};
+
   return (
-    <details className={cn("rounded-card border border-border bg-card", className)} {...props}>
+    <details
+      className={cn("rounded-card border border-border bg-card", className)}
+      {...openProps}
+      {...props}
+    >
       <summary
         className={cn(
           "cursor-pointer list-none px-4 py-3 text-p-sm font-medium marker:content-none [&::-webkit-details-marker]:hidden",

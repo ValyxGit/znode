@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { Combobox } from "./combobox";
-import { atomMeta } from "@/storybook/atomMeta";
 
 const options = [
   { value: "acme", label: "Acme Corp" },
@@ -9,13 +8,19 @@ const options = [
   { value: "initech", label: "Initech" },
 ];
 
-const meta: Meta<typeof Combobox> = atomMeta(Combobox, "Combobox", {
+const meta = {
+  title: "Atoms/Combobox",
+  component: Combobox,
+  tags: ["autodocs"],
+  parameters: {
+    layout: "padded",
+  },
   argTypes: {
     placeholder: { control: "text" },
     searchPlaceholder: { control: "text" },
     emptyText: { control: "text" },
   },
-});
+} satisfies Meta<typeof Combobox>;
 
 export default meta;
 type Story = StoryObj<typeof Combobox>;

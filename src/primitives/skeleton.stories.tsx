@@ -1,10 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Skeleton } from "./skeleton";
-import { atomMeta } from "@/storybook/atomMeta";
 
-const meta: Meta<typeof Skeleton> = atomMeta(Skeleton, "Skeleton", {
+const meta = {
+  title: "Atoms/Skeleton",
+  component: Skeleton,
+  tags: ["autodocs"],
+  parameters: {
+    layout: "padded",
+  },
   args: { className: "h-4 w-48" },
-});
+} satisfies Meta<typeof Skeleton>;
 
 export default meta;
 type Story = StoryObj<typeof Skeleton>;

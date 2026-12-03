@@ -3,14 +3,19 @@ import type { ComponentProps } from "react";
 import { useState } from "react";
 import { Label } from "./label";
 import { Switch } from "./switch";
-import { atomMeta } from "@/storybook/atomMeta";
 
-const meta: Meta<typeof Switch> = atomMeta(Switch, "Switch", {
+const meta = {
+  title: "Atoms/Switch",
+  component: Switch,
+  tags: ["autodocs"],
+  parameters: {
+    layout: "padded",
+  },
   argTypes: {
     checked: { control: "boolean" },
     disabled: { control: "boolean" },
   },
-});
+} satisfies Meta<typeof Switch>;
 
 export default meta;
 type Story = StoryObj<typeof Switch>;
@@ -26,7 +31,9 @@ export const Playground: Story = {
 };
 
 export const On: Story = {
-  render: () => <Switch checked onCheckedChange={() => undefined} aria-label="On" />,
+  render: () => (
+    <Switch checked onCheckedChange={() => undefined} aria-label="On" />
+  ),
 };
 
 export const WithLabel: Story = {

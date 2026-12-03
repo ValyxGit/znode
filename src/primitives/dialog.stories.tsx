@@ -7,17 +7,21 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./dialog";
-import { atomMeta } from "@/storybook/atomMeta";
 
-const meta: Meta<typeof Dialog> = atomMeta(Dialog, "Dialog", {
+const meta = {
+  title: "Atoms/Dialog",
+  component: Dialog,
+  tags: ["autodocs"],
   parameters: {
+    layout: "padded",
     docs: {
       description: {
-        component: "Compose with DialogTrigger, DialogContent, DialogTitle, and DialogDescription.",
+        component:
+          "Compose with DialogTrigger, DialogContent, DialogTitle, and DialogDescription.",
       },
     },
   },
-});
+} satisfies Meta<typeof Dialog>;
 
 export default meta;
 type Story = StoryObj;
@@ -30,7 +34,9 @@ export const Basic: Story = {
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>Rename conversation</DialogTitle>
-        <DialogDescription>Enter a new title for this chat session.</DialogDescription>
+        <DialogDescription>
+          Enter a new title for this chat session.
+        </DialogDescription>
       </DialogContent>
     </Dialog>
   ),

@@ -1,16 +1,26 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { JsonCell } from "./json-cell";
-import { atomMeta } from "@/storybook/atomMeta";
 
-const sample = { status: "matched", tan: "MUMB12345A", period: "Q3", extra: "note" };
+const sample = {
+  status: "matched",
+  tan: "MUMB12345A",
+  period: "Q3",
+  extra: "note",
+};
 
-const meta: Meta<typeof JsonCell> = atomMeta(JsonCell, "JsonCell", {
+const meta = {
+  title: "Atoms/JsonCell",
+  component: JsonCell,
+  tags: ["autodocs"],
+  parameters: {
+    layout: "padded",
+  },
   args: { value: sample, previewKeys: 2, label: "Metadata" },
   argTypes: {
     previewKeys: { control: { type: "number", min: 1, max: 6 } },
     label: { control: "text" },
   },
-});
+} satisfies Meta<typeof JsonCell>;
 
 export default meta;
 type Story = StoryObj<typeof JsonCell>;

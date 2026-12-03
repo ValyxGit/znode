@@ -1,8 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Disclosure, FormGroup, StatusMessage } from "./Disclosure";
-import { atomMeta } from "@/storybook/atomMeta";
 
-const meta: Meta<typeof Disclosure> = atomMeta(Disclosure, "Disclosure", {
+const meta = {
+  title: "Atoms/Disclosure",
+  component: Disclosure,
+  tags: ["autodocs"],
+  parameters: {
+    layout: "padded",
+  },
   args: {
     summary: "Show tool steps",
     children: "Step 1: Parse headers. Step 2: Match customer TANs.",
@@ -11,7 +16,7 @@ const meta: Meta<typeof Disclosure> = atomMeta(Disclosure, "Disclosure", {
     summary: { control: "text" },
     children: { control: "text" },
   },
-});
+} satisfies Meta<typeof Disclosure>;
 
 export default meta;
 type Story = StoryObj<typeof Disclosure>;
@@ -26,5 +31,7 @@ export const FormGroupWithStatus: Story = {
       <StatusMessage role="status">3 rows selected for export.</StatusMessage>
     </FormGroup>
   ),
-  parameters: { docs: { description: { story: "Chat form grouping for status regions." } } },
+  parameters: {
+    docs: { description: { story: "Chat form grouping for status regions." } },
+  },
 };

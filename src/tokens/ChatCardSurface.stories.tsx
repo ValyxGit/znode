@@ -1,8 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { ChatCardSurface, agentChatCard, tdsCard } from "./ChatCardSurface";
-import { atomMeta } from "@/storybook/atomMeta";
 
-const meta: Meta<typeof ChatCardSurface> = atomMeta(ChatCardSurface, "ChatCardSurface", {
+const meta = {
+  title: "Atoms/ChatCardSurface",
+  component: ChatCardSurface,
+  tags: ["autodocs"],
+  parameters: {
+    layout: "padded",
+  },
   args: {
     "aria-label": "Chat surface",
     children: "In-thread content",
@@ -12,15 +17,21 @@ const meta: Meta<typeof ChatCardSurface> = atomMeta(ChatCardSurface, "ChatCardSu
     density: { control: "select", options: ["default", "padded"] },
     as: { control: "select", options: ["div", "section", "article"] },
   },
-});
+} satisfies Meta<typeof ChatCardSurface>;
 
 export default meta;
 type Story = StoryObj<typeof ChatCardSurface>;
 
 export const Default: Story = {};
-export const Padded: Story = { args: { density: "padded", children: "Padded TDS-style block" } };
+export const Padded: Story = {
+  args: { density: "padded", children: "Padded TDS-style block" },
+};
 export const WithUtilityClass: Story = {
-  args: { className: agentChatCard, density: "default", children: "agentChatCard utility class" },
+  args: {
+    className: agentChatCard,
+    density: "default",
+    children: "agentChatCard utility class",
+  },
 };
 export const TdsStack: Story = {
   render: (args) => (

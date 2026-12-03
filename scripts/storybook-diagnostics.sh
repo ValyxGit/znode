@@ -29,11 +29,11 @@ echo "== Story meta (component + autodocs) =="
 meta_warn=0
 while IFS= read -r story; do
   name="$(basename "$story")"
-  if ! rg -q 'component:|atomMeta\(' "$story" 2>/dev/null; then
+  if ! rg -q 'component:' "$story" 2>/dev/null; then
     echo "  WARN no component: in $name (compound atom — OK if docs describe composition)"
     meta_warn=$((meta_warn + 1))
   fi
-  if ! rg -q 'autodocs|atomMeta' "$story" 2>/dev/null; then
+  if ! rg -q 'autodocs' "$story" 2>/dev/null; then
     echo "  WARN no autodocs tag in $name"
     meta_warn=$((meta_warn + 1))
   fi

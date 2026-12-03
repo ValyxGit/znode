@@ -1,8 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Button } from "./button";
-import { atomMeta } from "@/storybook/atomMeta";
 
-const meta: Meta<typeof Button> = atomMeta(Button, "Button", {
+const meta = {
+  title: "Atoms/Button",
+  component: Button,
+  tags: ["autodocs"],
+  parameters: {
+    layout: "padded",
+  },
   args: { children: "Continue", variant: "ghost", size: "default" },
   argTypes: {
     variant: {
@@ -18,7 +23,7 @@ const meta: Meta<typeof Button> = atomMeta(Button, "Button", {
     success: { control: "boolean" },
     children: { control: "text" },
   },
-});
+} satisfies Meta<typeof Button>;
 
 export default meta;
 type Story = StoryObj<typeof Button>;
@@ -26,11 +31,19 @@ type Story = StoryObj<typeof Button>;
 export const Playground: Story = {};
 export const Primary: Story = { args: { variant: "primary" } };
 export const Secondary: Story = { args: { variant: "secondary" } };
-export const Destructive: Story = { args: { variant: "destructive", children: "Delete" } };
-export const Link: Story = { args: { variant: "link", children: "View details" } };
+export const Destructive: Story = {
+  args: { variant: "destructive", children: "Delete" },
+};
+export const Link: Story = {
+  args: { variant: "link", children: "View details" },
+};
 export const Small: Story = { args: { size: "sm", variant: "secondary" } };
-export const Large: Story = { args: { size: "lg", variant: "primary", children: "Create report" } };
-export const Loading: Story = { args: { variant: "primary", loading: true, children: "Save" } };
+export const Large: Story = {
+  args: { size: "lg", variant: "primary", children: "Create report" },
+};
+export const Loading: Story = {
+  args: { variant: "primary", loading: true, children: "Save" },
+};
 export const Disabled: Story = { args: { disabled: true, variant: "primary" } };
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },

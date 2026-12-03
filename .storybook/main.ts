@@ -4,6 +4,7 @@ import path from "node:path";
 const config: StorybookConfig = {
   // Vercel / design catalog: atoms only (chat tokens + UI primitives). Higher layers keep code but no Storybook entries.
   stories: ["../src/tokens/**/*.stories.@(ts|tsx)", "../src/primitives/**/*.stories.@(ts|tsx)"],
+  staticDirs: ["./public"],
   addons: ["@storybook/addon-essentials", "@storybook/addon-links", "@storybook/addon-interactions"],
   framework: {
     name: "@storybook/react-vite",
