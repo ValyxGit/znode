@@ -21,17 +21,17 @@ export interface ReceiptExplanationGroup {
 export function groupExplanationByReceipt(explanation: string[]): ReceiptExplanationGroup[] {
   const groups: ReceiptExplanationGroup[] = [];
   for (const line of explanation) {
-    if (line.startsWith("Has payment")) {
+    if (line.startsWith('Has payment')) {
       groups.push({
         paymentLine: line,
-        receiptMatched: !line.includes("No matching"),
+        receiptMatched: !line.includes('No matching'),
         documentLines: [],
         unmatchedDocumentLines: [],
       });
-    } else if (line.startsWith("Has document") && groups.length > 0) {
+    } else if (line.startsWith('Has document') && groups.length > 0) {
       const group = groups[groups.length - 1];
       group.documentLines.push(line);
-      if (line.includes("No matching")) group.unmatchedDocumentLines.push(line);
+      if (line.includes('No matching')) group.unmatchedDocumentLines.push(line);
     }
   }
   return groups;
@@ -51,10 +51,10 @@ export function isSuggestionEligible(g: ReceiptExplanationGroup): boolean {
  *  suggestion and no id to attach a resolved outcome to. */
 export function resolveExplanation(explanation: string[]): string[] {
   return explanation.map((line) =>
-    line.includes("No matching")
+    line.includes('No matching')
       ? line
-          .replace("No matching document found.", "Matching document found.")
-          .replace("No matching receipt found.", "Matching receipt found.")
+          .replace('No matching document found.', 'Matching document found.')
+          .replace('No matching receipt found.', 'Matching receipt found.')
       : line,
   );
 }
@@ -67,8 +67,6 @@ export function resolveExplanation(explanation: string[]): string[] {
  *  on hand) to attach a resolved outcome to. */
 export function canResolveOnRetry(groups: ReceiptExplanationGroup[]): boolean {
   const failedGroups = groups.filter((g) => !isSuggestionEligible(g));
-  const partialGroups = groups.filter(
-    (g) => isSuggestionEligible(g) && g.unmatchedDocumentLines.length > 0,
-  );
+  const partialGroups = groups.filter((g) => isSuggestionEligible(g) && g.unmatchedDocumentLines.length > 0);
   return failedGroups.length === 0 && partialGroups.length > 0;
 }

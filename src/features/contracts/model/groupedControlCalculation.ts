@@ -1,4 +1,4 @@
-import type { ContractBillingType, ExactMoney } from "../controls";
+import type { ContractBillingType, ExactMoney } from '../controls';
 
 export interface AppliedFeeBaseSnapshot {
   feeId: string;
@@ -11,8 +11,8 @@ export interface AppliedFeeBaseSnapshot {
   usageIds: string[];
 }
 
-export type CalculationRelation = "below" | "equal" | "above";
-export type GroupedControlCalculationKind = "MgOverage" | "MgDeficit" | "CapTrueDown";
+export type CalculationRelation = 'below' | 'equal' | 'above';
+export type GroupedControlCalculationKind = 'MgOverage' | 'MgDeficit' | 'CapTrueDown';
 
 export interface GroupedControlCalculationResult {
   eligibleUsageAmount: ExactMoney;
@@ -24,7 +24,7 @@ export interface GroupedControlCalculationResult {
 }
 
 export type CalculationErrorCode =
-  "EMPTY_FEE_BASE" | "INVALID_MONEY" | "MONEY_MISMATCH" | "INVALID_FEE_BASE" | "DUPLICATE_FEE";
+  'EMPTY_FEE_BASE' | 'INVALID_MONEY' | 'MONEY_MISMATCH' | 'INVALID_FEE_BASE' | 'DUPLICATE_FEE';
 
 export class GroupedControlCalculationError extends Error {
   constructor(
@@ -42,20 +42,14 @@ function units(money: ExactMoney): bigint {
     money.minorUnitScale < 0 ||
     !money.currency
   ) {
-    throw new GroupedControlCalculationError(
-      "INVALID_MONEY",
-      "Money must use integer minor units.",
-    );
+    throw new GroupedControlCalculationError('INVALID_MONEY', 'Money must use integer minor units.');
   }
   return BigInt(money.minorUnits);
 }
 
 function assertSameMoney(left: ExactMoney, right: ExactMoney): void {
   if (left.currency !== right.currency || left.minorUnitScale !== right.minorUnitScale) {
-    throw new GroupedControlCalculationError(
-      "MONEY_MISMATCH",
-      "Currency and minor-unit scale must match.",
-    );
+    throw new GroupedControlCalculationError('MONEY_MISMATCH', 'Currency and minor-unit scale must match.');
   }
 }
 
@@ -65,17 +59,14 @@ function moneyLike(reference: ExactMoney, value: bigint): ExactMoney {
 
 export function aggregateEligibleUsage(feeBases: readonly AppliedFeeBaseSnapshot[]): ExactMoney {
   if (feeBases.length === 0) {
-    throw new GroupedControlCalculationError("EMPTY_FEE_BASE", "At least one fee is required.");
+    throw new GroupedControlCalculationError('EMPTY_FEE_BASE', 'At least one fee is required.');
   }
   const reference = feeBases[0]!.eligiblePreTaxAmount;
   let total = BigInt(0);
   const seenFeeIds = new Set<string>();
   for (const fee of feeBases) {
     if (seenFeeIds.has(fee.feeId)) {
-      throw new GroupedControlCalculationError(
-        "DUPLICATE_FEE",
-        `Fee ${fee.feeId} appears more than once.`,
-      );
+      throw new GroupedControlCalculationError('DUPLICATE_FEE', `Fee ${fee.feeId} appears more than once.`);
     }
     seenFeeIds.add(fee.feeId);
     for (const amount of [
@@ -86,10 +77,7 @@ export function aggregateEligibleUsage(feeBases: readonly AppliedFeeBaseSnapshot
     ]) {
       assertSameMoney(reference, amount);
     }
-    const expected =
-      units(fee.grossPreTaxAmount) +
-      units(fee.feeLimitAdjustment) -
-      units(fee.preTaxDiscountAmount);
+    const expected = units(fee.grossPreTaxAmount) + units(fee.feeLimitAdjustment) - units(fee.preTaxDiscountAmount);
     if (
       !fee.feeId ||
       !Number.isInteger(fee.feeVersion) ||
@@ -102,7 +90,7 @@ export function aggregateEligibleUsage(feeBases: readonly AppliedFeeBaseSnapshot
       expected !== units(fee.eligiblePreTaxAmount)
     ) {
       throw new GroupedControlCalculationError(
-        "INVALID_FEE_BASE",
+        'INVALID_FEE_BASE',
         `Fee ${fee.feeId} does not reconcile to its frozen eligible amount.`,
       );
     }
@@ -113,10 +101,7 @@ export function aggregateEligibleUsage(feeBases: readonly AppliedFeeBaseSnapshot
 
 function assertPositiveThreshold(thresholdAmount: ExactMoney): void {
   if (units(thresholdAmount) <= BigInt(0)) {
-    throw new GroupedControlCalculationError(
-      "INVALID_MONEY",
-      "A grouped-control threshold must be positive.",
-    );
+    throw new GroupedControlCalculationError('INVALID_MONEY', 'A grouped-control threshold must be positive.');
   }
 }
 
@@ -125,7 +110,7 @@ function stableFeeBases(feeBases: readonly AppliedFeeBaseSnapshot[]): AppliedFee
 }
 
 function compare(base: bigint, threshold: bigint): CalculationRelation {
-  return base < threshold ? "below" : base > threshold ? "above" : "equal";
+  return base < threshold ? 'below' : base > threshold ? 'above' : 'equal';
 }
 
 export function calculateMinimumGuarantee({
@@ -144,7 +129,7 @@ export function calculateMinimumGuarantee({
   const threshold = units(thresholdAmount);
   const relation = compare(base, threshold);
   const adjustment =
-    billingType === "Prepaid"
+    billingType === 'Prepaid'
       ? base > threshold
         ? base - threshold
         : BigInt(0)
@@ -156,8 +141,7 @@ export function calculateMinimumGuarantee({
     thresholdAmount,
     relation,
     adjustmentAmount: moneyLike(thresholdAmount, adjustment),
-    adjustmentKind:
-      adjustment === BigInt(0) ? null : billingType === "Prepaid" ? "MgOverage" : "MgDeficit",
+    adjustmentKind: adjustment === BigInt(0) ? null : billingType === 'Prepaid' ? 'MgOverage' : 'MgDeficit',
     feeBases: stableFeeBases(feeBases),
   };
 }
@@ -181,7 +165,7 @@ export function calculateMaximumCap({
     thresholdAmount,
     relation,
     adjustmentAmount: moneyLike(thresholdAmount, adjustment),
-    adjustmentKind: adjustment === BigInt(0) ? null : "CapTrueDown",
+    adjustmentKind: adjustment === BigInt(0) ? null : 'CapTrueDown',
     feeBases: stableFeeBases(feeBases),
   };
 }

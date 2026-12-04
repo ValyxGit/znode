@@ -1,26 +1,17 @@
 export type AttachmentKind =
-  | "pdf"
-  | "image"
-  | "spreadsheet"
-  | "email"
-  | "csv"
-  | "html"
-  | "text"
-  | "document"
-  | "archive"
-  | "unknown";
+  'pdf' | 'image' | 'spreadsheet' | 'email' | 'csv' | 'html' | 'text' | 'document' | 'archive' | 'unknown';
 
-export type AttachmentPreviewStatus = "ready" | "processing" | "blocked" | "unavailable";
+export type AttachmentPreviewStatus = 'ready' | 'processing' | 'blocked' | 'unavailable';
 
 export type AttachmentPreviewPayload =
   | {
-      kind: "document";
+      kind: 'document';
       title: string;
       subtitle?: string;
       content: string;
     }
   | {
-      kind: "email";
+      kind: 'email';
       from: string;
       to: string;
       cc?: string;
@@ -29,7 +20,7 @@ export type AttachmentPreviewPayload =
       body: string;
     }
   | {
-      kind: "spreadsheet";
+      kind: 'spreadsheet';
       title: string;
       sheetName?: string;
       columns: string[];

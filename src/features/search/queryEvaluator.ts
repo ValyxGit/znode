@@ -1,1 +1,1 @@
-export * from "./model/queryEvaluator";
+export * from './model/queryEvaluator';

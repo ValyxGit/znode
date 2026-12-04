@@ -1,1 +1,1 @@
-export * from "./data/history";
+export * from './data/history';

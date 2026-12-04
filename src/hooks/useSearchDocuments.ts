@@ -1,11 +1,11 @@
-import { workspaceSeed } from "../shared/workspaceSeedPolicy";
-import { useMemo } from "react";
-import { useApp } from "../context/AppContext";
-import { useTimeZone } from "../context/TimeZoneContext";
-import { DEMO_CUSTOMERS } from "../features/customers/fixtures";
-import { DEMO_ACTIVITIES } from "../data/mockData";
-import { buildSearchDocuments } from "../features/search/documents";
-import { searchScenarioDocuments } from "../features/search/fixtures";
+import { workspaceSeed } from '../shared/workspaceSeedPolicy';
+import { useMemo } from 'react';
+import { useApp } from '../context/AppContext';
+import { useTimeZone } from '../context/TimeZoneContext';
+import { DEMO_CUSTOMERS } from '../features/customers/fixtures';
+import { DEMO_ACTIVITIES } from '../data/mockData';
+import { buildSearchDocuments } from '../features/search/documents';
+import { searchScenarioDocuments } from '../features/search/fixtures';
 
 /** Index dashboard collections plus the Fynd-only walkthrough scenarios. */
 export function useSearchDocuments() {

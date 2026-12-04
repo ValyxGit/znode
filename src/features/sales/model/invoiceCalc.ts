@@ -13,8 +13,8 @@
  * GST model: each line's tax splits evenly into CGST + SGST (taxRate / 2 each).
  */
 
-export type AmountType = "%" | "₹";
-export type DiscountDistribution = "equal" | "weight" | "manual";
+export type AmountType = '%' | '₹';
+export type DiscountDistribution = 'equal' | 'weight' | 'manual';
 
 /** Minimal line-item shape the calc needs. Real LineItem types are structurally compatible. */
 export interface CalcLineItem {
@@ -66,9 +66,9 @@ export function grossAmountOf(lineItems: CalcLineItem[]): number {
 
 /** Form-level discount resolved to an absolute amount (0 in manual mode). */
 export function overallDiscountOf(input: InvoiceCalcInput): number {
-  if (input.discountDistribution === "manual") return 0;
+  if (input.discountDistribution === 'manual') return 0;
   const value = Math.max(0, input.discountValue);
-  return input.discountType === "%" ? (grossAmountOf(input.lineItems) * value) / 100 : value;
+  return input.discountType === '%' ? (grossAmountOf(input.lineItems) * value) / 100 : value;
 }
 
 /**
@@ -78,16 +78,16 @@ export function overallDiscountOf(input: InvoiceCalcInput): number {
 export function effectiveLineDiscount(it: CalcLineItem, input: InvoiceCalcInput): number {
   const subtotal = lineGross(it);
   let discount = 0;
-  if (input.discountDistribution === "manual") {
+  if (input.discountDistribution === 'manual') {
     const value = Math.max(0, it.discount);
-    discount = it.discountType === "%" ? (subtotal * value) / 100 : value;
+    discount = it.discountType === '%' ? (subtotal * value) / 100 : value;
     return Math.min(subtotal, discount);
   }
   const overall = overallDiscountOf(input);
   const gross = grossAmountOf(input.lineItems);
   if (overall === 0 || input.lineItems.length === 0) return 0;
-  if (input.discountDistribution === "equal") discount = overall / input.lineItems.length;
-  if (input.discountDistribution === "weight") {
+  if (input.discountDistribution === 'equal') discount = overall / input.lineItems.length;
+  if (input.discountDistribution === 'weight') {
     discount = gross > 0 ? overall * (subtotal / gross) : 0;
   }
   return Math.min(subtotal, Math.max(0, discount));
@@ -130,14 +130,11 @@ export function computeInvoiceTotals(input: InvoiceCalcInput): InvoiceTotals {
   }, 0);
   const totalAmount = taxableAmount + cgst + sgst - tdsBrokerage;
   const requestedPostTaxDiscount =
-    input.postTaxDiscountType === "%"
+    input.postTaxDiscountType === '%'
       ? (totalAmount * Math.max(0, input.postTaxDiscountValue)) / 100
       : Math.max(0, input.postTaxDiscountValue);
   const postTaxDiscount = Math.min(totalAmount, requestedPostTaxDiscount);
-  const grandTotal = Math.max(
-    0,
-    totalAmount - postTaxDiscount + Math.max(0, input.additionalChargesTotal),
-  );
+  const grandTotal = Math.max(0, totalAmount - postTaxDiscount + Math.max(0, input.additionalChargesTotal));
   return {
     grossAmount,
     overallDiscount,

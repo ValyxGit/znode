@@ -1,5 +1,5 @@
-import type { FirstBillingPeriodEndRule } from "../feeBillingPeriod";
-import type { ContractControls } from "../controls";
+import type { FirstBillingPeriodEndRule } from '../feeBillingPeriod';
+import type { ContractControls } from '../controls';
 
 /**
  * A fee attached to a contract — captures the fee identity (which product
@@ -16,17 +16,17 @@ export interface ContractFeeDiscountTier {
   upto: string;
   /** Discount amount + whether it's a flat currency value or a percentage. */
   amount: string;
-  amountType: "currency" | "percent";
+  amountType: 'currency' | 'percent';
 }
 
 export interface ContractFeeDiscount {
-  type: "fixed" | "variable";
+  type: 'fixed' | 'variable';
   /** "1st bill", "2nd bill"… range applied to the discount window. */
   rangeStart?: string;
   rangeEnd?: string;
   /** Fixed discount: a single amount + type. Ignored when type === "variable". */
   fixedAmount?: string;
-  fixedAmountType?: "currency" | "percent";
+  fixedAmountType?: 'currency' | 'percent';
   /** Variable discount: tiered usage-based table. Ignored when type === "fixed". */
   tiers?: ContractFeeDiscountTier[];
 }
@@ -41,9 +41,9 @@ export interface ContractFee {
   feeDescription?: string;
   productName: string;
   // ── Billing rules (per-contract) ──
-  billingType: "Postpaid" | "Prepaid";
+  billingType: 'Postpaid' | 'Prepaid';
   billingCycleAmount: number;
-  billingCycleUnit: "day" | "week" | "month" | "year";
+  billingCycleUnit: 'day' | 'week' | 'month' | 'year';
   /**
    * Duration over which this fee is billed within the contract. Two modes:
    *   - Cycle mode (when the contract has no fixed start date): "1st Billing
@@ -51,7 +51,7 @@ export interface ContractFee {
    *   - Date mode (when the contract has a start date): ISO date strings.
    * `durationMode` indicates which one is in use.
    */
-  durationMode: "cycle" | "date";
+  durationMode: 'cycle' | 'date';
   durationStart: string;
   durationEnd: string;
   /** Optional ISO date for the first billing period close. */
@@ -65,7 +65,7 @@ export interface ContractFee {
   preTaxDiscounts?: ContractFeeDiscount[];
   // ── Postpaid-only ──
   /** Cumulate usage across N billing cycles (`"all"` = entire contract). */
-  cumulateUsage?: { mode: "all" } | { mode: "specific"; cycles: number };
+  cumulateUsage?: { mode: 'all' } | { mode: 'specific'; cycles: number };
   // ── Prepaid-only ──
   /**
    * Estimated usage rows the customer pre-pays against. One row per
@@ -105,7 +105,7 @@ export interface Contract {
   endDate: string;
   startDateMs: number;
   duration: string;
-  status: "Draft" | "Active" | "Cancelled" | "Scheduled" | "Expired";
+  status: 'Draft' | 'Active' | 'Cancelled' | 'Scheduled' | 'Expired';
   currency: string;
   /**
    * Display title for the contract, e.g. "Puma Sports/05/2026".

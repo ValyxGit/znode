@@ -14,18 +14,11 @@
  * { journal, lines } pair or an Error describing why generation failed.
  */
 
-import type {
-  Account,
-  AccountRoleMapping,
-  Journal,
-  JournalLine,
-  MappingDimension,
-  Role,
-} from "../types";
-import type { Invoice } from "../../sales/index";
-import type { CreditNote } from "../../sales/index";
-import type { DebitNote } from "../../sales/index";
-import type { Receipt } from "../../sales/index";
+import type { Account, AccountRoleMapping, Journal, JournalLine, MappingDimension, Role } from '../types';
+import type { Invoice } from '../../sales/index';
+import type { CreditNote } from '../../sales/index';
+import type { DebitNote } from '../../sales/index';
+import type { Receipt } from '../../sales/index';
 
 // ── Resolver ──────────────────────────────────────────────────────────────────
 
@@ -60,9 +53,7 @@ export function resolveAccount(
     );
   }
   if (!mapping) {
-    mapping = accountRoleMappings.find(
-      (m) => m.role === role && m.dimension === null && m.dimensionId === null,
-    );
+    mapping = accountRoleMappings.find((m) => m.role === role && m.dimension === null && m.dimensionId === null);
   }
   if (!mapping) return null;
 
@@ -102,8 +93,8 @@ const MONTH_INDEX: Record<string, number> = {
 export function toIsoDate(input: string): string {
   const m = input.trim().match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
   if (m && MONTH_INDEX[m[2]] !== undefined) {
-    const day = m[1].padStart(2, "0");
-    const month = String(MONTH_INDEX[m[2]] + 1).padStart(2, "0");
+    const day = m[1].padStart(2, '0');
+    const month = String(MONTH_INDEX[m[2]] + 1).padStart(2, '0');
     return `${m[3]}-${month}-${day}`;
   }
   // Try Date parsing as a fallback (handles ISO and a few other formats).
@@ -117,7 +108,7 @@ export function toIsoDate(input: string): string {
 // ── Journal numbering ─────────────────────────────────────────────────────────
 
 export function formatJournalNumber(seq: number): string {
-  return `JNL-${String(seq).padStart(4, "0")}`;
+  return `JNL-${String(seq).padStart(4, '0')}`;
 }
 
 // ── ID generation (deterministic where possible) ──────────────────────────────
@@ -132,11 +123,7 @@ export function bootstrapJournalId(sourceType: string, sourceId: string): string
   return `j_${sourceType}_${sourceId}`;
 }
 
-export function bootstrapJournalLineId(
-  sourceType: string,
-  sourceId: string,
-  lineKey: string,
-): string {
+export function bootstrapJournalLineId(sourceType: string, sourceId: string, lineKey: string): string {
   return `jl_${sourceType}_${sourceId}_${lineKey}`;
 }
 
@@ -205,14 +192,14 @@ export function deriveOutputTax(snapshot: TaxableDocumentSnapshot): OutputTaxCom
         .reduce((sum, row) => sum + Math.max(0, row.value), 0),
     );
 
-  let cgst = valueFor("CGST");
-  let sgst = valueFor("SGST");
-  let igst = valueFor("IGST");
-  let utgst = valueFor("UTGST");
-  let cess = valueFor("CESS");
+  let cgst = valueFor('CGST');
+  let sgst = valueFor('SGST');
+  let igst = valueFor('IGST');
+  let utgst = valueFor('UTGST');
+  let cess = valueFor('CESS');
   const tdsReceivable = round2(
     (rows ?? [])
-      .filter((row) => row.value < 0 && !row.label.trim().toUpperCase().startsWith("DISCOUNT"))
+      .filter((row) => row.value < 0 && !row.label.trim().toUpperCase().startsWith('DISCOUNT'))
       .reduce((sum, row) => sum + Math.abs(row.value), 0),
   );
 
@@ -253,25 +240,23 @@ export function deriveOutputTax(snapshot: TaxableDocumentSnapshot): OutputTaxCom
 }
 
 const TAX_ROLE_BY_COMPONENT = {
-  cgst: "GST_OUTPUT_CGST",
-  sgst: "GST_OUTPUT_SGST",
-  igst: "GST_OUTPUT_IGST",
-  utgst: "GST_OUTPUT_UTGST",
-  cess: "CESS_OUTPUT",
-} as const satisfies Record<Exclude<keyof OutputTaxComponents, "base" | "tdsReceivable">, Role>;
+  cgst: 'GST_OUTPUT_CGST',
+  sgst: 'GST_OUTPUT_SGST',
+  igst: 'GST_OUTPUT_IGST',
+  utgst: 'GST_OUTPUT_UTGST',
+  cess: 'CESS_OUTPUT',
+} as const satisfies Record<Exclude<keyof OutputTaxComponents, 'base' | 'tdsReceivable'>, Role>;
 
 function buildOutputTaxLines(
   ctx: JournalBuildContext,
   components: OutputTaxComponents,
   journalId: string,
-  sourceType: "invoice" | "credit-note" | "debit-note",
+  sourceType: 'invoice' | 'credit-note' | 'debit-note',
   sourceId: string,
-  direction: "credit" | "debit",
+  direction: 'credit' | 'debit',
 ): JournalLine[] | { error: string } {
   const lines: JournalLine[] = [];
-  for (const component of Object.keys(TAX_ROLE_BY_COMPONENT) as Array<
-    keyof typeof TAX_ROLE_BY_COMPONENT
-  >) {
+  for (const component of Object.keys(TAX_ROLE_BY_COMPONENT) as Array<keyof typeof TAX_ROLE_BY_COMPONENT>) {
     const amount = components[component];
     if (amount <= 0) continue;
     const role = TAX_ROLE_BY_COMPONENT[component];
@@ -282,8 +267,8 @@ function buildOutputTaxLines(
       journalId,
       accountId: account.id,
       customerId: null,
-      dr: direction === "debit" ? amount : 0,
-      cr: direction === "credit" ? amount : 0,
+      dr: direction === 'debit' ? amount : 0,
+      cr: direction === 'credit' ? amount : 0,
       narration: null,
     });
   }
@@ -294,15 +279,15 @@ function buildTdsReceivableLine(
   ctx: JournalBuildContext,
   components: OutputTaxComponents,
   journalId: string,
-  sourceType: "invoice" | "debit-note",
+  sourceType: 'invoice' | 'debit-note',
   sourceId: string,
 ): { line: JournalLine | null } | { error: string } {
   if (components.tdsReceivable <= 0) return { line: null };
-  const account = resolveAccount(ctx, "TDS_RECEIVABLE");
-  if (!account) return { error: "Cannot resolve role TDS_RECEIVABLE" };
+  const account = resolveAccount(ctx, 'TDS_RECEIVABLE');
+  if (!account) return { error: 'Cannot resolve role TDS_RECEIVABLE' };
   return {
     line: {
-      id: bootstrapJournalLineId(sourceType, sourceId, "tds"),
+      id: bootstrapJournalLineId(sourceType, sourceId, 'tds'),
       journalId,
       accountId: account.id,
       customerId: null,
@@ -329,11 +314,11 @@ export function buildInvoiceJournal(
   customerId?: string,
 ): JournalBuildResult | { error: string } {
   if (invoice.accountingHoldReason) return { error: invoice.accountingHoldReason };
-  const arAccount = resolveAccount(ctx, "AR", customerId ? "CUSTOMER" : null, customerId ?? null);
-  const revenueAccount = resolveAccount(ctx, "SALES_REVENUE");
+  const arAccount = resolveAccount(ctx, 'AR', customerId ? 'CUSTOMER' : null, customerId ?? null);
+  const revenueAccount = resolveAccount(ctx, 'SALES_REVENUE');
 
-  if (!arAccount) return { error: "Cannot resolve role AR" };
-  if (!revenueAccount) return { error: "Cannot resolve role SALES_REVENUE" };
+  if (!arAccount) return { error: 'Cannot resolve role AR' };
+  if (!revenueAccount) return { error: 'Cannot resolve role SALES_REVENUE' };
 
   const taxes = deriveOutputTax({
     amount: invoice.invAmt,
@@ -341,28 +326,28 @@ export function buildInvoiceJournal(
     gstAmount: invoice.gstAmount,
     interstate: invoice.interstate,
   });
-  const journalId = bootstrapJournalId("invoice", invoice.id);
+  const journalId = bootstrapJournalId('invoice', invoice.id);
   const date = toIsoDate(invoice.date);
-  const taxLines = buildOutputTaxLines(ctx, taxes, journalId, "invoice", invoice.id, "credit");
-  if ("error" in taxLines) return taxLines;
-  const tdsResult = buildTdsReceivableLine(ctx, taxes, journalId, "invoice", invoice.id);
-  if ("error" in tdsResult) return tdsResult;
+  const taxLines = buildOutputTaxLines(ctx, taxes, journalId, 'invoice', invoice.id, 'credit');
+  if ('error' in taxLines) return taxLines;
+  const tdsResult = buildTdsReceivableLine(ctx, taxes, journalId, 'invoice', invoice.id);
+  if ('error' in tdsResult) return tdsResult;
 
   const journal: Journal = {
     id: journalId,
     journalNumber: formatJournalNumber(ctx.seq),
     date,
-    sourceType: "invoice",
+    sourceType: 'invoice',
     sourceId: invoice.id,
     narration: `Being goods sold to ${invoice.customerName} vide ${invoice.number}`,
     createdAt: ctx.createdAt ?? new Date().toISOString(),
-    createdBy: ctx.createdBy ?? "System",
-    triggerSource: ctx.triggerSource ?? "invoice-create",
+    createdBy: ctx.createdBy ?? 'System',
+    triggerSource: ctx.triggerSource ?? 'invoice-create',
   };
 
   const lines: JournalLine[] = [
     {
-      id: bootstrapJournalLineId("invoice", invoice.id, "ar"),
+      id: bootstrapJournalLineId('invoice', invoice.id, 'ar'),
       journalId,
       accountId: arAccount.id,
       customerId: customerId ?? null,
@@ -372,7 +357,7 @@ export function buildInvoiceJournal(
     },
     ...(tdsResult.line ? [tdsResult.line] : []),
     {
-      id: bootstrapJournalLineId("invoice", invoice.id, "rev"),
+      id: bootstrapJournalLineId('invoice', invoice.id, 'rev'),
       journalId,
       accountId: revenueAccount.id,
       customerId: null,
@@ -399,11 +384,11 @@ export function buildCreditNoteJournal(
   customerId?: string,
 ): JournalBuildResult | { error: string } {
   if (cn.accountingHoldReason) return { error: cn.accountingHoldReason };
-  const arAccount = resolveAccount(ctx, "AR", customerId ? "CUSTOMER" : null, customerId ?? null);
-  const returnAccount = resolveAccount(ctx, "SALES_RETURN");
+  const arAccount = resolveAccount(ctx, 'AR', customerId ? 'CUSTOMER' : null, customerId ?? null);
+  const returnAccount = resolveAccount(ctx, 'SALES_RETURN');
 
-  if (!arAccount) return { error: "Cannot resolve role AR" };
-  if (!returnAccount) return { error: "Cannot resolve role SALES_RETURN" };
+  if (!arAccount) return { error: 'Cannot resolve role AR' };
+  if (!returnAccount) return { error: 'Cannot resolve role SALES_RETURN' };
 
   const taxes = deriveOutputTax({
     amount: cn.amount,
@@ -411,26 +396,26 @@ export function buildCreditNoteJournal(
     gstAmount: cn.gstAmount,
     interstate: cn.interstate,
   });
-  const journalId = bootstrapJournalId("credit-note", cn.id);
+  const journalId = bootstrapJournalId('credit-note', cn.id);
   const date = toIsoDate(cn.date);
-  const taxLines = buildOutputTaxLines(ctx, taxes, journalId, "credit-note", cn.id, "debit");
-  if ("error" in taxLines) return taxLines;
+  const taxLines = buildOutputTaxLines(ctx, taxes, journalId, 'credit-note', cn.id, 'debit');
+  if ('error' in taxLines) return taxLines;
 
   const journal: Journal = {
     id: journalId,
     journalNumber: formatJournalNumber(ctx.seq),
     date,
-    sourceType: "credit-note",
+    sourceType: 'credit-note',
     sourceId: cn.id,
     narration: `Being credit note issued to ${cn.customerName} vide ${cn.number}`,
     createdAt: ctx.createdAt ?? new Date().toISOString(),
-    createdBy: ctx.createdBy ?? "System",
-    triggerSource: ctx.triggerSource ?? "credit-note-create",
+    createdBy: ctx.createdBy ?? 'System',
+    triggerSource: ctx.triggerSource ?? 'credit-note-create',
   };
 
   const lines: JournalLine[] = [
     {
-      id: bootstrapJournalLineId("credit-note", cn.id, "ret"),
+      id: bootstrapJournalLineId('credit-note', cn.id, 'ret'),
       journalId,
       accountId: returnAccount.id,
       customerId: null,
@@ -440,7 +425,7 @@ export function buildCreditNoteJournal(
     },
     ...taxLines,
     {
-      id: bootstrapJournalLineId("credit-note", cn.id, "ar"),
+      id: bootstrapJournalLineId('credit-note', cn.id, 'ar'),
       journalId,
       accountId: arAccount.id,
       customerId: customerId ?? null,
@@ -459,11 +444,11 @@ export function buildDebitNoteJournal(
   ctx: JournalBuildContext,
   customerId?: string,
 ): JournalBuildResult | { error: string } {
-  const arAccount = resolveAccount(ctx, "AR", customerId ? "CUSTOMER" : null, customerId ?? null);
-  const revenueAccount = resolveAccount(ctx, "SALES_REVENUE");
+  const arAccount = resolveAccount(ctx, 'AR', customerId ? 'CUSTOMER' : null, customerId ?? null);
+  const revenueAccount = resolveAccount(ctx, 'SALES_REVENUE');
 
-  if (!arAccount) return { error: "Cannot resolve role AR" };
-  if (!revenueAccount) return { error: "Cannot resolve role SALES_REVENUE" };
+  if (!arAccount) return { error: 'Cannot resolve role AR' };
+  if (!revenueAccount) return { error: 'Cannot resolve role SALES_REVENUE' };
 
   const taxes = deriveOutputTax({
     amount: dn.invAmt,
@@ -471,28 +456,28 @@ export function buildDebitNoteJournal(
     gstAmount: dn.gstAmount,
     interstate: dn.interstate,
   });
-  const journalId = bootstrapJournalId("debit-note", dn.id);
+  const journalId = bootstrapJournalId('debit-note', dn.id);
   const date = toIsoDate(dn.date);
-  const taxLines = buildOutputTaxLines(ctx, taxes, journalId, "debit-note", dn.id, "credit");
-  if ("error" in taxLines) return taxLines;
-  const tdsResult = buildTdsReceivableLine(ctx, taxes, journalId, "debit-note", dn.id);
-  if ("error" in tdsResult) return tdsResult;
+  const taxLines = buildOutputTaxLines(ctx, taxes, journalId, 'debit-note', dn.id, 'credit');
+  if ('error' in taxLines) return taxLines;
+  const tdsResult = buildTdsReceivableLine(ctx, taxes, journalId, 'debit-note', dn.id);
+  if ('error' in tdsResult) return tdsResult;
 
   const journal: Journal = {
     id: journalId,
     journalNumber: formatJournalNumber(ctx.seq),
     date,
-    sourceType: "debit-note",
+    sourceType: 'debit-note',
     sourceId: dn.id,
     narration: `Being debit note raised on ${dn.customerName} vide ${dn.number}`,
     createdAt: ctx.createdAt ?? new Date().toISOString(),
-    createdBy: ctx.createdBy ?? "System",
-    triggerSource: ctx.triggerSource ?? "debit-note-create",
+    createdBy: ctx.createdBy ?? 'System',
+    triggerSource: ctx.triggerSource ?? 'debit-note-create',
   };
 
   const lines: JournalLine[] = [
     {
-      id: bootstrapJournalLineId("debit-note", dn.id, "ar"),
+      id: bootstrapJournalLineId('debit-note', dn.id, 'ar'),
       journalId,
       accountId: arAccount.id,
       customerId: customerId ?? null,
@@ -502,7 +487,7 @@ export function buildDebitNoteJournal(
     },
     ...(tdsResult.line ? [tdsResult.line] : []),
     {
-      id: bootstrapJournalLineId("debit-note", dn.id, "rev"),
+      id: bootstrapJournalLineId('debit-note', dn.id, 'rev'),
       journalId,
       accountId: revenueAccount.id,
       customerId: null,
@@ -534,30 +519,30 @@ export function buildReceiptJournal(
   ctx: JournalBuildContext,
   customerId?: string,
 ): JournalBuildResult | { error: string } {
-  const arAccount = resolveAccount(ctx, "AR", customerId ? "CUSTOMER" : null, customerId ?? null);
-  const unidentified = resolveAccount(ctx, "UNIDENTIFIED_RECEIPTS");
+  const arAccount = resolveAccount(ctx, 'AR', customerId ? 'CUSTOMER' : null, customerId ?? null);
+  const unidentified = resolveAccount(ctx, 'UNIDENTIFIED_RECEIPTS');
 
-  if (!arAccount) return { error: "Cannot resolve role AR" };
-  if (!unidentified) return { error: "Cannot resolve role UNIDENTIFIED_RECEIPTS" };
+  if (!arAccount) return { error: 'Cannot resolve role AR' };
+  if (!unidentified) return { error: 'Cannot resolve role UNIDENTIFIED_RECEIPTS' };
 
-  const journalId = bootstrapJournalId("receipt", receipt.id);
+  const journalId = bootstrapJournalId('receipt', receipt.id);
   const date = toIsoDate(receipt.transactionDate);
 
   const journal: Journal = {
     id: journalId,
     journalNumber: formatJournalNumber(ctx.seq),
     date,
-    sourceType: "receipt",
+    sourceType: 'receipt',
     sourceId: receipt.id,
     narration: `Being amount received from ${receipt.customerName} vide ${receipt.reference}`,
     createdAt: ctx.createdAt ?? new Date().toISOString(),
-    createdBy: ctx.createdBy ?? "System",
-    triggerSource: ctx.triggerSource ?? "receipt-create",
+    createdBy: ctx.createdBy ?? 'System',
+    triggerSource: ctx.triggerSource ?? 'receipt-create',
   };
 
   const lines: JournalLine[] = [
     {
-      id: bootstrapJournalLineId("receipt", receipt.id, "unid"),
+      id: bootstrapJournalLineId('receipt', receipt.id, 'unid'),
       journalId,
       accountId: unidentified.id,
       customerId: null,
@@ -566,7 +551,7 @@ export function buildReceiptJournal(
       narration: null,
     },
     {
-      id: bootstrapJournalLineId("receipt", receipt.id, "ar"),
+      id: bootstrapJournalLineId('receipt', receipt.id, 'ar'),
       journalId,
       accountId: arAccount.id,
       customerId: customerId ?? null,
@@ -586,35 +571,35 @@ export function buildReceiptJournal(
  *   Cr AR
  */
 export function buildWriteOffJournal(
-  invoice: Pick<Invoice, "id" | "date" | "customerName" | "number">,
+  invoice: Pick<Invoice, 'id' | 'date' | 'customerName' | 'number'>,
   amount: number,
   ctx: JournalBuildContext,
   customerId?: string,
 ): JournalBuildResult | { error: string } {
-  const arAccount = resolveAccount(ctx, "AR", customerId ? "CUSTOMER" : null, customerId ?? null);
-  const badDebt = resolveAccount(ctx, "BAD_DEBT_EXPENSE");
+  const arAccount = resolveAccount(ctx, 'AR', customerId ? 'CUSTOMER' : null, customerId ?? null);
+  const badDebt = resolveAccount(ctx, 'BAD_DEBT_EXPENSE');
 
-  if (!arAccount) return { error: "Cannot resolve role AR" };
-  if (!badDebt) return { error: "Cannot resolve role BAD_DEBT_EXPENSE" };
+  if (!arAccount) return { error: 'Cannot resolve role AR' };
+  if (!badDebt) return { error: 'Cannot resolve role BAD_DEBT_EXPENSE' };
 
-  const journalId = bootstrapJournalId("write-off", invoice.id);
+  const journalId = bootstrapJournalId('write-off', invoice.id);
   const date = toIsoDate(invoice.date);
 
   const journal: Journal = {
     id: journalId,
     journalNumber: formatJournalNumber(ctx.seq),
     date,
-    sourceType: "write-off",
+    sourceType: 'write-off',
     sourceId: invoice.id,
     narration: `Being bad debt written off for ${invoice.customerName} vide ${invoice.number}`,
     createdAt: ctx.createdAt ?? new Date().toISOString(),
-    createdBy: ctx.createdBy ?? "System",
-    triggerSource: ctx.triggerSource ?? "write-off",
+    createdBy: ctx.createdBy ?? 'System',
+    triggerSource: ctx.triggerSource ?? 'write-off',
   };
 
   const lines: JournalLine[] = [
     {
-      id: bootstrapJournalLineId("write-off", invoice.id, "bad"),
+      id: bootstrapJournalLineId('write-off', invoice.id, 'bad'),
       journalId,
       accountId: badDebt.id,
       customerId: null,
@@ -623,7 +608,7 @@ export function buildWriteOffJournal(
       narration: null,
     },
     {
-      id: bootstrapJournalLineId("write-off", invoice.id, "ar"),
+      id: bootstrapJournalLineId('write-off', invoice.id, 'ar'),
       journalId,
       accountId: arAccount.id,
       customerId: customerId ?? null,
@@ -653,8 +638,8 @@ export function computeAccountBalance(account: Account, lines: JournalLine[]): n
     totalDr += line.dr;
     totalCr += line.cr;
   }
-  if (account.normalBalance === "DEBIT") return round2(totalDr - totalCr);
-  if (account.normalBalance === "CREDIT") return round2(totalCr - totalDr);
+  if (account.normalBalance === 'DEBIT') return round2(totalDr - totalCr);
+  if (account.normalBalance === 'CREDIT') return round2(totalCr - totalDr);
   return round2(totalDr - totalCr);
 }
 

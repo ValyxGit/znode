@@ -2,15 +2,15 @@ export interface InvoiceAdjustment {
   id: string;
   amount: number;
   reason: string;
-  type: "credit" | "debit";
+  type: 'credit' | 'debit';
   date: string;
   by: string;
 }
 
 export interface InvoiceCallLog {
   id: string;
-  callType: "Outgoing" | "Incoming";
-  callStatus: "Connected" | "Not Connected";
+  callType: 'Outgoing' | 'Incoming';
+  callStatus: 'Connected' | 'Not Connected';
   remarks: string;
   createdAt: string;
 }
@@ -21,7 +21,7 @@ export interface Invoice {
   accountingHoldReason?: string;
   id: string;
   number: string;
-  type: "Invoice" | "Proforma" | "Recurring";
+  type: 'Invoice' | 'Proforma' | 'Recurring';
   date: string;
   customerName: string;
   buyerId: string;
@@ -30,8 +30,8 @@ export interface Invoice {
   dueDays: number | null;
   dueDaysLabel: string | null;
   outstanding: number;
-  acceptanceStatus: "Pending" | "Accepted" | "Rejected" | "";
-  invoiceStatus: "Paid" | "Draft" | "Due" | "Overdue" | "Partially Paid" | "Void";
+  acceptanceStatus: 'Pending' | 'Accepted' | 'Rejected' | '';
+  invoiceStatus: 'Paid' | 'Draft' | 'Due' | 'Overdue' | 'Partially Paid' | 'Void';
   currency: string;
   invAmt: number;
   paidAmt: number;
@@ -57,7 +57,7 @@ export interface Invoice {
    * hardcoded `getInvoiceDocData` mocks — so newly-created invoices show
    * exactly what the user filled in.
    */
-  docData?: import("../index").InvoiceDocData;
+  docData?: import('../index').InvoiceDocData;
   gstTreatment: string;
   /**
    * GST charged on this invoice (₹). Optional — used by the accounting

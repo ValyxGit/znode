@@ -1,12 +1,12 @@
 /* Radix owns presence, focus and dismissal. These animations retain its exit
    lifecycle without introducing a second JavaScript animation owner. */
 :is(
-  [data-slot="dropdown-menu-content"],
-  [data-slot="dropdown-menu-sub-content"],
-  [data-slot="context-menu-content"],
-  [data-slot="context-menu-sub-content"],
-  [data-slot="popover-content"],
-  [data-slot="select-content"]
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='popover-content'],
+  [data-slot='select-content']
 ) {
   --overlay-x: 0px;
   --overlay-y: 0px;
@@ -15,33 +15,33 @@
   --overlay-exit: var(--dropdown-close-dur);
 }
 
-:is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
+:is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']) {
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
 }
-:is([data-slot="context-menu-content"], [data-slot="context-menu-sub-content"]) {
+:is([data-slot='context-menu-content'], [data-slot='context-menu-sub-content']) {
   transform-origin: var(--radix-context-menu-content-transform-origin);
 }
-[data-slot="popover-content"] {
+[data-slot='popover-content'] {
   transform-origin: var(--radix-popover-content-transform-origin);
 }
-[data-slot="select-content"] {
+[data-slot='select-content'] {
   transform-origin: var(--radix-select-content-transform-origin, center);
 }
 
-:is([data-slot$="-content"], [data-slot$="-sub-content"])[data-side="bottom"] {
+:is([data-slot$='-content'], [data-slot$='-sub-content'])[data-side='bottom'] {
   --overlay-y: calc(-1 * var(--distance-micro));
 }
-:is([data-slot$="-content"], [data-slot$="-sub-content"])[data-side="top"] {
+:is([data-slot$='-content'], [data-slot$='-sub-content'])[data-side='top'] {
   --overlay-y: var(--distance-micro);
 }
-:is([data-slot$="-content"], [data-slot$="-sub-content"])[data-side="right"] {
+:is([data-slot$='-content'], [data-slot$='-sub-content'])[data-side='right'] {
   --overlay-x: calc(-1 * var(--distance-micro));
 }
-:is([data-slot$="-content"], [data-slot$="-sub-content"])[data-side="left"] {
+:is([data-slot$='-content'], [data-slot$='-sub-content'])[data-side='left'] {
   --overlay-x: var(--distance-micro);
 }
 
-:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+:is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
   --overlay-x: 0px;
   --overlay-y: var(--distance-small);
   --overlay-scale: var(--scale-large);
@@ -50,63 +50,63 @@
   transform-origin: center;
 }
 
-[data-slot="sheet-content"] {
+[data-slot='sheet-content'] {
   --overlay-x: 0px;
   --overlay-y: 0px;
   --overlay-scale: 1;
   --overlay-enter: var(--duration-medium);
   --overlay-exit: var(--duration-fast);
 }
-[data-slot="sheet-content"][data-side="right"] {
+[data-slot='sheet-content'][data-side='right'] {
   --overlay-x: var(--drawer-translate-x);
 }
-[data-slot="sheet-content"][data-side="left"] {
+[data-slot='sheet-content'][data-side='left'] {
   --overlay-x: calc(-1 * var(--drawer-translate-x));
 }
-[data-slot="sheet-content"][data-side="bottom"] {
+[data-slot='sheet-content'][data-side='bottom'] {
   --overlay-y: var(--drawer-translate-x);
 }
-[data-slot="sheet-content"][data-side="top"] {
+[data-slot='sheet-content'][data-side='top'] {
   --overlay-y: calc(-1 * var(--drawer-translate-x));
 }
 
 :is(
-  [data-slot="dropdown-menu-content"],
-  [data-slot="dropdown-menu-sub-content"],
-  [data-slot="context-menu-content"],
-  [data-slot="context-menu-sub-content"],
-  [data-slot="popover-content"],
-  [data-slot="select-content"],
-  [data-slot="dialog-content"],
-  [data-slot="alert-dialog-content"],
-  [data-slot="sheet-content"]
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='popover-content'],
+  [data-slot='select-content'],
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='sheet-content']
 ) {
   animation: valyx-overlay-enter var(--overlay-enter) var(--ease-smooth-out) both;
 }
 :is(
-  [data-slot="dropdown-menu-content"],
-  [data-slot="dropdown-menu-sub-content"],
-  [data-slot="context-menu-content"],
-  [data-slot="context-menu-sub-content"],
-  [data-slot="popover-content"],
-  [data-slot="select-content"],
-  [data-slot="dialog-content"],
-  [data-slot="alert-dialog-content"],
-  [data-slot="sheet-content"]
-)[data-state="closed"] {
+  [data-slot='dropdown-menu-content'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='context-menu-content'],
+  [data-slot='context-menu-sub-content'],
+  [data-slot='popover-content'],
+  [data-slot='select-content'],
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='sheet-content']
+)[data-state='closed'] {
   animation-name: valyx-overlay-exit;
   animation-duration: var(--overlay-exit);
   pointer-events: none;
 }
 
-:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="sheet-overlay"]) {
+:is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'], [data-slot='sheet-overlay']) {
   animation: valyx-scrim-enter var(--duration-quick) var(--ease-smooth-out) both;
 }
 :is(
-  [data-slot="dialog-overlay"],
-  [data-slot="alert-dialog-overlay"],
-  [data-slot="sheet-overlay"]
-)[data-state="closed"] {
+  [data-slot='dialog-overlay'],
+  [data-slot='alert-dialog-overlay'],
+  [data-slot='sheet-overlay']
+)[data-state='closed'] {
   animation-name: valyx-scrim-exit;
 }
 
@@ -150,18 +150,18 @@
 @media (prefers-reduced-motion: reduce) {
   /* Keep animationend for Radix's unmount lifecycle, with no travel/scale. */
   :is(
-    [data-slot="dropdown-menu-content"],
-    [data-slot="dropdown-menu-sub-content"],
-    [data-slot="context-menu-content"],
-    [data-slot="context-menu-sub-content"],
-    [data-slot="popover-content"],
-    [data-slot="select-content"],
-    [data-slot="dialog-content"],
-    [data-slot="alert-dialog-content"],
-    [data-slot="sheet-content"],
-    [data-slot="dialog-overlay"],
-    [data-slot="alert-dialog-overlay"],
-    [data-slot="sheet-overlay"]
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content'],
+    [data-slot='context-menu-content'],
+    [data-slot='context-menu-sub-content'],
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='sheet-content'],
+    [data-slot='dialog-overlay'],
+    [data-slot='alert-dialog-overlay'],
+    [data-slot='sheet-overlay']
   ) {
     animation-duration: 0.01ms !important;
     transform: none !important;

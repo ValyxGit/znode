@@ -1,4 +1,4 @@
-import { hugeiconsStubIcon } from "./hugeiconsStubIcon";
+import { hugeiconsStubIcon } from './hugeiconsStubIcon';
 
 export const AiSearch01Icon = hugeiconsStubIcon;
 export const ArrowUp02Icon = hugeiconsStubIcon;

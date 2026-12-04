@@ -1,1 +1,1 @@
-export { describeSearchConditions } from "./model/conditions";
+export { describeSearchConditions } from './model/conditions';

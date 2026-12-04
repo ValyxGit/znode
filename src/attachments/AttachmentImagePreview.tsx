@@ -1,13 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  RotateRight01Icon,
-  ZoomInAreaIcon,
-  ZoomOutAreaIcon,
-} from "@hugeicons-pro/core-stroke-standard";
-import { getImagePreviewGeometry } from "@/lib/attachment-preview";
-import { Button } from "@/primitives/button";
-import { AttachmentPreviewSkeleton } from "./AttachmentPreviewSkeleton";
+import { useEffect, useRef, useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { RotateRight01Icon, ZoomInAreaIcon, ZoomOutAreaIcon } from '@hugeicons-pro/core-stroke-standard';
+import { getImagePreviewGeometry } from '@/lib/attachment-preview';
+import { Button } from '@/primitives/button';
+import { AttachmentPreviewSkeleton } from './AttachmentPreviewSkeleton';
 
 const zoomLevels = [25, 50, 75, 100, 125, 150, 200];
 
@@ -28,7 +24,7 @@ export function AttachmentImagePreview({
   const [viewport, setViewport] = useState({ width: 640, height: 480 });
   const [zoom, setZoom] = useState<number>();
   const [rotation, setRotation] = useState(0);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const element = viewportRef.current;
@@ -40,14 +36,7 @@ export function AttachmentImagePreview({
     observer.observe(element);
     return () => observer.disconnect();
   }, [initialScroll]);
-  const geometry = getImagePreviewGeometry(
-    size.width,
-    size.height,
-    viewport.width,
-    viewport.height,
-    rotation,
-    zoom,
-  );
+  const geometry = getImagePreviewGeometry(size.width, size.height, viewport.width, viewport.height, rotation, zoom);
   const smaller = [...zoomLevels].reverse().find((level) => level < geometry.percent);
   const larger = zoomLevels.find((level) => level > geometry.percent);
   return (
@@ -61,26 +50,26 @@ export function AttachmentImagePreview({
           size="icon-sm"
           aria-label="Zoom out"
           title="Zoom out"
-          disabled={smaller === undefined || state !== "ready"}
+          disabled={smaller === undefined || state !== 'ready'}
           onClick={() => setZoom(smaller)}
         >
           <HugeiconsIcon icon={ZoomOutAreaIcon} size={16} />
         </Button>
         <span className="min-w-12 text-center text-p-sm text-neutral-500">
-          {zoom === undefined ? "Fit" : `${geometry.percent}%`}
+          {zoom === undefined ? 'Fit' : `${geometry.percent}%`}
         </span>
         <Button
           size="icon-sm"
           aria-label="Zoom in"
           title="Zoom in"
-          disabled={larger === undefined || state !== "ready"}
+          disabled={larger === undefined || state !== 'ready'}
           onClick={() => setZoom(larger)}
         >
           <HugeiconsIcon icon={ZoomInAreaIcon} size={16} />
         </Button>
         <Button
           size="sm"
-          disabled={state !== "ready"}
+          disabled={state !== 'ready'}
           onClick={() => {
             setZoom(undefined);
             setRotation(0);
@@ -92,7 +81,7 @@ export function AttachmentImagePreview({
           size="icon-sm"
           aria-label="Rotate image clockwise"
           title="Rotate image clockwise"
-          disabled={state !== "ready"}
+          disabled={state !== 'ready'}
           onClick={() => setRotation((current) => (current + 1) % 4)}
         >
           <HugeiconsIcon icon={RotateRight01Icon} size={16} />
@@ -101,17 +90,18 @@ export function AttachmentImagePreview({
       <div
         ref={viewportRef}
         onScroll={(event) => onScroll(event.currentTarget.scrollTop)}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         aria-label="Scrollable image preview"
         className="relative min-h-0 flex-1 overflow-auto bg-neutral-50 p-4 sm:p-8"
       >
-        {state === "error" ? (
+        {state === 'error' ? (
           <div className="flex min-h-full flex-col items-center justify-center gap-3" role="alert">
             <p className="text-p-sm font-medium text-foreground">Couldn't load this image</p>
             <Button
               variant="secondary"
               onClick={() => {
-                setState("loading");
+                setState('loading');
                 setAttempt((current) => current + 1);
               }}
             >
@@ -120,10 +110,7 @@ export function AttachmentImagePreview({
           </div>
         ) : (
           <div className="grid min-h-full w-max min-w-full place-items-center">
-            <div
-              className="relative"
-              style={{ width: geometry.frameWidth, height: geometry.frameHeight }}
-            >
+            <div className="relative" style={{ width: geometry.frameWidth, height: geometry.frameHeight }}>
               <img
                 key={attempt}
                 src={src}
@@ -140,14 +127,14 @@ export function AttachmentImagePreview({
                     width: event.currentTarget.naturalWidth,
                     height: event.currentTarget.naturalHeight,
                   });
-                  setState("ready");
+                  setState('ready');
                 }}
-                onError={() => setState("error")}
+                onError={() => setState('error')}
               />
             </div>
           </div>
         )}
-        {state === "loading" && (
+        {state === 'loading' && (
           <div className="absolute inset-0 flex">
             <AttachmentPreviewSkeleton kind="image" label="Loading image…" />
           </div>

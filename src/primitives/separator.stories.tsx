@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Separator } from "./separator";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Separator } from './separator';
 
-const meta: Meta<typeof Separator> = { title: "Atoms/Separator", component: Separator };
+const meta: Meta<typeof Separator> = { title: 'Molecules/Chat session/Atoms/separator', component: Separator };
 export default meta;
 type Story = StoryObj<typeof Separator>;
 

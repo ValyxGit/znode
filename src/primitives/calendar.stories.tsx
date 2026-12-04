@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { useState } from "react";
-import type { DateRange } from "react-day-picker";
-import { Calendar } from "./calendar";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import type { DateRange } from 'react-day-picker';
+import { Calendar } from './calendar';
 
-const meta: Meta<typeof Calendar> = { title: "Atoms/Calendar", component: Calendar };
+const meta: Meta<typeof Calendar> = { title: 'Atoms/Product shell/calendar', component: Calendar };
 export default meta;
 type Story = StoryObj<typeof Calendar>;
 

@@ -1,13 +1,13 @@
-import type { AttachmentKind } from "@/types/attachments";
-import { Skeleton } from "@/primitives/skeleton";
+import type { AttachmentKind } from '@/types/attachments';
+import { Skeleton } from '@/primitives/skeleton';
 
 /** The same paper shape is retained while a PDF is fetched and its pages are painted. */
-export function AttachmentDocumentSkeleton({ kind = "pdf" }: { kind?: AttachmentKind }) {
-  const spreadsheet = kind === "spreadsheet" || kind === "csv";
+export function AttachmentDocumentSkeleton({ kind = 'pdf' }: { kind?: AttachmentKind }) {
+  const spreadsheet = kind === 'spreadsheet' || kind === 'csv';
   return (
     <div
       aria-hidden="true"
-      className={`mx-auto w-full max-w-3xl bg-card p-6 shadow-card sm:p-10 ${kind === "pdf" ? "aspect-[210/297]" : "min-h-96 rounded-card border border-neutral-200"}`}
+      className={`mx-auto w-full max-w-3xl bg-card p-6 shadow-card sm:p-10 ${kind === 'pdf' ? 'aspect-[210/297]' : 'min-h-96 rounded-card border border-neutral-200'}`}
     >
       <Skeleton className="mb-3 h-7 w-1/2 rounded-control bg-neutral-200 motion-reduce:animate-none" />
       <Skeleton className="h-4 w-2/3 rounded-control bg-neutral-100 motion-reduce:animate-none" />
@@ -17,7 +17,7 @@ export function AttachmentDocumentSkeleton({ kind = "pdf" }: { kind?: Attachment
           {Array.from({ length: 7 }, (_, row) => (
             <div
               key={row}
-              className={`grid grid-cols-4 gap-4 p-3 ${row === 0 ? "bg-neutral-50" : "border-t border-neutral-200"}`}
+              className={`grid grid-cols-4 gap-4 p-3 ${row === 0 ? 'bg-neutral-50' : 'border-t border-neutral-200'}`}
             >
               {Array.from({ length: 4 }, (_, column) => (
                 <Skeleton
@@ -44,9 +44,9 @@ export function AttachmentDocumentSkeleton({ kind = "pdf" }: { kind?: Attachment
 }
 
 export function AttachmentPreviewSkeleton({
-  kind = "pdf",
+  kind = 'pdf',
   padded = true,
-  label = "Loading document…",
+  label = 'Loading document…',
 }: {
   kind?: AttachmentKind;
   padded?: boolean;
@@ -56,10 +56,10 @@ export function AttachmentPreviewSkeleton({
     <div
       role="status"
       aria-busy="true"
-      className={`min-h-0 min-w-0 flex-1 overflow-hidden ${kind === "pdf" ? "bg-neutral-100" : "bg-neutral-50"} ${padded ? "p-4 sm:p-8" : ""}`}
+      className={`min-h-0 min-w-0 flex-1 overflow-hidden ${kind === 'pdf' ? 'bg-neutral-100' : 'bg-neutral-50'} ${padded ? 'p-4 sm:p-8' : ''}`}
     >
       <span className="sr-only">{label}</span>
-      {kind === "image" ? (
+      {kind === 'image' ? (
         <div className="grid h-full min-h-80 place-items-center" aria-hidden="true">
           <Skeleton className="aspect-[4/3] w-full max-w-3xl rounded-card bg-neutral-200 motion-reduce:animate-none" />
         </div>

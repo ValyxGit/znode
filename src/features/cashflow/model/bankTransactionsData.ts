@@ -19,9 +19,9 @@
  *   "Customer Collection" — auto-receipt created against this credit
  *   "Other Credits"       — default for credits with no matched customer
  */
-export const CC = "Customer Collection";
+export const CC = 'Customer Collection';
 
-export const OC = "Other Credits";
+export const OC = 'Other Credits';
 
 export interface BankTransaction {
   id: string;
@@ -53,21 +53,21 @@ export interface BankTransaction {
 
 /* ── Date helpers ──────────────────────────────────────────────── */
 
-const DATE_FMT = new Intl.DateTimeFormat("en-IN", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
+const DATE_FMT = new Intl.DateTimeFormat('en-IN', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
 });
 
 /** "2026-04-23" → "23 Apr 2026". Falls back to the input on parse failure. */
 export function formatBankTransactionDate(iso: string): string {
-  const d = new Date(iso + "T00:00:00");
+  const d = new Date(iso + 'T00:00:00');
   return Number.isNaN(d.getTime()) ? iso : DATE_FMT.format(d);
 }
 
 /** Infer the payment mode from a bank narration (NEFT/RTGS/IMPS/UPI…). */
-function inferModeOfPayment(narration: string): "Bank Transfer" | "UPI" {
-  return /UPI/i.test(narration) ? "UPI" : "Bank Transfer";
+function inferModeOfPayment(narration: string): 'Bank Transfer' | 'UPI' {
+  return /UPI/i.test(narration) ? 'UPI' : 'Bank Transfer';
 }
 
 /* ── Derivations into downstream surfaces ──────────────────────── */
@@ -84,30 +84,30 @@ function inferModeOfPayment(narration: string): "Bank Transfer" | "UPI" {
 export function bankTransactionToReceipt(t: BankTransaction): {
   id: string;
   transactionDate: string;
-  modeOfPayment: "Bank Transfer" | "UPI";
-  source: "Auto";
+  modeOfPayment: 'Bank Transfer' | 'UPI';
+  source: 'Auto';
   reference: string;
   amount: number;
-  status: "Unposted" | "Posted";
+  status: 'Unposted' | 'Posted';
   currency: string;
   customerName: string;
   bank: string;
   notes: string;
-  applicationState: "on_account";
+  applicationState: 'on_account';
 } {
   return {
     id: t.receiptId ?? `bank_${t.id}`,
     transactionDate: formatBankTransactionDate(t.date),
     modeOfPayment: inferModeOfPayment(t.narration),
-    source: "Auto",
+    source: 'Auto',
     reference: t.narration,
     amount: t.amount,
-    status: t.hasPosting ? "Posted" : "Unposted",
+    status: t.hasPosting ? 'Posted' : 'Unposted',
     currency: t.currency,
-    customerName: t.matchedCustomerName ?? "",
+    customerName: t.matchedCustomerName ?? '',
     bank: t.bank,
-    notes: "Auto-created from bank credit",
-    applicationState: "on_account",
+    notes: 'Auto-created from bank credit',
+    applicationState: 'on_account',
   };
 }
 
@@ -123,7 +123,7 @@ export function bankTransactionToPostingReceipt(t: BankTransaction): {
   amount: number;
   availableForPosting: number;
   postedReceipt: number;
-  postingStatus: "Unposted";
+  postingStatus: 'Unposted';
   bank: string;
   category: string;
   hasAiSuggestion: boolean;
@@ -135,9 +135,9 @@ export function bankTransactionToPostingReceipt(t: BankTransaction): {
     amount: t.amount,
     availableForPosting: t.amount,
     postedReceipt: 0,
-    postingStatus: "Unposted",
+    postingStatus: 'Unposted',
     bank: t.bank,
-    category: "Collections",
+    category: 'Collections',
     // PRD: AI-Posting-Suggestion exists only while the categorisation is the
     // unconfirmed AI default. Confirmed-CC rows still need posting too, so
     // we set false in that case (entry is visible, no "magic" badge).

@@ -1,1 +1,1 @@
-export * from "./model/aiPosting";
+export * from './model/aiPosting';

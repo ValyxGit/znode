@@ -26,13 +26,13 @@ export interface RoutingCode {
  * immediately available to the display format.
  */
 export type DisplayFieldKey =
-  | "beneficiaryName"
-  | "accountNumber"
-  | "ifscCode"
-  | "bankName"
-  | "alias"
-  | "description"
-  | "currency"
+  | 'beneficiaryName'
+  | 'accountNumber'
+  | 'ifscCode'
+  | 'bankName'
+  | 'alias'
+  | 'description'
+  | 'currency'
   | `routing:${string}`;
 
 /** One printed line: which field, and the label printed beside its value. */
@@ -43,7 +43,7 @@ export interface DisplayLine {
   label: string;
 }
 
-export type BankAccountStatus = "Active" | "Inactive";
+export type BankAccountStatus = 'Active' | 'Inactive';
 
 /** Outcome of the daily ext-ba pull, surfaced on the Integrations page. */
 export interface BankPullStatus {
@@ -91,7 +91,7 @@ export interface BankAccount {
   displayFormat: DisplayLine[];
 
   /** Missing on older local records means the existing emailed statement feed. */
-  ingestionMethod?: "email-file" | "api";
+  ingestionMethod?: 'email-file' | 'api';
   /** From address captured from the incoming bank statement email. */
   statementSenderEmail?: string;
   /** Display name captured from the statement email sender. */
@@ -112,7 +112,7 @@ export const MAX_DISPLAY_LINES = 10;
  * punctuation-tolerant so "Bank Ltd." works too.
  */
 export function stripBankSuffix(name: string): string {
-  return name.replace(/\s+bank(\s+ltd\.?)?\.?$/i, "").trim() || name;
+  return name.replace(/\s+bank(\s+ltd\.?)?\.?$/i, '').trim() || name;
 }
 
 /** Slicer label — short bank name plus the account tail to disambiguate. */
@@ -122,26 +122,26 @@ export function bankSlicerLabel(account: BankAccount): string {
 
 /** Human name for a display field, used for chips and default labels. */
 export function displayFieldName(field: DisplayFieldKey, account: BankAccount): string {
-  if (field.startsWith("routing:")) {
+  if (field.startsWith('routing:')) {
     const rc = account.routingCodes.find((r) => `routing:${r.id}` === field);
-    return rc?.name || "Routing code";
+    return rc?.name || 'Routing code';
   }
   const names: Record<string, string> = {
-    beneficiaryName: "Beneficiary name",
-    accountNumber: "Account number",
-    ifscCode: "IFSC Code",
-    bankName: "Bank name",
-    alias: "Alias",
-    description: "Description",
-    currency: "Currency",
+    beneficiaryName: 'Beneficiary name',
+    accountNumber: 'Account number',
+    ifscCode: 'IFSC Code',
+    bankName: 'Bank name',
+    alias: 'Alias',
+    description: 'Description',
+    currency: 'Currency',
   };
   return names[field] ?? field;
 }
 
 /** Resolve a display field to its actual value on the account. */
 export function displayFieldValue(field: DisplayFieldKey, account: BankAccount): string {
-  if (field.startsWith("routing:")) {
-    return account.routingCodes.find((r) => `routing:${r.id}` === field)?.code ?? "";
+  if (field.startsWith('routing:')) {
+    return account.routingCodes.find((r) => `routing:${r.id}` === field)?.code ?? '';
   }
   const values: Record<string, string> = {
     beneficiaryName: account.beneficiaryName,
@@ -152,14 +152,14 @@ export function displayFieldValue(field: DisplayFieldKey, account: BankAccount):
     description: account.description,
     currency: account.currency,
   };
-  return values[field] ?? "";
+  return values[field] ?? '';
 }
 
 /** Every field this account can print, in menu order. */
 export function availableDisplayFields(account: BankAccount): DisplayFieldKey[] {
-  const base: DisplayFieldKey[] = ["beneficiaryName", "accountNumber", "bankName"];
-  if (account.currency === "INR") base.push("ifscCode");
-  base.push("alias", "description", "currency");
+  const base: DisplayFieldKey[] = ['beneficiaryName', 'accountNumber', 'bankName'];
+  if (account.currency === 'INR') base.push('ifscCode');
+  base.push('alias', 'description', 'currency');
   return [...base, ...account.routingCodes.map((r) => `routing:${r.id}` as DisplayFieldKey)];
 }
 
@@ -169,11 +169,11 @@ export function availableDisplayFields(account: BankAccount): DisplayFieldKey[] 
  */
 export function defaultDisplayFormat(currency: string): DisplayLine[] {
   const lines: DisplayLine[] = [
-    { id: "dl_ben", field: "beneficiaryName", label: "Beneficiary name" },
-    { id: "dl_acc", field: "accountNumber", label: "Account number" },
+    { id: 'dl_ben', field: 'beneficiaryName', label: 'Beneficiary name' },
+    { id: 'dl_acc', field: 'accountNumber', label: 'Account number' },
   ];
-  if (currency === "INR") lines.push({ id: "dl_ifsc", field: "ifscCode", label: "IFSC Code" });
-  lines.push({ id: "dl_bank", field: "bankName", label: "Bank name" });
+  if (currency === 'INR') lines.push({ id: 'dl_ifsc', field: 'ifscCode', label: 'IFSC Code' });
+  lines.push({ id: 'dl_bank', field: 'bankName', label: 'Bank name' });
   return lines;
 }
 
@@ -190,73 +190,73 @@ export function defaultDisplayFormat(currency: string): DisplayLine[] {
  */
 const BANK_CODE_DOMAINS: Record<string, string> = {
   /* ── India (IFSC prefixes; most double as SWIFT bank codes) ── */
-  AIRP: "airtel.in",
-  AUBL: "aubank.in",
-  BARB: "bankofbaroda.in",
-  BDBL: "bandhanbank.com",
-  BKID: "bankofindia.co.in",
-  CBIN: "centralbankofindia.co.in",
-  CNRB: "canarabank.com",
-  ESFB: "equitasbank.com",
-  FDRL: "federalbank.co.in",
-  HDFC: "hdfcbank.com",
-  ICIC: "icicibank.com",
-  IDFB: "idfcfirstbank.com",
-  IDIB: "indianbank.in",
-  INDB: "indusind.com",
-  IOBA: "iob.in",
-  KARB: "karnatakabank.com",
-  KKBK: "kotak.com",
-  MAHB: "bankofmaharashtra.in",
-  PUNB: "pnbindia.in",
-  PYTM: "paytmbank.com",
-  RATN: "rblbank.com",
-  SBIN: "sbi.co.in",
-  SIBL: "southindianbank.com",
-  UBIN: "unionbankofindia.co.in",
-  UTIB: "axisbank.com",
-  YESB: "yesbank.in",
+  AIRP: 'airtel.in',
+  AUBL: 'aubank.in',
+  BARB: 'bankofbaroda.in',
+  BDBL: 'bandhanbank.com',
+  BKID: 'bankofindia.co.in',
+  CBIN: 'centralbankofindia.co.in',
+  CNRB: 'canarabank.com',
+  ESFB: 'equitasbank.com',
+  FDRL: 'federalbank.co.in',
+  HDFC: 'hdfcbank.com',
+  ICIC: 'icicibank.com',
+  IDFB: 'idfcfirstbank.com',
+  IDIB: 'indianbank.in',
+  INDB: 'indusind.com',
+  IOBA: 'iob.in',
+  KARB: 'karnatakabank.com',
+  KKBK: 'kotak.com',
+  MAHB: 'bankofmaharashtra.in',
+  PUNB: 'pnbindia.in',
+  PYTM: 'paytmbank.com',
+  RATN: 'rblbank.com',
+  SBIN: 'sbi.co.in',
+  SIBL: 'southindianbank.com',
+  UBIN: 'unionbankofindia.co.in',
+  UTIB: 'axisbank.com',
+  YESB: 'yesbank.in',
 
   /* ── International (SWIFT/BIC bank codes) ── */
-  ABNA: "abnamro.com",
-  ANZB: "anz.com",
-  BARC: "barclays.co.uk",
-  BBVA: "bbva.com",
-  BCIT: "intesasanpaolo.com",
-  BKCH: "boc.cn",
-  BNPA: "bnpparibas.com",
-  BOFA: "bankofamerica.com",
-  BOTK: "mufg.jp",
-  BSCH: "santander.com",
-  CHAS: "jpmorganchase.com",
-  CITI: "citibank.com",
-  COBA: "commerzbank.com",
-  CTBA: "commbank.com.au",
-  DABA: "danskebank.com",
-  DBSS: "dbs.com",
-  DEUT: "db.com",
-  DNBA: "dnb.no",
-  EBIL: "emiratesnbd.com",
-  FGBM: "bankfab.com",
-  HAND: "handelsbanken.com",
-  HSBC: "hsbc.com",
-  INGB: "ing.com",
-  LOYD: "lloydsbank.com",
-  MIDL: "hsbc.co.uk",
-  MIZU: "mizuhogroup.com",
-  NDEA: "nordea.com",
-  NWBK: "natwest.com",
-  OCBC: "ocbc.com",
-  QNBA: "qnb.com",
-  RABO: "rabobank.com",
-  SCBL: "sc.com",
-  SMBC: "smbc.co.jp",
-  SOGE: "societegenerale.com",
-  UBSW: "ubs.com",
-  UNCR: "unicreditgroup.eu",
-  UOVB: "uobgroup.com",
-  WFBI: "wellsfargo.com",
-  WPAC: "westpac.com.au",
+  ABNA: 'abnamro.com',
+  ANZB: 'anz.com',
+  BARC: 'barclays.co.uk',
+  BBVA: 'bbva.com',
+  BCIT: 'intesasanpaolo.com',
+  BKCH: 'boc.cn',
+  BNPA: 'bnpparibas.com',
+  BOFA: 'bankofamerica.com',
+  BOTK: 'mufg.jp',
+  BSCH: 'santander.com',
+  CHAS: 'jpmorganchase.com',
+  CITI: 'citibank.com',
+  COBA: 'commerzbank.com',
+  CTBA: 'commbank.com.au',
+  DABA: 'danskebank.com',
+  DBSS: 'dbs.com',
+  DEUT: 'db.com',
+  DNBA: 'dnb.no',
+  EBIL: 'emiratesnbd.com',
+  FGBM: 'bankfab.com',
+  HAND: 'handelsbanken.com',
+  HSBC: 'hsbc.com',
+  INGB: 'ing.com',
+  LOYD: 'lloydsbank.com',
+  MIDL: 'hsbc.co.uk',
+  MIZU: 'mizuhogroup.com',
+  NDEA: 'nordea.com',
+  NWBK: 'natwest.com',
+  OCBC: 'ocbc.com',
+  QNBA: 'qnb.com',
+  RABO: 'rabobank.com',
+  SCBL: 'sc.com',
+  SMBC: 'smbc.co.jp',
+  SOGE: 'societegenerale.com',
+  UBSW: 'ubs.com',
+  UNCR: 'unicreditgroup.eu',
+  UOVB: 'uobgroup.com',
+  WFBI: 'wellsfargo.com',
+  WPAC: 'westpac.com.au',
 };
 
 /**
@@ -264,24 +264,24 @@ const BANK_CODE_DOMAINS: Record<string, string> = {
  * a SWIFT code on file.
  */
 const NAME_BANK_DOMAINS: [RegExp, string][] = [
-  [/citi/i, "citibank.com"],
-  [/hsbc/i, "hsbc.com"],
-  [/standard\s*chartered/i, "sc.com"],
-  [/deutsche/i, "db.com"],
-  [/barclays/i, "barclays.co.uk"],
-  [/j\.?p\.?\s*morgan|jpmorgan|chase/i, "jpmorganchase.com"],
-  [/bank\s*of\s*america/i, "bankofamerica.com"],
-  [/wells\s*fargo/i, "wellsfargo.com"],
-  [/hdfc/i, "hdfcbank.com"],
-  [/icici/i, "icicibank.com"],
-  [/axis/i, "axisbank.com"],
-  [/kotak/i, "kotak.com"],
-  [/state\s*bank/i, "sbi.co.in"],
+  [/citi/i, 'citibank.com'],
+  [/hsbc/i, 'hsbc.com'],
+  [/standard\s*chartered/i, 'sc.com'],
+  [/deutsche/i, 'db.com'],
+  [/barclays/i, 'barclays.co.uk'],
+  [/j\.?p\.?\s*morgan|jpmorgan|chase/i, 'jpmorganchase.com'],
+  [/bank\s*of\s*america/i, 'bankofamerica.com'],
+  [/wells\s*fargo/i, 'wellsfargo.com'],
+  [/hdfc/i, 'hdfcbank.com'],
+  [/icici/i, 'icicibank.com'],
+  [/axis/i, 'axisbank.com'],
+  [/kotak/i, 'kotak.com'],
+  [/state\s*bank/i, 'sbi.co.in'],
 ];
 
 /** Pull the 4-char bank code out of the account's SWIFT/BIC routing code. */
 function swiftBankCode(account: BankAccount): string | undefined {
-  const swift = account.routingCodes.find((r) => /swift|bic/i.test(r.name))?.code ?? "";
+  const swift = account.routingCodes.find((r) => /swift|bic/i.test(r.name))?.code ?? '';
   const code = swift.trim().slice(0, 4).toUpperCase();
   return /^[A-Z]{4}$/.test(code) ? code : undefined;
 }
@@ -311,5 +311,5 @@ export function bankLogoDomain(account: BankAccount): string | undefined {
 export function bankAccountDisplayLines(account: BankAccount): { label: string; value: string }[] {
   return account.displayFormat
     .map((l) => ({ label: l.label, value: displayFieldValue(l.field, account) }))
-    .filter((l) => l.value.trim() !== "");
+    .filter((l) => l.value.trim() !== '');
 }

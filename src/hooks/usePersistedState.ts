@@ -1,4 +1,4 @@
-import { migrateHindwareCollection } from "../shared/workspaceSeedPolicy";
+import { migrateHindwareCollection } from '../shared/workspaceSeedPolicy';
 /**
  * usePersistedState — useState that mirrors its value into localStorage.
  *
@@ -15,9 +15,9 @@ import { migrateHindwareCollection } from "../shared/workspaceSeedPolicy";
  * Clearing: use `clearPersistedState()` (e.g. from a Settings "Reset local
  * data" button) to wipe every key under the current prefix.
  */
-import { useState, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
+import { useState, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 
-export const PERSIST_PREFIX = "valyx:v1:";
+export const PERSIST_PREFIX = 'valyx:v1:';
 
 export function usePersistedState<T>(
   key: string,
@@ -27,7 +27,7 @@ export function usePersistedState<T>(
   const fullKey = PERSIST_PREFIX + key;
 
   const [state, setState] = useState<T>(() => {
-    if (typeof window === "undefined") return initial;
+    if (typeof window === 'undefined') return initial;
     try {
       const raw = window.localStorage.getItem(fullKey);
       const stored = raw === null ? initial : (JSON.parse(raw) as T);
@@ -42,7 +42,7 @@ export function usePersistedState<T>(
   // single localStorage roundtrip per ~150 ms.
   const writeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
     if (writeTimer.current) clearTimeout(writeTimer.current);
     writeTimer.current = setTimeout(() => {
       try {
@@ -65,7 +65,7 @@ export function usePersistedState<T>(
  * number of keys removed. Useful for a "Reset local data" button.
  */
 export function clearPersistedState(): number {
-  if (typeof window === "undefined") return 0;
+  if (typeof window === 'undefined') return 0;
   try {
     const toRemove: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {

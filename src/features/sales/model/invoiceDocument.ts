@@ -41,7 +41,7 @@ export interface InvoiceDocData {
     tds: string;
   };
   /** Optional override — when present, the table iterates over this array. */
-  lineItems?: InvoiceDocData["lineItem"][];
+  lineItems?: InvoiceDocData['lineItem'][];
   taxBreakdown: { label: string; value: number }[];
   totalAmount: number;
   postTaxDiscount: number;
@@ -65,7 +65,7 @@ export interface InvoiceDocData {
    *    • prints the export compliance line under the invoice title
    *    • surfaces `country` under a "Country" label */
   lutBond?: {
-    type: "LUT" | "Bond";
+    type: 'LUT' | 'Bond';
     number: string;
     validFrom: string;
     validTo: string;

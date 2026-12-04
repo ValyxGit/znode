@@ -1,7 +1,7 @@
-import type { DebitNote } from "../index";
+import type { DebitNote } from '../index';
 
-import { DEMO_CUSTOMERS } from "../../customers/fixtures";
-import { STAKEHOLDERS } from "../../customers/fixtures";
+import { DEMO_CUSTOMERS } from '../../customers/fixtures';
+import { STAKEHOLDERS } from '../../customers/fixtures';
 
 export // ── Seed debit note generator ────────────────────────────────────────────────
 // Generates a deterministic 500-row dataset backed by real customers from
@@ -22,7 +22,7 @@ function makeRng(seed: number): () => number {
 }
 
 export function formatDate(d: Date): string {
-  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export function generateSeedDebitNotes(): DebitNote[] {
@@ -36,82 +36,81 @@ export function generateSeedDebitNotes(): DebitNote[] {
   const customers =
     DEMO_CUSTOMERS.length > 0
       ? DEMO_CUSTOMERS
-      : [{ name: "Customer", buyerId: "—" } as (typeof DEMO_CUSTOMERS)[number]];
+      : [{ name: 'Customer', buyerId: '—' } as (typeof DEMO_CUSTOMERS)[number]];
 
   const gstTreatments = [
-    "Registered Business – Regular",
-    "Registered Business – Composition",
-    "Unregistered Business",
-    "Consumer",
-    "Overseas",
-    "Special Economic Zone",
-    "Deemed Export",
+    'Registered Business – Regular',
+    'Registered Business – Composition',
+    'Unregistered Business',
+    'Consumer',
+    'Overseas',
+    'Special Economic Zone',
+    'Deemed Export',
   ];
 
   // Type distribution.
-  const typeBuckets: Array<{ type: DebitNote["type"]; weight: number }> = [
-    { type: "Debit Note", weight: 70 },
-    { type: "Proforma", weight: 20 },
-    { type: "Recurring", weight: 10 },
+  const typeBuckets: Array<{ type: DebitNote['type']; weight: number }> = [
+    { type: 'Debit Note', weight: 70 },
+    { type: 'Proforma', weight: 20 },
+    { type: 'Recurring', weight: 10 },
   ];
   const totalTypeWeight = typeBuckets.reduce((s, b) => s + b.weight, 0);
-  const pickType = (): DebitNote["type"] => {
+  const pickType = (): DebitNote['type'] => {
     const r = rng() * totalTypeWeight;
     let acc = 0;
     for (const b of typeBuckets) {
       acc += b.weight;
       if (r < acc) return b.type;
     }
-    return "Debit Note";
+    return 'Debit Note';
   };
 
   // Status distribution — weights pick how often each shows up in the seed.
-  const statusBuckets: Array<{ status: DebitNote["debitNoteStatus"]; weight: number }> = [
-    { status: "Due", weight: 32 },
-    { status: "Paid", weight: 22 },
-    { status: "Overdue", weight: 16 },
-    { status: "Partially Paid", weight: 10 },
-    { status: "Draft", weight: 8 },
-    { status: "Void", weight: 5 },
+  const statusBuckets: Array<{ status: DebitNote['debitNoteStatus']; weight: number }> = [
+    { status: 'Due', weight: 32 },
+    { status: 'Paid', weight: 22 },
+    { status: 'Overdue', weight: 16 },
+    { status: 'Partially Paid', weight: 10 },
+    { status: 'Draft', weight: 8 },
+    { status: 'Void', weight: 5 },
   ];
   const totalWeight = statusBuckets.reduce((s, b) => s + b.weight, 0);
-  const pickStatus = (): DebitNote["debitNoteStatus"] => {
+  const pickStatus = (): DebitNote['debitNoteStatus'] => {
     const r = rng() * totalWeight;
     let acc = 0;
     for (const b of statusBuckets) {
       acc += b.weight;
       if (r < acc) return b.status;
     }
-    return "Due";
+    return 'Due';
   };
 
   // Hand-tuned first six rows so the top of the list always shows a known
   // mix of customers and statuses. The generator fills the rest.
   const headline: Array<{
     customerIdx: number;
-    debitNoteStatus: DebitNote["debitNoteStatus"];
+    debitNoteStatus: DebitNote['debitNoteStatus'];
     invAmt: number;
     daysAgo: number;
   }> = [
-    { customerIdx: 0, debitNoteStatus: "Due", invAmt: 12400, daysAgo: 5 },
-    { customerIdx: 1, debitNoteStatus: "Draft", invAmt: 8750, daysAgo: 10 },
-    { customerIdx: 2, debitNoteStatus: "Overdue", invAmt: 21000, daysAgo: 35 },
-    { customerIdx: 4, debitNoteStatus: "Paid", invAmt: 34500, daysAgo: 90 },
-    { customerIdx: 5, debitNoteStatus: "Partially Paid", invAmt: 15000, daysAgo: 18 },
-    { customerIdx: 8, debitNoteStatus: "Void", invAmt: 5500, daysAgo: 22 },
+    { customerIdx: 0, debitNoteStatus: 'Due', invAmt: 12400, daysAgo: 5 },
+    { customerIdx: 1, debitNoteStatus: 'Draft', invAmt: 8750, daysAgo: 10 },
+    { customerIdx: 2, debitNoteStatus: 'Overdue', invAmt: 21000, daysAgo: 35 },
+    { customerIdx: 4, debitNoteStatus: 'Paid', invAmt: 34500, daysAgo: 90 },
+    { customerIdx: 5, debitNoteStatus: 'Partially Paid', invAmt: 15000, daysAgo: 18 },
+    { customerIdx: 8, debitNoteStatus: 'Void', invAmt: 5500, daysAgo: 22 },
   ];
 
   const list: DebitNote[] = [];
 
   for (let i = 0; i < total; i++) {
-    const number = `DN-${String(i + 1).padStart(4, "0")}`;
+    const number = `DN-${String(i + 1).padStart(4, '0')}`;
     const seedRow = headline[i];
     const customer = customers[(seedRow?.customerIdx ?? i) % customers.length];
-    const status: DebitNote["debitNoteStatus"] = seedRow?.debitNoteStatus ?? pickStatus();
+    const status: DebitNote['debitNoteStatus'] = seedRow?.debitNoteStatus ?? pickStatus();
 
     // Amount: weighted toward mid range with occasional outliers.
-    const invAmt =
-      seedRow?.invAmt ?? Math.round((500 + rng() * 95000) * (rng() < 0.05 ? 5 : 1) * 100) / 100;
+    const invAmt = seedRow?.invAmt ?? Math.round((500 + rng() * 95000) * (rng() < 0.05 ? 5 : 1) * 100) / 100;
 
     // Date: spread across ~18 months back from today.
     const daysAgo = seedRow?.daysAgo ?? Math.floor(rng() * 540);
@@ -128,36 +127,36 @@ export function generateSeedDebitNotes(): DebitNote[] {
     let paidAmt = 0;
     let dueDays: number | null = null;
     let dueDaysLabel: string | null = null;
-    let acceptanceStatus: DebitNote["acceptanceStatus"] = "Pending";
+    let acceptanceStatus: DebitNote['acceptanceStatus'] = 'Pending';
 
     switch (status) {
-      case "Paid":
+      case 'Paid':
         paidAmt = invAmt;
         outstanding = 0;
-        acceptanceStatus = "Accepted";
+        acceptanceStatus = 'Accepted';
         break;
-      case "Partially Paid": {
+      case 'Partially Paid': {
         const ratio = 0.3 + rng() * 0.5;
         paidAmt = Math.round(invAmt * ratio * 100) / 100;
         outstanding = +(invAmt - paidAmt).toFixed(2);
         break;
       }
-      case "Overdue":
+      case 'Overdue':
         outstanding = invAmt;
         dueDays = Math.min(-1, dueDelta);
         dueDaysLabel = `Overdue by ${Math.abs(dueDays)} days`;
         break;
-      case "Due":
+      case 'Due':
         outstanding = invAmt;
         dueDays = Math.max(1, dueDelta);
         dueDaysLabel = `Due in ${dueDays} days`;
         break;
-      case "Draft":
+      case 'Draft':
         outstanding = invAmt;
         break;
-      case "Void":
+      case 'Void':
         outstanding = 0;
-        acceptanceStatus = "Rejected";
+        acceptanceStatus = 'Rejected';
         break;
     }
 
@@ -176,10 +175,10 @@ export function generateSeedDebitNotes(): DebitNote[] {
       outstanding,
       acceptanceStatus,
       debitNoteStatus: status,
-      currency: "INR",
+      currency: 'INR',
       invAmt,
       paidAmt,
-      creditTerm: "Net 30",
+      creditTerm: 'Net 30',
       gstTreatment: gstTreatments[Math.floor(rng() * gstTreatments.length)]!,
       gstAmount: Math.round((invAmt - invAmt / 1.18) * 100) / 100,
       interstate: rng() < 0.5,

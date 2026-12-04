@@ -1,1 +1,1 @@
-export * from "./model/billingTimeline";
+export * from './model/billingTimeline';

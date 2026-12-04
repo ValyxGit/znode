@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from 'react';
 
 export function useWorkspaceDemoState<T>(
   _key: string,

@@ -3,8 +3,8 @@
    Important keeps legacy cell and button styles from overriding this contract. */
 table thead :is(td, th),
 table thead :is(td, th) *,
-[data-slot="table-pagination"],
-[data-slot="table-pagination"] * {
+[data-slot='table-pagination'],
+[data-slot='table-pagination'] * {
   font-size: var(--text-p-xs) !important;
 }
 

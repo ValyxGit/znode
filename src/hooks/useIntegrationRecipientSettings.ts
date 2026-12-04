@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
-import { migrateHindwareCollection } from "../shared/workspaceSeedPolicy";
+import { useCallback, useEffect, useState } from 'react';
+import { migrateHindwareCollection } from '../shared/workspaceSeedPolicy';
 import {
   commitIntegrationSettings,
   INTEGRATION_SETTINGS_KEY,
   readIntegrationSettings,
   type IntegrationRecipientSettings,
-} from "../lib/integrationSettingsStorage";
+} from '../lib/integrationSettingsStorage';
 
 function read() {
   try {
     const values = readIntegrationSettings(window.localStorage);
     return {
       values: migrateHindwareCollection(
-        "fileFailureRecipientsByWorkspaceV1",
+        'fileFailureRecipientsByWorkspaceV1',
         INTEGRATION_SETTINGS_KEY,
         values,
         window.localStorage,
@@ -36,8 +36,8 @@ export function useIntegrationRecipientSettings(workspaceId: string) {
     const changed = (event: StorageEvent) => {
       if (event.key === INTEGRATION_SETTINGS_KEY || event.key === null) reload();
     };
-    window.addEventListener("storage", changed);
-    return () => window.removeEventListener("storage", changed);
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
   }, [reload]);
   const commit = (key: string, ids: string[]) => {
     const next = commitIntegrationSettings(window.localStorage, workspaceId, key, ids, {

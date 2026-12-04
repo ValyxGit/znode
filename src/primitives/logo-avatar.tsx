@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import hdfcBankMark from "@/assets/logos/hdfc-bank-mark.svg";
+import { useEffect, useState } from 'react';
+import hdfcBankMark from '@/assets/logos/hdfc-bank-mark.svg';
 
 /**
  * Logo for an external entity (bank, payment partner, SaaS vendor),
@@ -19,8 +19,7 @@ import hdfcBankMark from "@/assets/logos/hdfc-bank-mark.svg";
  * override is the escape hatch for those.
  */
 const LOGO_SOURCES: ((domain: string, size: number) => string)[] = [
-  (domain, size) =>
-    `https://www.google.com/s2/favicons?domain=${domain}&sz=${size <= 32 ? 64 : 128}`,
+  (domain, size) => `https://www.google.com/s2/favicons?domain=${domain}&sz=${size <= 32 ? 64 : 128}`,
   (domain) => `https://icons.duckduckgo.com/ip3/${domain}.ico`,
 ];
 
@@ -30,8 +29,8 @@ export function LogoAvatar({
   size = 24,
   imageSize,
   transparent = false,
-  rounded = "rounded-card",
-  className = "",
+  rounded = 'rounded-card',
+  className = '',
 }: {
   /** e.g. "hdfcbank.com". Omit to render the monogram directly. */
   domain?: string;
@@ -54,7 +53,7 @@ export function LogoAvatar({
   const artworkSize = imageSize ?? size;
   const sources = domain
     ? [
-        ...(["hdfcbank.com", "hdfc.bank.in"].includes(domain.toLowerCase()) ? [hdfcBankMark] : []),
+        ...(['hdfcbank.com', 'hdfc.bank.in'].includes(domain.toLowerCase()) ? [hdfcBankMark] : []),
         ...LOGO_SOURCES.map((source) => source(domain, size)),
       ]
     : [];
@@ -77,7 +76,7 @@ export function LogoAvatar({
   return (
     <span
       style={box}
-      className={`inline-flex items-center justify-center shrink-0 overflow-hidden ${transparent ? "bg-transparent" : "bg-white"} ${rounded} ${className}`}
+      className={`inline-flex items-center justify-center shrink-0 overflow-hidden ${transparent ? 'bg-transparent' : 'bg-white'} ${rounded} ${className}`}
     >
       <img
         src={sources[sourceIndex]}

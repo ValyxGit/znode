@@ -1,29 +1,25 @@
-"use client";
+'use client';
 
-import { Kbd } from "./kbd";
+import { Kbd } from './kbd';
 
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight01Icon, CircleIcon } from "@hugeicons-pro/core-stroke-standard";
-import * as React from "react";
-import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowRight01Icon, CircleIcon } from '@hugeicons-pro/core-stroke-standard';
+import * as React from 'react';
+import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 
-import { cn } from "./utils";
-import "./overlay-motion.css";
-import "./dropdown-sizing.css";
+import { cn } from './utils';
+import './overlay-motion.css';
+import './dropdown-sizing.css';
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
-function DropdownMenuPortal({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
+function DropdownMenuPortal({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
   return <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />;
 }
 
-function DropdownMenuTrigger({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
@@ -40,7 +36,7 @@ function DropdownMenuContent({
         collisionPadding={collisionPadding}
         sideOffset={sideOffset}
         className={cn(
-          "bg-popover text-popover-foreground z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md",
+          'bg-popover text-popover-foreground z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md',
           className,
         )}
         {...props}
@@ -56,11 +52,11 @@ function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof DropdownMen
 function DropdownMenuItem({
   className,
   inset,
-  variant = "default",
+  variant = 'default',
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
   inset?: boolean;
-  variant?: "default" | "destructive";
+  variant?: 'default' | 'destructive';
 }) {
   return (
     <DropdownMenuPrimitive.Item
@@ -86,7 +82,7 @@ function DropdownMenuCheckboxItem({
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       className={cn(
-        "focus:bg-neutral-50 focus:text-neutral-700 relative flex cursor-default items-center gap-2 rounded-sm py-1.5 px-2 text-p-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        'focus:bg-neutral-50 focus:text-neutral-700 relative flex cursor-default items-center gap-2 rounded-sm py-1.5 px-2 text-p-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
       )}
       checked={checked}
@@ -104,9 +100,7 @@ function DropdownMenuCheckboxItem({
   );
 }
 
-function DropdownMenuRadioGroup({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
+function DropdownMenuRadioGroup({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
   return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
 }
 
@@ -145,27 +139,24 @@ function DropdownMenuLabel({
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
       data-inset={inset}
-      className={cn("px-2 py-1.5 text-p-sm font-medium data-[inset]:pl-8", className)}
+      className={cn('px-2 py-1.5 text-p-sm font-medium data-[inset]:pl-8', className)}
       {...props}
     />
   );
 }
 
-function DropdownMenuSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
+function DropdownMenuSeparator({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
   return (
     <DropdownMenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn("bg-border -mx-1 my-1 h-px", className)}
+      className={cn('bg-border -mx-1 my-1 h-px', className)}
       {...props}
     />
   );
 }
 
-function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
-  return <Kbd data-slot="dropdown-menu-shortcut" className={cn("ml-auto", className)} {...props} />;
+function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<'span'>) {
+  return <Kbd data-slot="dropdown-menu-shortcut" className={cn('ml-auto', className)} {...props} />;
 }
 
 function DropdownMenuSub({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
@@ -185,7 +176,7 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "focus:bg-neutral-50 focus:text-neutral-700 data-[state=open]:bg-neutral-50 data-[state=open]:text-neutral-700 flex cursor-default items-center rounded-sm px-2 py-1.5 text-p-sm outline-hidden select-none data-[inset]:pl-8",
+        'focus:bg-neutral-50 focus:text-neutral-700 data-[state=open]:bg-neutral-50 data-[state=open]:text-neutral-700 flex cursor-default items-center rounded-sm px-2 py-1.5 text-p-sm outline-hidden select-none data-[inset]:pl-8',
         className,
       )}
       {...props}
@@ -206,7 +197,7 @@ function DropdownMenuSubContent({
       data-slot="dropdown-menu-sub-content"
       collisionPadding={collisionPadding}
       className={cn(
-        "bg-popover text-popover-foreground z-50 min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-md border p-1 shadow-lg",
+        'bg-popover text-popover-foreground z-50 min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-md border p-1 shadow-lg',
         className,
       )}
       {...props}

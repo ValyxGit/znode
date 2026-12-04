@@ -26,7 +26,7 @@
   /* Older page actions use these utility combinations directly. */
   :is(
     .dashboard-button-primary.bg-brand-600,
-    :where(button, a[role="button"]).bg-brand-600.text-white,
+    :where(button, a[role='button']).bg-brand-600.text-white,
     button:enabled.enabled\:bg-brand-600.text-white
   ) {
     background-image: linear-gradient(180deg, #ae59ff 0%, #9e3dfb 12%, #892be5 100%);
@@ -66,22 +66,15 @@
 
   :is(
     .dashboard-button-secondary.bg-white,
-    button.border.hover\:bg-neutral-50:is(.bg-white, .bg-background):is(
-        .text-neutral-700,
-        .text-neutral-600
-      ):not(
+    button.border.hover\:bg-neutral-50:is(.bg-white, .bg-background):is(.text-neutral-700, .text-neutral-600):not(
         [aria-haspopup],
         [aria-expanded],
         [aria-pressed],
-        [role]:not([role="button"]),
+        [role]:not([role='button']),
         .font-normal
       )
   ) {
-    background-image: linear-gradient(
-      180deg,
-      var(--secondary-button-top),
-      var(--secondary-button-bottom)
-    );
+    background-image: linear-gradient(180deg, var(--secondary-button-top), var(--secondary-button-bottom));
     box-shadow:
       0 1px 1px rgb(48 19 68 / 5%),
       0 2px 4px -2px rgb(48 19 68 / 10%),
@@ -90,11 +83,7 @@
     &:hover:not(:disabled) {
       border-color: var(--secondary-button-hover-border);
       color: var(--secondary-button-hover-text);
-      background-image: linear-gradient(
-        180deg,
-        var(--secondary-button-top),
-        var(--secondary-button-hover-bottom)
-      );
+      background-image: linear-gradient(180deg, var(--secondary-button-top), var(--secondary-button-hover-bottom));
       box-shadow:
         0 1px 1px rgb(48 19 68 / 5%),
         0 3px 5px -2px rgb(48 19 68 / 12%),
@@ -102,10 +91,7 @@
     }
 
     &:active:not(:disabled) {
-      background-image: linear-gradient(
-        var(--secondary-button-pressed),
-        var(--secondary-button-pressed)
-      );
+      background-image: linear-gradient(var(--secondary-button-pressed), var(--secondary-button-pressed));
       box-shadow: inset 0 1px 2px rgb(48 19 68 / 7%);
     }
   }

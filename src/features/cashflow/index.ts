@@ -1,1 +1,1 @@
-export type { PostingReceipt } from "./model/posting";
+export type { PostingReceipt } from './model/posting';

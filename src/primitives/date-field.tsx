@@ -15,24 +15,24 @@
  *   - sm      (32px) — dense table rows / filter bars / inline editors
  */
 
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Calendar03Icon } from "@hugeicons-pro/core-stroke-standard";
-import * as React from "react";
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Calendar03Icon } from '@hugeicons-pro/core-stroke-standard';
+import * as React from 'react';
 
-import { cn } from "./utils";
-import { Button } from "./button";
+import { cn } from './utils';
+import { Button } from './button';
 
 interface DateFieldProps {
   value: string;
   onChange: (value: string) => void;
   /** Select a date, or a date and time together. */
-  type?: "date" | "datetime-local";
+  type?: 'date' | 'datetime-local';
   /** Native `min`/`max` for the date range. YYYY-MM-DD. */
   min?: string;
   max?: string;
   disabled?: boolean;
   required?: boolean;
-  size?: "default" | "sm";
+  size?: 'default' | 'sm';
   /** Extra classes on the wrapper. */
   className?: string;
   /** Optional id to associate with a `<label>`. */
@@ -57,12 +57,12 @@ export const DateField = React.forwardRef<HTMLInputElement, DateFieldProps>(func
   {
     value,
     onChange,
-    type = "date",
+    type = 'date',
     min,
     max,
     disabled,
     required,
-    size = "default",
+    size = 'default',
     className,
     id,
     hideIcon = false,
@@ -78,20 +78,20 @@ export const DateField = React.forwardRef<HTMLInputElement, DateFieldProps>(func
   },
   ref,
 ) {
-  const heightClass = size === "sm" ? "h-8" : "h-10";
-  const paddingClass = size === "sm" ? "px-2" : "px-3";
-  const gapClass = size === "sm" ? "gap-1.5" : "gap-2";
-  const iconSize = size === "sm" ? 14 : 16;
+  const heightClass = size === 'sm' ? 'h-8' : 'h-10';
+  const paddingClass = size === 'sm' ? 'px-2' : 'px-3';
+  const gapClass = size === 'sm' ? 'gap-1.5' : 'gap-2';
+  const iconSize = size === 'sm' ? 14 : 16;
 
   return (
     <div
       className={cn(
-        "relative flex items-center bg-white border border-neutral-200 rounded-card",
-        "focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500/20",
+        'relative flex items-center bg-white border border-neutral-200 rounded-card',
+        'focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500/20',
         heightClass,
         paddingClass,
         gapClass,
-        disabled && "opacity-50 pointer-events-none",
+        disabled && 'opacity-50 pointer-events-none',
         className,
       )}
     >
@@ -113,11 +113,7 @@ export const DateField = React.forwardRef<HTMLInputElement, DateFieldProps>(func
           <HugeiconsIcon icon={Calendar03Icon} size={iconSize} aria-hidden="true" />
         </Button>
       ) : !hideIcon ? (
-        <HugeiconsIcon
-          icon={Calendar03Icon}
-          size={iconSize}
-          className="text-neutral-500 shrink-0"
-        />
+        <HugeiconsIcon icon={Calendar03Icon} size={iconSize} className="text-neutral-500 shrink-0" />
       ) : null}
       <input
         ref={ref}
@@ -138,21 +134,21 @@ export const DateField = React.forwardRef<HTMLInputElement, DateFieldProps>(func
         disabled={disabled}
         required={required}
         className={cn(
-          "flex-1 min-w-0 bg-transparent text-p-sm text-neutral-700 leading-[20px] outline-none font-normal",
+          'flex-1 min-w-0 bg-transparent text-p-sm text-neutral-700 leading-[20px] outline-none font-normal',
           // Keep the native hit area for fields without a separate picker button.
           calendarButtonLabel
-            ? "[&::-webkit-calendar-picker-indicator]:hidden"
+            ? '[&::-webkit-calendar-picker-indicator]:hidden'
             : [
-                "[&::-webkit-calendar-picker-indicator]:absolute",
-                "[&::-webkit-calendar-picker-indicator]:inset-0",
-                "[&::-webkit-calendar-picker-indicator]:w-full",
-                "[&::-webkit-calendar-picker-indicator]:h-full",
-                "[&::-webkit-calendar-picker-indicator]:opacity-0",
-                "[&::-webkit-calendar-picker-indicator]:cursor-pointer",
+                '[&::-webkit-calendar-picker-indicator]:absolute',
+                '[&::-webkit-calendar-picker-indicator]:inset-0',
+                '[&::-webkit-calendar-picker-indicator]:w-full',
+                '[&::-webkit-calendar-picker-indicator]:h-full',
+                '[&::-webkit-calendar-picker-indicator]:opacity-0',
+                '[&::-webkit-calendar-picker-indicator]:cursor-pointer',
               ],
           // Some Chromium builds add up/down spinners on date inputs — kill them.
-          "[&::-webkit-inner-spin-button]:hidden",
-          "[&::-webkit-clear-button]:hidden",
+          '[&::-webkit-inner-spin-button]:hidden',
+          '[&::-webkit-clear-button]:hidden',
         )}
       />
     </div>

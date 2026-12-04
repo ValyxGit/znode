@@ -1,29 +1,24 @@
-import {
-  isTdsIsoDate,
-  type TdsLiveMessage,
-  type TdsLivePlan,
-  type TdsLiveScope,
-} from "./tdsLiveContract";
-import { tdsDate, tdsPeriod } from "./tdsReconciliation";
-import type { TdsWorkflowPlan } from "./workflows";
+import { isTdsIsoDate, type TdsLiveMessage, type TdsLivePlan, type TdsLiveScope } from './tdsLiveContract';
+import { tdsDate, tdsPeriod } from './tdsReconciliation';
+import type { TdsWorkflowPlan } from './workflows';
 
 const months = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
-const monthPattern = new RegExp(`\\b(${months.join("|")})\\b(?:\\s+(\\d{4})\\b)?`, "i");
+const monthPattern = new RegExp(`\\b(${months.join('|')})\\b(?:\\s+(\\d{4})\\b)?`, 'i');
 const isoPattern = /\b\d{4}-\d{2}-\d{2}\b/g;
-type Period = Pick<TdsLiveScope, "start" | "end">;
+type Period = Pick<TdsLiveScope, 'start' | 'end'>;
 type ComparisonSources = {
   hasStatement: boolean;
   hasDeductions: (scope: TdsLiveScope) => boolean;
@@ -31,21 +26,17 @@ type ComparisonSources = {
   workspaceCustomerCount: number;
 };
 
-function readPeriod(
-  text: string,
-): Period | { month: number; year?: number } | "invalid" | undefined {
+function readPeriod(text: string): Period | { month: number; year?: number } | 'invalid' | undefined {
   const dates = text.match(isoPattern);
   if (dates) {
     const [start, end] = dates;
-    if (dates.length !== 2 || !isTdsIsoDate(start) || !isTdsIsoDate(end) || end < start)
-      return "invalid";
+    if (dates.length !== 2 || !isTdsIsoDate(start) || !isTdsIsoDate(end) || end < start) return 'invalid';
     return { start, end };
   }
-  const namedMonths = [...text.matchAll(new RegExp(monthPattern, "gi"))];
+  const namedMonths = [...text.matchAll(new RegExp(monthPattern, 'gi'))];
   const [first, last] = namedMonths;
-  if (!first) return /\b(?:q[1-4]|quarter|financial year)\b/i.test(text) ? "invalid" : undefined;
-  const monthIndex = (name: string) =>
-    months.findIndex((month) => month.toLowerCase() === name.toLowerCase());
+  if (!first) return /\b(?:q[1-4]|quarter|financial year)\b/i.test(text) ? 'invalid' : undefined;
+  const monthIndex = (name: string) => months.findIndex((month) => month.toLowerCase() === name.toLowerCase());
   const startMonth = monthIndex(first[1]);
   if (!last) return { month: startMonth, year: first[2] ? Number(first[2]) : undefined };
   const endMonth = monthIndex(last[1]);
@@ -60,10 +51,10 @@ function readPeriod(
     !Number.isFinite(startYear) ||
     !Number.isFinite(endYear)
   )
-    return "invalid";
+    return 'invalid';
   const start = monthDates(startYear, startMonth).start;
   const end = monthDates(endYear, endMonth).end;
-  return start <= end ? { start, end } : "invalid";
+  return start <= end ? { start, end } : 'invalid';
 }
 
 function monthDates(year: number, month: number): Period {
@@ -73,8 +64,8 @@ function monthDates(year: number, month: number): Period {
   };
 }
 
-function readCustomers(text: string): TdsLiveScope["customers"] | undefined {
-  if (/\b(?:all customers|everyone)\b/i.test(text)) return "all";
+function readCustomers(text: string): TdsLiveScope['customers'] | undefined {
+  if (/\b(?:all customers|everyone)\b/i.test(text)) return 'all';
   const explicit = text.match(/\b(?:reconcile for|only|customers?:)\s+(.+?)\s*\.?$/i);
   const named = explicit?.[1] ?? text.split(/\bfor\s+/i).at(-1);
   if (
@@ -86,7 +77,7 @@ function readCustomers(text: string): TdsLiveScope["customers"] | undefined {
     return;
   return named
     .split(/\s+and\s+(?:help|draft|show|explain|prepare)\b/i)[0]
-    .replace(/[.!?]$/, "")
+    .replace(/[.!?]$/, '')
     .split(/\s*,\s*|\s+and\s+/i)
     .map((name) => name.trim())
     .filter(Boolean);
@@ -94,9 +85,9 @@ function readCustomers(text: string): TdsLiveScope["customers"] | undefined {
 
 export type TdsBrowserTurn =
   | TdsLivePlan
-  | { kind: "customer_scope"; text: string; period: Period }
-  | { kind: "comparison_source"; text: string; scope: TdsLiveScope; customerLabel: string }
-  | { kind: "deductions_unavailable"; text: string; scope: TdsLiveScope };
+  | { kind: 'customer_scope'; text: string; period: Period }
+  | { kind: 'comparison_source'; text: string; scope: TdsLiveScope; customerLabel: string }
+  | { kind: 'deductions_unavailable'; text: string; scope: TdsLiveScope };
 
 function describePeriod({ start, end }: Period) {
   return `${tdsDate(start)} to ${tdsDate(end)}`;
@@ -106,20 +97,18 @@ export function describeTdsWorkflow({
   customers,
   period,
   followUp,
-}: Pick<TdsWorkflowPlan, "customers" | "period" | "followUp">) {
+}: Pick<TdsWorkflowPlan, 'customers' | 'period' | 'followUp'>) {
   const customerLabel =
-    customers === "all"
-      ? "all workspace customers"
+    customers === 'all'
+      ? 'all workspace customers'
       : customers?.length === 1
         ? customers[0]
         : customers?.length
           ? `${customers.length} customers`
           : undefined;
-  const target = customerLabel ? ` for ${customerLabel}` : "";
-  const dates = period ? ` (${tdsPeriod(period)})` : "";
-  const next = followUp
-    ? "generate the report and send follow-up emails for short credits"
-    : "generate the report";
+  const target = customerLabel ? ` for ${customerLabel}` : '';
+  const dates = period ? ` (${tdsPeriod(period)})` : '';
+  const next = followUp ? 'generate the report and send follow-up emails for short credits' : 'generate the report';
   return `Reconcile recorded TDS against Form 26AS${target}${dates}, then ${next}.`;
 }
 
@@ -139,45 +128,41 @@ export function resolveTdsBrowserTurn({
   scope: TdsLiveScope | null;
   hasComparison: boolean;
   awaitingCustomers: boolean;
-  customerSelection?: TdsLiveScope["customers"];
-  workflowDefaults?: { period?: Period; customers?: TdsLiveScope["customers"] };
+  customerSelection?: TdsLiveScope['customers'];
+  workflowDefaults?: { period?: Period; customers?: TdsLiveScope['customers'] };
 } & ComparisonSources): TdsBrowserTurn {
-  const prompts = messages
-    .filter((message) => message.role === "user")
-    .map((message) => message.content);
-  const last = prompts.at(-1) ?? "";
+  const prompts = messages.filter((message) => message.role === 'user').map((message) => message.content);
+  const last = prompts.at(-1) ?? '';
   const aboutFiles = /\b(?:csv|columns|format|file|files|upload)\b/i;
   if (aboutFiles.test(last) && /^(?:how|what|which|where|help|can you explain)\b/i.test(last)) {
     return {
-      kind: "help",
-      text: "Use a Form 26AS CSV. If the file is missing required columns, the upload card will list them.",
+      kind: 'help',
+      text: 'Use a Form 26AS CSV. If the file is missing required columns, the upload card will list them.',
     };
   }
   if (/\b(?:upload|attach|replace)\b/i.test(last)) {
-    if (/\b(?:26as|statement|credits)\b/i.test(last))
-      return { kind: "upload", source: "statement" };
+    if (/\b(?:26as|statement|credits)\b/i.test(last)) return { kind: 'upload', source: 'statement' };
     if (/\b(?:recorded|deductions|books)\b/i.test(last))
       return {
-        kind: "help",
-        text: "I need the recorded Valyx deductions to compare against Form 26AS.",
+        kind: 'help',
+        text: 'I need the recorded Valyx deductions to compare against Form 26AS.',
       };
   }
   const target = last.match(/\bfor\s+(.+?)\s*[.!?]?$/i)?.[1];
-  const customer =
-    target && !/^(?:all|the (?:short|missing)|this customer)/i.test(target) ? target : undefined;
+  const customer = target && !/^(?:all|the (?:short|missing)|this customer)/i.test(target) ? target : undefined;
   if (!/\breconcile\b/i.test(last)) {
     if (/\b(?:draft|email|follow.up)\b/i.test(last)) {
       return {
-        kind: "draft",
+        kind: 'draft',
         customer,
-        request: "Could you share the TDS payment challan for the deposit against our PAN?",
+        request: 'Could you share the TDS payment challan for the deposit against our PAN?',
       };
     }
     if (/\b(?:evidence|source rows|source records|explain (?:the |this )?difference)\b/i.test(last))
-      return { kind: "evidence", customer };
-    if (/\b(?:totals|summary|summarize)\b/i.test(last)) return { kind: "totals" };
+      return { kind: 'evidence', customer };
+    if (/\b(?:totals|summary|summarize)\b/i.test(last)) return { kind: 'totals' };
     if (hasComparison && /\b(?:report|show .*differences)\b/i.test(last))
-      return { kind: "report", differencesOnly: /\bdifferences\b/i.test(last) };
+      return { kind: 'report', differencesOnly: /\bdifferences\b/i.test(last) };
   }
 
   const latestPeriod = customerSelection ? undefined : readPeriod(last);
@@ -201,53 +186,45 @@ export function resolveTdsBrowserTurn({
     !/\b(?:reconcile|compare|reconciliation)\b/i.test(last)
   ) {
     return {
-      kind: "help",
-      text: "You can choose a reconciliation period or customers, add a CSV, review source rows, or draft a follow-up.",
+      kind: 'help',
+      text: 'You can choose a reconciliation period or customers, add a CSV, review source rows, or draft a follow-up.',
     };
   }
-  const previousPeriodIndex = prompts
-    .slice(0, -1)
-    .findLastIndex((prompt) => Boolean(readPeriod(prompt)));
-  const period =
-    latestPeriod ??
-    scope ??
-    readPeriod(prompts[previousPeriodIndex] ?? "") ??
-    workflowDefaults?.period;
+  const previousPeriodIndex = prompts.slice(0, -1).findLastIndex((prompt) => Boolean(readPeriod(prompt)));
+  const period = latestPeriod ?? scope ?? readPeriod(prompts[previousPeriodIndex] ?? '') ?? workflowDefaults?.period;
   const customers =
     latestCustomers ??
     scope?.customers ??
     prompts.slice(0, -1).reverse().map(readCustomers).find(Boolean) ??
     workflowDefaults?.customers;
-  const customerLabel =
-    customers === "all" ? "all customers" : customers?.map(customerName).join(", ");
-  if (!period || period === "invalid") {
+  const customerLabel = customers === 'all' ? 'all customers' : customers?.map(customerName).join(', ');
+  if (!period || period === 'invalid') {
     return {
-      kind: "date_range",
+      kind: 'date_range',
       text:
-        period === "invalid"
-          ? "Choose a valid start and end date."
+        period === 'invalid'
+          ? 'Choose a valid start and end date.'
           : customerLabel
             ? `Which period should I use for ${customerLabel}?`
             : prompts.length === 1
-              ? "I’ll compare your recorded TDS deductions with the tax credit statement. Which period should I use?"
-              : "Which period should I use?",
+              ? 'I’ll compare your recorded TDS deductions with the tax credit statement. Which period should I use?'
+              : 'Which period should I use?',
     };
   }
   let dates: Period;
-  if ("start" in period) {
+  if ('start' in period) {
     dates = { start: period.start, end: period.end };
   } else {
     const previousYearReply = !latestPeriod
       ? prompts.slice(previousPeriodIndex + 1).findLast((prompt) => yearPattern.test(prompt))
       : undefined;
-    const year = period.year ?? Number(yearPattern.exec(previousYearReply ?? "")?.[1]);
-    if (!year || year < 100)
-      return { kind: "clarify", text: `Which year should I use for ${months[period.month]}?` };
+    const year = period.year ?? Number(yearPattern.exec(previousYearReply ?? '')?.[1]);
+    if (!year || year < 100) return { kind: 'clarify', text: `Which year should I use for ${months[period.month]}?` };
     dates = monthDates(year, period.month);
   }
   if (!customers?.length) {
     return {
-      kind: "customer_scope",
+      kind: 'customer_scope',
       period: dates,
       text: `I’ll use ${describePeriod(dates)}. Which customers should I include?`,
     };
@@ -264,22 +241,22 @@ export function planTdsComparison(
 ): TdsBrowserTurn {
   if (hasStatement) {
     return hasDeductions(scope)
-      ? { kind: "compare", scope }
+      ? { kind: 'compare', scope }
       : {
-          kind: "deductions_unavailable",
-          text: "Form 26AS is ready. Recorded deductions for this scope aren’t available, so I can’t compare the records yet.",
+          kind: 'deductions_unavailable',
+          text: 'Form 26AS is ready. Recorded deductions for this scope aren’t available, so I can’t compare the records yet.',
           scope,
         };
   }
 
   const customerLabel =
-    scope.customers === "all"
+    scope.customers === 'all'
       ? workspaceCustomerCount === 1
-        ? "1 workspace customer"
-        : `${workspaceCustomerCount > 1 ? "all " : ""}${workspaceCustomerCount} workspace customers`
-      : scope.customers.map(customerName).join(", ");
+        ? '1 workspace customer'
+        : `${workspaceCustomerCount > 1 ? 'all ' : ''}${workspaceCustomerCount} workspace customers`
+      : scope.customers.map(customerName).join(', ');
   return {
-    kind: "comparison_source",
+    kind: 'comparison_source',
     text: `For ${describePeriod(scope)} and ${customerLabel}, connect to get Form 26AS or upload the statement.`,
     scope,
     customerLabel,

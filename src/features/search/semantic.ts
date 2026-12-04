@@ -1,1 +1,1 @@
-export * from "./model/semantic";
+export * from './model/semantic';

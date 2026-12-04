@@ -15,5 +15,5 @@ export {
   defaultDisplayFormat,
   bankLogoDomain,
   bankAccountDisplayLines,
-} from "./model/bankAccountsData";
-export { INITIAL_BANK_ACCOUNTS } from "./fixtures/bankAccountsData";
+} from './model/bankAccountsData';
+export { INITIAL_BANK_ACCOUNTS } from './fixtures/bankAccountsData';

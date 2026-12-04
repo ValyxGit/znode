@@ -1,1 +1,1 @@
-export * from "./model/prepaidGeneration";
+export * from './model/prepaidGeneration';

@@ -4,9 +4,9 @@ import {
   type SearchHit,
   type SearchResponse,
   type SearchScope,
-} from "../engine";
-import { parseUniversalQuery } from "../queryParser";
-import { evaluateUniversalQuery } from "../queryEvaluator";
+} from '../engine';
+import { parseUniversalQuery } from '../queryParser';
+import { evaluateUniversalQuery } from '../queryEvaluator';
 
 export interface UniversalSearchResponse extends SearchResponse {
   interpretation: string[];
@@ -20,18 +20,18 @@ export function quoteSearchWords(text: string): string {
     .split(/\s+/)
     .filter(Boolean)
     .map((word) => JSON.stringify(word))
-    .join(" ");
+    .join(' ');
 }
 
 export function searchRecords(
   documents: SearchDocument[],
   query: string,
-  scope: SearchScope = "all",
+  scope: SearchScope = 'all',
   limit = 30,
 ): UniversalSearchResponse {
   const parsed = parseUniversalQuery(
     query,
-    scope === "all" || scope === "page" || scope === "action" ? undefined : scope,
+    scope === 'all' || scope === 'page' || scope === 'action' ? undefined : scope,
   );
   const empty = {
     results: [],
@@ -43,13 +43,11 @@ export function searchRecords(
   if (!parsed.plan) return { ...empty, error: parsed.error };
   const plan = parsed.plan;
   const constraints = evaluateUniversalQuery(plan, documents);
-  if (constraints.error)
-    return { ...empty, interpretation: plan.interpretation, error: constraints.error };
+  if (constraints.error) return { ...empty, interpretation: plan.interpretation, error: constraints.error };
   const eligible = new Set(constraints.eligibleIds);
   const candidates = documents.filter((document) => eligible.has(document.id));
   const text =
-    plan.textQuery ??
-    plan.textTerms.map((term) => (/\s/.test(term) ? JSON.stringify(term) : term)).join(" ");
+    plan.textQuery ?? plan.textTerms.map((term) => (/\s/.test(term) ? JSON.stringify(term) : term)).join(' ');
   const direct = createSearchIndex(candidates).search(text, { limit: candidates.length });
   const hits: SearchHit[] = [...direct.results];
   const related = new Set<string>();
@@ -74,10 +72,10 @@ export function searchRecords(
       }
     }
   }
-  const counts: SearchResponse["counts"] = {};
+  const counts: SearchResponse['counts'] = {};
   for (const hit of hits) counts[hit.document.kind] = (counts[hit.document.kind] ?? 0) + 1;
   const projection = plan.returnKind ?? scope;
-  const selected = hits.filter((hit) => projection === "all" || hit.document.kind === projection);
+  const selected = hits.filter((hit) => projection === 'all' || hit.document.kind === projection);
   return {
     results: selected.slice(0, limit),
     total: selected.length,

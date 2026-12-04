@@ -1,13 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Button } from "./button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "./dropdown-menu";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './dropdown-menu';
 
-const meta: Meta = { title: "Atoms/DropdownMenu" };
+const meta: Meta = { title: 'Molecules/Chat session/Atoms/dropdown-menu' };
 export default meta;
 type Story = StoryObj;
 

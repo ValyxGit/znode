@@ -59,12 +59,6 @@ html.dark[data-appearance-custom] :is(.bg-neutral-800, .bg-neutral-900).text-whi
 }
 
 html[data-appearance-custom]
-  :is(
-    .text-neutral-600,
-    .text-neutral-700,
-    .text-neutral-800,
-    .text-neutral-900,
-    .text-neutral-1000
-  ) {
+  :is(.text-neutral-600, .text-neutral-700, .text-neutral-800, .text-neutral-900, .text-neutral-1000) {
   color: var(--foreground) !important;
 }

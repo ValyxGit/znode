@@ -1,1 +1,1 @@
-export * from "../features/cashflow/aiPostingTypes";
+export * from '../features/cashflow/aiPostingTypes';

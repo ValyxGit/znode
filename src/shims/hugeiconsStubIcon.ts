@@ -4,13 +4,13 @@
  */
 export const hugeiconsStubIcon = [
   [
-    "path",
+    'path',
     {
-      key: "0",
-      d: "M4 12h16",
-      stroke: "currentColor",
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
+      key: '0',
+      d: 'M4 12h16',
+      stroke: 'currentColor',
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
     },
   ],
 ] as const;

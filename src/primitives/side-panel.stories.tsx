@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { useState } from "react";
-import { Button } from "./button";
-import { SidePanel } from "./side-panel";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { Button } from './button';
+import { SidePanel } from './side-panel';
 
-const meta: Meta = { title: "Atoms/SidePanel" };
+const meta: Meta = { title: 'Atoms/Product shell/side-panel' };
 export default meta;
 type Story = StoryObj;
 

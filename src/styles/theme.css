@@ -415,14 +415,11 @@
   --shadow-control: 0px 1px 2px 0px rgba(16, 24, 40, 0.04);
   --shadow-button: 0px 1px 2px 0px rgba(16, 24, 40, 0.04), 0px 1px 2px 0px rgba(16, 24, 40, 0.04);
   --shadow-card: 0px 2px 6px 0px rgba(16, 24, 40, 0.06);
-  --shadow-floating-surface:
-    0px 6px 15px -2px rgba(16, 24, 40, 0.08), 0px 6px 15px -2px rgba(16, 24, 40, 0.08);
-  --shadow-layered-surface:
-    0px 8px 24px -3px rgba(16, 24, 40, 0.05), 0px 8px 24px -3px rgba(16, 24, 40, 0.1);
+  --shadow-floating-surface: 0px 6px 15px -2px rgba(16, 24, 40, 0.08), 0px 6px 15px -2px rgba(16, 24, 40, 0.08);
+  --shadow-layered-surface: 0px 8px 24px -3px rgba(16, 24, 40, 0.05), 0px 8px 24px -3px rgba(16, 24, 40, 0.1);
   --shadow-popover: 0px 8px 24px 0px rgba(16, 24, 40, 0.1);
   --shadow-overlay: 0px 25px 60px -15px rgba(16, 24, 40, 0.2);
-  --shadow-focus-card:
-    0px 32px 80px -16px rgba(16, 24, 40, 0.28), 0px 8px 24px -8px rgba(16, 24, 40, 0.12);
+  --shadow-focus-card: 0px 32px 80px -16px rgba(16, 24, 40, 0.28), 0px 8px 24px -8px rgba(16, 24, 40, 0.12);
 }
 
 @theme inline {
@@ -481,7 +478,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: "Rethink Sans", sans-serif;
+    font-family: 'Rethink Sans', sans-serif;
   }
 
   /**
@@ -553,15 +550,7 @@
    * `focus-visible:ring-*` Tailwind utility on a component still overrides.
    * Outline (not box-shadow) avoids layout shift and follows border-radius.
    */
-  :where(
-    button,
-    [role="button"],
-    a,
-    input,
-    select,
-    textarea,
-    [tabindex]:not([tabindex="-1"])
-  ):focus-visible {
+  :where(button, [role='button'], a, input, select, textarea, [tabindex]:not([tabindex='-1'])):focus-visible {
     outline: 2px solid #9e3dfb;
     outline-offset: 2px;
     border-radius: inherit;
@@ -684,20 +673,20 @@
 }
 
 /* Custom checkbox styling */
-input[type="checkbox"].appearance-none {
+input[type='checkbox'].appearance-none {
   position: relative;
   background-color: white;
   border: 1px solid #d1d5db;
   cursor: pointer;
 }
 
-input[type="checkbox"].appearance-none:checked {
+input[type='checkbox'].appearance-none:checked {
   background-color: #9e3dfb;
   border-color: #9e3dfb;
 }
 
-input[type="checkbox"].appearance-none:checked::after {
-  content: "";
+input[type='checkbox'].appearance-none:checked::after {
+  content: '';
   position: absolute;
   left: 50%;
   top: 50%;

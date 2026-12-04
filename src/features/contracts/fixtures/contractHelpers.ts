@@ -1,15 +1,15 @@
-import type { ContractFee, Contract } from "../index";
+import type { ContractFee, Contract } from '../index';
 
 export // Demo fee catalogue assigned to seed contracts so the "Contains Fee(s)"
 // filter has something to chew on. Real data would come from the contract's
 // configured fees.
 const DEMO_FEE_CATALOGUE = [
-  "Freight Fee",
-  "Platform Fee",
-  "Processing Fee",
-  "Setup Fee",
-  "Subscription Fee",
-  "Transaction Fee",
+  'Freight Fee',
+  'Platform Fee',
+  'Processing Fee',
+  'Setup Fee',
+  'Subscription Fee',
+  'Transaction Fee',
 ] as const;
 
 export function parseDateMs(d: string): number {
@@ -23,16 +23,14 @@ export /**
  * billing dates. Only when the contract has no start date does it fall
  * back to cycle-mode ("1st … Nth Billing Cycle").
  */
-function seedDuration(
-  c: Contract,
-): Pick<ContractFee, "durationMode" | "durationStart" | "durationEnd"> {
+function seedDuration(c: Contract): Pick<ContractFee, 'durationMode' | 'durationStart' | 'durationEnd'> {
   if (c.startDate) {
-    return { durationMode: "date", durationStart: c.startDate, durationEnd: c.endDate };
+    return { durationMode: 'date', durationStart: c.startDate, durationEnd: c.endDate };
   }
-  const months = c.duration.includes("6 months") ? 6 : 12;
+  const months = c.duration.includes('6 months') ? 6 : 12;
   return {
-    durationMode: "cycle",
-    durationStart: "1st Billing Cycle",
+    durationMode: 'cycle',
+    durationStart: '1st Billing Cycle',
     durationEnd: `${months}th Billing Cycle`,
   };
 }
@@ -44,14 +42,14 @@ export /**
 function seedSubscriptionFee(c: Contract): ContractFee {
   return {
     id: `${c.id}::seed-subscription::0`,
-    feeId: "fee-seed-subscription",
-    productId: "prod-seed-platform",
-    feeName: "Subscription Fee",
-    feeDescription: "Recurring platform subscription",
-    productName: "Platform Subscription",
-    billingType: "Postpaid",
+    feeId: 'fee-seed-subscription',
+    productId: 'prod-seed-platform',
+    feeName: 'Subscription Fee',
+    feeDescription: 'Recurring platform subscription',
+    productName: 'Platform Subscription',
+    billingType: 'Postpaid',
     billingCycleAmount: 1,
-    billingCycleUnit: "month",
+    billingCycleUnit: 'month',
     ...seedDuration(c),
   };
 }
@@ -74,28 +72,24 @@ const SEED_REAL_FEES: Array<{
   feeName: string;
   productName: string;
 }> = [
-  { productId: "1", feeId: "f1", feeName: "Transaction Fee", productName: "Storefront Nexus" },
-  { productId: "1", feeId: "f2", feeName: "Platform Access Fee", productName: "Storefront Nexus" },
-  { productId: "2", feeId: "f5", feeName: "SKU Tracking Fee", productName: "Inventory Manager" },
-  { productId: "2", feeId: "f6", feeName: "Sync Overage Fee", productName: "Inventory Manager" },
+  { productId: '1', feeId: 'f1', feeName: 'Transaction Fee', productName: 'Storefront Nexus' },
+  { productId: '1', feeId: 'f2', feeName: 'Platform Access Fee', productName: 'Storefront Nexus' },
+  { productId: '2', feeId: 'f5', feeName: 'SKU Tracking Fee', productName: 'Inventory Manager' },
+  { productId: '2', feeId: 'f6', feeName: 'Sync Overage Fee', productName: 'Inventory Manager' },
 ];
 
 export /** Build a ContractFee referencing a real master fee. Duration is absolute
  *  (contract date range) when the contract has a start date, else cycle-mode. */
-function seedRealContractFee(
-  c: Contract,
-  fee: (typeof SEED_REAL_FEES)[number],
-  seq: number,
-): ContractFee {
+function seedRealContractFee(c: Contract, fee: (typeof SEED_REAL_FEES)[number], seq: number): ContractFee {
   return {
     id: `${c.id}::${fee.feeId}::${seq}`,
     feeId: fee.feeId,
     productId: fee.productId,
     feeName: fee.feeName,
     productName: fee.productName,
-    billingType: "Postpaid",
+    billingType: 'Postpaid',
     billingCycleAmount: 1,
-    billingCycleUnit: "month",
+    billingCycleUnit: 'month',
     ...seedDuration(c),
   };
 }

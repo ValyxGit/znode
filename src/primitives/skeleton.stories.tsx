@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Skeleton } from "./skeleton";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Skeleton } from './skeleton';
 
 const meta = {
-  title: "Atoms/Skeleton",
+  title: 'Molecules/Chat session/Atoms/skeleton',
   component: Skeleton,
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
-    layout: "padded",
+    layout: 'padded',
   },
-  args: { className: "h-4 w-48" },
+  args: { className: 'h-4 w-48' },
 } satisfies Meta<typeof Skeleton>;
 
 export default meta;

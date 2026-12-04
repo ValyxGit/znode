@@ -1,1 +1,1 @@
-export * from "../features/notifications/failures";
+export * from '../features/notifications/failures';

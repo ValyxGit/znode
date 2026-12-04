@@ -1,12 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from "./context-menu";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from './context-menu';
 
-const meta: Meta = { title: "Atoms/ContextMenu" };
+const meta: Meta = { title: 'Atoms/Product shell/context-menu' };
 export default meta;
 type Story = StoryObj;
 

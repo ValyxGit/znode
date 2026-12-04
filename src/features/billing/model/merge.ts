@@ -1,4 +1,4 @@
-import type { BillingReport, BillingReportActor, BillingReportLineSnapshot } from "../reports";
+import type { BillingReport, BillingReportActor, BillingReportLineSnapshot } from '../reports';
 
 const MONTHS: Record<string, number> = {
   jan: 1,
@@ -15,35 +15,22 @@ const MONTHS: Record<string, number> = {
   dec: 12,
 };
 
-const MONTH_LABELS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export type BillingReportMergeErrorCode =
-  | "EMPTY_SELECTION"
-  | "DUPLICATE_REPORT_ID"
-  | "REPORT_NOT_FOUND"
-  | "REPORT_NOT_DRAFT"
-  | "REPORT_ALREADY_CONSUMED"
-  | "DUPLICATE_OPERATION"
-  | "MISSING_EXPECTED_VERSION"
-  | "VERSION_CONFLICT"
-  | "TOO_FEW_REPORTS_FOR_CONTRACT"
-  | "MIXED_CURRENCY"
-  | "INVALID_CYCLE"
-  | "INVALID_OUTPUT_IDENTITY"
-  | "OUTPUT_ID_CONFLICT";
+  | 'EMPTY_SELECTION'
+  | 'DUPLICATE_REPORT_ID'
+  | 'REPORT_NOT_FOUND'
+  | 'REPORT_NOT_DRAFT'
+  | 'REPORT_ALREADY_CONSUMED'
+  | 'DUPLICATE_OPERATION'
+  | 'MISSING_EXPECTED_VERSION'
+  | 'VERSION_CONFLICT'
+  | 'TOO_FEW_REPORTS_FOR_CONTRACT'
+  | 'MIXED_CURRENCY'
+  | 'INVALID_CYCLE'
+  | 'INVALID_OUTPUT_IDENTITY'
+  | 'OUTPUT_ID_CONFLICT';
 
 export class BillingReportMergeError extends Error {
   constructor(
@@ -52,7 +39,7 @@ export class BillingReportMergeError extends Error {
     public readonly reportIds: string[] = [],
   ) {
     super(message);
-    this.name = "BillingReportMergeError";
+    this.name = 'BillingReportMergeError';
   }
 }
 
@@ -100,16 +87,12 @@ interface ValidatedGroup {
 function isValidDateParts(year: number, month: number, day: number): boolean {
   if (month < 1 || month > 12 || day < 1 || day > 31) return false;
   const value = new Date(Date.UTC(year, month - 1, day));
-  return (
-    value.getUTCFullYear() === year &&
-    value.getUTCMonth() === month - 1 &&
-    value.getUTCDate() === day
-  );
+  return value.getUTCFullYear() === year && value.getUTCMonth() === month - 1 && value.getUTCDate() === day;
 }
 
 function isoFromParts(year: number, month: number, day: number): string | null {
   if (!isValidDateParts(year, month, day)) return null;
-  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
 /** Parse canonical ISO dates and the dashboard's legacy `01 Jan 2025` dates. */
@@ -139,30 +122,30 @@ function contractKey(report: BillingReport): string {
 }
 
 function actorName(actor: BillingReportActor | string): string {
-  return typeof actor === "string" ? actor : actor.name;
+  return typeof actor === 'string' ? actor : actor.name;
 }
 
 /** Format canonical and legacy billing dates consistently for dashboard surfaces. */
 export function formatBillingDateForDisplay(input: string): string {
   const iso = parseBillingDateToIso(input);
   if (!iso) return input;
-  const [year, month, day] = iso.split("-").map(Number);
-  return `${String(day).padStart(2, "0")} ${MONTH_LABELS[month - 1]} ${year}`;
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${String(day).padStart(2, '0')} ${MONTH_LABELS[month - 1]} ${year}`;
 }
 
 function cycleDuration(startIso: string, endIso: string): string {
-  const [startYear, startMonth, startDay] = startIso.split("-").map(Number);
-  const [endYear, endMonth, endDay] = endIso.split("-").map(Number);
+  const [startYear, startMonth, startDay] = startIso.split('-').map(Number);
+  const [endYear, endMonth, endDay] = endIso.split('-').map(Number);
   const lastEndDay = new Date(Date.UTC(endYear, endMonth, 0)).getUTCDate();
   if (startDay === 1 && endDay === lastEndDay) {
     const months = (endYear - startYear) * 12 + endMonth - startMonth + 1;
-    return `${months} ${months === 1 ? "month" : "months"}`;
+    return `${months} ${months === 1 ? 'month' : 'months'}`;
   }
 
   const start = Date.parse(`${startIso}T00:00:00.000Z`);
   const end = Date.parse(`${endIso}T00:00:00.000Z`);
   const days = Math.round((end - start) / 86_400_000) + 1;
-  return `${days} ${days === 1 ? "day" : "days"}`;
+  return `${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
 function cycleSuffix(start: string, end: string): string {
@@ -181,29 +164,22 @@ function sourceLines(report: BillingReport): BillingReportLineSnapshot[] {
   return report.fees.map((feeName, index) => ({
     id: `${report.id}:fee:${index + 1}`,
     feeName,
-    feeKind: "Other",
+    feeKind: 'Other',
     billingCycleStart: report.billingCycleStart,
     billingCycleEnd: report.billingCycleEnd,
   }));
 }
 
-function lineCycle(
-  line: BillingReportLineSnapshot,
-  report: BillingReport,
-): { start: string; end: string } {
-  const useEstimate = line.feeKind === "PrepaidOverage";
-  const rawStart =
-    (useEstimate ? line.estimateCycleStart : line.billingCycleStart) ?? report.billingCycleStart;
-  const rawEnd =
-    (useEstimate ? line.estimateCycleEnd : line.billingCycleEnd) ?? report.billingCycleEnd;
+function lineCycle(line: BillingReportLineSnapshot, report: BillingReport): { start: string; end: string } {
+  const useEstimate = line.feeKind === 'PrepaidOverage';
+  const rawStart = (useEstimate ? line.estimateCycleStart : line.billingCycleStart) ?? report.billingCycleStart;
+  const rawEnd = (useEstimate ? line.estimateCycleEnd : line.billingCycleEnd) ?? report.billingCycleEnd;
   const start = parseBillingDateToIso(rawStart);
   const end = parseBillingDateToIso(rawEnd);
   if (!start || !end || start > end) {
-    throw new BillingReportMergeError(
-      "INVALID_CYCLE",
-      `Billing report ${report.billId} has an invalid fee cycle.`,
-      [report.id],
-    );
+    throw new BillingReportMergeError('INVALID_CYCLE', `Billing report ${report.billId} has an invalid fee cycle.`, [
+      report.id,
+    ]);
   }
   return { start, end };
 }
@@ -219,16 +195,10 @@ function mergedLines(reports: BillingReport[]): BillingReportLineSnapshot[] {
         sourceLineId: line.id,
         displayFeeName: `${line.feeName} (${cycleSuffix(cycle.start, cycle.end)})`,
         sourceReportId: report.id,
-        billingCycleStart: parseBillingDateToIso(
-          line.billingCycleStart ?? report.billingCycleStart,
-        ),
+        billingCycleStart: parseBillingDateToIso(line.billingCycleStart ?? report.billingCycleStart),
         billingCycleEnd: parseBillingDateToIso(line.billingCycleEnd ?? report.billingCycleEnd),
-        estimateCycleStart: line.estimateCycleStart
-          ? parseBillingDateToIso(line.estimateCycleStart)
-          : undefined,
-        estimateCycleEnd: line.estimateCycleEnd
-          ? parseBillingDateToIso(line.estimateCycleEnd)
-          : undefined,
+        estimateCycleStart: line.estimateCycleStart ? parseBillingDateToIso(line.estimateCycleStart) : undefined,
+        estimateCycleEnd: line.estimateCycleEnd ? parseBillingDateToIso(line.estimateCycleEnd) : undefined,
       };
     }),
   );
@@ -260,7 +230,7 @@ function sumPrototypeAmounts(values: number[]): number {
     Math.max(
       0,
       ...values.map((value) => {
-        const [, decimals = ""] = String(value).split(".");
+        const [, decimals = ''] = String(value).split('.');
         return decimals.length;
       }),
     ),
@@ -270,7 +240,7 @@ function sumPrototypeAmounts(values: number[]): number {
 }
 
 function defaultIdFactory(context: BillingReportIdentityFactoryContext): BillingReportIdentity {
-  const operationSlug = context.operationId.replace(/[^A-Za-z0-9_-]/g, "").slice(-24) || "merge";
+  const operationSlug = context.operationId.replace(/[^A-Za-z0-9_-]/g, '').slice(-24) || 'merge';
   const ordinal = context.groupIndex + 1;
   return {
     id: `merged_${operationSlug}_${ordinal}`,
@@ -278,19 +248,16 @@ function defaultIdFactory(context: BillingReportIdentityFactoryContext): Billing
   };
 }
 
-function validateAndGroup(
-  reports: readonly BillingReport[],
-  command: MergeBillingReportsCommand,
-): ValidatedGroup[] {
+function validateAndGroup(reports: readonly BillingReport[], command: MergeBillingReportsCommand): ValidatedGroup[] {
   if (!command.reportIds.length) {
-    throw new BillingReportMergeError("EMPTY_SELECTION", "Select billing reports to merge.");
+    throw new BillingReportMergeError('EMPTY_SELECTION', 'Select billing reports to merge.');
   }
 
   const selectedIds = new Set(command.reportIds);
   if (selectedIds.size !== command.reportIds.length) {
     throw new BillingReportMergeError(
-      "DUPLICATE_REPORT_ID",
-      "A billing report cannot appear more than once in a merge request.",
+      'DUPLICATE_REPORT_ID',
+      'A billing report cannot appear more than once in a merge request.',
       command.reportIds,
     );
   }
@@ -298,12 +265,11 @@ function validateAndGroup(
   if (
     reports.some(
       (report) =>
-        report.mergeOperationId === command.operationId ||
-        report.mergeLineage?.operationId === command.operationId,
+        report.mergeOperationId === command.operationId || report.mergeLineage?.operationId === command.operationId,
     )
   ) {
     throw new BillingReportMergeError(
-      "DUPLICATE_OPERATION",
+      'DUPLICATE_OPERATION',
       `Merge operation ${command.operationId} has already been applied.`,
       command.reportIds,
     );
@@ -313,24 +279,20 @@ function validateAndGroup(
   const selected = command.reportIds.map((id) => {
     const report = byId.get(id);
     if (!report) {
-      throw new BillingReportMergeError("REPORT_NOT_FOUND", `Billing report ${id} was not found.`, [
-        id,
-      ]);
+      throw new BillingReportMergeError('REPORT_NOT_FOUND', `Billing report ${id} was not found.`, [id]);
     }
     return report;
   });
 
   for (const report of selected) {
-    if (report.status !== "Draft") {
-      throw new BillingReportMergeError(
-        "REPORT_NOT_DRAFT",
-        `Billing report ${report.billId} is no longer Draft.`,
-        [report.id],
-      );
+    if (report.status !== 'Draft') {
+      throw new BillingReportMergeError('REPORT_NOT_DRAFT', `Billing report ${report.billId} is no longer Draft.`, [
+        report.id,
+      ]);
     }
     if (report.voidedIntoId) {
       throw new BillingReportMergeError(
-        "REPORT_ALREADY_CONSUMED",
+        'REPORT_ALREADY_CONSUMED',
         `Billing report ${report.billId} has already been consumed by a merge.`,
         [report.id],
       );
@@ -339,14 +301,14 @@ function validateAndGroup(
       const expected = command.expectedVersions[report.id];
       if (expected === undefined) {
         throw new BillingReportMergeError(
-          "MISSING_EXPECTED_VERSION",
+          'MISSING_EXPECTED_VERSION',
           `Expected version is missing for billing report ${report.billId}.`,
           [report.id],
         );
       }
       if (expected !== sourceVersion(report)) {
         throw new BillingReportMergeError(
-          "VERSION_CONFLICT",
+          'VERSION_CONFLICT',
           `Billing report ${report.billId} changed before the merge started.`,
           [report.id],
         );
@@ -365,7 +327,7 @@ function validateAndGroup(
   return [...groupMap.entries()].map(([key, group]) => {
     if (group.length < 2) {
       throw new BillingReportMergeError(
-        "TOO_FEW_REPORTS_FOR_CONTRACT",
+        'TOO_FEW_REPORTS_FOR_CONTRACT',
         `Contract ${group[0].contractNumber} needs at least two billing reports to merge.`,
         group.map((report) => report.id),
       );
@@ -373,15 +335,15 @@ function validateAndGroup(
 
     if (group.some((report) => Boolean(report.simulation) !== Boolean(group[0].simulation))) {
       throw new BillingReportMergeError(
-        "REPORT_NOT_DRAFT",
-        "Local simulations can only be merged with other local simulations.",
+        'REPORT_NOT_DRAFT',
+        'Local simulations can only be merged with other local simulations.',
         group.map((report) => report.id),
       );
     }
     const currencies = new Set(group.map((report) => report.currency.trim().toUpperCase()));
     if (currencies.size !== 1) {
       throw new BillingReportMergeError(
-        "MIXED_CURRENCY",
+        'MIXED_CURRENCY',
         `Contract ${group[0].contractNumber} contains billing reports in different currencies.`,
         group.map((report) => report.id),
       );
@@ -391,7 +353,7 @@ function validateAndGroup(
     const ends = group.map((report) => parseBillingDateToIso(report.billingCycleEnd));
     if (starts.some((date) => !date) || ends.some((date) => !date)) {
       throw new BillingReportMergeError(
-        "INVALID_CYCLE",
+        'INVALID_CYCLE',
         `Contract ${group[0].contractNumber} contains an invalid billing cycle.`,
         group.map((report) => report.id),
       );
@@ -400,7 +362,7 @@ function validateAndGroup(
     const cycleEnd = [...(ends as string[])].sort().at(-1) as string;
     if (cycleStart > cycleEnd) {
       throw new BillingReportMergeError(
-        "INVALID_CYCLE",
+        'INVALID_CYCLE',
         `Contract ${group[0].contractNumber} contains an invalid billing cycle.`,
         group.map((report) => report.id),
       );
@@ -441,14 +403,14 @@ export function planBillingReportMerge(
     });
     if (!identity.id.trim() || !identity.billId.trim()) {
       throw new BillingReportMergeError(
-        "INVALID_OUTPUT_IDENTITY",
-        "The merge output ID factory returned an invalid identity.",
+        'INVALID_OUTPUT_IDENTITY',
+        'The merge output ID factory returned an invalid identity.',
         group.reports.map((report) => report.id),
       );
     }
     if (existingIds.has(identity.id) || allocatedIds.has(identity.id)) {
       throw new BillingReportMergeError(
-        "OUTPUT_ID_CONFLICT",
+        'OUTPUT_ID_CONFLICT',
         `The merge output ID ${identity.id} already exists.`,
         group.reports.map((report) => report.id),
       );
@@ -465,7 +427,7 @@ export function planBillingReportMerge(
       billingCycleStart: group.cycleStart,
       billingCycleEnd: group.cycleEnd,
       billingCycleDuration: cycleDuration(group.cycleStart, group.cycleEnd),
-      status: "Draft",
+      status: 'Draft',
       netPayable: sumPrototypeAmounts(group.reports.map((report) => report.netPayable)),
       currency: first.currency.trim().toUpperCase(),
       version: 1,
@@ -494,16 +456,14 @@ export function planBillingReportMerge(
     .filter((report) => outputIdBySourceId.has(report.id))
     .map((report) => ({
       ...report,
-      status: "Voided" as const,
+      status: 'Voided' as const,
       version: sourceVersion(report) + 1,
       voidedIntoId: outputIdBySourceId.get(report.id),
       mergeOperationId: command.operationId,
     }));
   const voidedById = new Map(voidedReports.map((report) => [report.id, report]));
   const mergedReports = groupOutputs.map(({ output }) => output);
-  const nextReports = reports
-    .map((report) => voidedById.get(report.id) ?? report)
-    .concat(mergedReports);
+  const nextReports = reports.map((report) => voidedById.get(report.id) ?? report).concat(mergedReports);
 
   return {
     operationId: command.operationId,

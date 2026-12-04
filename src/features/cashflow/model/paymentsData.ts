@@ -24,7 +24,7 @@ export interface PaymentPartner {
   /** Person and time recorded when this partner connection was created. */
   connectedBy?: { name: string; at: string };
   /** Connection health is separate from the last successful import. */
-  connectionStatus?: "connected" | "reauthorisation-required";
+  connectionStatus?: 'connected' | 'reauthorisation-required';
   /** How data reaches Valyx — "Email forward" | "API". */
   syncMethod: string;
   /** The agreed file format registered for this partner. */
@@ -36,7 +36,7 @@ export interface PaymentPartner {
 }
 
 /** PRD C2 — a payment is Settled when linked to a BAT credit, else Collected. */
-export type PartnerPaymentStatus = "Settled" | "Collected";
+export type PartnerPaymentStatus = 'Settled' | 'Collected';
 
 export interface PartnerPayment {
   id: string;
@@ -77,11 +77,8 @@ export interface PartnerPayment {
  * Narrations of the partner-settlement BAT credits (must match rows in
  * bankTransactionsData INITIAL_TRANSACTIONS so go-to lands on a result).
  */
-export const AIRTEL_SETTLEMENT_NARRATION =
-  "NEFT CR - AIRTEL PAYMENTS BANK SETTLEMENT 100AH UTR AIRP262170034821";
+export const AIRTEL_SETTLEMENT_NARRATION = 'NEFT CR - AIRTEL PAYMENTS BANK SETTLEMENT 100AH UTR AIRP262170034821';
 
-export const CMS_SETTLEMENT_NARRATION =
-  "RTGS CR - HDFC CMS COLLECTIONS SETTLEMENT BATCH 0412 UTR HDFCC262141197";
+export const CMS_SETTLEMENT_NARRATION = 'RTGS CR - HDFC CMS COLLECTIONS SETTLEMENT BATCH 0412 UTR HDFCC262141197';
 
-export const RAZORPAY_SETTLEMENT_NARRATION =
-  "NEFT CR - RAZORPAY SOFTWARE SETTLEMENT UTR RZPX262170055182";
+export const RAZORPAY_SETTLEMENT_NARRATION = 'NEFT CR - RAZORPAY SOFTWARE SETTLEMENT UTR RZPX262170055182';

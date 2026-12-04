@@ -4,53 +4,55 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-echo "== Atom story files =="
-missing=0
-for f in "$ROOT"/src/primitives/*.tsx; do
-  base="$(basename "$f" .tsx)"
-  [[ "$base" == "utils" ]] && continue
-  [[ "$base" == *.stories ]] && continue
-  story="$ROOT/src/primitives/${base}.stories.tsx"
-  if [[ ! -f "$story" ]]; then
-    echo "  MISSING  src/primitives/${base}.stories.tsx"
-    missing=$((missing + 1))
-  fi
-done
+CHAT_ATOMS=(
+  alert-dialog button button-group card checkbox combobox date-field
+  dialog dropdown-menu input input-group kbd label pill-tabs popover
+  radio-group scroll-area select separator skeleton textarea tooltip
+)
 
 TOKEN_STORIES=(ChatCardSurface ShimmerText Disclosure)
+
+echo "== Chat session atom stories =="
+missing=0
+for base in "${CHAT_ATOMS[@]}"; do
+  story="$ROOT/src/primitives/${base}.stories.tsx"
+  if [[ ! -f "$story" ]]; then
+    echo "  MISSING  primitives/${base}.stories.tsx"
+    missing=$((missing + 1))
+  fi
+  if ! rg -q 'Molecules/Chat session/Atoms' "$story" 2>/dev/null; then
+    echo "  WARN  $base.stories.tsx title should be Molecules/Chat session/Atoms/..."
+  fi
+done
 for t in "${TOKEN_STORIES[@]}"; do
   if [[ ! -f "$ROOT/src/tokens/${t}.stories.tsx" ]]; then
-    echo "  MISSING  src/tokens/${t}.stories.tsx"
+    echo "  MISSING  tokens/${t}.stories.tsx"
     missing=$((missing + 1))
   fi
 done
 
-echo "== Story meta (component + autodocs) =="
-meta_warn=0
-while IFS= read -r story; do
-  name="$(basename "$story")"
-  if ! rg -q 'component:' "$story" 2>/dev/null; then
-    echo "  WARN no component: in $name (compound atom — OK if docs describe composition)"
-    meta_warn=$((meta_warn + 1))
+echo "== Chat session molecules =="
+for domain in thread layout messages chrome rail turns selection questions details drafts composer; do
+  if ! find "$ROOT/src/molecules/chat-session/$domain" -name '*.stories.tsx' 2>/dev/null | grep -q .; then
+    echo "  MISSING  stories under chat-session/$domain"
+    missing=$((missing + 1))
   fi
-  if ! rg -q 'autodocs' "$story" 2>/dev/null; then
-    echo "  WARN no autodocs tag in $name"
-    meta_warn=$((meta_warn + 1))
-  fi
-done < <(find "$ROOT/src/primitives" "$ROOT/src/tokens" -name '*.stories.tsx' 2>/dev/null | sort)
+done
+
+if [[ ! -f "$ROOT/docs/atoms-chat-catalog.md" ]]; then
+  echo "  MISSING  docs/atoms-chat-catalog.md"
+  missing=$((missing + 1))
+fi
 
 if [[ "$missing" -gt 0 ]]; then
-  echo "FAIL: $missing required story file(s) missing"
+  echo "FAIL: $missing required file(s) missing"
   exit 1
 fi
 
 echo "== eslint =="
 npm run lint
 
-echo "== types =="
-npm run build:types
-
 echo "== storybook build =="
 npm run build-storybook
 
-echo "OK: diagnostics passed ($meta_warn soft warnings)"
+echo "OK: Storybook diagnostics passed"

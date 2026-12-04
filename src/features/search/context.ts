@@ -1,1 +1,1 @@
-export * from "./model/context";
+export * from './model/context';

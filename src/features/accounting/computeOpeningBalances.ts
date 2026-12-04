@@ -1,1 +1,1 @@
-export * from "./model/computeOpeningBalances";
+export * from './model/computeOpeningBalances';

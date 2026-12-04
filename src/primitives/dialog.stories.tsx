@@ -1,23 +1,16 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Button } from "./button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "./dialog";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './dialog';
 
 const meta = {
-  title: "Atoms/Dialog",
+  title: 'Molecules/Chat session/Atoms/dialog',
   component: Dialog,
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
-    layout: "padded",
+    layout: 'padded',
     docs: {
       description: {
-        component:
-          "Compose with DialogTrigger, DialogContent, DialogTitle, and DialogDescription.",
+        component: 'Compose with DialogTrigger, DialogContent, DialogTitle, and DialogDescription.',
       },
     },
   },
@@ -34,9 +27,7 @@ export const Basic: Story = {
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>Rename conversation</DialogTitle>
-        <DialogDescription>
-          Enter a new title for this chat session.
-        </DialogDescription>
+        <DialogDescription>Enter a new title for this chat session.</DialogDescription>
       </DialogContent>
     </Dialog>
   ),

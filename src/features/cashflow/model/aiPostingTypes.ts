@@ -1,4 +1,4 @@
-import type { ExtractedPaymentAdvice } from "./activityPostingExport";
+import type { ExtractedPaymentAdvice } from './activityPostingExport';
 /**
  * Types for AI-driven Payment-Advice → Posting Suggestions.
  *
@@ -8,26 +8,26 @@ import type { ExtractedPaymentAdvice } from "./activityPostingExport";
  */
 
 /** How receipts are matched to open documents by default. */
-export type PostingMechanism = "fifo" | "payment-advice";
+export type PostingMechanism = 'fifo' | 'payment-advice';
 
 /** Which document date drives the FIFO oldest→newest ordering. */
-export type FifoBasis = "document-date" | "document-due-date";
+export type FifoBasis = 'document-date' | 'document-due-date';
 
 /** AI confidence bucket surfaced on every payment-advice-derived suggestion. */
-export type AiConfidenceLevel = "high" | "medium" | "low";
+export type AiConfidenceLevel = 'high' | 'medium' | 'low';
 
 /** Customer-level override — takes precedence over the workspace default. */
-export type CustomerAiPostingOverride = "off" | "fifo" | "payment-advice";
+export type CustomerAiPostingOverride = 'off' | 'fifo' | 'payment-advice';
 
 /** Lifecycle status of a single AI posting suggestion. */
-export type AiSuggestionStatus = "available" | "accepted" | "rejected";
+export type AiSuggestionStatus = 'available' | 'accepted' | 'rejected';
 
 /** Posting readiness is separate from model confidence and review lifecycle. */
-export type AiPostingReadiness = "waiting-for-records" | "needs-resolution" | "ready-for-review";
+export type AiPostingReadiness = 'waiting-for-records' | 'needs-resolution' | 'ready-for-review';
 
-export type AiReceiptMatchStatus = "exact" | "ambiguous" | "missing" | "reversed";
-export type AiDocumentMatchStatus = "all" | "partial" | "ambiguous" | "missing" | "stale";
-export type AiPostingControlStatus = "passed" | "attention" | "blocked";
+export type AiReceiptMatchStatus = 'exact' | 'ambiguous' | 'missing' | 'reversed';
+export type AiDocumentMatchStatus = 'all' | 'partial' | 'ambiguous' | 'missing' | 'stale';
+export type AiPostingControlStatus = 'passed' | 'attention' | 'blocked';
 
 export interface AiPostingControlCheck {
   id: string;
@@ -42,13 +42,13 @@ export interface AiPostingException {
   id: string;
   label: string;
   detail: string;
-  resolution: "wait-for-record" | "resolve-match" | "review-change";
+  resolution: 'wait-for-record' | 'resolve-match' | 'review-change';
 }
 
 export interface AiProposedAllocation {
   id: string;
   targetId: string;
-  targetType: "invoice" | "debit-note" | "credit-note";
+  targetType: 'invoice' | 'debit-note' | 'credit-note';
   targetLabel: string;
   /** Exact integer string in the currency's minor unit. */
   amountMinorUnits: string;
@@ -164,7 +164,7 @@ export interface AiScanAttempt {
   emailId: string;
   /** Display timestamp, e.g. "11 Feb 2026, 02:14 PM". */
   attemptedAt: string;
-  outcome: "found" | "not_found";
+  outcome: 'found' | 'not_found';
   /** Short, specific line naming what happened, e.g. "No matching invoices
    *  found." or "Payment advice matched." Bold in the UI. */
   diagnosis: string;

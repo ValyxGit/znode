@@ -1,4 +1,4 @@
-export type RecentOperationScope = "invoices" | "credit-notes" | "debit-notes";
+export type RecentOperationScope = 'invoices' | 'credit-notes' | 'debit-notes';
 
 export interface RecentOperationDocument {
   id: string;
@@ -16,7 +16,7 @@ export interface RecentOperation {
   scope: RecentOperationScope;
   document: Readonly<RecentOperationDocument>;
   actionDate: string;
-  status: "in-progress" | "succeeded" | "failed";
+  status: 'in-progress' | 'succeeded' | 'failed';
   error?: string;
 }
 
@@ -59,7 +59,7 @@ export function createRecentOperationsStore() {
             scope,
             document: Object.freeze({ ...document }),
             actionDate,
-            status: "in-progress",
+            status: 'in-progress',
           },
         });
       }
@@ -71,22 +71,18 @@ export function createRecentOperationsStore() {
           .then(
             () => {
               pending.delete(key);
-              publish(
-                snapshot.map((item) =>
-                  item.id === operation.id ? { ...item, status: "succeeded" } : item,
-                ),
-              );
+              publish(snapshot.map((item) => (item.id === operation.id ? { ...item, status: 'succeeded' } : item)));
             },
             (error: unknown) => {
               pending.delete(key);
-              const reason = error instanceof Error ? error.message : String(error ?? "");
+              const reason = error instanceof Error ? error.message : String(error ?? '');
               publish(
                 snapshot.map((item) =>
                   item.id === operation.id
                     ? {
                         ...item,
-                        status: "failed",
-                        error: reason.trim() || "Could not finalise this document. Try again.",
+                        status: 'failed',
+                        error: reason.trim() || 'Could not finalise this document. Try again.',
                       }
                     : item,
                 ),

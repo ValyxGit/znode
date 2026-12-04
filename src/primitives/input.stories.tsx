@@ -1,19 +1,19 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Input } from "./input";
-import { Label } from "./label";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Input } from './input';
+import { Label } from './label';
 
 const meta = {
-  title: "Atoms/Input",
+  title: 'Molecules/Chat session/Atoms/input',
   component: Input,
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
-    layout: "padded",
+    layout: 'padded',
   },
-  args: { placeholder: "Search customers…", "aria-label": "Search" },
+  args: { placeholder: 'Search customers…', 'aria-label': 'Search' },
   argTypes: {
-    placeholder: { control: "text" },
-    disabled: { control: "boolean" },
-    value: { control: "text" },
+    placeholder: { control: 'text' },
+    disabled: { control: 'boolean' },
+    value: { control: 'text' },
   },
 } satisfies Meta<typeof Input>;
 
@@ -22,7 +22,7 @@ type Story = StoryObj<typeof Input>;
 
 export const Playground: Story = {};
 export const Disabled: Story = {
-  args: { disabled: true, placeholder: "Read only", value: "Acme Corp" },
+  args: { disabled: true, placeholder: 'Read only', value: 'Acme Corp' },
 };
 export const WithLabel: Story = {
   parameters: { controls: { disable: true } },

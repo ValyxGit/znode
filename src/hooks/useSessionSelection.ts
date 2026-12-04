@@ -1,8 +1,6 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 
-export function useSessionSelection<T>(
-  key: string,
-): [T | null, Dispatch<SetStateAction<T | null>>] {
+export function useSessionSelection<T>(key: string): [T | null, Dispatch<SetStateAction<T | null>>] {
   const [value, setValue] = useState<T | null>(() => {
     try {
       const stored = sessionStorage.getItem(key);

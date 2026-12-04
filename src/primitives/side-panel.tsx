@@ -1,24 +1,11 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon } from "@hugeicons-pro/core-stroke-standard";
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import { PanelPresenceContext } from "./panel-presence-context";
-import { usePanelMotion } from "@/hooks/usePanelMotion";
-import { Tooltip, TooltipTrigger, TooltipContent } from "./tooltip";
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Cancel01Icon } from '@hugeicons-pro/core-stroke-standard';
+import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { PanelPresenceContext } from './panel-presence-context';
+import { usePanelMotion } from '@/hooks/usePanelMotion';
+import { Tooltip, TooltipTrigger, TooltipContent } from './tooltip';
 
-import {
-  finishPanelExit,
-  syncPanelPresence,
-  type PanelPresenceState,
-} from "@/lib/panelPresence";
+import { finishPanelExit, syncPanelPresence, type PanelPresenceState } from '@/lib/panelPresence';
 
 const mountedPanels: HTMLDivElement[] = [];
 
@@ -88,11 +75,7 @@ interface SidePanelProps {
  *   │  Footer  px-[16px] py-[12px] │
  *   └──────────────────────────────┘
  */
-export function SidePanel({
-  open: requestedOpen = true,
-  onExitComplete,
-  ...props
-}: SidePanelProps) {
+export function SidePanel({ open: requestedOpen = true, onExitComplete, ...props }: SidePanelProps) {
   const boundary = useContext(PanelPresenceContext);
   const open = requestedOpen && (boundary?.open ?? true);
   const finishBoundary = boundary?.open === false ? boundary.onExitComplete : undefined;
@@ -122,12 +105,12 @@ function SidePanelSurface({
   children,
   footer,
   width = 480,
-  bodyClassName = "p-[16px]",
+  bodyClassName = 'p-[16px]',
   headerActions,
   description,
   headerContent,
   headerClassName,
-  shadowClassName = "shadow-overlay",
+  shadowClassName = 'shadow-overlay',
   footerClassName,
   hideOverlay = false,
   modal = true,
@@ -160,7 +143,7 @@ function SidePanelSurface({
     // Only autofocus text-type inputs and textareas — not selects, radios, checkboxes, or buttons
     const TEXT_INPUT_SELECTOR =
       'input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):not([type="file"]), textarea';
-    const body = panelRef.current?.querySelector<HTMLElement>(".overflow-y-auto");
+    const body = panelRef.current?.querySelector<HTMLElement>('.overflow-y-auto');
     const bodyFocusable = body?.querySelector<HTMLElement>(TEXT_INPUT_SELECTOR);
     if (bodyFocusable) {
       // preventScroll: don't yank the panel body to wherever the first input
@@ -171,17 +154,17 @@ function SidePanelSurface({
     }
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || mountedPanels.at(-1) !== panel) return;
+      if (e.key !== 'Escape' || mountedPanels.at(-1) !== panel) return;
       // Radix descendants consume Escape first. In either case, keep the
       // event away from the page's window-level "go back" shortcut.
       e.stopPropagation();
-      if (e.defaultPrevented || panel?.hasAttribute("inert")) return;
+      if (e.defaultPrevented || panel?.hasAttribute('inert')) return;
       e.preventDefault();
       onCloseRef.current();
     };
-    document.addEventListener("keydown", onKey);
+    document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener('keydown', onKey);
       const index = panel ? mountedPanels.indexOf(panel) : -1;
       if (index !== -1) mountedPanels.splice(index, 1);
       // Restore focus to opener (e.g. the button that opened the panel)
@@ -190,11 +173,7 @@ function SidePanelSurface({
         queueMicrotask(() => {
           const topPanel = mountedPanels.at(-1);
           // Switching editors must not steal focus from the newly opened panel.
-          if (
-            opener?.isConnected &&
-            !opener.closest("[inert]") &&
-            (!topPanel || topPanel.contains(opener))
-          )
+          if (opener?.isConnected && !opener.closest('[inert]') && (!topPanel || topPanel.contains(opener)))
             opener.focus({ preventScroll: true });
         });
     };
@@ -219,9 +198,9 @@ function SidePanelSurface({
       <div
         ref={panelRef}
         data-slot="side-panel-content"
-        data-state={open ? "open" : "closed"}
+        data-state={open ? 'open' : 'closed'}
         role="dialog"
-        aria-modal={modal ? "true" : undefined}
+        aria-modal={modal ? 'true' : undefined}
         aria-labelledby={titleId}
         data-comment-scope={commentScopeId}
         className={`fixed right-0 top-0 flex h-full flex-col bg-background ${shadowClassName}`}
@@ -230,15 +209,13 @@ function SidePanelSurface({
         {/* One header owns the title, supporting text and optional tabs. */}
         <div className="shrink-0 border-b border-border">
           <div
-            className={`flex justify-between gap-4 px-4 ${description ? "items-start pt-4" : "h-13 items-center"} ${headerClassName ?? ""}`}
+            className={`flex justify-between gap-4 px-4 ${description ? 'items-start pt-4' : 'h-13 items-center'} ${headerClassName ?? ''}`}
           >
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p id={titleId} className="text-p-md font-medium text-neutral-700">
                 {title}
               </p>
-              {description && (
-                <p className="text-p-xs font-normal text-neutral-500">{description}</p>
-              )}
+              {description && <p className="text-p-xs font-normal text-neutral-500">{description}</p>}
             </div>
             <div className="flex items-center gap-2">
               {headerActions}
@@ -260,7 +237,7 @@ function SidePanelSurface({
         {/* Footer */}
         {footer && (
           <div
-            className={`shrink-0 border-t border-border px-4 py-3 ${footerClassName || "flex items-center justify-end gap-4"}`}
+            className={`shrink-0 border-t border-border px-4 py-3 ${footerClassName || 'flex items-center justify-end gap-4'}`}
           >
             {footer}
           </div>
@@ -274,7 +251,7 @@ function SidePanelSurface({
 export function PanelFooter({
   onCancel,
   onSave,
-  saveLabel = "Save",
+  saveLabel = 'Save',
   saveDisabled = false,
   saveDisabledReason,
 }: {

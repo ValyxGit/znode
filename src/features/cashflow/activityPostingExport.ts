@@ -1,1 +1,1 @@
-export * from "./model/activityPostingExport";
+export * from './model/activityPostingExport';

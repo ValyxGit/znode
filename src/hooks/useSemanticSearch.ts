@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { parseSemanticQuery, rankSemanticDocuments } from "../features/search/semantic";
-import type { SearchDocument, SearchScope } from "../features/search/engine";
-import type { UniversalSearchResponse } from "../features/search/searchRecords";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { parseSemanticQuery, rankSemanticDocuments } from '../features/search/semantic';
+import type { SearchDocument, SearchScope } from '../features/search/engine';
+import type { UniversalSearchResponse } from '../features/search/searchRecords';
 
 const emptyResponse = (): UniversalSearchResponse => ({
   results: [],
@@ -16,7 +16,7 @@ export function useSemanticSearch(
   query: string,
   documents: SearchDocument[],
   enabled = true,
-  scope: SearchScope = "all",
+  scope: SearchScope = 'all',
 ) {
   const parsed = parseSemanticQuery(query);
   const isSemantic = parsed !== null;
@@ -27,7 +27,7 @@ export function useSemanticSearch(
     busy: boolean;
     status: string;
     error?: string;
-  }>({ query: "", documents: [], response: emptyResponse(), busy: false, status: "" });
+  }>({ query: '', documents: [], response: emptyResponse(), busy: false, status: '' });
   const request = useRef<AbortController | null>(null);
   const generation = useRef(0);
   const invalidate = useCallback(() => {
@@ -38,7 +38,7 @@ export function useSemanticSearch(
   const current =
     state.query === query && state.documents === documents
       ? state
-      : { query, documents, response: emptyResponse(), busy: false, status: "" };
+      : { query, documents, response: emptyResponse(), busy: false, status: '' };
   const options = useRef({ query, documents, parsed, enabled });
   options.current = { query, documents, parsed, enabled };
 
@@ -49,7 +49,7 @@ export function useSemanticSearch(
       documents,
       response: emptyResponse(),
       busy: false,
-      status: "Similar-text search canceled.",
+      status: 'Similar-text search canceled.',
     });
   }
   async function start() {
@@ -66,8 +66,8 @@ export function useSemanticSearch(
         documents: snapshot.documents,
         response: emptyResponse(),
         busy: false,
-        status: "",
-        error: snapshot.parsed.error ?? "Enter a phrase to find similar text.",
+        status: '',
+        error: snapshot.parsed.error ?? 'Enter a phrase to find similar text.',
       });
       return;
     }
@@ -76,7 +76,7 @@ export function useSemanticSearch(
       documents: snapshot.documents,
       response: emptyResponse(),
       busy: true,
-      status: "Preparing similar-text search…",
+      status: 'Preparing similar-text search…',
     });
     try {
       const ranked = await rankSemanticDocuments(
@@ -90,7 +90,7 @@ export function useSemanticSearch(
       );
       if (revision !== generation.current || controller.signal.aborted) return;
       const hits = ranked.slice(0, 20);
-      const counts: UniversalSearchResponse["counts"] = {};
+      const counts: UniversalSearchResponse['counts'] = {};
       hits.forEach((hit) => {
         counts[hit.document.kind] = (counts[hit.document.kind] ?? 0) + 1;
       });
@@ -98,12 +98,12 @@ export function useSemanticSearch(
         query: snapshot.query,
         documents: snapshot.documents,
         busy: false,
-        status: "Ranked similar text",
+        status: 'Ranked similar text',
         response: {
           results: hits,
           total: hits.length,
           counts,
-          interpretation: ["Top 20 similar descriptions; ranked by relevance"],
+          interpretation: ['Top 20 similar descriptions; ranked by relevance'],
           related: new Set(),
         },
       });
@@ -114,8 +114,8 @@ export function useSemanticSearch(
           documents: snapshot.documents,
           response: emptyResponse(),
           busy: false,
-          status: "",
-          error: "Similar-text search could not load. Retry or search these words.",
+          status: '',
+          error: 'Similar-text search could not load. Retry or search these words.',
         });
     } finally {
       if (revision === generation.current) request.current = null;
@@ -125,16 +125,13 @@ export function useSemanticSearch(
   startRef.current = start;
   useEffect(() => {
     invalidate();
-    const timer =
-      enabled && isSemantic ? window.setTimeout(() => void startRef.current(), 450) : undefined;
+    const timer = enabled && isSemantic ? window.setTimeout(() => void startRef.current(), 450) : undefined;
     return () => {
       window.clearTimeout(timer);
       invalidate();
     };
   }, [query, documents, enabled, isSemantic, invalidate]);
-  const results = current.response.results.filter(
-    (hit) => scope === "all" || hit.document.kind === scope,
-  );
+  const results = current.response.results.filter((hit) => scope === 'all' || hit.document.kind === scope);
   return {
     isSemantic,
     response: { ...current.response, results, total: results.length },

@@ -1,6 +1,6 @@
-import type { Invoice } from "../index";
+import type { Invoice } from '../index';
 
-import { DEMO_CUSTOMERS } from "../../customers/fixtures";
+import { DEMO_CUSTOMERS } from '../../customers/fixtures';
 
 export // ── Seed invoice generator ────────────────────────────────────────────────
 // Generates a deterministic 500-row dataset backed by real customers from
@@ -21,7 +21,7 @@ function makeRng(seed: number): () => number {
 }
 
 export function formatDate(d: Date): string {
-  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export function generateSeedInvoices(): Invoice[] {
@@ -35,82 +35,81 @@ export function generateSeedInvoices(): Invoice[] {
   const customers =
     DEMO_CUSTOMERS.length > 0
       ? DEMO_CUSTOMERS
-      : [{ name: "Customer", buyerId: "—" } as (typeof DEMO_CUSTOMERS)[number]];
+      : [{ name: 'Customer', buyerId: '—' } as (typeof DEMO_CUSTOMERS)[number]];
 
   const gstTreatments = [
-    "Registered Business – Regular",
-    "Registered Business – Composition",
-    "Unregistered Business",
-    "Consumer",
-    "Overseas",
-    "Special Economic Zone",
-    "Deemed Export",
+    'Registered Business – Regular',
+    'Registered Business – Composition',
+    'Unregistered Business',
+    'Consumer',
+    'Overseas',
+    'Special Economic Zone',
+    'Deemed Export',
   ];
 
   // Type distribution.
-  const typeBuckets: Array<{ type: Invoice["type"]; weight: number }> = [
-    { type: "Invoice", weight: 70 },
-    { type: "Proforma", weight: 20 },
-    { type: "Recurring", weight: 10 },
+  const typeBuckets: Array<{ type: Invoice['type']; weight: number }> = [
+    { type: 'Invoice', weight: 70 },
+    { type: 'Proforma', weight: 20 },
+    { type: 'Recurring', weight: 10 },
   ];
   const totalTypeWeight = typeBuckets.reduce((s, b) => s + b.weight, 0);
-  const pickType = (): Invoice["type"] => {
+  const pickType = (): Invoice['type'] => {
     const r = rng() * totalTypeWeight;
     let acc = 0;
     for (const b of typeBuckets) {
       acc += b.weight;
       if (r < acc) return b.type;
     }
-    return "Invoice";
+    return 'Invoice';
   };
 
   // Status distribution — weights pick how often each shows up in the seed.
-  const statusBuckets: Array<{ status: Invoice["invoiceStatus"]; weight: number }> = [
-    { status: "Due", weight: 32 },
-    { status: "Paid", weight: 22 },
-    { status: "Overdue", weight: 16 },
-    { status: "Partially Paid", weight: 10 },
-    { status: "Draft", weight: 8 },
-    { status: "Void", weight: 5 },
+  const statusBuckets: Array<{ status: Invoice['invoiceStatus']; weight: number }> = [
+    { status: 'Due', weight: 32 },
+    { status: 'Paid', weight: 22 },
+    { status: 'Overdue', weight: 16 },
+    { status: 'Partially Paid', weight: 10 },
+    { status: 'Draft', weight: 8 },
+    { status: 'Void', weight: 5 },
   ];
   const totalWeight = statusBuckets.reduce((s, b) => s + b.weight, 0);
-  const pickStatus = (): Invoice["invoiceStatus"] => {
+  const pickStatus = (): Invoice['invoiceStatus'] => {
     const r = rng() * totalWeight;
     let acc = 0;
     for (const b of statusBuckets) {
       acc += b.weight;
       if (r < acc) return b.status;
     }
-    return "Due";
+    return 'Due';
   };
 
   // Hand-tuned first six rows so the top of the list always shows a known
   // mix of customers and statuses. The generator fills the rest.
   const headline: Array<{
     customerIdx: number;
-    invoiceStatus: Invoice["invoiceStatus"];
+    invoiceStatus: Invoice['invoiceStatus'];
     invAmt: number;
     daysAgo: number;
   }> = [
-    { customerIdx: 0, invoiceStatus: "Due", invAmt: 12400, daysAgo: 5 },
-    { customerIdx: 1, invoiceStatus: "Draft", invAmt: 8750, daysAgo: 10 },
-    { customerIdx: 2, invoiceStatus: "Overdue", invAmt: 21000, daysAgo: 35 },
-    { customerIdx: 4, invoiceStatus: "Paid", invAmt: 34500, daysAgo: 90 },
-    { customerIdx: 5, invoiceStatus: "Partially Paid", invAmt: 15000, daysAgo: 18 },
-    { customerIdx: 8, invoiceStatus: "Void", invAmt: 5500, daysAgo: 22 },
+    { customerIdx: 0, invoiceStatus: 'Due', invAmt: 12400, daysAgo: 5 },
+    { customerIdx: 1, invoiceStatus: 'Draft', invAmt: 8750, daysAgo: 10 },
+    { customerIdx: 2, invoiceStatus: 'Overdue', invAmt: 21000, daysAgo: 35 },
+    { customerIdx: 4, invoiceStatus: 'Paid', invAmt: 34500, daysAgo: 90 },
+    { customerIdx: 5, invoiceStatus: 'Partially Paid', invAmt: 15000, daysAgo: 18 },
+    { customerIdx: 8, invoiceStatus: 'Void', invAmt: 5500, daysAgo: 22 },
   ];
 
   const list: Invoice[] = [];
 
   for (let i = 0; i < total; i++) {
-    const number = `INV-${String(i + 1).padStart(4, "0")}`;
+    const number = `INV-${String(i + 1).padStart(4, '0')}`;
     const seedRow = headline[i];
     const customer = customers[(seedRow?.customerIdx ?? i) % customers.length];
-    const status: Invoice["invoiceStatus"] = seedRow?.invoiceStatus ?? pickStatus();
+    const status: Invoice['invoiceStatus'] = seedRow?.invoiceStatus ?? pickStatus();
 
     // Amount: weighted toward mid range with occasional outliers.
-    const invAmt =
-      seedRow?.invAmt ?? Math.round((500 + rng() * 95000) * (rng() < 0.05 ? 5 : 1) * 100) / 100;
+    const invAmt = seedRow?.invAmt ?? Math.round((500 + rng() * 95000) * (rng() < 0.05 ? 5 : 1) * 100) / 100;
 
     // Date: spread across ~18 months back from today.
     const daysAgo = seedRow?.daysAgo ?? Math.floor(rng() * 540);
@@ -127,36 +126,36 @@ export function generateSeedInvoices(): Invoice[] {
     let paidAmt = 0;
     let dueDays: number | null = null;
     let dueDaysLabel: string | null = null;
-    let acceptanceStatus: Invoice["acceptanceStatus"] = "Pending";
+    let acceptanceStatus: Invoice['acceptanceStatus'] = 'Pending';
 
     switch (status) {
-      case "Paid":
+      case 'Paid':
         paidAmt = invAmt;
         outstanding = 0;
-        acceptanceStatus = "Accepted";
+        acceptanceStatus = 'Accepted';
         break;
-      case "Partially Paid": {
+      case 'Partially Paid': {
         const ratio = 0.3 + rng() * 0.5;
         paidAmt = Math.round(invAmt * ratio * 100) / 100;
         outstanding = +(invAmt - paidAmt).toFixed(2);
         break;
       }
-      case "Overdue":
+      case 'Overdue':
         outstanding = invAmt;
         dueDays = Math.min(-1, dueDelta);
         dueDaysLabel = `Overdue by ${Math.abs(dueDays)} days`;
         break;
-      case "Due":
+      case 'Due':
         outstanding = invAmt;
         dueDays = Math.max(1, dueDelta);
         dueDaysLabel = `Due in ${dueDays} days`;
         break;
-      case "Draft":
+      case 'Draft':
         outstanding = invAmt;
         break;
-      case "Void":
+      case 'Void':
         outstanding = 0;
-        acceptanceStatus = "Rejected";
+        acceptanceStatus = 'Rejected';
         break;
     }
 
@@ -174,10 +173,10 @@ export function generateSeedInvoices(): Invoice[] {
       outstanding,
       acceptanceStatus,
       invoiceStatus: status,
-      currency: "INR",
+      currency: 'INR',
       invAmt,
       paidAmt,
-      creditTerm: "Net 30",
+      creditTerm: 'Net 30',
       gstTreatment: gstTreatments[Math.floor(rng() * gstTreatments.length)]!,
       // Treat invAmt as GST-inclusive at 18%; GST = amount − amount/1.18.
       gstAmount: Math.round((invAmt - invAmt / 1.18) * 100) / 100,
@@ -199,65 +198,65 @@ export /**
 // file. Consumed only by INITIAL_INVOICES below; no external importers.
 const SEED_PRE_MIGRATION_INVOICES: Invoice[] = [
   {
-    id: "inv_pm_acme",
-    number: "INV-2024-0182",
-    type: "Invoice",
-    date: "10 Feb 2025",
-    customerName: "Acme Holdings Ltd",
-    buyerId: "acme-holdings",
-    promiseToPayDate: "",
-    dueDate: "12 Mar 2025",
+    id: 'inv_pm_acme',
+    number: 'INV-2024-0182',
+    type: 'Invoice',
+    date: '10 Feb 2025',
+    customerName: 'Acme Holdings Ltd',
+    buyerId: 'acme-holdings',
+    promiseToPayDate: '',
+    dueDate: '12 Mar 2025',
     dueDays: null,
     dueDaysLabel: null,
     outstanding: 1245000,
-    acceptanceStatus: "Accepted",
-    invoiceStatus: "Overdue",
-    currency: "INR",
+    acceptanceStatus: 'Accepted',
+    invoiceStatus: 'Overdue',
+    currency: 'INR',
     invAmt: 1245000,
     paidAmt: 0,
-    gstTreatment: "Registered Business – Regular",
+    gstTreatment: 'Registered Business – Regular',
     gstAmount: 189915.25,
     interstate: true,
   },
   {
-    id: "inv_pm_beta",
-    number: "INV-2024-0167",
-    type: "Invoice",
-    date: "22 Jan 2025",
-    customerName: "Beta Industries",
-    buyerId: "beta-industries",
-    promiseToPayDate: "",
-    dueDate: "21 Feb 2025",
+    id: 'inv_pm_beta',
+    number: 'INV-2024-0167',
+    type: 'Invoice',
+    date: '22 Jan 2025',
+    customerName: 'Beta Industries',
+    buyerId: 'beta-industries',
+    promiseToPayDate: '',
+    dueDate: '21 Feb 2025',
     dueDays: null,
     dueDaysLabel: null,
     outstanding: 612000,
-    acceptanceStatus: "Accepted",
-    invoiceStatus: "Overdue",
-    currency: "INR",
+    acceptanceStatus: 'Accepted',
+    invoiceStatus: 'Overdue',
+    currency: 'INR',
     invAmt: 612000,
     paidAmt: 0,
-    gstTreatment: "Registered Business – Regular",
+    gstTreatment: 'Registered Business – Regular',
     gstAmount: 93355.93,
     interstate: false,
   },
   {
-    id: "inv_pm_gamma",
-    number: "INV-2024-0203",
-    type: "Invoice",
-    date: "05 Mar 2025",
-    customerName: "Gamma Exports",
-    buyerId: "gamma-exports",
-    promiseToPayDate: "",
-    dueDate: "04 Apr 2025",
+    id: 'inv_pm_gamma',
+    number: 'INV-2024-0203',
+    type: 'Invoice',
+    date: '05 Mar 2025',
+    customerName: 'Gamma Exports',
+    buyerId: 'gamma-exports',
+    promiseToPayDate: '',
+    dueDate: '04 Apr 2025',
     dueDays: null,
     dueDaysLabel: null,
     outstanding: 384500,
-    acceptanceStatus: "Accepted",
-    invoiceStatus: "Due",
-    currency: "INR",
+    acceptanceStatus: 'Accepted',
+    invoiceStatus: 'Due',
+    currency: 'INR',
     invAmt: 384500,
     paidAmt: 0,
-    gstTreatment: "Registered Business – Regular",
+    gstTreatment: 'Registered Business – Regular',
     gstAmount: 58652.54,
     interstate: true,
   },
@@ -271,5 +270,4 @@ const SEED_GENERATED_INVOICES: Invoice[] = generateSeedInvoices();
 
 // Built via .concat (a call expression, not an array literal) so the
 // react-refresh/only-export-components rule doesn't flag this exported const.
-export const INITIAL_INVOICES: Invoice[] =
-  SEED_PRE_MIGRATION_INVOICES.concat(SEED_GENERATED_INVOICES);
+export const INITIAL_INVOICES: Invoice[] = SEED_PRE_MIGRATION_INVOICES.concat(SEED_GENERATED_INVOICES);

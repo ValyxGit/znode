@@ -1,15 +1,15 @@
-import { addLocalDays, isLocalDate } from "@/lib/dateTime";
-import type { LocalDate } from "@/types/dateTime";
+import { addLocalDays, isLocalDate } from '@/lib/dateTime';
+import type { LocalDate } from '@/types/dateTime';
 
-export type BillingCycleUnit = "day" | "week" | "month" | "year";
+export type BillingCycleUnit = 'day' | 'week' | 'month' | 'year';
 
 export type FirstBillingPeriodEndRule =
-  "calendar-month-end" | "calendar-quarter-end" | "calendar-half-year-end" | "calendar-year-end";
+  'calendar-month-end' | 'calendar-quarter-end' | 'calendar-half-year-end' | 'calendar-year-end';
 
 type DateParts = { year: number; month: number; day: number };
 
 function parts(value: LocalDate): DateParts {
-  const [year, month, day] = value.split("-").map(Number);
+  const [year, month, day] = value.split('-').map(Number);
   return { year: year!, month: month!, day: day! };
 }
 
@@ -18,7 +18,7 @@ function daysInMonth(year: number, month: number): number {
 }
 
 function localDate(year: number, month: number, day: number): LocalDate {
-  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` as LocalDate;
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` as LocalDate;
 }
 
 function addMonthsClamped(value: LocalDate, months: number): LocalDate {
@@ -26,49 +26,35 @@ function addMonthsClamped(value: LocalDate, months: number): LocalDate {
   const targetIndex = source.year * 12 + source.month - 1 + months;
   const targetYear = Math.floor(targetIndex / 12);
   const targetMonth = (targetIndex % 12) + 1;
-  return localDate(
-    targetYear,
-    targetMonth,
-    Math.min(source.day, daysInMonth(targetYear, targetMonth)),
-  );
+  return localDate(targetYear, targetMonth, Math.min(source.day, daysInMonth(targetYear, targetMonth)));
 }
 
-export function calendarAlignmentForCycle(
-  amount: number,
-  unit: BillingCycleUnit,
-): FirstBillingPeriodEndRule | null {
-  if (unit === "month" && amount === 1) return "calendar-month-end";
-  if (unit === "month" && amount === 3) return "calendar-quarter-end";
-  if (unit === "month" && amount === 6) return "calendar-half-year-end";
-  if (unit === "year" && amount === 1) return "calendar-year-end";
+export function calendarAlignmentForCycle(amount: number, unit: BillingCycleUnit): FirstBillingPeriodEndRule | null {
+  if (unit === 'month' && amount === 1) return 'calendar-month-end';
+  if (unit === 'month' && amount === 3) return 'calendar-quarter-end';
+  if (unit === 'month' && amount === 6) return 'calendar-half-year-end';
+  if (unit === 'year' && amount === 1) return 'calendar-year-end';
   return null;
 }
 
-export function endOfLogicalBillingPeriod(
-  start: LocalDate,
-  rule: FirstBillingPeriodEndRule,
-): LocalDate {
+export function endOfLogicalBillingPeriod(start: LocalDate, rule: FirstBillingPeriodEndRule): LocalDate {
   const { year, month } = parts(start);
-  if (rule === "calendar-year-end") return localDate(year, 12, 31);
+  if (rule === 'calendar-year-end') return localDate(year, 12, 31);
 
   const endMonth =
-    rule === "calendar-month-end"
+    rule === 'calendar-month-end'
       ? month
-      : rule === "calendar-quarter-end"
+      : rule === 'calendar-quarter-end'
         ? Math.floor((month - 1) / 3) * 3 + 3
         : Math.floor((month - 1) / 6) * 6 + 6;
   return localDate(year, endMonth, daysInMonth(year, endMonth));
 }
 
-export function addBillingCycleClamped(
-  start: LocalDate,
-  amount: number,
-  unit: BillingCycleUnit,
-): LocalDate {
+export function addBillingCycleClamped(start: LocalDate, amount: number, unit: BillingCycleUnit): LocalDate {
   const safeAmount = Math.max(1, Math.trunc(amount));
-  if (unit === "day") return addLocalDays(start, safeAmount);
-  if (unit === "week") return addLocalDays(start, safeAmount * 7);
-  if (unit === "month") return addMonthsClamped(start, safeAmount);
+  if (unit === 'day') return addLocalDays(start, safeAmount);
+  if (unit === 'week') return addLocalDays(start, safeAmount * 7);
+  if (unit === 'month') return addMonthsClamped(start, safeAmount);
   return addMonthsClamped(start, safeAmount * 12);
 }
 
@@ -87,11 +73,11 @@ export function firstBillingPeriodBounds(
 export function validateFirstBillingPeriodEnd(
   value: string,
   bounds: { min: LocalDate; max: LocalDate } | null,
-): "invalid" | "before-start" | "after-cycle" | null {
+): 'invalid' | 'before-start' | 'after-cycle' | null {
   if (!value) return null;
-  if (!isLocalDate(value) || !bounds) return "invalid";
-  if (value < bounds.min) return "before-start";
-  if (value > bounds.max) return "after-cycle";
+  if (!isLocalDate(value) || !bounds) return 'invalid';
+  if (value < bounds.min) return 'before-start';
+  if (value > bounds.max) return 'after-cycle';
   return null;
 }
 

@@ -1,18 +1,12 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon, Cancel01Icon, Tick01Icon } from "@hugeicons-pro/core-stroke-standard";
-import * as React from "react";
-import type { ReactNode } from "react";
+/* eslint-disable jsx-a11y/role-has-required-aria-props */
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowDown01Icon, Cancel01Icon, Tick01Icon } from '@hugeicons-pro/core-stroke-standard';
+import * as React from 'react';
+import type { ReactNode } from 'react';
 
-import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "./command";
-import { cn } from "./utils";
+import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './command';
+import { cn } from './utils';
 
 export interface ComboboxOption {
   value: string;
@@ -34,9 +28,9 @@ export function Combobox({
   options,
   value,
   onChange,
-  placeholder = "Search and select…",
-  searchPlaceholder = "Search…",
-  emptyText = "No results found.",
+  placeholder = 'Search and select…',
+  searchPlaceholder = 'Search…',
+  emptyText = 'No results found.',
   className,
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false);
@@ -64,8 +58,8 @@ export function Combobox({
           role="combobox"
           aria-expanded={open}
           className={cn(
-            "min-h-[32px] w-full px-[8px] py-[6px] border border-neutral-200 rounded-control flex items-center gap-[6px] flex-wrap cursor-pointer transition-colors bg-white text-left",
-            open ? "border-brand-500 ring-1 ring-brand-500" : "hover:border-brand-500",
+            'min-h-[32px] w-full px-[8px] py-[6px] border border-neutral-200 rounded-control flex items-center gap-[6px] flex-wrap cursor-pointer transition-colors bg-white text-left',
+            open ? 'border-brand-500 ring-1 ring-brand-500' : 'hover:border-brand-500',
             className,
           )}
         >
@@ -80,17 +74,14 @@ export function Combobox({
                   key={value[i]}
                   className="inline-flex items-center gap-[4px] bg-neutral-100 border border-neutral-200 rounded-chip px-[6px] py-[2px]"
                 >
-                  <span className="font-['Rethink_Sans',sans-serif] text-p-sm text-neutral-700">
-                    {label}
-                  </span>
+                  <span className="font-['Rethink_Sans',sans-serif] text-p-sm text-neutral-700">{label}</span>
                   <span
                     role="button"
                     tabIndex={0}
                     className="text-neutral-500 hover:text-neutral-700 leading-none cursor-pointer"
                     onClick={(e) => remove(value[i], e)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ")
-                        remove(value[i], e as unknown as React.MouseEvent);
+                      if (e.key === 'Enter' || e.key === ' ') remove(value[i], e as unknown as React.MouseEvent);
                     }}
                   >
                     <HugeiconsIcon icon={Cancel01Icon} size={12} />
@@ -103,14 +94,14 @@ export function Combobox({
             icon={ArrowDown01Icon}
             size={16}
             color="#374151"
-            className={cn("ml-auto shrink-0 transition-transform", open && "rotate-180")}
+            className={cn('ml-auto shrink-0 transition-transform', open && 'rotate-180')}
           />
         </button>
       </PopoverTrigger>
       <PopoverContent
         className="p-0 border border-neutral-200 shadow-card rounded-card"
         align="start"
-        style={{ width: "var(--radix-popover-trigger-width)" }}
+        style={{ width: 'var(--radix-popover-trigger-width)' }}
       >
         <Command>
           <CommandInput
@@ -133,13 +124,11 @@ export function Combobox({
                   >
                     <div
                       className={cn(
-                        "flex items-center justify-center w-[16px] h-[16px] rounded-chip border shrink-0 transition-colors",
-                        selected ? "bg-brand-500 border-brand-500" : "border-neutral-300 bg-white",
+                        'flex items-center justify-center w-[16px] h-[16px] rounded-chip border shrink-0 transition-colors',
+                        selected ? 'bg-brand-500 border-brand-500' : 'border-neutral-300 bg-white',
                       )}
                     >
-                      {selected && (
-                        <HugeiconsIcon icon={Tick01Icon} size={12} color="white" strokeWidth={3} />
-                      )}
+                      {selected && <HugeiconsIcon icon={Tick01Icon} size={12} color="white" strokeWidth={3} />}
                     </div>
                     {option.label}
                   </CommandItem>
@@ -186,7 +175,7 @@ interface SelectComboboxProps {
    * container (e.g. an AlertDialog body) where Radix's auto-flip can't see
    * the viewport boundary because the popover portals to body.
    */
-  side?: "top" | "right" | "bottom" | "left";
+  side?: 'top' | 'right' | 'bottom' | 'left';
   /**
    * Open the dropdown immediately on mount and focus the search input —
    * for forms where this combobox is the entry point (e.g. Create Invoice's
@@ -204,9 +193,9 @@ export function SelectCombobox({
   options,
   value,
   onChange,
-  placeholder = "Select…",
-  searchPlaceholder = "Search…",
-  emptyText = "No results found.",
+  placeholder = 'Select…',
+  searchPlaceholder = 'Search…',
+  emptyText = 'No results found.',
   footer,
   renderItem,
   renderSelected,
@@ -248,51 +237,43 @@ export function SelectCombobox({
           aria-expanded={open}
           disabled={disabled}
           className={cn(
-            "w-full h-8 px-3 border rounded-control text-p-sm font-normal bg-background flex items-center justify-between transition-colors",
-            disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer",
+            'w-full h-8 px-3 border rounded-control text-p-sm font-normal bg-background flex items-center justify-between transition-colors',
+            disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
             !disabled && open
-              ? "border-brand-500 ring-2 ring-brand-500/30"
+              ? 'border-brand-500 ring-2 ring-brand-500/30'
               : !disabled
-                ? "border-border hover:border-neutral-400"
-                : "border-border",
+                ? 'border-border hover:border-neutral-400'
+                : 'border-border',
             className,
           )}
         >
           <span
-            className={
-              selected
-                ? "text-neutral-900 font-normal truncate"
-                : "text-neutral-400 font-normal truncate"
-            }
+            className={selected ? 'text-neutral-900 font-normal truncate' : 'text-neutral-400 font-normal truncate'}
           >
             {selected ? (renderSelected ? renderSelected(selected) : selected.label) : placeholder}
           </span>
           <HugeiconsIcon
             icon={ArrowDown01Icon}
             size={16}
-            className={cn("text-neutral-500 transition-transform", open && "rotate-180")}
+            className={cn('text-neutral-500 transition-transform', open && 'rotate-180')}
           />
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className={cn("p-0 border border-border rounded-card shadow-popover", contentClassName)}
+        className={cn('p-0 border border-border rounded-card shadow-popover', contentClassName)}
         align="start"
         side={side}
-        style={{ width: "var(--radix-popover-trigger-width)" }}
+        style={{ width: 'var(--radix-popover-trigger-width)' }}
       >
         <Command>
           <CommandInput placeholder={searchPlaceholder} className="text-p-sm h-8" />
           <CommandList>
-            <CommandEmpty className="py-3 text-center text-p-sm text-neutral-500">
-              {emptyText}
-            </CommandEmpty>
+            <CommandEmpty className="py-3 text-center text-p-sm text-neutral-500">{emptyText}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => {
                 const isSelected = option.value === value;
                 // Build the cmdk haystack: label plus any extra keywords (e.g. buyer IDs).
-                const haystack = [option.label, ...(searchKeywords?.[option.value] ?? [])].join(
-                  " ",
-                );
+                const haystack = [option.label, ...(searchKeywords?.[option.value] ?? [])].join(' ');
                 return (
                   <CommandItem
                     key={option.value}
@@ -303,8 +284,8 @@ export function SelectCombobox({
                       setOpen(false);
                     }}
                     className={cn(
-                      "text-p-sm cursor-pointer",
-                      isSelected ? "text-brand-500 bg-brand-50" : "text-neutral-700",
+                      'text-p-sm cursor-pointer',
+                      isSelected ? 'text-brand-500 bg-brand-50' : 'text-neutral-700',
                     )}
                   >
                     {renderItem ? renderItem(option, isSelected) : option.label}

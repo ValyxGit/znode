@@ -5,5 +5,5 @@ export {
   formatBankTransactionDate,
   bankTransactionToReceipt,
   bankTransactionToPostingReceipt,
-} from "./model/bankTransactionsData";
-export { INITIAL_TRANSACTIONS } from "./fixtures/bankTransactionsData";
+} from './model/bankTransactionsData';
+export { INITIAL_TRANSACTIONS } from './fixtures/bankTransactionsData';

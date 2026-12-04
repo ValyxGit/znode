@@ -1,15 +1,9 @@
-import type * as React from "react";
-import type { ReactNode } from "react";
-import { cn } from "./utils";
+import type * as React from 'react';
+import type { ReactNode } from 'react';
+import { cn } from './utils';
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="skeleton"
-      className={cn("bg-accent animate-pulse rounded-md", className)}
-      {...props}
-    />
-  );
+function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
+  return <div data-slot="skeleton" className={cn('bg-accent animate-pulse rounded-md', className)} {...props} />;
 }
 
 /**
@@ -26,15 +20,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
  *     <span className="text-h4">{data.value}</span>
  *   </SkeletonSwap>
  */
-function SkeletonSwap({
-  loading,
-  fallback,
-  children,
-}: {
-  loading: boolean;
-  fallback: ReactNode;
-  children: ReactNode;
-}) {
+function SkeletonSwap({ loading, fallback, children }: { loading: boolean; fallback: ReactNode; children: ReactNode }) {
   if (loading) return <>{fallback}</>;
   return <div className="crossfade-in">{children}</div>;
 }

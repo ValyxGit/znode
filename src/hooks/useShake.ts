@@ -1,5 +1,5 @@
-import { useCallback, useRef, type RefObject } from "react";
-import { prefersReducedMotion } from "../lib/motion";
+import { useCallback, useRef, type RefObject } from 'react';
+import { prefersReducedMotion } from '../lib/motion';
 
 /**
  * useShake — imperatively trigger an error-shake animation on an element.
@@ -22,14 +22,14 @@ export function useShake<T extends HTMLElement = HTMLElement>(): [RefObject<T | 
   const shake = useCallback(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
-    el.classList.remove("animate-shake");
+    el.classList.remove('animate-shake');
     void el.offsetWidth;
-    el.classList.add("animate-shake");
+    el.classList.add('animate-shake');
     const onEnd = () => {
-      el.classList.remove("animate-shake");
-      el.removeEventListener("animationend", onEnd);
+      el.classList.remove('animate-shake');
+      el.removeEventListener('animationend', onEnd);
     };
-    el.addEventListener("animationend", onEnd);
+    el.addEventListener('animationend', onEnd);
   }, []);
 
   return [ref, shake];

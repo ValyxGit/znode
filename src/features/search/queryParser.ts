@@ -1,1 +1,1 @@
-export * from "./model/queryParser.js";
+export * from './model/queryParser.js';

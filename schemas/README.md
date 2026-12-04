@@ -1,17 +1,13 @@
 # Chat atoms metadata (LLM ↔ zoolander)
 
-**`chat-atoms-metadata.json`** — **atoms only** (primitives + chat tokens). No molecules.
+| File                                | Audience                                                                                                               |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **`chat-atoms-llm.json`**           | **LLM** — controllable props only, rich descriptions, `userEvents`, protocol rules (no `llmProvides` / `hostProvides`) |
+| **`chat-atoms-metadata.json`**      | **Host (zoolander)** — full prop list, `input` / `output`, `dynamicImport`                                             |
+| **`chat-components-metadata.json`** | Mirror of host registry                                                                                                |
 
-Each entry in `atoms[]`:
+Regenerate all three: `npm run chat-ui-registry`  
+Enrich LLM copy: `scripts/chat-atoms-llm-enrichments.mjs`  
+Source of truth for atoms: `scripts/build-chat-ui-registry.mjs`
 
-- `componentName` — dynamic import: `const ui = await import('znode/ChatUI'); ui[componentName]`
-- `description`, `useCase`
-- `props[]` — `required`, `optional`, `llmProvides`, `hostProvides`, `controls`
-- `input` — JSON Schema for LLM-injected props
-- `output` — events/payloads back to the LLM
-
-`chat-components-metadata.json` is a mirror of the same file.
-
-Regenerate: `npm run chat-ui-registry`
-
-Molecules (CustomerQuestion, Thread, etc.) are **not** in this file — compose atoms in zoolander or add a separate molecules registry later.
+Molecules are not registered — compose atoms in `agent.session` or add a molecules registry later.

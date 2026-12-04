@@ -1,7 +1,6 @@
-import { parseBillingDateToIso } from "../merge";
+import { parseBillingDateToIso } from '../merge';
 
-export type GroupedControlCopyKind =
-  "MgUpfront" | "MgOverage" | "MgFeeOverage" | "MgDeficit" | "CapTrueDown";
+export type GroupedControlCopyKind = 'MgUpfront' | 'MgOverage' | 'MgFeeOverage' | 'MgDeficit' | 'CapTrueDown';
 
 export interface GroupedControlLineCopyInput {
   kind: GroupedControlCopyKind;
@@ -18,57 +17,55 @@ export interface GroupedControlLineCopy {
   description: string;
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function dayMonth(input: string): string {
   const iso = parseBillingDateToIso(input);
   if (!iso) return input;
-  const [year, month, day] = iso.split("-").map(Number);
-  return `${String(day).padStart(2, "0")} ${MONTHS[month - 1]}${year ? ` ${year}` : ""}`;
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${String(day).padStart(2, '0')} ${MONTHS[month - 1]}${year ? ` ${year}` : ''}`;
 }
 
-function periodLabel(start: string, end: string, separator = "to"): string {
+function periodLabel(start: string, end: string, separator = 'to'): string {
   const startIso = parseBillingDateToIso(start);
   const endIso = parseBillingDateToIso(end);
-  const startLabel = startIso ? dayMonth(startIso).replace(/ \d{4}$/, "") : start;
+  const startLabel = startIso ? dayMonth(startIso).replace(/ \d{4}$/, '') : start;
   const endLabel = endIso ? dayMonth(endIso) : end;
   return `${startLabel} ${separator} ${endLabel}`;
 }
 
-export function buildGroupedControlLineCopy(
-  input: GroupedControlLineCopyInput,
-): GroupedControlLineCopy {
-  const fees = input.feeNames.join(", ");
+export function buildGroupedControlLineCopy(input: GroupedControlLineCopyInput): GroupedControlLineCopy {
+  const fees = input.feeNames.join(', ');
   const period = periodLabel(input.periodStart, input.periodEnd);
-  const amount = input.amount ?? "";
+  const amount = input.amount ?? '';
 
   switch (input.kind) {
-    case "MgUpfront":
+    case 'MgUpfront':
       return {
         name: `${period} Minimum Guarantee (${fees})`,
-        description: `Minimum Guarantee for ${fees} billed every ${input.period ?? ""}`.trim(),
+        description: `Minimum Guarantee for ${fees} billed every ${input.period ?? ''}`.trim(),
       };
-    case "MgOverage":
+    case 'MgOverage':
       return {
         name: `Overage - ${period} Minimum Guarantee (${fees})`,
         description: `Fee for usages above ${period} Minimum Guarantee (${fees})`,
       };
-    case "MgFeeOverage": {
-      const feeName = input.feeName ?? input.feeNames[0] ?? "Fee";
+    case 'MgFeeOverage': {
+      const feeName = input.feeName ?? input.feeNames[0] ?? 'Fee';
       return {
         name: `${feeName} Overage`,
         description: `${feeName} Overage for excess use over & above ${period} Minimum Guarantee`,
       };
     }
-    case "MgDeficit":
+    case 'MgDeficit':
       return {
-        name: `True-up for ${periodLabel(input.periodStart, input.periodEnd, "-")} Minimum Guarantee (${fees})`,
-        description: `True-up adjustment applied to meet ${periodLabel(input.periodStart, input.periodEnd, "-")} Minimum Guarantee (${fees})${amount ? ` for ${amount}` : ""}`,
+        name: `True-up for ${periodLabel(input.periodStart, input.periodEnd, '-')} Minimum Guarantee (${fees})`,
+        description: `True-up adjustment applied to meet ${periodLabel(input.periodStart, input.periodEnd, '-')} Minimum Guarantee (${fees})${amount ? ` for ${amount}` : ''}`,
       };
-    case "CapTrueDown":
+    case 'CapTrueDown':
       return {
-        name: `True-down for ${periodLabel(input.periodStart, input.periodEnd, "-")} Maximum Charges (${fees})`,
-        description: `True-down adjustment applied to meet ${periodLabel(input.periodStart, input.periodEnd, "-")} Maximum Charges (${fees})${amount ? ` for ${amount}` : ""}`,
+        name: `True-down for ${periodLabel(input.periodStart, input.periodEnd, '-')} Maximum Charges (${fees})`,
+        description: `True-down adjustment applied to meet ${periodLabel(input.periodStart, input.periodEnd, '-')} Maximum Charges (${fees})${amount ? ` for ${amount}` : ''}`,
       };
   }
 }

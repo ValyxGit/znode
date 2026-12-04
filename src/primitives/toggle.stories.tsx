@@ -1,18 +1,18 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Toggle } from "./toggle";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Toggle } from './toggle';
 
 const meta = {
-  title: "Atoms/Toggle",
+  title: 'Atoms/Chat/_reference/toggle',
   component: Toggle,
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
-    layout: "padded",
+    layout: 'padded',
   },
-  args: { children: "Compare ledger", defaultPressed: false },
+  args: { children: 'Compare ledger', defaultPressed: false },
   argTypes: {
-    defaultPressed: { control: "boolean" },
-    disabled: { control: "boolean" },
-    children: { control: "text" },
+    defaultPressed: { control: 'boolean' },
+    disabled: { control: 'boolean' },
+    children: { control: 'text' },
   },
 } satisfies Meta<typeof Toggle>;
 

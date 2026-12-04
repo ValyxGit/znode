@@ -41,7 +41,7 @@ export interface DebitNoteDocData {
     tds: string;
   };
   /** Optional override — when present, the table iterates over this array. */
-  lineItems?: DebitNoteDocData["lineItem"][];
+  lineItems?: DebitNoteDocData['lineItem'][];
   taxBreakdown: { label: string; value: number }[];
   totalAmount: number;
   postTaxDiscount: number;
@@ -58,7 +58,7 @@ export interface DebitNoteDocData {
   /** Snapshot of the LUT/Bond entry attached at finalise time. See
    *  {@link import("./InvoiceDetail").InvoiceDocData} for the shape. */
   lutBond?: {
-    type: "LUT" | "Bond";
+    type: 'LUT' | 'Bond';
     number: string;
     validFrom: string;
     validTo: string;

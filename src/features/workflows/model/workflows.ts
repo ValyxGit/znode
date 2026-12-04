@@ -1,13 +1,13 @@
-import type { TdsLiveScope } from "./tdsLiveContract";
+import type { TdsLiveScope } from './tdsLiveContract';
 
-export type LedgerMapping = "Payment" | "Adjustment" | "Other";
+export type LedgerMapping = 'Payment' | 'Adjustment' | 'Other';
 
 export type TdsWorkflowPlan = {
   /** Fixed scope saved by earlier workflow drafts. */
   scope?: TdsLiveScope | null;
-  period?: Pick<TdsLiveScope, "start" | "end">;
-  customers?: TdsLiveScope["customers"];
-  source?: "portal" | "upload";
+  period?: Pick<TdsLiveScope, 'start' | 'end'>;
+  customers?: TdsLiveScope['customers'];
+  source?: 'portal' | 'upload';
   portalCredentialLabel?: string;
   followUp: boolean;
 };
@@ -24,15 +24,7 @@ export interface WorkflowSchedule {
   timeZone?: string;
 }
 
-export const ALL_WEEKDAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
+export const ALL_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export interface Workflow {
   id: string;
@@ -44,7 +36,7 @@ export interface Workflow {
   lastRunDate: string | null;
   testRunName: string | null;
   testRunDate: string | null;
-  status: "Active" | "Paused" | "Draft";
+  status: 'Active' | 'Paused' | 'Draft';
   schedule: WorkflowSchedule;
   segments: string[];
   tdsReconciliation?: TdsWorkflowPlan;

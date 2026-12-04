@@ -1,7 +1,7 @@
-import type { SearchDocument, SearchHit } from "../engine";
+import type { SearchDocument, SearchHit } from '../engine';
 
-export const SEMANTIC_MODEL = "Xenova/all-MiniLM-L6-v2";
-export const SEMANTIC_MODEL_REVISION = "751bff37182d3f1213fa05d7196b954e230abad9";
+export const SEMANTIC_MODEL = 'Xenova/all-MiniLM-L6-v2';
+export const SEMANTIC_MODEL_REVISION = '751bff37182d3f1213fa05d7196b954e230abad9';
 export const SEMANTIC_MAX_DOCUMENTS = 2_000;
 export const SEMANTIC_MAX_TEXT_LENGTH = 2_000;
 export interface SemanticDocument {
@@ -26,9 +26,9 @@ export function parseSemanticQuery(query: string): { text?: string; error?: stri
   try {
     text = JSON.parse(match[1]) as string;
   } catch {
-    return { error: "Close the quoted phrase." };
+    return { error: 'Close the quoted phrase.' };
   }
-  if (!text.trim() || text.length > 512) return { error: "Enter a phrase under 512 characters." };
+  if (!text.trim() || text.length > 512) return { error: 'Enter a phrase under 512 characters.' };
   if (
     /[:<>]|\b(?:overdue|outstanding|paid|unpaid|payment|payments|invoice|invoices|renewal|renewals|due|amount|amounts|balance|balances|status|currency|inr|usd|eur|today|yesterday|tomorrow|days?|weeks?|months?|years?|before|after|between|above|below|greater|less|recent|last|next|september|january|february|march|april|may|june|july|august|october|november|december)\b|\d/i.test(
       text,
@@ -36,7 +36,7 @@ export function parseSemanticQuery(query: string): { text?: string; error?: stri
   )
     return {
       error:
-        "Use regular search for financial conditions, dates, statuses or amounts. Similar text searches descriptions only.",
+        'Use regular search for financial conditions, dates, statuses or amounts. Similar text searches descriptions only.',
     };
   return { text: text.trim() };
 }
@@ -77,7 +77,7 @@ export function createSemanticSearch() {
     previous?.cleanup();
     worker?.terminate();
     worker = null;
-    previous?.reject(new DOMException("Similar text search cancelled", "AbortError"));
+    previous?.reject(new DOMException('Similar text search cancelled', 'AbortError'));
   };
   const search = (
     query: string,
@@ -85,23 +85,19 @@ export function createSemanticSearch() {
     signal: AbortSignal,
     onProgress?: (label: string) => void,
   ): Promise<SemanticRank[]> => {
-    if (signal.aborted)
-      return Promise.reject(new DOMException("Similar text search cancelled", "AbortError"));
-    if (!query.trim() || query.length > 512)
-      return Promise.reject(new Error("Enter a phrase under 512 characters."));
+    if (signal.aborted) return Promise.reject(new DOMException('Similar text search cancelled', 'AbortError'));
+    if (!query.trim() || query.length > 512) return Promise.reject(new Error('Enter a phrase under 512 characters.'));
     if (documents.length > SEMANTIC_MAX_DOCUMENTS)
       return Promise.reject(
-        new Error(
-          "Similar text supports up to 2,000 loaded descriptions. Narrow the loaded scope first.",
-        ),
+        new Error('Similar text supports up to 2,000 loaded descriptions. Narrow the loaded scope first.'),
       );
     if (!documents.length) return Promise.resolve([]);
     if (pending) dispose();
     return new Promise((resolve, reject) => {
       const request = ++generation;
       try {
-        worker ??= new Worker(new URL("../../../lib/search/semantic.worker.ts", import.meta.url), {
-          type: "module",
+        worker ??= new Worker(new URL('../../../lib/search/semantic.worker.ts', import.meta.url), {
+          type: 'module',
         });
       } catch {
         reject(new Error("Similar text couldn't start on this device."));
@@ -110,7 +106,7 @@ export function createSemanticSearch() {
       const active = worker;
       const finish = () => {
         clearTimeout(timeout);
-        signal.removeEventListener("abort", abort);
+        signal.removeEventListener('abort', abort);
         active.onmessage = null;
         active.onerror = null;
         if (request === generation) pending = null;
@@ -125,27 +121,22 @@ export function createSemanticSearch() {
         if (request === generation) dispose();
       };
       const timeout = setTimeout(
-        () =>
-          fail(new Error("Similar text took too long. Try again with fewer loaded descriptions.")),
+        () => fail(new Error('Similar text took too long. Try again with fewer loaded descriptions.')),
         180_000,
       );
       pending = { reject, cleanup: finish };
-      signal.addEventListener("abort", abort, { once: true });
+      signal.addEventListener('abort', abort, { once: true });
       active.onmessage = (event: MessageEvent) => {
         if (request !== generation || event.data.request !== request) return;
-        if (event.data.type === "progress") onProgress?.(event.data.label);
-        else if (event.data.type === "result") {
+        if (event.data.type === 'progress') onProgress?.(event.data.label);
+        else if (event.data.type === 'result') {
           finish();
           resolve(event.data.results as SemanticRank[]);
-        } else if (event.data.type === "error") fail(new Error(event.data.error));
+        } else if (event.data.type === 'error') fail(new Error(event.data.error));
       };
       active.onerror = () =>
-        fail(
-          new Error(
-            "Similar text couldn't load or run on this device. Check your connection and try again.",
-          ),
-        );
-      onProgress?.("Loading similar text model on your device…");
+        fail(new Error("Similar text couldn't load or run on this device. Check your connection and try again."));
+      onProgress?.('Loading similar text model on your device…');
       try {
         active.postMessage({
           request,
@@ -179,29 +170,23 @@ export async function rankSemanticDocuments(
   signal: AbortSignal,
   onStatus: (label: string) => void,
 ): Promise<SearchHit[]> {
-  if (signal.aborted) throw new DOMException("Similar text search cancelled", "AbortError");
+  if (signal.aborted) throw new DOMException('Similar text search cancelled', 'AbortError');
   const checked = parseSemanticQuery(createSemanticQuery(queryText));
   if (checked?.error) throw new Error(checked.error);
-  const allowed = documents.filter((document) =>
-    ["product", "contract", "communication"].includes(document.kind),
-  );
+  const allowed = documents.filter((document) => ['product', 'contract', 'communication'].includes(document.kind));
   const byId = new Map(allowed.map((document) => [document.id, document]));
   const corpus = [...byId.values()].map((document) => ({
     id: document.id,
-    text: [document.title, ...document.keywords].join(" ").slice(0, SEMANTIC_MAX_TEXT_LENGTH),
+    text: [document.title, ...document.keywords].join(' ').slice(0, SEMANTIC_MAX_TEXT_LENGTH),
   }));
   if (corpus.length > SEMANTIC_MAX_DOCUMENTS)
-    throw new Error(
-      "Similar text supports up to 2,000 loaded descriptions. Narrow the loaded scope first.",
-    );
+    throw new Error('Similar text supports up to 2,000 loaded descriptions. Narrow the loaded scope first.');
   if (!corpus.length) return [];
   const key = JSON.stringify([queryText, corpus]);
   const hits = (results: SemanticRank[]): SearchHit[] =>
     results.flatMap((result) => {
       const document = byId.get(result.id);
-      return document
-        ? [{ document, score: result.score, fuzzy: false, matchedText: "Similar text" }]
-        : [];
+      return document ? [{ document, score: result.score, fuzzy: false, matchedText: 'Similar text' }] : [];
     });
   const cached = rankingCache.get(key);
   if (cached) return hits(cached);
@@ -216,7 +201,7 @@ export async function rankSemanticDocuments(
     const created: SharedJob = {
       controller,
       listeners: new Set(),
-      label: "Waiting for similar text search…",
+      label: 'Waiting for similar text search…',
       promise: Promise.resolve([]),
     };
     created.promise = queue
@@ -246,15 +231,15 @@ export async function rankSemanticDocuments(
     const listener = (label: string) => onStatus(label);
     active.listeners.add(listener);
     const cleanup = () => {
-      signal.removeEventListener("abort", abort);
+      signal.removeEventListener('abort', abort);
       active.listeners.delete(listener);
     };
     const abort = () => {
       cleanup();
       if (!active.listeners.size) active.controller.abort();
-      reject(new DOMException("Similar text search cancelled", "AbortError"));
+      reject(new DOMException('Similar text search cancelled', 'AbortError'));
     };
-    signal.addEventListener("abort", abort, { once: true });
+    signal.addEventListener('abort', abort, { once: true });
     onStatus(active.label);
     active.promise.then(
       (results) => {

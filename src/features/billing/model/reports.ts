@@ -1,21 +1,21 @@
-import type { ExactMoney } from "../../contracts/controls";
-import type { LocalDate } from "@/types/dateTime";
+import type { ExactMoney } from '../../contracts/controls';
+import type { LocalDate } from '@/types/dateTime';
 
-export type BillingReportStatus = "Draft" | "Approved" | "Rejected" | "Inactive" | "Voided";
+export type BillingReportStatus = 'Draft' | 'Approved' | 'Rejected' | 'Inactive' | 'Voided';
 
-export type BillingReportFeeKind = "PrepaidOverage" | "Other";
+export type BillingReportFeeKind = 'PrepaidOverage' | 'Other';
 
 export type BillingReportGroupedControlLineKind =
-  "MgUpfront" | "MgOverage" | "MgFeeOverage" | "MgDeficit" | "CapTrueDown";
+  'MgUpfront' | 'MgOverage' | 'MgFeeOverage' | 'MgDeficit' | 'CapTrueDown';
 
 export type GroupedControlAdjustmentKind =
-  | "MgUpfront"
-  | "MgOverage"
-  | "MgDeficit"
-  | "EstimateRefund"
-  | "ActivationProration"
-  | "DeactivationSettlement"
-  | "CapTrueDown";
+  | 'MgUpfront'
+  | 'MgOverage'
+  | 'MgDeficit'
+  | 'EstimateRefund'
+  | 'ActivationProration'
+  | 'DeactivationSettlement'
+  | 'CapTrueDown';
 
 export interface GroupedControlPeriodSnapshot {
   id: string;
@@ -36,7 +36,7 @@ export interface GroupedControlFeeSnapshotLineage {
 export interface GroupedControlCalculationBasis {
   eligibleUsageAmount: ExactMoney;
   thresholdAmount: ExactMoney;
-  relation: "below" | "equal" | "above";
+  relation: 'below' | 'equal' | 'above';
 }
 
 export interface GroupedControlLineage {
@@ -113,11 +113,11 @@ export interface BillingReportMergeLineage {
 export interface BillingReportApprovalMetadata {
   document?: {
     id: string;
-    type: "invoice" | "credit-note";
+    type: 'invoice' | 'credit-note';
     number: string;
-    mode: "draft" | "finalized";
+    mode: 'draft' | 'finalized';
   };
-  documentModeSource?: "company" | "contract";
+  documentModeSource?: 'company' | 'contract';
   approvedAt: string;
   approvedBy: string;
   approvedById?: string;
@@ -151,7 +151,7 @@ export interface BillingReport {
     operationId: string;
     scenarioKey: string;
     obligationKey: string;
-    mode: "Full" | "OverageOnly";
+    mode: 'Full' | 'OverageOnly';
   };
 
   version?: number;

@@ -1,14 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "./command";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './command';
 
-const meta: Meta = { title: "Atoms/Command" };
+const meta: Meta = { title: 'Atoms/Product shell/command' };
 export default meta;
 type Story = StoryObj;
 

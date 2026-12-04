@@ -1,25 +1,25 @@
-import { parseBillingDateToIso } from "../../billing/merge";
-import { addLocalDays } from "@/lib/dateTime";
-import type { BillingReportStatus } from "../../billing/reports";
-import type { LocalDate } from "@/types/dateTime";
+import { parseBillingDateToIso } from '../../billing/merge';
+import { addLocalDays } from '@/lib/dateTime';
+import type { BillingReportStatus } from '../../billing/reports';
+import type { LocalDate } from '@/types/dateTime';
 
-export type BillingTimelineUnit = "day" | "week" | "month" | "year";
+export type BillingTimelineUnit = 'day' | 'week' | 'month' | 'year';
 
 export interface BillingTimelineContractInput {
   id: string;
   contractNumber: string;
   startDate: string;
   endDate: string;
-  status: "Draft" | "Active" | "Cancelled" | "Scheduled" | "Expired";
+  status: 'Draft' | 'Active' | 'Cancelled' | 'Scheduled' | 'Expired';
 }
 
 export interface BillingTimelineFeeInput {
   id: string;
   feeName: string;
-  billingType: "Postpaid" | "Prepaid";
+  billingType: 'Postpaid' | 'Prepaid';
   billingCycleAmount: number;
   billingCycleUnit: BillingTimelineUnit;
-  durationMode: "cycle" | "date";
+  durationMode: 'cycle' | 'date';
   durationStart: string;
   durationEnd: string;
   firstBillingPeriodEndDate?: string;
@@ -56,7 +56,7 @@ export interface BillingTimelineReportMarker {
   reports: Array<{
     id: string;
     billId: string;
-    status: "Draft" | "Approved";
+    status: 'Draft' | 'Approved';
     fees: string[];
     approvedOn?: LocalDate;
     approvedBy?: string;
@@ -82,7 +82,7 @@ export interface BillingTimelineUpcomingReportMarker {
 export interface BillingTimelineFeeLane {
   feeId: string;
   feeName: string;
-  billingType: "Postpaid" | "Prepaid";
+  billingType: 'Postpaid' | 'Prepaid';
   cadenceLabel: string;
   effectiveStart: LocalDate;
   effectiveEnd: LocalDate;
@@ -102,20 +102,7 @@ export interface ContractBillingTimelineModel {
   feeLanes: BillingTimelineFeeLane[];
 }
 
-const MONTH_LABELS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MAX_OCCURRENCES = 10_000;
 const MAX_VISIBLE_OCCURRENCES = 48;
 
@@ -124,7 +111,7 @@ function asLocalDate(value: string): LocalDate | null {
 }
 
 function parts(value: LocalDate): { year: number; month: number; day: number } {
-  const [year, month, day] = value.split("-").map(Number);
+  const [year, month, day] = value.split('-').map(Number);
   return { year, month, day };
 }
 
@@ -133,7 +120,7 @@ function daysInMonth(year: number, month: number): number {
 }
 
 function localDate(year: number, month: number, day: number): LocalDate {
-  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` as LocalDate;
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` as LocalDate;
 }
 
 function addMonthsClamped(value: LocalDate, months: number): LocalDate {
@@ -141,23 +128,14 @@ function addMonthsClamped(value: LocalDate, months: number): LocalDate {
   const targetIndex = source.year * 12 + (source.month - 1) + months;
   const targetYear = Math.floor(targetIndex / 12);
   const targetMonth = (targetIndex % 12) + 1;
-  return localDate(
-    targetYear,
-    targetMonth,
-    Math.min(source.day, daysInMonth(targetYear, targetMonth)),
-  );
+  return localDate(targetYear, targetMonth, Math.min(source.day, daysInMonth(targetYear, targetMonth)));
 }
 
-function cadenceDate(
-  anchor: LocalDate,
-  occurrenceIndex: number,
-  amount: number,
-  unit: BillingTimelineUnit,
-): LocalDate {
+function cadenceDate(anchor: LocalDate, occurrenceIndex: number, amount: number, unit: BillingTimelineUnit): LocalDate {
   const step = Math.max(1, amount) * occurrenceIndex;
-  if (unit === "day") return addLocalDays(anchor, step);
-  if (unit === "week") return addLocalDays(anchor, step * 7);
-  if (unit === "year") return addMonthsClamped(anchor, step * 12);
+  if (unit === 'day') return addLocalDays(anchor, step);
+  if (unit === 'week') return addLocalDays(anchor, step * 7);
+  if (unit === 'year') return addMonthsClamped(anchor, step * 12);
   return addMonthsClamped(anchor, step);
 }
 
@@ -223,7 +201,7 @@ function buildMonths(start: LocalDate, end: LocalDate): BillingTimelineMonth[] {
     }
 
     months.push({
-      key: `${year}-${String(month).padStart(2, "0")}`,
+      key: `${year}-${String(month).padStart(2, '0')}`,
       year,
       month,
       label: MONTH_LABELS[month - 1],
@@ -240,13 +218,8 @@ function buildMonths(start: LocalDate, end: LocalDate): BillingTimelineMonth[] {
   return months;
 }
 
-function reportBelongsToContract(
-  report: BillingTimelineReportInput,
-  contract: BillingTimelineContractInput,
-): boolean {
-  return report.contractId
-    ? report.contractId === contract.id
-    : report.contractNumber === contract.contractNumber;
+function reportBelongsToContract(report: BillingTimelineReportInput, contract: BillingTimelineContractInput): boolean {
+  return report.contractId ? report.contractId === contract.id : report.contractNumber === contract.contractNumber;
 }
 
 export function currentLocalDate(now: Date = new Date()): LocalDate {
@@ -268,15 +241,13 @@ export function buildContractBillingTimeline({
   const end = asLocalDate(contract.endDate);
   if (!start || !end || start > end) return null;
 
-  const markerMap = new Map<LocalDate, BillingTimelineReportMarker["reports"]>();
+  const markerMap = new Map<LocalDate, BillingTimelineReportMarker['reports']>();
   for (const report of reports) {
     if (!reportBelongsToContract(report, contract)) continue;
-    if (report.status !== "Draft" && report.status !== "Approved") continue;
+    if (report.status !== 'Draft' && report.status !== 'Approved') continue;
     const date = asLocalDate(report.generatedOn);
     if (!date || date < start || date > end || date > today) continue;
-    const billingCycleStart = report.billingCycleStart
-      ? asLocalDate(report.billingCycleStart)
-      : null;
+    const billingCycleStart = report.billingCycleStart ? asLocalDate(report.billingCycleStart) : null;
     const billingCycleEnd = report.billingCycleEnd ? asLocalDate(report.billingCycleEnd) : null;
     const approvedOn = report.approval?.approvedAt ? asLocalDate(report.approval.approvedAt) : null;
     const markerReports = markerMap.get(date) ?? [];
@@ -289,7 +260,7 @@ export function buildContractBillingTimeline({
       ...(billingCycleEnd ? { billingCycleEnd } : {}),
       ...(report.netPayable === undefined ? {} : { netPayable: report.netPayable }),
       ...(report.currency ? { currency: report.currency } : {}),
-      ...(report.status === "Approved"
+      ...(report.status === 'Approved'
         ? {
             ...(approvedOn ? { approvedOn } : {}),
             ...(report.approval?.approvedBy ? { approvedBy: report.approval.approvedBy } : {}),
@@ -303,28 +274,26 @@ export function buildContractBillingTimeline({
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([date, markerReports]) => {
       markerReports.sort((left, right) => {
-        if (left.status !== right.status) return left.status === "Approved" ? -1 : 1;
+        if (left.status !== right.status) return left.status === 'Approved' ? -1 : 1;
         return left.billId.localeCompare(right.billId);
       });
       return {
         date,
         reports: markerReports,
-        approvedCount: markerReports.filter((report) => report.status === "Approved").length,
-        draftCount: markerReports.filter((report) => report.status === "Draft").length,
+        approvedCount: markerReports.filter((report) => report.status === 'Approved').length,
+        draftCount: markerReports.filter((report) => report.status === 'Draft').length,
       };
     });
 
   const feeLanes = fees.flatMap<BillingTimelineFeeLane>((fee) => {
-    const feeStart = fee.durationMode === "date" ? asLocalDate(fee.durationStart) : start;
-    const feeEnd = fee.durationMode === "date" ? asLocalDate(fee.durationEnd) : end;
+    const feeStart = fee.durationMode === 'date' ? asLocalDate(fee.durationStart) : start;
+    const feeEnd = fee.durationMode === 'date' ? asLocalDate(fee.durationEnd) : end;
     if (!feeStart || !feeEnd) return [];
     const effectiveStart = maxDate(start, feeStart);
     const effectiveEnd = minDate(end, feeEnd);
     if (effectiveStart > effectiveEnd) return [];
 
-    const firstPeriodEnd = fee.firstBillingPeriodEndDate
-      ? asLocalDate(fee.firstBillingPeriodEndDate)
-      : null;
+    const firstPeriodEnd = fee.firstBillingPeriodEndDate ? asLocalDate(fee.firstBillingPeriodEndDate) : null;
     // FBPED is the inclusive end of the initial billing period, not a bill
     // date. The following billing cycle starts on the next calendar day, so
     // calendar-aligned fees recur together (for example, 30 Jun → 1 Jul → 1
@@ -354,7 +323,7 @@ export function buildContractBillingTimeline({
     ];
   });
 
-  const canHaveNextBill = contract.status === "Active" || contract.status === "Scheduled";
+  const canHaveNextBill = contract.status === 'Active' || contract.status === 'Scheduled';
   const upcomingReportMap = new Map<LocalDate, BillingTimelineUpcomingReportMarker>();
   if (canHaveNextBill) {
     for (const lane of feeLanes) {
@@ -363,21 +332,15 @@ export function buildContractBillingTimeline({
       for (const date of lane.occurrences) {
         if (date <= today) continue;
         const feePeriodStart =
-          lane.billingType === "Postpaid"
-            ? maxDate(
-                lane.effectiveStart,
-                cadenceDate(date, -1, fee.billingCycleAmount, fee.billingCycleUnit),
-              )
+          lane.billingType === 'Postpaid'
+            ? maxDate(lane.effectiveStart, cadenceDate(date, -1, fee.billingCycleAmount, fee.billingCycleUnit))
             : date;
         const feePeriodEnd =
-          lane.billingType === "Postpaid"
+          lane.billingType === 'Postpaid'
             ? addLocalDays(date, -1)
             : minDate(
                 lane.effectiveEnd,
-                addLocalDays(
-                  cadenceDate(date, 1, fee.billingCycleAmount, fee.billingCycleUnit),
-                  -1,
-                ),
+                addLocalDays(cadenceDate(date, 1, fee.billingCycleAmount, fee.billingCycleUnit), -1),
               );
         const marker = upcomingReportMap.get(date);
         if (marker) {
@@ -404,12 +367,8 @@ export function buildContractBillingTimeline({
         .flatMap((lane) => {
           const fee = fees.find((candidate) => candidate.id === lane.feeId);
           if (!fee) return [];
-          const firstPeriodEnd = fee.firstBillingPeriodEndDate
-            ? asLocalDate(fee.firstBillingPeriodEndDate)
-            : null;
-          const firstRecurringDate = firstPeriodEnd
-            ? addLocalDays(firstPeriodEnd, 1)
-            : lane.effectiveStart;
+          const firstPeriodEnd = fee.firstBillingPeriodEndDate ? asLocalDate(fee.firstBillingPeriodEndDate) : null;
+          const firstRecurringDate = firstPeriodEnd ? addLocalDays(firstPeriodEnd, 1) : lane.effectiveStart;
           const occurrences = buildOccurrences(
             firstRecurringDate < lane.effectiveStart ? lane.effectiveStart : firstRecurringDate,
             lane.effectiveStart,

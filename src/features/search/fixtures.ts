@@ -1,1 +1,1 @@
-export * from "./fixtures/scenarios";
+export * from './fixtures/scenarios';

@@ -3,14 +3,9 @@ export type UtcInstant = string;
 export type IanaTimeZone = string;
 
 export type AuditDateOperator =
-  | "date_is"
-  | "date_between"
-  | "date_after"
-  | "date_before"
-  | "date_on_or_after"
-  | "date_on_or_before";
+  'date_is' | 'date_between' | 'date_after' | 'date_before' | 'date_on_or_after' | 'date_on_or_before';
 
-export type AuditDatePreset = "today" | "this_week" | "this_month" | "last_7_days" | "last_30_days";
+export type AuditDatePreset = 'today' | 'this_week' | 'this_month' | 'last_7_days' | 'last_30_days';
 
 export interface UtcRange {
   gte?: UtcInstant;

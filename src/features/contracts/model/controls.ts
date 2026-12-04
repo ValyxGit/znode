@@ -1,6 +1,6 @@
-import type { BillingCycleUnit, FirstBillingPeriodEndRule } from "../feeBillingPeriod";
+import type { BillingCycleUnit, FirstBillingPeriodEndRule } from '../feeBillingPeriod';
 
-export type ContractBillingType = "Prepaid" | "Postpaid";
+export type ContractBillingType = 'Prepaid' | 'Postpaid';
 
 export interface ExactMoney {
   currency: string;
@@ -25,15 +25,15 @@ export interface BillingScheduleSnapshot {
 }
 
 export type FeeGroupControlStatus =
-  | "Pending"
-  | "WaitingForActiveFee"
-  | "Activating"
-  | "Active"
-  | "Deactivating"
-  | "Inactive"
-  | "ActivationFailed"
-  | "DeactivationFailed"
-  | "ResultUnknown";
+  | 'Pending'
+  | 'WaitingForActiveFee'
+  | 'Activating'
+  | 'Active'
+  | 'Deactivating'
+  | 'Inactive'
+  | 'ActivationFailed'
+  | 'DeactivationFailed'
+  | 'ResultUnknown';
 
 interface FeeGroupControlBase {
   id: string;
@@ -50,13 +50,13 @@ interface FeeGroupControlBase {
 }
 
 export interface MinimumGuarantee extends FeeGroupControlBase {
-  kind: "minimum_guarantee";
+  kind: 'minimum_guarantee';
   period: CalendarCadence;
 }
 
 export interface MaximumCap extends FeeGroupControlBase {
-  kind: "maximum_cap";
-  period: { kind: "billing_cycle" };
+  kind: 'maximum_cap';
+  period: { kind: 'billing_cycle' };
 }
 
 export type FeeGroupControl = MinimumGuarantee | MaximumCap;
@@ -67,7 +67,7 @@ export interface ContractLimits {
 }
 
 export interface ContractDiscountSummary {
-  kind: "Pre-Tax" | "Post-Tax";
+  kind: 'Pre-Tax' | 'Post-Tax';
   summary: string;
 }
 
@@ -101,4 +101,4 @@ export interface FeeGroupCandidate {
   hasEstimates: boolean;
 }
 
-export type FeeGroupControlKind = FeeGroupControl["kind"];
+export type FeeGroupControlKind = FeeGroupControl['kind'];

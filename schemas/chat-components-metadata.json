@@ -197,9 +197,7 @@
           "event": "checkedChange",
           "payload": {
             "type": "object",
-            "required": [
-              "checked"
-            ],
+            "required": ["checked"],
             "properties": {
               "checked": {
                 "type": "boolean"
@@ -281,19 +279,13 @@
       ],
       "input": {
         "type": "object",
-        "required": [
-          "options",
-          "value"
-        ],
+        "required": ["options", "value"],
         "properties": {
           "options": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "value",
-                "label"
-              ],
+              "required": ["value", "label"],
               "properties": {
                 "value": {
                   "type": "string"
@@ -326,9 +318,7 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "array",
@@ -422,19 +412,13 @@
       ],
       "input": {
         "type": "object",
-        "required": [
-          "options",
-          "value"
-        ],
+        "required": ["options", "value"],
         "properties": {
           "options": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "value",
-                "label"
-              ],
+              "required": ["value", "label"],
               "properties": {
                 "value": {
                   "type": "string"
@@ -464,9 +448,7 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -519,6 +501,15 @@
           "controls": "Disable."
         },
         {
+          "name": "items",
+          "type": "SelectItem[]",
+          "required": true,
+          "optional": false,
+          "llmProvides": true,
+          "hostProvides": false,
+          "controls": "Options as value + label."
+        },
+        {
           "name": "children",
           "type": "SelectTrigger/Content/Item",
           "required": true,
@@ -530,6 +521,7 @@
       ],
       "input": {
         "type": "object",
+        "required": ["items"],
         "properties": {
           "value": {
             "type": "string"
@@ -538,10 +530,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "value",
-                "label"
-              ],
+              "required": ["value", "label"],
               "properties": {
                 "value": {
                   "type": "string"
@@ -559,9 +548,7 @@
           "event": "valueChange",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -634,11 +621,7 @@
       ],
       "input": {
         "type": "object",
-        "required": [
-          "label",
-          "value",
-          "options"
-        ],
+        "required": ["label", "value", "options"],
         "properties": {
           "label": {
             "type": "string"
@@ -653,10 +636,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "value",
-                "label"
-              ],
+              "required": ["value", "label"],
               "properties": {
                 "value": {
                   "type": "string"
@@ -677,9 +657,7 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -781,9 +759,7 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -864,9 +840,7 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -903,9 +877,7 @@
       ],
       "input": {
         "type": "object",
-        "required": [
-          "children"
-        ],
+        "required": ["children"],
         "properties": {
           "children": {
             "type": "string"
@@ -998,9 +970,7 @@
       ],
       "input": {
         "type": "object",
-        "required": [
-          "value"
-        ],
+        "required": ["value"],
         "properties": {
           "value": {
             "type": "string",
@@ -1022,9 +992,7 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -1097,19 +1065,13 @@
       ],
       "input": {
         "type": "object",
-        "required": [
-          "tabs",
-          "activeTab"
-        ],
+        "required": ["tabs", "activeTab"],
         "properties": {
           "tabs": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "id",
-                "label"
-              ],
+              "required": ["id", "label"],
               "properties": {
                 "id": {
                   "type": "string"
@@ -1127,10 +1089,7 @@
             "type": "string"
           },
           "variant": {
-            "enum": [
-              "nav",
-              "control"
-            ]
+            "enum": ["nav", "control"]
           },
           "compact": {
             "type": "boolean"
@@ -1142,9 +1101,7 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": [
-              "activeTab"
-            ],
+            "required": ["activeTab"],
             "properties": {
               "activeTab": {
                 "type": "string"
@@ -1236,10 +1193,7 @@
         "type": "object",
         "properties": {
           "density": {
-            "enum": [
-              "default",
-              "padded"
-            ]
+            "enum": ["default", "padded"]
           },
           "className": {
             "type": "string"
@@ -1275,9 +1229,7 @@
       ],
       "input": {
         "type": "object",
-        "required": [
-          "children"
-        ],
+        "required": ["children"],
         "properties": {
           "children": {
             "type": "string"
@@ -1331,9 +1283,7 @@
       ],
       "input": {
         "type": "object",
-        "required": [
-          "summary"
-        ],
+        "required": ["summary"],
         "properties": {
           "summary": {
             "type": "string"
@@ -1378,9 +1328,7 @@
       ],
       "input": {
         "type": "object",
-        "required": [
-          "children"
-        ],
+        "required": ["children"],
         "properties": {
           "children": {
             "type": "string"
@@ -1785,6 +1733,15 @@
       "useCase": "Icon buttons in chrome.",
       "props": [
         {
+          "name": "content",
+          "type": "string",
+          "required": true,
+          "optional": false,
+          "llmProvides": true,
+          "hostProvides": false,
+          "controls": "Tooltip message."
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": true,
@@ -1796,6 +1753,7 @@
       ],
       "input": {
         "type": "object",
+        "required": ["content"],
         "properties": {
           "content": {
             "type": "string"

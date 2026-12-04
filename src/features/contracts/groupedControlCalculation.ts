@@ -1,1 +1,1 @@
-export * from "./model/groupedControlCalculation";
+export * from './model/groupedControlCalculation';

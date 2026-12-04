@@ -1,27 +1,32 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Button } from "./button";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './button';
 
 const meta = {
-  title: "Atoms/Button",
+  title: 'Molecules/Chat session/Atoms/button',
   component: Button,
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
-    layout: "padded",
+    layout: 'padded',
+    docs: {
+      description: {
+        component: '',
+      },
+    },
   },
-  args: { children: "Continue", variant: "ghost", size: "default" },
+  args: { children: 'Continue', variant: 'ghost', size: 'default' },
   argTypes: {
     variant: {
-      control: "select",
-      options: ["ghost", "primary", "secondary", "destructive", "link"],
+      control: 'select',
+      options: ['ghost', 'primary', 'secondary', 'destructive', 'link'],
     },
     size: {
-      control: "select",
-      options: ["default", "sm", "lg", "icon", "icon-sm", "icon-lg"],
+      control: 'select',
+      options: ['default', 'sm', 'lg', 'icon', 'icon-sm', 'icon-lg'],
     },
-    disabled: { control: "boolean" },
-    loading: { control: "boolean" },
-    success: { control: "boolean" },
-    children: { control: "text" },
+    disabled: { control: 'boolean' },
+    loading: { control: 'boolean' },
+    success: { control: 'boolean' },
+    children: { control: 'text' },
   },
 } satisfies Meta<typeof Button>;
 
@@ -29,22 +34,22 @@ export default meta;
 type Story = StoryObj<typeof Button>;
 
 export const Playground: Story = {};
-export const Primary: Story = { args: { variant: "primary" } };
-export const Secondary: Story = { args: { variant: "secondary" } };
+export const Primary: Story = { args: { variant: 'primary' } };
+export const Secondary: Story = { args: { variant: 'secondary' } };
 export const Destructive: Story = {
-  args: { variant: "destructive", children: "Delete" },
+  args: { variant: 'destructive', children: 'Delete' },
 };
 export const Link: Story = {
-  args: { variant: "link", children: "View details" },
+  args: { variant: 'link', children: 'View details' },
 };
-export const Small: Story = { args: { size: "sm", variant: "secondary" } };
+export const Small: Story = { args: { size: 'sm', variant: 'secondary' } };
 export const Large: Story = {
-  args: { size: "lg", variant: "primary", children: "Create report" },
+  args: { size: 'lg', variant: 'primary', children: 'Create report' },
 };
 export const Loading: Story = {
-  args: { variant: "primary", loading: true, children: "Save" },
+  args: { variant: 'primary', loading: true, children: 'Save' },
 };
-export const Disabled: Story = { args: { disabled: true, variant: "primary" } };
+export const Disabled: Story = { args: { disabled: true, variant: 'primary' } };
 export const AllVariants: Story = {
   parameters: { controls: { disable: true } },
   render: () => (

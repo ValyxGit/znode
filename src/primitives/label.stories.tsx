@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Label } from "./label";
-import { Input } from "./input";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Label } from './label';
+import { Input } from './input';
 
-const meta: Meta<typeof Label> = { title: "Atoms/Label", component: Label };
+const meta: Meta<typeof Label> = { title: 'Molecules/Chat session/Atoms/label', component: Label };
 export default meta;
 type Story = StoryObj<typeof Label>;
 

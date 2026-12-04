@@ -129,15 +129,14 @@ html.dark textarea::placeholder {
 }
 
 /* Custom Valyx checkboxes (defined in theme.css) */
-html.dark input[type="checkbox"].appearance-none {
+html.dark input[type='checkbox'].appearance-none {
   background-color: var(--valyx-surface-2);
   border-color: var(--valyx-border-strong);
 }
 
 /* ── Shadows — soften on dark ────────────────────────────────────────────── */
 html.dark .shadow-\[0px_2px_6px_0px_rgba\(16\,24\,40\,0\.06\)\],
-html.dark
-  .shadow-\[0px_1px_2px_0px_rgba\(16\,24\,40\,0\.04\)\,0px_1px_2px_0px_rgba\(16\,24\,40\,0\.04\)\],
+html.dark .shadow-\[0px_1px_2px_0px_rgba\(16\,24\,40\,0\.04\)\,0px_1px_2px_0px_rgba\(16\,24\,40\,0\.04\)\],
 html.dark .shadow-\[0px_1px_2px_0px_rgba\(16\,24\,40\,0\.04\)\] {
   box-shadow:
     0 1px 2px 0 rgba(0, 0, 0, 0.5),
@@ -145,9 +144,9 @@ html.dark .shadow-\[0px_1px_2px_0px_rgba\(16\,24\,40\,0\.04\)\] {
 }
 
 /* Soften harsh white SVG icon backgrounds (the settings icon chips) */
-html.dark svg path[stroke="#374151"],
-html.dark svg path[stroke="#4B5563"],
-html.dark svg path[stroke="#6B7280"],
-html.dark svg path[stroke="#111827"] {
+html.dark svg path[stroke='#374151'],
+html.dark svg path[stroke='#4B5563'],
+html.dark svg path[stroke='#6B7280'],
+html.dark svg path[stroke='#111827'] {
   stroke: #d1d5db;
 }

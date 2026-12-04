@@ -1,43 +1,43 @@
 export type CustomFieldObject =
-  | "product"
-  | "customer"
-  | "contact"
-  | "invoice"
-  | "invoice_line_item"
-  | "credit_note"
-  | "debit_note"
-  | "debit_note_line_item"
-  | "fee"
-  | "contract"
-  | "billing_report"
-  | "receipt"
-  | "ticket"
-  | "internal_stakeholder"
-  | "workflow";
+  | 'product'
+  | 'customer'
+  | 'contact'
+  | 'invoice'
+  | 'invoice_line_item'
+  | 'credit_note'
+  | 'debit_note'
+  | 'debit_note_line_item'
+  | 'fee'
+  | 'contract'
+  | 'billing_report'
+  | 'receipt'
+  | 'ticket'
+  | 'internal_stakeholder'
+  | 'workflow';
 
 export type CustomFieldType =
-  | "single_line_text" // 255 chars
-  | "multi_line_text" // 5000 chars
-  | "number"
-  | "boolean"
-  | "single_select" // radio / dropdown, one value
-  | "multi_select" // checkbox / dropdown, multiple values
-  | "date"
-  | "datetime"
-  | "file";
+  | 'single_line_text' // 255 chars
+  | 'multi_line_text' // 5000 chars
+  | 'number'
+  | 'boolean'
+  | 'single_select' // radio / dropdown, one value
+  | 'multi_select' // checkbox / dropdown, multiple values
+  | 'date'
+  | 'datetime'
+  | 'file';
 
-export type NumberFormat = "general" | "currency" | "percentage";
+export type NumberFormat = 'general' | 'currency' | 'percentage';
 
 // ── Per-type validation primitives ──────────────────────────────────────────
 
 /** Text fields (single_line_text / multi_line_text) */
-export type AllowedCharacters = "all" | "no_symbols";
-export type AllowedSpaces = "all" | "no_leading_trailing" | "none";
-export type CaseSensitivity = "none" | "uppercase" | "lowercase" | "title_case";
+export type AllowedCharacters = 'all' | 'no_symbols';
+export type AllowedSpaces = 'all' | 'no_leading_trailing' | 'none';
+export type CaseSensitivity = 'none' | 'uppercase' | 'lowercase' | 'title_case';
 
 /** Date / Date & Time fields */
-export type DateDisplay = "date_only" | "with_relative_time";
-export type AllowedDates = "any" | "future_only" | "past_only" | "range";
+export type DateDisplay = 'date_only' | 'with_relative_time';
+export type AllowedDates = 'any' | 'future_only' | 'past_only' | 'range';
 
 export interface TextValidation {
   allowedCharacters?: AllowedCharacters;
@@ -87,7 +87,7 @@ export interface CustomField {
   isFilterable: boolean;
   isSortable: boolean;
   order: number;
-  status: "active" | "deprecated";
+  status: 'active' | 'deprecated';
   lastModifiedBy?: string;
   lastModifiedAt?: string; // ISO 8601
 }

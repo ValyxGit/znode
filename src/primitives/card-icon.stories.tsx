@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { File01Icon } from "@hugeicons-pro/core-stroke-standard";
-import { CardIcon } from "./card-icon";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { File01Icon } from '@hugeicons-pro/core-stroke-standard';
+import { CardIcon } from './card-icon';
 
 const meta = {
-  title: "Atoms/CardIcon",
+  title: 'Atoms/Product shell/card-icon',
   component: CardIcon,
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
-    layout: "padded",
+    layout: 'padded',
   },
   args: { icon: File01Icon },
 } satisfies Meta<typeof CardIcon>;

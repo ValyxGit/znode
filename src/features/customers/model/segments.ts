@@ -1,14 +1,7 @@
-import type { Customer } from "./customers";
+import type { Customer } from './customers';
 
-export type RuleOperator =
-  | "EQUALS"
-  | "NOT_EQUALS"
-  | "CONTAINS"
-  | "GREATER_THAN"
-  | "LESS_THAN"
-  | "IN"
-  | "NOT_IN";
-export type LogicOperator = "AND" | "OR";
+export type RuleOperator = 'EQUALS' | 'NOT_EQUALS' | 'CONTAINS' | 'GREATER_THAN' | 'LESS_THAN' | 'IN' | 'NOT_IN';
+export type LogicOperator = 'AND' | 'OR';
 
 export interface SegmentRule {
   id: string;
@@ -29,14 +22,14 @@ export interface Segment {
   createdAt: string;
 }
 
-const customerFieldByRule: Record<string, "buyerId" | "city" | "state" | "country"> = {
-  "Buyer ID": "buyerId",
-  City: "city",
-  State: "state",
-  Country: "country",
+const customerFieldByRule: Record<string, 'buyerId' | 'city' | 'state' | 'country'> = {
+  'Buyer ID': 'buyerId',
+  City: 'city',
+  State: 'state',
+  Country: 'country',
 };
 
-type SegmentMembership = Pick<Segment, "rules" | "logic" | "customerIds">;
+type SegmentMembership = Pick<Segment, 'rules' | 'logic' | 'customerIds'>;
 
 export function sameSegmentRules(a: SegmentMembership, b: SegmentMembership): boolean {
   return (
@@ -55,24 +48,24 @@ function customerRule(rule: SegmentRule): ((customer: Customer) => boolean) | un
   const value = rule.value.trim().toLowerCase();
   if (!value) return;
   const values = value
-    .split(",")
+    .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
   let matches: (actual: string) => boolean;
   switch (rule.operator) {
-    case "EQUALS":
+    case 'EQUALS':
       matches = (actual) => actual === value;
       break;
-    case "NOT_EQUALS":
+    case 'NOT_EQUALS':
       matches = (actual) => actual !== value;
       break;
-    case "CONTAINS":
+    case 'CONTAINS':
       matches = (actual) => actual.includes(value);
       break;
-    case "IN":
-    case "NOT_IN":
+    case 'IN':
+    case 'NOT_IN':
       if (!values.length) return;
-      matches = (actual) => values.includes(actual) === (rule.operator === "IN");
+      matches = (actual) => values.includes(actual) === (rule.operator === 'IN');
       break;
     default:
       return;
@@ -94,8 +87,6 @@ export function resolveSegmentCustomers(
   const rules = segment.rules.map(customerRule);
   if (!rules.length || !rules.every((rule) => rule !== undefined)) return;
   return customers.filter((customer) =>
-    segment.logic === "OR"
-      ? rules.some((matches) => matches(customer))
-      : rules.every((matches) => matches(customer)),
+    segment.logic === 'OR' ? rules.some((matches) => matches(customer)) : rules.every((matches) => matches(customer)),
   );
 }

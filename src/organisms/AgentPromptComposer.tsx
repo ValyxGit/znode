@@ -1,10 +1,10 @@
-import { useId, type FormEventHandler, type ReactNode, type RefObject } from "react";
-import { ArrowUp02Icon, Mic01Icon } from "@hugeicons-pro/core-stroke-standard";
-import { StopIcon } from "@hugeicons-pro/core-solid-standard";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Button } from "@/primitives/button";
-import { Textarea } from "@/primitives/textarea";
-import { cn } from "@/primitives/utils";
+import { useId, type FormEventHandler, type ReactNode, type RefObject } from 'react';
+import { ArrowUp02Icon, Mic01Icon } from '@hugeicons-pro/core-stroke-standard';
+import { StopIcon } from '@hugeicons-pro/core-solid-standard';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Button } from '@/primitives/button';
+import { Textarea } from '@/primitives/textarea';
+import { cn } from '@/primitives/utils';
 
 export function AgentPromptComposer({
   value,
@@ -66,12 +66,12 @@ export function AgentPromptComposer({
             aria-label={inputLabel}
             rows={compact ? 1 : 2}
             className={cn(
-              "max-h-48 min-h-12 resize-none border-0 bg-transparent px-3 text-p-sm shadow-none focus-visible:ring-0",
-              compact ? "min-h-12 py-2" : "min-h-24 py-3",
+              'max-h-48 min-h-12 resize-none border-0 bg-transparent px-3 text-p-sm shadow-none focus-visible:ring-0',
+              compact ? 'min-h-12 py-2' : 'min-h-24 py-3',
             )}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+              if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
               event.preventDefault();
               if (canSend) event.currentTarget.form?.requestSubmit();
             }}
@@ -106,7 +106,7 @@ export function AgentPromptComposer({
           <Button
             type="submit"
             size="icon"
-            variant={canSend ? "primary" : "ghost"}
+            variant={canSend ? 'primary' : 'ghost'}
             className="shrink-0 rounded-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
             aria-label={sendLabel}
             disabled={!canSend}
@@ -119,4 +119,4 @@ export function AgentPromptComposer({
   );
 }
 
-AgentPromptComposer.displayName = "AgentPromptComposer";
+AgentPromptComposer.displayName = 'AgentPromptComposer';

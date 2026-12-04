@@ -1,1 +1,1 @@
-export * from "./model/bootstrap";
+export * from './model/bootstrap';

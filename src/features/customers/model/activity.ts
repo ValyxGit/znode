@@ -1,19 +1,19 @@
-import type { AttachmentDescriptor } from "@/types/attachments";
+import type { AttachmentDescriptor } from '@/types/attachments';
 /* ---- Types ---- */
 export interface ActivityEmail {
   id: string;
-  type: "sent" | "received";
+  type: 'sent' | 'received';
   activityType?:
-    | "call_log"
-    | "email"
-    | "email_forward"
-    | "email_reply"
-    | "payment_advice_request"
-    | "ptp_update"
-    | "whatsapp_message"
-    | "whatsapp_message_reply"
-    | "workflow_email";
-  origin?: "workflow";
+    | 'call_log'
+    | 'email'
+    | 'email_forward'
+    | 'email_reply'
+    | 'payment_advice_request'
+    | 'ptp_update'
+    | 'whatsapp_message'
+    | 'whatsapp_message_reply'
+    | 'workflow_email';
+  origin?: 'workflow';
   senderName: string;
   senderEmail: string;
   subject: string;

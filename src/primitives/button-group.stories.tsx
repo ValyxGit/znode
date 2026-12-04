@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Button } from "./button";
-import { ButtonGroup } from "./button-group";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './button';
+import { ButtonGroup } from './button-group';
 
-const meta: Meta = { title: "Atoms/ButtonGroup" };
+const meta: Meta = { title: 'Molecules/Chat session/Atoms/button-group' };
 export default meta;
 type Story = StoryObj;
 

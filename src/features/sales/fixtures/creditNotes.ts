@@ -1,7 +1,7 @@
-import type { CreditNote } from "../index";
+import type { CreditNote } from '../index';
 
-import { DEMO_CUSTOMERS } from "../../customers/fixtures";
-import { STAKEHOLDERS } from "../../customers/fixtures";
+import { DEMO_CUSTOMERS } from '../../customers/fixtures';
+import { STAKEHOLDERS } from '../../customers/fixtures';
 
 export // ── Seed credit note generator ────────────────────────────────────────────────
 
@@ -17,7 +17,7 @@ function makeRng(seed: number): () => number {
 }
 
 export function fmtDate(d: Date): string {
-  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export function generateSeedCreditNotes(): CreditNote[] {
@@ -29,69 +29,69 @@ export function generateSeedCreditNotes(): CreditNote[] {
   const customers =
     DEMO_CUSTOMERS.length > 0
       ? DEMO_CUSTOMERS
-      : [{ name: "Customer", buyerId: "—" } as (typeof DEMO_CUSTOMERS)[number]];
+      : [{ name: 'Customer', buyerId: '—' } as (typeof DEMO_CUSTOMERS)[number]];
 
-  const types = ["Adjustment", "Discount", "Promo", "Return", "Write-off"];
+  const types = ['Adjustment', 'Discount', 'Promo', 'Return', 'Write-off'];
 
   const gstTreatments = [
-    "Registered Business – Regular",
-    "Registered Business – Composition",
-    "Unregistered Business",
-    "Consumer",
-    "Overseas",
-    "Special Economic Zone",
-    "Deemed Export",
+    'Registered Business – Regular',
+    'Registered Business – Composition',
+    'Unregistered Business',
+    'Consumer',
+    'Overseas',
+    'Special Economic Zone',
+    'Deemed Export',
   ];
 
-  const statusBuckets: Array<{ status: CreditNote["status"]; weight: number }> = [
-    { status: "Unapplied", weight: 35 },
-    { status: "Partially Applied", weight: 25 },
-    { status: "Fully Applied", weight: 20 },
-    { status: "Draft", weight: 12 },
-    { status: "Void", weight: 8 },
+  const statusBuckets: Array<{ status: CreditNote['status']; weight: number }> = [
+    { status: 'Unapplied', weight: 35 },
+    { status: 'Partially Applied', weight: 25 },
+    { status: 'Fully Applied', weight: 20 },
+    { status: 'Draft', weight: 12 },
+    { status: 'Void', weight: 8 },
   ];
   const totalWeight = statusBuckets.reduce((s, b) => s + b.weight, 0);
-  const pickStatus = (): CreditNote["status"] => {
+  const pickStatus = (): CreditNote['status'] => {
     const r = rng() * totalWeight;
     let acc = 0;
     for (const b of statusBuckets) {
       acc += b.weight;
       if (r < acc) return b.status;
     }
-    return "Unapplied";
+    return 'Unapplied';
   };
 
   const list: CreditNote[] = [];
 
   for (let i = 0; i < total; i++) {
-    const number = `CN-${String(i + 1).padStart(4, "0")}`;
+    const number = `CN-${String(i + 1).padStart(4, '0')}`;
     const customer = customers[i % customers.length]!;
     const status = pickStatus();
     const amount = Math.round((500 + rng() * 50000) * 100) / 100;
     const daysAgo = Math.floor(rng() * 365);
     const issueDate = new Date(today);
     issueDate.setDate(issueDate.getDate() - daysAgo);
-    const originatingInvoice = `INV-${String(Math.floor(rng() * 9000) + 1000).padStart(4, "0")}`;
+    const originatingInvoice = `INV-${String(Math.floor(rng() * 9000) + 1000).padStart(4, '0')}`;
 
     let availableToApply = 0;
-    let appliedInvoices = "";
+    let appliedInvoices = '';
 
     switch (status) {
-      case "Unapplied":
-      case "Draft":
+      case 'Unapplied':
+      case 'Draft':
         availableToApply = amount;
         break;
-      case "Partially Applied": {
+      case 'Partially Applied': {
         const ratio = 0.3 + rng() * 0.5;
         availableToApply = Math.round(amount * (1 - ratio) * 100) / 100;
-        appliedInvoices = `INV-${String(Math.floor(rng() * 9000) + 1000).padStart(4, "0")}`;
+        appliedInvoices = `INV-${String(Math.floor(rng() * 9000) + 1000).padStart(4, '0')}`;
         break;
       }
-      case "Fully Applied":
+      case 'Fully Applied':
         availableToApply = 0;
-        appliedInvoices = `INV-${String(Math.floor(rng() * 9000) + 1000).padStart(4, "0")}`;
+        appliedInvoices = `INV-${String(Math.floor(rng() * 9000) + 1000).padStart(4, '0')}`;
         break;
-      case "Void":
+      case 'Void':
         availableToApply = 0;
         break;
     }
@@ -106,7 +106,7 @@ export function generateSeedCreditNotes(): CreditNote[] {
       amount,
       availableToApply,
       status,
-      currency: "INR",
+      currency: 'INR',
       invAmt: amount,
       originatingInvoice,
       appliedInvoices,

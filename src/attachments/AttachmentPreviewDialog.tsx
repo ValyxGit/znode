@@ -1,15 +1,12 @@
-import { useRef, useState } from "react";
-import type { AttachmentDescriptor } from "@/types/attachments";
-import {
-  getOriginalAttachmentDownload,
-  isAttachmentPreviewUnavailable,
-} from "@/lib/attachment-preview";
-import { getAttachmentKind } from "@/lib/attachments";
-import { Button } from "@/primitives/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/primitives/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/primitives/select";
-import { AttachmentFileIcon } from "./AttachmentFileIcon";
-import { AttachmentPreviewContent } from "./AttachmentPreviewContent";
+import { useRef, useState } from 'react';
+import type { AttachmentDescriptor } from '@/types/attachments';
+import { getOriginalAttachmentDownload, isAttachmentPreviewUnavailable } from '@/lib/attachment-preview';
+import { getAttachmentKind } from '@/lib/attachments';
+import { Button } from '@/primitives/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/primitives/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/primitives/select';
+import { AttachmentFileIcon } from './AttachmentFileIcon';
+import { AttachmentPreviewContent } from './AttachmentPreviewContent';
 
 export function AttachmentPreviewDialog({
   attachment,
@@ -23,12 +20,12 @@ export function AttachmentPreviewDialog({
   const titleRef = useRef<HTMLSpanElement>(null);
   const scenarioRef = useRef<HTMLButtonElement>(null);
   const readingPosition = useRef(0);
-  const sample = attachment.version?.startsWith("demo-");
-  const [scenario, setScenario] = useState({ attachmentId: attachment.id, value: "preview" });
-  const previewState = scenario.attachmentId === attachment.id ? scenario.value : "preview";
+  const sample = attachment.version?.startsWith('demo-');
+  const [scenario, setScenario] = useState({ attachmentId: attachment.id, value: 'preview' });
+  const previewState = scenario.attachmentId === attachment.id ? scenario.value : 'preview';
   const previewAttachment: AttachmentDescriptor =
-    sample && (previewState === "loading" || previewState === "unavailable")
-      ? { ...attachment, previewStatus: previewState === "loading" ? "processing" : "unavailable" }
+    sample && (previewState === 'loading' || previewState === 'unavailable')
+      ? { ...attachment, previewStatus: previewState === 'loading' ? 'processing' : 'unavailable' }
       : attachment;
   const downloadUrl = getOriginalAttachmentDownload(attachment, window.location.origin);
   const unavailable = isAttachmentPreviewUnavailable(previewAttachment, window.location.origin);
@@ -54,7 +51,7 @@ export function AttachmentPreviewDialog({
       >
         <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-neutral-200 bg-background px-4">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            {getAttachmentKind(attachment) === "pdf" ? (
+            {getAttachmentKind(attachment) === 'pdf' ? (
               <img
                 src="/attachments/preview-header/pdf.svg"
                 alt=""
@@ -74,9 +71,7 @@ export function AttachmentPreviewDialog({
                   {attachment.fileName}
                 </span>
               </DialogTitle>
-              <DialogDescription className="sr-only">
-                Read-only attachment preview
-              </DialogDescription>
+              <DialogDescription className="sr-only">Read-only attachment preview</DialogDescription>
             </div>
           </div>
           <div className="-mr-1.5 flex shrink-0 items-center gap-2.5">
@@ -102,7 +97,7 @@ export function AttachmentPreviewDialog({
               </Select>
             )}
             {!unavailable &&
-              !(sample && previewState === "error") &&
+              !(sample && previewState === 'error') &&
               (downloadUrl ? (
                 <Button
                   variant="secondary"
@@ -125,9 +120,7 @@ export function AttachmentPreviewDialog({
                   disabled
                   className="size-8 gap-2 rounded-control p-0 font-medium text-neutral-800 shadow-button sm:w-auto sm:px-3"
                   title={
-                    sample
-                      ? "The original file isn't available for this sample"
-                      : "Original download is unavailable"
+                    sample ? "The original file isn't available for this sample" : 'Original download is unavailable'
                   }
                 >
                   <img
@@ -159,9 +152,9 @@ export function AttachmentPreviewDialog({
           <AttachmentPreviewContent
             key={`${attachment.id}:${previewState}`}
             attachment={previewAttachment}
-            showError={!!sample && previewState === "error"}
+            showError={!!sample && previewState === 'error'}
             onRetry={() => {
-              setScenario({ attachmentId: attachment.id, value: "preview" });
+              setScenario({ attachmentId: attachment.id, value: 'preview' });
               scenarioRef.current?.focus();
             }}
             query=""

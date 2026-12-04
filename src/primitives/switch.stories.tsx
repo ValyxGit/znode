@@ -1,19 +1,19 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import type { ComponentProps } from "react";
-import { useState } from "react";
-import { Label } from "./label";
-import { Switch } from "./switch";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
+import { useState } from 'react';
+import { Label } from './label';
+import { Switch } from './switch';
 
 const meta = {
-  title: "Atoms/Switch",
+  title: 'Atoms/Chat/_reference/switch',
   component: Switch,
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
-    layout: "padded",
+    layout: 'padded',
   },
   argTypes: {
-    checked: { control: "boolean" },
-    disabled: { control: "boolean" },
+    checked: { control: 'boolean' },
+    disabled: { control: 'boolean' },
   },
 } satisfies Meta<typeof Switch>;
 
@@ -27,13 +27,11 @@ function ControlledSwitch(props: ComponentProps<typeof Switch>) {
 
 export const Playground: Story = {
   render: (args) => <ControlledSwitch {...args} />,
-  args: { checked: false, disabled: false, "aria-label": "Toggle" },
+  args: { checked: false, disabled: false, 'aria-label': 'Toggle' },
 };
 
 export const On: Story = {
-  render: () => (
-    <Switch checked onCheckedChange={() => undefined} aria-label="On" />
-  ),
+  render: () => <Switch checked onCheckedChange={() => undefined} aria-label="On" />,
 };
 
 export const WithLabel: Story = {

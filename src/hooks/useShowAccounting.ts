@@ -1,6 +1,6 @@
-import { useApp } from "../context/AppContext";
+import { useApp } from '../context/AppContext';
 
 export function useShowAccounting(): boolean {
   const { activeCustomerId } = useApp();
-  return activeCustomerId !== "fynd";
+  return activeCustomerId !== 'fynd';
 }

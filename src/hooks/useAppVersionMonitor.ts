@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   APP_VERSION_CHANNEL,
@@ -12,7 +12,7 @@ import {
   parseAppVersionSignal,
   parseAppVersionSignalText,
   type AppBuildMetadata,
-} from "../lib/appVersion";
+} from '../lib/appVersion';
 
 const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 const CHECK_JITTER_MS = 30 * 1000;
@@ -28,9 +28,7 @@ export interface AppVersionMonitor {
 
 export function useAppVersionMonitor(): AppVersionMonitor {
   const [activeBuild, setActiveBuild] = useState<AppBuildMetadata | null>(null);
-  const [isOnline, setIsOnline] = useState(() =>
-    typeof navigator === "undefined" ? true : navigator.onLine,
-  );
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   const [isRefreshing, setIsRefreshing] = useState(false);
   const dismissedBuildIdRef = useRef<string | null>(null);
 
@@ -38,11 +36,11 @@ export function useAppVersionMonitor(): AppVersionMonitor {
     if (!import.meta.env.PROD) return;
 
     const appliedUrl = clearAppliedAppUpdateParam(window.location.href, __VALYX_BUILD__.buildId);
-    if (appliedUrl) window.history.replaceState(window.history.state, "", appliedUrl);
+    if (appliedUrl) window.history.replaceState(window.history.state, '', appliedUrl);
   }, []);
 
   useEffect(() => {
-    if (!import.meta.env.PROD || __VALYX_BUILD__.updatePolicy === "disabled") return;
+    if (!import.meta.env.PROD || __VALYX_BUILD__.updatePolicy === 'disabled') return;
 
     let disposed = false;
     let channel: BroadcastChannel | null = null;
@@ -50,7 +48,7 @@ export function useAppVersionMonitor(): AppVersionMonitor {
 
     const acceptActiveBuild = (metadata: AppBuildMetadata, publish: boolean) => {
       if (disposed) return;
-      if (metadata.updatePolicy === "disabled") {
+      if (metadata.updatePolicy === 'disabled') {
         setActiveBuild(null);
         return;
       }
@@ -74,7 +72,7 @@ export function useAppVersionMonitor(): AppVersionMonitor {
     };
 
     const checkForUpdate = async () => {
-      if (disposed || document.visibilityState === "hidden" || !navigator.onLine) return;
+      if (disposed || document.visibilityState === 'hidden' || !navigator.onLine) return;
 
       const controller = new AbortController();
       controllers.add(controller);
@@ -82,15 +80,11 @@ export function useAppVersionMonitor(): AppVersionMonitor {
 
       try {
         const response = await fetch(
-          createAppVersionManifestUrl(
-            window.location.origin,
-            import.meta.env.BASE_URL,
-            `${Date.now()}`,
-          ),
+          createAppVersionManifestUrl(window.location.origin, import.meta.env.BASE_URL, `${Date.now()}`),
           {
-            cache: "no-store",
-            credentials: "omit",
-            referrerPolicy: "no-referrer",
+            cache: 'no-store',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
             signal: controller.signal,
           },
         );
@@ -122,7 +116,7 @@ export function useAppVersionMonitor(): AppVersionMonitor {
       if (signal) acceptActiveBuild(signal.metadata, false);
     };
     const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") void checkForUpdate();
+      if (document.visibilityState === 'visible') void checkForUpdate();
     };
     const onFocus = () => void checkForUpdate();
     const onOnline = () => {
@@ -133,13 +127,13 @@ export function useAppVersionMonitor(): AppVersionMonitor {
     const onPageShow = () => void checkForUpdate();
     const onPreloadError = () => void checkForUpdate();
 
-    window.addEventListener("storage", onStorage);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
-    window.addEventListener("pageshow", onPageShow);
-    window.addEventListener("vite:preloadError", onPreloadError);
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('vite:preloadError', onPreloadError);
 
     const interval = window.setInterval(
       () => void checkForUpdate(),
@@ -153,13 +147,13 @@ export function useAppVersionMonitor(): AppVersionMonitor {
       controllers.forEach((controller) => controller.abort());
       controllers.clear();
       channel?.close();
-      window.removeEventListener("storage", onStorage);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
-      window.removeEventListener("pageshow", onPageShow);
-      window.removeEventListener("vite:preloadError", onPreloadError);
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('vite:preloadError', onPreloadError);
     };
   }, []);
 

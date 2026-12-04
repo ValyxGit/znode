@@ -1,1 +1,1 @@
-export * from "./model/searchRecords";
+export * from './model/searchRecords';

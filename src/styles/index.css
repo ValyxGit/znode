@@ -1,12 +1,12 @@
-@import "./fonts.css";
-@import "./tailwind.css";
-@import "./theme.css";
-@import "./chat-surfaces.css";
-@import "./buttons.css";
-@import "./dev-tools-motion.css";
-@import "./transitions.css";
-@import "./search-skeleton.css";
-@import "./dark-overrides.css";
+@import './fonts.css';
+@import './tailwind.css';
+@import './theme.css';
+@import './chat-surfaces.css';
+@import './buttons.css';
+@import './dev-tools-motion.css';
+@import './transitions.css';
+@import './search-skeleton.css';
+@import './dark-overrides.css';
 
 /* Radix popper wrapper — must sit above side panels (z-201) AND
    alert/dialog overlays (z-500/501) so popovers inside modals render. */
@@ -594,8 +594,8 @@
 }
 
 .group:is(:hover, :focus-visible) .ai-release-sparkle .ai-release-star {
-  animation: ai-release-twinkle var(--duration-very-slow, 500ms)
-    var(--ease-smooth-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  animation: ai-release-twinkle var(--duration-very-slow, 500ms) var(--ease-smooth-out, cubic-bezier(0.16, 1, 0.3, 1))
+    both;
 }
 
 .group:is(:hover, :focus-visible) .ai-release-sparkle .ai-release-star-small {
@@ -805,19 +805,19 @@
 }
 
 /* Grow from the header field without stretching the search text. */
-body:has([data-slot="universal-search-panel"]) [data-universal-search-anchor] {
+body:has([data-slot='universal-search-panel']) [data-universal-search-anchor] {
   visibility: hidden;
 }
-[data-slot="universal-search-panel"] {
+[data-slot='universal-search-panel'] {
   --search-open-duration: 250ms;
   --search-close-duration: 150ms;
   --search-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: top left;
 }
-[data-slot="universal-search-panel"][data-state="open"] {
+[data-slot='universal-search-panel'][data-state='open'] {
   animation: search-expand var(--search-open-duration) var(--search-motion-ease) backwards;
 }
-[data-slot="universal-search-panel"][data-state="closed"] {
+[data-slot='universal-search-panel'][data-state='closed'] {
   pointer-events: none;
   animation: search-collapse var(--search-close-duration) var(--search-motion-ease) both;
 }
@@ -825,8 +825,7 @@ body:has([data-slot="universal-search-panel"]) [data-universal-search-anchor] {
   from {
     opacity: 0.6;
     clip-path: inset(
-      0 max(0px, calc(100% - var(--search-anchor-width))) calc(100% - 36px) 0 round
-        var(--radius-control)
+      0 max(0px, calc(100% - var(--search-anchor-width))) calc(100% - 36px) 0 round var(--radius-control)
     );
   }
   to {
@@ -845,9 +844,9 @@ body:has([data-slot="universal-search-panel"]) [data-universal-search-anchor] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="universal-search-panel"] {
+  [data-slot='universal-search-panel'] {
     animation: none !important;
   }
 }
 
-@import "./tables.css";
+@import './tables.css';

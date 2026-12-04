@@ -1,6 +1,1 @@
-export type {
-  ContractFeeDiscountTier,
-  ContractFeeDiscount,
-  ContractFee,
-  Contract,
-} from "./model/contracts";
+export type { ContractFeeDiscountTier, ContractFeeDiscount, ContractFee, Contract } from './model/contracts';

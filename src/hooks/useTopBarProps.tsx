@@ -1,6 +1,6 @@
-import { IntegrationFailureNotificationsButton } from "../components/settings/IntegrationFailureNotificationsButton";
-import { useState } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { IntegrationFailureNotificationsButton } from '../components/settings/IntegrationFailureNotificationsButton';
+import { useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Activity01Icon,
   ArrowDown01Icon,
@@ -35,45 +35,45 @@ import {
   Ticket01Icon,
   UserGroupIcon,
   UserMultiple02Icon,
-} from "@hugeicons-pro/core-stroke-standard";
+} from '@hugeicons-pro/core-stroke-standard';
 
-import { Button } from "../components/ui/button";
-import { Tooltip, TooltipTrigger, TooltipContent } from "../components/ui/tooltip";
+import { Button } from '../components/ui/button';
+import { Tooltip, TooltipTrigger, TooltipContent } from '../components/ui/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../components/ui/dropdown-menu";
+} from '../components/ui/dropdown-menu';
 
-import { toast } from "sonner";
+import { toast } from 'sonner';
 
-import { useApp } from "../context/AppContext";
-import { useSound } from "../context/SoundContext";
-import type { Contract, ContractFee } from "../features/contracts/index";
-import { nextContractNumber } from "../components/customers/CreateContractPanel";
-import { CreateInvoiceButton } from "../components/sales/CreateInvoiceButton";
-import { InvoiceFormTopBarActions } from "../components/sales/InvoiceFormTopBarActions";
+import { useApp } from '../context/AppContext';
+import { useSound } from '../context/SoundContext';
+import type { Contract, ContractFee } from '../features/contracts/index';
+import { nextContractNumber } from '../components/customers/CreateContractPanel';
+import { CreateInvoiceButton } from '../components/sales/CreateInvoiceButton';
+import { InvoiceFormTopBarActions } from '../components/sales/InvoiceFormTopBarActions';
 import {
   InvoicePagerActions,
   CreditNotePagerActions,
   DebitNotePagerActions,
   PostingReceiptStatsHeader,
   ReceiptPagerActions,
-} from "../components/sales/InvoicePagerActions";
-import { CreateDebitNoteButton } from "../components/sales/CreateDebitNoteButton";
-import { DebitNoteFormTopBarActions } from "../components/sales/DebitNoteFormTopBarActions";
+} from '../components/sales/InvoicePagerActions';
+import { CreateDebitNoteButton } from '../components/sales/CreateDebitNoteButton';
+import { DebitNoteFormTopBarActions } from '../components/sales/DebitNoteFormTopBarActions';
 import {
   CreateCreditNoteButton,
   CreateCustomerButton,
   CreateFeeButton,
   CreateReceiptButton,
-} from "../components/shell/TopBarCTAs";
-import { UsageHeaderActions } from "../components/billing/UsageHeaderActions";
-import { formatCurrency } from "../lib/format";
-import type { BreadcrumbItem } from "../components/shell/TopBar";
+} from '../components/shell/TopBarCTAs';
+import { UsageHeaderActions } from '../components/billing/UsageHeaderActions';
+import { formatCurrency } from '../lib/format';
+import type { BreadcrumbItem } from '../components/shell/TopBar';
 
-import { TopIcon } from "../components/shell/TopIcon";
+import { TopIcon } from '../components/shell/TopIcon';
 
 /**
  * Maps the active screen to TopBar props (title, breadcrumbs, icon,
@@ -161,14 +161,14 @@ export function useTopBarProps() {
   const { play } = useSound();
 
   /** Match the same numbering scheme used by ScreenRenderer's create-invoice handler */
-  const nextInvoiceNumber = `INV-${String(invoices.length + 1).padStart(4, "0")}`;
-  const nextDebitNoteNumber = `DN-${String(debitNotes.length + 1).padStart(4, "0")}`;
+  const nextInvoiceNumber = `INV-${String(invoices.length + 1).padStart(4, '0')}`;
+  const nextDebitNoteNumber = `DN-${String(debitNotes.length + 1).padStart(4, '0')}`;
 
   const [magicEmailCopied, setMagicEmailCopied] = useState(false);
   const copyMagicEmail = async () => {
     try {
       await navigator.clipboard.writeText(aiPostingSettings.magicEmail);
-      play("copy");
+      play('copy');
       setMagicEmailCopied(true);
       setTimeout(() => setMagicEmailCopied(false), 1200);
     } catch {
@@ -177,105 +177,97 @@ export function useTopBarProps() {
   };
 
   switch (currentScreen) {
-    case "products-list":
+    case 'products-list':
       return {
-        title: "Products",
+        title: 'Products',
         icon: <TopIcon icon={ShoppingCart01Icon} />,
         rightActions: (
-          <Button
-            onClick={() => setSidebarCreateProductOpen(true)}
-            variant="primary"
-          >
+          <Button onClick={() => setSidebarCreateProductOpen(true)} variant="primary">
             <HugeiconsIcon icon={PlusSignIcon} size={16} />
             Create Product
           </Button>
         ),
       };
-    case "create-product":
+    case 'create-product':
       return {
-        title: "Create Product",
-        breadcrumbs: ["Billing: Products", "Create Product"],
-        onBack: () => navigateTo("products-list"),
+        title: 'Create Product',
+        breadcrumbs: ['Billing: Products', 'Create Product'],
+        onBack: () => navigateTo('products-list'),
       };
-    case "edit-product":
+    case 'edit-product':
       return {
-        title: "Edit Product",
-        breadcrumbs: ["Billing: Products", productName, "Edit"],
-        onBack: () => navigateTo("product-detail"),
+        title: 'Edit Product',
+        breadcrumbs: ['Billing: Products', productName, 'Edit'],
+        onBack: () => navigateTo('product-detail'),
       };
-    case "product-detail":
+    case 'product-detail':
       return {
         title: productName,
-        breadcrumbs: ["Products", productName],
-        onBack: () => navigateTo("products-list"),
+        breadcrumbs: ['Products', productName],
+        onBack: () => navigateTo('products-list'),
       };
-    case "view-attribute":
+    case 'view-attribute':
       return {
-        title: viewingAttribute?.displayName || "Attribute Detail",
-        breadcrumbs: [
-          "Billing: Products",
-          productName,
-          viewingAttribute?.displayName || "Attribute",
-        ],
+        title: viewingAttribute?.displayName || 'Attribute Detail',
+        breadcrumbs: ['Billing: Products', productName, viewingAttribute?.displayName || 'Attribute'],
         onBack: goBack,
       };
-    case "fees-landing":
+    case 'fees-landing':
       return {
-        title: "Fees",
+        title: 'Fees',
         icon: <TopIcon icon={Tag01Icon} />,
         rightActions: <CreateFeeButton />,
       };
-    case "create-fee":
-    case "create-product-fee":
-      return { title: "Create Fee", breadcrumbs: ["Fees", "Create Fee"], onBack: guardedGoBack };
-    case "edit-fee": {
+    case 'create-fee':
+    case 'create-product-fee':
+      return { title: 'Create Fee', breadcrumbs: ['Fees', 'Create Fee'], onBack: guardedGoBack };
+    case 'edit-fee': {
       const editingFee =
         selectedProductId && editingProductFeeId
           ? (productFeesMap[selectedProductId] || []).find((f) => f.id === editingProductFeeId)
           : null;
-      const name = editingFee?.name || "Edit Fee";
+      const name = editingFee?.name || 'Edit Fee';
       // If the user navigated here from the contract Add Fees flow, surface
       // the contract context in the breadcrumb so they don't lose orientation.
-      const cameFromContract =
-        screenHistory[screenHistory.length - 1] === "contract-detail" && !!selectedContract;
+      const cameFromContract = screenHistory[screenHistory.length - 1] === 'contract-detail' && !!selectedContract;
       const breadcrumbs = cameFromContract
         ? [
-            { label: "Contracts", onClick: () => navigateTo("contracts") },
+            { label: 'Contracts', onClick: () => navigateTo('contracts') },
             { label: selectedContract!.contractNumber, onClick: guardedGoBack },
             name,
           ]
-        : ["Fees", name];
+        : ['Fees', name];
       return { title: name, breadcrumbs, onBack: guardedGoBack };
     }
-    case "usages-list":
+    case 'usages-list':
       return {
-        title: "Usages",
+        title: 'Usages',
         hideBorder: true,
         icon: <TopIcon icon={Activity01Icon} />,
         rightActions: <UsageHeaderActions />,
       };
-    case "add-usage":
-      return { title: "Add Usage", breadcrumbs: ["Billing: Usages", "Add Usage"], onBack: goBack };
-    case "billing-reports":
+    case 'add-usage':
+      return { title: 'Add Usage', breadcrumbs: ['Billing: Usages', 'Add Usage'], onBack: goBack };
+    case 'billing-reports':
       return {
-        title: "Billing Reports",
+        title: 'Billing Reports',
         icon: <TopIcon icon={Invoice01Icon} />,
         hidden: true,
       };
-    case "billing-report-detail": {
+    case 'billing-report-detail': {
       const report = billingReports.find((item) => item.id === selectedBillingReportId);
       if (!report) {
         return {
-          title: "Billing Report",
-          breadcrumbs: ["Billing Reports", "Billing Report"],
+          title: 'Billing Report',
+          breadcrumbs: ['Billing Reports', 'Billing Report'],
           onBack: goBack,
         };
       }
 
       const breadcrumbs: BreadcrumbItem[] = [
         {
-          label: "Billing Reports",
-          onClick: () => navigateTo("billing-reports"),
+          label: 'Billing Reports',
+          onClick: () => navigateTo('billing-reports'),
         },
         report.billId,
       ];
@@ -288,23 +280,20 @@ export function useTopBarProps() {
         },
       };
     }
-    case "contracts":
+    case 'contracts':
       return {
-        title: "Contracts",
+        title: 'Contracts',
         hideBorder: true,
         icon: <TopIcon icon={Note01Icon} />,
         rightActions: (
-          <Button
-            onClick={() => setContractsCreatePanelOpen(true)}
-            variant="primary"
-          >
+          <Button onClick={() => setContractsCreatePanelOpen(true)} variant="primary">
             <HugeiconsIcon icon={PlusSignIcon} size={16} />
             Create Contract
           </Button>
         ),
       };
-    case "contract-summary": {
-      const cnLabel = selectedContract?.contractNumber ?? "Contract Detail";
+    case 'contract-summary': {
+      const cnLabel = selectedContract?.contractNumber ?? 'Contract Detail';
       const handleEmail = () => {
         if (!selectedContract) return;
         const subject = encodeURIComponent(`${selectedContract.contractNumber} — Contract Summary`);
@@ -314,28 +303,20 @@ export function useTopBarProps() {
         window.location.href = `mailto:?subject=${subject}&body=${body}`;
       };
       return {
-        title: "Contract Summary",
+        title: 'Contract Summary',
         breadcrumbs: [
-          { label: "Contracts", onClick: () => navigateTo("contracts") },
+          { label: 'Contracts', onClick: () => navigateTo('contracts') },
           { label: cnLabel, onClick: goBack },
-          "Summary",
+          'Summary',
         ],
         onBack: goBack,
         rightActions: (
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              onClick={handleEmail}
-              variant="secondary"
-            >
+            <Button type="button" onClick={handleEmail} variant="secondary">
               <HugeiconsIcon icon={Mail01Icon} size={16} />
               Send Email
             </Button>
-            <Button
-              type="button"
-              onClick={() => window.print()}
-              variant="primary"
-            >
+            <Button type="button" onClick={() => window.print()} variant="primary">
               <HugeiconsIcon icon={PrinterIcon} size={16} />
               Print
             </Button>
@@ -343,8 +324,8 @@ export function useTopBarProps() {
         ),
       };
     }
-    case "contract-detail": {
-      const cnLabel = selectedContract?.contractNumber ?? "Contract Detail";
+    case 'contract-detail': {
+      const cnLabel = selectedContract?.contractNumber ?? 'Contract Detail';
       // Start Contract requires at least one fee on the contract; the
       // disabled state is communicated via tooltip on hover.
       const hasFees = (selectedContract?.fees?.length ?? 0) > 0;
@@ -352,7 +333,7 @@ export function useTopBarProps() {
       // scheduled / cancelled / expired states, the read-only view's own
       // action strip provides Summary / Clone / Cancel — putting them in the
       // topbar too would duplicate intent.
-      const isDraft = !selectedContract || selectedContract.status === "Draft";
+      const isDraft = !selectedContract || selectedContract.status === 'Draft';
       // When the user clicked Edit on the Active contract action strip, we
       // render the editable Draft layout in-page. Topbar shows a single
       // "Done" button to exit edit mode and return to the read-only view.
@@ -360,26 +341,22 @@ export function useTopBarProps() {
       if (isEditingActive) {
         const exitEditMode = () => setEditingActiveContractId(null);
         return {
-          title: "Edit",
+          title: 'Edit',
           breadcrumbs: [
             {
-              label: "Contracts",
+              label: 'Contracts',
               onClick: () => {
                 exitEditMode();
-                navigateTo("contracts");
+                navigateTo('contracts');
               },
             },
             { label: cnLabel, onClick: exitEditMode },
-            "Edit",
+            'Edit',
           ],
           // Default back = exit edit mode (revert to ActiveContractView).
           onBack: exitEditMode,
           rightActions: (
-            <Button
-              type="button"
-              onClick={() => setEditingActiveContractId(null)}
-              variant="primary"
-            >
+            <Button type="button" onClick={() => setEditingActiveContractId(null)} variant="primary">
               Done
             </Button>
           ),
@@ -388,13 +365,13 @@ export function useTopBarProps() {
       if (!isDraft) {
         return {
           title: cnLabel,
-          breadcrumbs: ["Contracts", cnLabel],
+          breadcrumbs: ['Contracts', cnLabel],
           onBack: goBack,
         };
       }
       return {
         title: cnLabel,
-        breadcrumbs: ["Contracts", cnLabel],
+        breadcrumbs: ['Contracts', cnLabel],
         onBack: goBack,
         rightActions: (
           <div className="flex items-center gap-3">
@@ -404,7 +381,7 @@ export function useTopBarProps() {
                 <button
                   type="button"
                   aria-label="Contract summary"
-                  onClick={() => navigateTo("contract-summary")}
+                  onClick={() => navigateTo('contract-summary')}
                   className="flex items-center justify-center size-9 bg-white rounded-control border border-neutral-200 shadow-control cursor-pointer hover:bg-neutral-50"
                 >
                   <HugeiconsIcon icon={LicenseIcon} size={16} className="text-neutral-700" />
@@ -425,21 +402,19 @@ export function useTopBarProps() {
                     if (!selectedContract) return;
                     const now = Date.now();
                     const newNumber = nextContractNumber(contracts);
-                    const clonedFees: ContractFee[] = (selectedContract.attachedFees ?? []).map(
-                      (f, i) => ({
-                        ...f,
-                        id: `cf_${now}_${i}`,
-                      }),
-                    );
+                    const clonedFees: ContractFee[] = (selectedContract.attachedFees ?? []).map((f, i) => ({
+                      ...f,
+                      id: `cf_${now}_${i}`,
+                    }));
                     const cloned: Contract = {
                       ...selectedContract,
                       id: `c_${now}`,
                       contractNumber: newNumber,
-                      status: "Draft",
+                      status: 'Draft',
                       // Regenerate dates — clone is a fresh deal that the
                       // user is expected to schedule before starting.
-                      startDate: "",
-                      endDate: "",
+                      startDate: '',
+                      endDate: '',
                       startDateMs: 0,
                       // Drop the cached title so it regenerates from the
                       // new contract number when next viewed.
@@ -449,8 +424,8 @@ export function useTopBarProps() {
                     setContracts((prev) => [cloned, ...prev]);
                     setSelectedContract(cloned);
                     appendContractActivity(cloned.id, {
-                      type: "system",
-                      author: "System",
+                      type: 'system',
+                      author: 'System',
                       message: `Cloned from ${selectedContract.contractNumber}.`,
                     });
                     toast.success(`Cloned to ${newNumber}`);
@@ -463,19 +438,11 @@ export function useTopBarProps() {
               <TooltipContent side="bottom">Clone</TooltipContent>
             </Tooltip>
             <div className="w-px h-5 bg-neutral-200" />
-            <Button
-              type="button"
-              onClick={goBack}
-              variant="secondary"
-            >
+            <Button type="button" onClick={goBack} variant="secondary">
               Cancel
             </Button>
             {hasFees ? (
-              <Button
-                type="button"
-                onClick={handleStartContract}
-                variant="primary"
-              >
+              <Button type="button" onClick={handleStartContract} variant="primary">
                 Start Contract
               </Button>
             ) : (
@@ -484,12 +451,7 @@ export function useTopBarProps() {
                   {/* Span wrapper because disabled buttons swallow pointer
                       events and Radix can't anchor the tooltip to them. */}
                   <span className="inline-flex">
-                    <Button
-                      type="button"
-                      disabled
-                      aria-disabled="true"
-                      variant="primary"
-                    >
+                    <Button type="button" disabled aria-disabled="true" variant="primary">
                       Start Contract
                     </Button>
                   </span>
@@ -501,162 +463,154 @@ export function useTopBarProps() {
         ),
       };
     }
-    case "customers":
+    case 'customers':
       return {
-        title: "Customers",
+        title: 'Customers',
         hideBorder: true,
         icon: <TopIcon icon={UserGroupIcon} />,
         rightActions: <CreateCustomerButton />,
       };
-    case "customer-detail":
+    case 'customer-detail':
       return {
-        title: selectedCustomer?.name || "Customer",
-        breadcrumbs: ["Customers", selectedCustomer?.name || "Customer"],
+        title: selectedCustomer?.name || 'Customer',
+        breadcrumbs: ['Customers', selectedCustomer?.name || 'Customer'],
         onBack: () => {
           setSelectedCustomer(null);
           goBack();
         },
       };
-    case "invoices":
+    case 'invoices':
       if (invoiceFailuresViewOpen) {
         return {
-          title: "Failed in last action",
+          title: 'Failed in last action',
           hideBorder: true,
-          breadcrumbs: ["Invoices", "Failed in last action"],
+          breadcrumbs: ['Invoices', 'Failed in last action'],
           onBack: () => setInvoiceFailuresViewOpen(false),
         };
       }
       return {
-        title: "Invoices",
+        title: 'Invoices',
         hideBorder: true,
         icon: <TopIcon icon={Invoice01Icon} />,
         rightActions: (
           <>
             <CreateInvoiceButton
               onCreateInvoice={() => {
-                setCreateInvoiceType("invoice");
-                navigateTo("create-invoice");
+                setCreateInvoiceType('invoice');
+                navigateTo('create-invoice');
               }}
-              onCreateViaExcel={() =>
-                toast.info("Creating invoices via Excel is not available in this local preview.")
-              }
+              onCreateViaExcel={() => toast.info('Creating invoices via Excel is not available in this local preview.')}
             />
           </>
         ),
       };
-    case "create-invoice":
+    case 'create-invoice':
       return {
-        title: "Create Invoice",
-        breadcrumbs: ["Invoices", nextInvoiceNumber],
+        title: 'Create Invoice',
+        breadcrumbs: ['Invoices', nextInvoiceNumber],
         onBack: goBack,
         rightActions: invoiceFormApi ? <InvoiceFormTopBarActions api={invoiceFormApi} /> : null,
       };
-    case "edit-invoice":
+    case 'edit-invoice':
       return {
-        title: "Edit Invoice",
-        breadcrumbs: ["Invoices", selectedInvoice?.number || "Invoice", "Edit Invoice"],
+        title: 'Edit Invoice',
+        breadcrumbs: ['Invoices', selectedInvoice?.number || 'Invoice', 'Edit Invoice'],
         onBack: goBack,
         // Same TopBar action surface as Create — the form registers an
         // edit-mode `InvoiceFormApi` on mount so Cancel + Save show.
         rightActions: invoiceFormApi ? <InvoiceFormTopBarActions api={invoiceFormApi} /> : null,
       };
-    case "invoice-detail":
+    case 'invoice-detail':
       return {
-        title: "Invoice Detail",
-        breadcrumbs: ["Invoices", selectedInvoice?.number || "Invoice"],
+        title: 'Invoice Detail',
+        breadcrumbs: ['Invoices', selectedInvoice?.number || 'Invoice'],
         onBack: () => {
           setSelectedInvoice(null);
           goBack();
         },
         rightActions: <InvoicePagerActions />,
       };
-    case "credit-notes":
+    case 'credit-notes':
       return {
-        title: "Credit Notes",
+        title: 'Credit Notes',
         hideBorder: true,
         icon: <TopIcon icon={FileMinusIcon} />,
         rightActions: <CreateCreditNoteButton />,
       };
-    case "credit-note-detail":
+    case 'credit-note-detail':
       return {
-        title: "Credit Note Detail",
-        breadcrumbs: ["Sales: Credit Notes", selectedCreditNote?.number || "Credit Note"],
+        title: 'Credit Note Detail',
+        breadcrumbs: ['Sales: Credit Notes', selectedCreditNote?.number || 'Credit Note'],
         onBack: () => {
           setSelectedCreditNote(null);
           goBack();
         },
         rightActions: <CreditNotePagerActions />,
       };
-    case "debit-notes":
+    case 'debit-notes':
       return {
-        title: "Debit Notes",
+        title: 'Debit Notes',
         hideBorder: true,
         icon: <TopIcon icon={FilePlusIcon} />,
         rightActions: (
           <>
             <CreateDebitNoteButton
-              onCreateDebitNote={() => navigateTo("create-debit-note")}
+              onCreateDebitNote={() => navigateTo('create-debit-note')}
               onCreateViaExcel={() =>
-                toast.info("Creating debit notes via Excel is not available in this local preview.")
+                toast.info('Creating debit notes via Excel is not available in this local preview.')
               }
             />
           </>
         ),
       };
-    case "create-debit-note":
+    case 'create-debit-note':
       return {
-        title: "Create Debit Note",
-        breadcrumbs: ["Debit Notes", nextDebitNoteNumber],
+        title: 'Create Debit Note',
+        breadcrumbs: ['Debit Notes', nextDebitNoteNumber],
         onBack: goBack,
-        rightActions: debitNoteFormApi ? (
-          <DebitNoteFormTopBarActions api={debitNoteFormApi} />
-        ) : null,
+        rightActions: debitNoteFormApi ? <DebitNoteFormTopBarActions api={debitNoteFormApi} /> : null,
       };
-    case "edit-debit-note":
+    case 'edit-debit-note':
       return {
-        title: "Edit Debit Note",
-        breadcrumbs: ["Debit Notes", selectedDebitNote?.number || "Debit Note", "Edit Debit Note"],
+        title: 'Edit Debit Note',
+        breadcrumbs: ['Debit Notes', selectedDebitNote?.number || 'Debit Note', 'Edit Debit Note'],
         onBack: goBack,
-        rightActions: debitNoteFormApi ? (
-          <DebitNoteFormTopBarActions api={debitNoteFormApi} />
-        ) : null,
+        rightActions: debitNoteFormApi ? <DebitNoteFormTopBarActions api={debitNoteFormApi} /> : null,
       };
-    case "debit-note-detail":
+    case 'debit-note-detail':
       return {
-        title: "Debit Note Detail",
-        breadcrumbs: ["Debit Notes", selectedDebitNote?.number || "Debit Note"],
+        title: 'Debit Note Detail',
+        breadcrumbs: ['Debit Notes', selectedDebitNote?.number || 'Debit Note'],
         onBack: () => {
           setSelectedDebitNote(null);
           goBack();
         },
         rightActions: <DebitNotePagerActions />,
       };
-    case "receipt-detail": {
+    case 'receipt-detail': {
       const receipt = receipts.find((item) => item.id === selectedReceipt?.id);
       return {
-        title: "Receipt Detail",
-        breadcrumbs: ["Receipts", receipt ? formatCurrency(receipt.amount) : "Receipt"],
+        title: 'Receipt Detail',
+        breadcrumbs: ['Receipts', receipt ? formatCurrency(receipt.amount) : 'Receipt'],
         onBack: goBack,
         rightActions: <ReceiptPagerActions />,
       };
     }
-    case "receipts":
+    case 'receipts':
       return {
-        title: "Receipts",
+        title: 'Receipts',
         hideBorder: true,
         icon: <TopIcon icon={ReceiptIndianRupeeIcon} />,
         rightActions: <CreateReceiptButton />,
       };
-    case "available-to-post":
-      return { title: "Available to Post", hidden: true };
-    case "available-to-post-detail":
+    case 'available-to-post':
+      return { title: 'Available to Post', hidden: true };
+    case 'available-to-post-detail':
       return {
-        title: "Available to Post Detail",
+        title: 'Available to Post Detail',
         breadcrumbs: [
-          "Available to Post Receipts",
-          selectedPostingReceipt
-            ? `₹${selectedPostingReceipt.amount.toLocaleString("en-IN")}.00`
-            : "Receipt",
+          'Available to Post Receipts',
+          selectedPostingReceipt ? `₹${selectedPostingReceipt.amount.toLocaleString('en-IN')}.00` : 'Receipt',
         ],
         onBack: () => {
           setSelectedPostingReceipt(null);
@@ -664,22 +618,22 @@ export function useTopBarProps() {
         },
         rightActions: <PostingReceiptStatsHeader />,
       };
-    case "posted-receipt":
+    case 'posted-receipt':
       return {
-        title: "Posted Receipt",
-        breadcrumbs: ["Receipts", "Posted Receipt"],
+        title: 'Posted Receipt',
+        breadcrumbs: ['Receipts', 'Posted Receipt'],
         onBack: goBack,
       };
-    case "posted":
+    case 'posted':
       return {
         hidden: true,
-        title: "Posted",
+        title: 'Posted',
         hideBorder: true,
         icon: <TopIcon icon={TaskDone01Icon} />,
       };
-    case "ledger":
+    case 'ledger':
       return {
-        title: "Ledger",
+        title: 'Ledger',
         icon: <TopIcon icon={BookOpen01Icon} />,
         rightActions: (
           <Button variant="secondary">
@@ -688,47 +642,38 @@ export function useTopBarProps() {
           </Button>
         ),
       };
-    case "write-offs":
+    case 'write-offs':
       return {
-        title: "Write-Offs",
+        title: 'Write-Offs',
         hideBorder: true,
         icon: <TopIcon icon={FileXIcon} />,
         rightActions: (
           <Button
             variant="secondary"
-            onClick={() =>
-              toast.info("Sending write-off emails is not available in this local preview.")
-            }
+            onClick={() => toast.info('Sending write-off emails is not available in this local preview.')}
           >
             <HugeiconsIcon icon={Mail01Icon} size={16} />
             Send Mail
           </Button>
         ),
       };
-    case "activity": {
-      const showMagicEmail =
-        aiPostingSettings.enabled && aiPostingSettings.mechanism === "payment-advice";
+    case 'activity': {
+      const showMagicEmail = aiPostingSettings.enabled && aiPostingSettings.mechanism === 'payment-advice';
       return {
-        title: "Activity",
+        title: 'Activity',
         icon: <TopIcon icon={Activity01Icon} />,
         rightActions: (
           <div className="flex items-center gap-[12px]">
             {showMagicEmail && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button
-                    variant="secondary"
-                    success={magicEmailCopied}
-                    successLabel="Copied"
-                    onClick={copyMagicEmail}
-                  >
+                  <Button variant="secondary" success={magicEmailCopied} successLabel="Copied" onClick={copyMagicEmail}>
                     {aiPostingSettings.magicEmail}
                     <HugeiconsIcon icon={Copy01Icon} size={16} strokeWidth={1.5} />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
-                  Buyers or reps can send payment advices here — we'll detect them and generate
-                  suggestions.
+                  Buyers or reps can send payment advices here — we'll detect them and generate suggestions.
                 </TooltipContent>
               </Tooltip>
             )}
@@ -738,36 +683,36 @@ export function useTopBarProps() {
               onClick={() => void activityExportApi?.run()}
             >
               <HugeiconsIcon icon={FileSpreadsheetIcon} size={16} strokeWidth={1.5} />
-              {activityExportApi?.exporting ? "Exporting…" : "Export"}
+              {activityExportApi?.exporting ? 'Exporting…' : 'Export'}
             </Button>
           </div>
         ),
       };
     }
-    case "activity-detail":
+    case 'activity-detail':
       return {
-        title: "Activity Detail",
-        breadcrumbs: ["Activity", "Email Detail"],
+        title: 'Activity Detail',
+        breadcrumbs: ['Activity', 'Email Detail'],
         onBack: () => {
           setSelectedActivity(null);
           goBack();
         },
       };
-    case "settings":
+    case 'settings':
       return {
-        title: "Settings",
+        title: 'Settings',
         icon: <TopIcon icon={Settings01Icon} />,
       };
-    case "settings-user":
+    case 'settings-user':
       return {
-        title: "Date & time",
-        breadcrumbs: ["Settings", "Date & time"],
+        title: 'Date & time',
+        breadcrumbs: ['Settings', 'Date & time'],
         onBack: goBack,
       };
-    case "settings-company":
+    case 'settings-company':
       return {
-        title: "Company",
-        breadcrumbs: ["Settings", "Company"],
+        title: 'Company',
+        breadcrumbs: ['Settings', 'Company'],
         onBack: () => {
           // Cancel: discard any unsaved seller draft, clear dirty flag, back.
           setCompanyProfileDraft(null);
@@ -808,19 +753,19 @@ export function useTopBarProps() {
           </div>
         ),
       };
-    case "settings-billing":
-      return { title: "Billing", breadcrumbs: ["Settings", "Billing"], onBack: guardedGoBack };
-    case "settings-sales":
+    case 'settings-billing':
+      return { title: 'Billing', breadcrumbs: ['Settings', 'Billing'], onBack: guardedGoBack };
+    case 'settings-sales':
       return {
-        title: "Sales",
-        breadcrumbs: ["Settings", "Sales"],
+        title: 'Sales',
+        breadcrumbs: ['Settings', 'Sales'],
         onBack: () => {
           setSettingsSalesDirtyTopBar(false);
           goBack();
         },
         rightActions: (
           <div
-            className={`flex gap-[16px] items-center ${!settingsSalesDirty ? "opacity-50 pointer-events-none" : ""}`}
+            className={`flex gap-[16px] items-center ${!settingsSalesDirty ? 'opacity-50 pointer-events-none' : ''}`}
           >
             <Button
               onClick={() => {
@@ -831,25 +776,22 @@ export function useTopBarProps() {
             >
               Cancel
             </Button>
-            <Button
-              onClick={() => setSettingsSalesDirtyTopBar(false)}
-              variant="primary"
-            >
+            <Button onClick={() => setSettingsSalesDirtyTopBar(false)} variant="primary">
               Save
             </Button>
           </div>
         ),
       };
-    case "settings-taxes-tds":
+    case 'settings-taxes-tds':
       return {
-        title: "Taxes & TDS",
-        breadcrumbs: ["Settings", "Taxes & TDS"],
+        title: 'Taxes & TDS',
+        breadcrumbs: ['Settings', 'Taxes & TDS'],
         onBack: goBack,
       };
-    case "settings-currency":
+    case 'settings-currency':
       return {
-        title: "Currency",
-        breadcrumbs: ["Settings", "Currency"],
+        title: 'Currency',
+        breadcrumbs: ['Settings', 'Currency'],
         onBack: () => {
           settingsCurrencyCancel?.();
           setSettingsCurrencyDirty(false);
@@ -857,28 +799,21 @@ export function useTopBarProps() {
         },
         rightActions: settingsCurrencyEditing ? (
           <div className="flex gap-[16px] items-center">
-            <Button
-              onClick={() => settingsCurrencyCancel?.()}
-              variant="secondary"
-            >
+            <Button onClick={() => settingsCurrencyCancel?.()} variant="secondary">
               Cancel
             </Button>
-            <Button
-              onClick={() => settingsCurrencySave?.()}
-              disabled={!settingsCurrencyDirty}
-              variant="primary"
-            >
+            <Button onClick={() => settingsCurrencySave?.()} disabled={!settingsCurrencyDirty} variant="primary">
               Save
             </Button>
           </div>
         ) : undefined,
       };
-    case "settings-custom-fields":
-      return { title: "Custom Fields", breadcrumbs: ["Settings", "Custom Fields"], onBack: goBack };
-    case "settings-appearance":
+    case 'settings-custom-fields':
+      return { title: 'Custom Fields', breadcrumbs: ['Settings', 'Custom Fields'], onBack: goBack };
+    case 'settings-appearance':
       return {
-        title: "Appearance",
-        breadcrumbs: ["Settings", "Appearance"],
+        title: 'Appearance',
+        breadcrumbs: ['Settings', 'Appearance'],
         onBack: guardedGoBack,
         rightActions: (
           <div className="flex items-center gap-3">
@@ -900,10 +835,10 @@ export function useTopBarProps() {
           </div>
         ),
       };
-    case "settings-e-invoicing":
+    case 'settings-e-invoicing':
       return {
-        title: "GST & e-Invoicing",
-        breadcrumbs: ["Settings", "GST & e-Invoicing"],
+        title: 'GST & e-Invoicing',
+        breadcrumbs: ['Settings', 'GST & e-Invoicing'],
         onBack: () => {
           setSettingsEInvoicingDirty(false);
           goBack();
@@ -911,8 +846,7 @@ export function useTopBarProps() {
         // Tax Identifier and LUT/Bond tabs have no page-level save state —
         // all edits go through modals — so hide Cancel/Save entirely on them.
         rightActions:
-          settingsEInvoicingSubTab === "tax-identifier" ||
-          settingsEInvoicingSubTab === "lut-bond" ? undefined : (
+          settingsEInvoicingSubTab === 'tax-identifier' || settingsEInvoicingSubTab === 'lut-bond' ? undefined : (
             <div className="flex gap-[16px] items-center">
               <Button
                 onClick={() => {
@@ -933,17 +867,17 @@ export function useTopBarProps() {
             </div>
           ),
       };
-    case "settings-customers":
+    case 'settings-customers':
       return {
-        title: "Customers",
-        breadcrumbs: ["Settings", "Customers"],
+        title: 'Customers',
+        breadcrumbs: ['Settings', 'Customers'],
         onBack: () => {
           setSettingsCustomersDirty(false);
           goBack();
         },
         rightActions: (
           <div
-            className={`flex gap-[16px] items-center ${!settingsCustomersDirty ? "opacity-50 pointer-events-none" : ""}`}
+            className={`flex gap-[16px] items-center ${!settingsCustomersDirty ? 'opacity-50 pointer-events-none' : ''}`}
           >
             <Button
               onClick={() => {
@@ -954,117 +888,105 @@ export function useTopBarProps() {
             >
               Cancel
             </Button>
-            <Button
-              onClick={() => setSettingsCustomersDirty(false)}
-              variant="primary"
-            >
+            <Button onClick={() => setSettingsCustomersDirty(false)} variant="primary">
               Save
             </Button>
           </div>
         ),
       };
-    case "tickets":
+    case 'tickets':
       return {
-        title: "Tickets",
+        title: 'Tickets',
         icon: <TopIcon icon={Ticket01Icon} />,
         rightActions: (
-          <Button
-            onClick={() => setTicketsCreatePanelOpen(true)}
-            variant="primary"
-          >
+          <Button onClick={() => setTicketsCreatePanelOpen(true)} variant="primary">
             <HugeiconsIcon icon={PlusSignIcon} size={16} />
             Create Ticket
           </Button>
         ),
       };
-    case "ticket-detail":
+    case 'ticket-detail':
       return {
-        title: currentTicket?.ticketId || "Ticket",
-        breadcrumbs: ["Tickets", currentTicket?.ticketId || "Ticket"],
+        title: currentTicket?.ticketId || 'Ticket',
+        breadcrumbs: ['Tickets', currentTicket?.ticketId || 'Ticket'],
         onBack: () => {
           setCurrentTicket(null);
           goBack();
         },
       };
-    case "workflows":
+    case 'workflows':
       return {
-        title: "Workflows",
+        title: 'Workflows',
         hideBorder: true,
         icon: <TopIcon icon={HierarchySquare01Icon} />,
         rightActions: (
-          <Button
-            onClick={() => navigateTo("create-workflow")}
-            variant="primary"
-          >
+          <Button onClick={() => navigateTo('create-workflow')} variant="primary">
             <HugeiconsIcon icon={PlusSignIcon} size={16} />
             Create Workflow
           </Button>
         ),
       };
-    case "cashflow-summary":
-    case "cashflow-details":
+    case 'cashflow-summary':
+    case 'cashflow-details':
       return {
-        title: "Cashflow",
+        title: 'Cashflow',
         icon: <TopIcon icon={MoneyExchange02Icon} />,
       };
-    case "bank-transactions":
+    case 'bank-transactions':
       return {
-        title: "Bank Transactions",
+        title: 'Bank Transactions',
         icon: <TopIcon icon={BankIcon} />,
       };
-    case "payments":
+    case 'payments':
       return {
-        title: "Payments",
+        title: 'Payments',
         hideBorder: true,
         icon: <TopIcon icon={Money02Icon} />,
       };
-    case "plan":
+    case 'plan':
       return {
-        title: "Plan",
+        title: 'Plan',
         icon: <TopIcon icon={TaskDone02Icon} />,
       };
-    case "credit-terms":
+    case 'credit-terms':
       return {
         hidden: true,
-        title: "Credit Terms",
+        title: 'Credit Terms',
         icon: <TopIcon icon={Note01Icon} />,
       };
-    case "segments":
+    case 'segments':
       return {
-        title: "Segments",
+        title: 'Segments',
         hidden: true,
         icon: <TopIcon icon={UserMultiple02Icon} />,
       };
-    case "email-templates":
+    case 'email-templates':
       return {
-        title: "Email Templates",
+        title: 'Email Templates',
         hideBorder: true,
         icon: <TopIcon icon={Mail01Icon} />,
         rightActions: (
-          <Button
-            onClick={() => setEmailTemplateCreateOpen(true)}
-            variant="primary"
-          >
+          <Button onClick={() => setEmailTemplateCreateOpen(true)} variant="primary">
             <HugeiconsIcon icon={PlusSignIcon} size={16} />
             New Template
           </Button>
         ),
       };
-    case "whatsapp-templates":
+    case 'whatsapp-templates':
       return {
-        title: "WhatsApp Templates",
+        title: 'WhatsApp Templates',
         hidden: true,
         icon: <TopIcon icon={HashtagIcon} />,
       };
-    case "integration":
+    case 'integration':
       return {
-        title: "Integrations",
+        title: 'Integrations',
         icon: <TopIcon icon={PuzzleIcon} />,
         rightActions: <IntegrationFailureNotificationsButton />,
       };
-    case "chart-of-accounts":
+    case 'chart-of-accounts':
       return {
-        title: "Chart of Accounts",
+        title: 'Chart of Accounts',
         hideBorder: true,
         icon: <TopIcon icon={BookOpen01Icon} />,
         rightActions: (
@@ -1093,7 +1015,7 @@ export function useTopBarProps() {
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuItem onClick={() => toast.success("Excel import — coming soon.")}>
+                <DropdownMenuItem onClick={() => toast.success('Excel import — coming soon.')}>
                   <HugeiconsIcon icon={FileSpreadsheetIcon} size={16} strokeWidth={1.5} />
                   Import via Excel
                 </DropdownMenuItem>
@@ -1102,32 +1024,32 @@ export function useTopBarProps() {
           </div>
         ),
       };
-    case "chart-of-accounts-account": {
+    case 'chart-of-accounts-account': {
       const txnAccount = chartOfAccounts.find((a) => a.id === selectedAccountId);
-      const txnLabel = txnAccount?.name ?? "Account Transactions";
+      const txnLabel = txnAccount?.name ?? 'Account Transactions';
       return {
         title: txnLabel,
-        breadcrumbs: ["Chart of Accounts", txnLabel],
-        onBack: () => navigateTo("chart-of-accounts"),
+        breadcrumbs: ['Chart of Accounts', txnLabel],
+        onBack: () => navigateTo('chart-of-accounts'),
       };
     }
-    case "account-create":
+    case 'account-create':
       return {
-        title: "Add Account",
-        breadcrumbs: ["Chart of Accounts", "Add Account"],
-        onBack: () => navigateTo("chart-of-accounts"),
+        title: 'Add Account',
+        breadcrumbs: ['Chart of Accounts', 'Add Account'],
+        onBack: () => navigateTo('chart-of-accounts'),
       };
-    case "account-edit":
+    case 'account-edit':
       return {
-        title: "Edit Account",
-        breadcrumbs: ["Chart of Accounts", "Edit Account"],
-        onBack: () => navigateTo("chart-of-accounts"),
+        title: 'Edit Account',
+        breadcrumbs: ['Chart of Accounts', 'Edit Account'],
+        onBack: () => navigateTo('chart-of-accounts'),
       };
-    case "accounting-onboarding":
+    case 'accounting-onboarding':
       return {
-        title: "Opening Balances",
-        breadcrumbs: ["Settings", "Opening Balances"],
-        onBack: () => navigateTo("settings"),
+        title: 'Opening Balances',
+        breadcrumbs: ['Settings', 'Opening Balances'],
+        onBack: () => navigateTo('settings'),
         rightActions: openingBalancesApi ? (
           <div className="flex items-center gap-[8px]">
             <Button variant="secondary" onClick={openingBalancesApi.onImport}>
@@ -1139,28 +1061,28 @@ export function useTopBarProps() {
               onClick={openingBalancesApi.onActivate}
               disabled={!openingBalancesApi.canActivate}
             >
-              {openingBalancesApi.isEdit ? "Save opening balances" : "Activate accounting"}
+              {openingBalancesApi.isEdit ? 'Save opening balances' : 'Activate accounting'}
             </Button>
           </div>
         ) : null,
       };
-    case "accounting-migration":
+    case 'accounting-migration':
       return {
-        title: "Opening Balances",
-        breadcrumbs: ["Settings", "Opening Balances"],
-        onBack: () => navigateTo("settings"),
+        title: 'Opening Balances',
+        breadcrumbs: ['Settings', 'Opening Balances'],
+        onBack: () => navigateTo('settings'),
       };
-    case "role-mappings":
+    case 'role-mappings':
       return {
-        title: "Role Mappings",
+        title: 'Role Mappings',
         icon: <TopIcon icon={Calculator01Icon} />,
       };
-    case "transaction-locking":
+    case 'transaction-locking':
       return {
-        title: "Transaction Locking",
+        title: 'Transaction Locking',
         icon: <TopIcon icon={Calculator01Icon} />,
       };
     default:
-      return { title: "Billing: Products" };
+      return { title: 'Billing: Products' };
   }
 }

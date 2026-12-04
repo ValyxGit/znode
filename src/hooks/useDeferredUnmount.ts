@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 /**
  * Keeps a component mounted for `closeMs` after `open` flips to false so its

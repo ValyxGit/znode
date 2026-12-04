@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Button } from "./button";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,9 +9,9 @@ import {
   AlertDialogFooter,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "./alert-dialog";
+} from './alert-dialog';
 
-const meta: Meta = { title: "Atoms/AlertDialog" };
+const meta: Meta = { title: 'Molecules/Chat session/Atoms/alert-dialog' };
 export default meta;
 type Story = StoryObj;
 

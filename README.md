@@ -4,19 +4,39 @@
 
 ## Requirements
 
-- Node 20+
-- npm 10+ (or pnpm if you add a `packageManager` field)
+- Node **22.12+** (Storybook 11)
+- npm 10+
+
+TypeScript **7** for `npm run build:types` / `npm run typecheck` (`@typescript/native`). ESLint uses TypeScript 6 API via `typescript` → `@typescript/typescript6` (see [TS 7 side-by-side](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60)).
 
 ## Scripts
 
 ```bash
-npm install
-npm run storybook    # local atoms catalog (same set as Vercel)
+npm install          # runs prepare → emits dist/*.d.ts for consumers
+npm run check        # typecheck (TS7) + lint (zero warnings)
+npm run storybook    # atoms + chat-session molecules (same set as Vercel)
 npm run build-storybook  # static output for Vercel (`storybook-static/`)
-npm run build        # ESM build + remoteEntry.js
+npm run build        # declaration emit + Vite ESM + remoteEntry.js
 npm run preview      # serve federated remote locally
 npm run verify -- /path/to/design-ValyxApp
 ```
+
+## Types for hosts (e.g. zoolander)
+
+Install from a git tag (or `file:` path). `prepare` runs `build:types`, so `dist/index.d.ts` is present after install.
+
+```json
+"dependencies": {
+  "@valyx/znode": "github:ValyxGit/znode#v0.1.0"
+}
+```
+
+```ts
+import type { Button } from '@valyx/znode';
+// or MF: await import("znode/ChatUI")
+```
+
+Package exports: `"."`, `"./ChatUI"` (types + ESM), `"./remote"` (federation entry types).
 
 ## Module Federation (host contract)
 
@@ -25,22 +45,22 @@ Artifacts: `dist/remoteEntry.js` + JS/CSS chunks.
 
 Expose map:
 
-| Import path | Description |
-| ----------- | ----------- |
+| Import path    | Description                              |
+| -------------- | ---------------------------------------- |
 | `znode/ChatUI` | Full public API + global CSS side effect |
-| `znode/styles` | Styles entry only |
+| `znode/styles` | Styles entry only                        |
 
 Host Vite config (conceptual):
 
 ```ts
 federation({
-  name: "znode_host",
+  name: 'znode_host',
   remotes: {
-    znode: "http://localhost:4173/remoteEntry.js",
+    znode: 'http://localhost:4173/remoteEntry.js',
   },
   shared: {
     react: { singleton: true },
-    "react-dom": { singleton: true },
+    'react-dom': { singleton: true },
   },
 });
 ```
@@ -48,7 +68,7 @@ federation({
 Load components:
 
 ```ts
-const { AgentConversationLayout, Button } = await import("znode/ChatUI");
+const { AgentConversationLayout, Button } = await import('znode/ChatUI');
 ```
 
 ## Icons

@@ -1,20 +1,20 @@
-import type { AiPostingSuggestion, AiScanAttempt } from "./aiPostingTypes";
+import type { AiPostingSuggestion, AiScanAttempt } from './aiPostingTypes';
 
 /** Source values stay as text: exports must not round amounts or reinterpret dates. */
 export interface ExtractedAdviceDocument {
-  type: "Invoice" | "DebitNote" | "CreditNote" | "Document";
+  type: 'Invoice' | 'DebitNote' | 'CreditNote' | 'Document';
   reference: string;
   date: string;
   amount: string;
   deductions?: {
-    type: "TDS" | "Disc";
+    type: 'TDS' | 'Disc';
     amount: string;
     reference?: string;
     date?: string;
   }[];
 }
 export interface ExtractedPaymentAdvice {
-  notCreatedReason?: "missing-receipt" | "missing-document" | "missing-receipt-and-document";
+  notCreatedReason?: 'missing-receipt' | 'missing-document' | 'missing-receipt-and-document';
   receipts: {
     amount: string;
     date: string;
@@ -24,22 +24,18 @@ export interface ExtractedPaymentAdvice {
 }
 
 /** Strict adapter for the existing demo scan templates, never arbitrary AI prose. */
-export function getExtractedAdvice(
-  attempt: AiScanAttempt | undefined,
-): ExtractedPaymentAdvice | undefined {
+export function getExtractedAdvice(attempt: AiScanAttempt | undefined): ExtractedPaymentAdvice | undefined {
   if (!attempt) return undefined;
   if (attempt.paymentAdvice) return attempt.paymentAdvice;
-  const receipts: ExtractedPaymentAdvice["receipts"] = [];
+  const receipts: ExtractedPaymentAdvice['receipts'] = [];
   let missingReceipt = false;
   let missingDocument = false;
   for (const line of attempt.explanation) {
     const payment =
-      /^Has payment \((.+?) \| (.+?) \| (.+?)\)\. (Matching receipt found\.|No matching receipt found\.)$/.exec(
-        line,
-      );
+      /^Has payment \((.+?) \| (.+?) \| (.+?)\)\. (Matching receipt found\.|No matching receipt found\.)$/.exec(line);
     if (payment) {
       receipts.push({ amount: payment[1], date: payment[2], reference: payment[3], documents: [] });
-      missingReceipt ||= payment[4] === "No matching receipt found.";
+      missingReceipt ||= payment[4] === 'No matching receipt found.';
       continue;
     }
     const doc =
@@ -48,12 +44,12 @@ export function getExtractedAdvice(
       );
     if (doc && receipts.length) {
       receipts[receipts.length - 1].documents.push({
-        type: doc[4] === "Matching invoice found." ? "Invoice" : "Document",
+        type: doc[4] === 'Matching invoice found.' ? 'Invoice' : 'Document',
         reference: doc[1],
         date: doc[2],
         amount: doc[3],
       });
-      missingDocument ||= doc[4] === "No matching document found.";
+      missingDocument ||= doc[4] === 'No matching document found.';
     } else {
       // Unrecognized lines must remain raw; never silently export incomplete evidence.
       return undefined;
@@ -63,39 +59,31 @@ export function getExtractedAdvice(
   return {
     receipts,
     notCreatedReason:
-      attempt.outcome !== "not_found"
+      attempt.outcome !== 'not_found'
         ? undefined
         : missingReceipt && missingDocument
-          ? "missing-receipt-and-document"
+          ? 'missing-receipt-and-document'
           : missingReceipt
-            ? "missing-receipt"
+            ? 'missing-receipt'
             : missingDocument
-              ? "missing-document"
+              ? 'missing-document'
               : undefined,
   };
 }
 
-export function isPostingNotCreated(
-  attempts: AiScanAttempt[],
-  suggestions: AiPostingSuggestion[],
-): boolean {
+export function isPostingNotCreated(attempts: AiScanAttempt[], suggestions: AiPostingSuggestion[]): boolean {
   if (suggestions.length) return false;
   const latest = attempts.at(-1);
   const evidence = getExtractedAdvice(latest);
   return (
-    latest?.outcome === "not_found" &&
+    latest?.outcome === 'not_found' &&
     !!evidence?.notCreatedReason &&
     evidence.receipts.some((receipt) => receipt.documents.length > 0)
   );
 }
 
-export function activityPostingStatuses(
-  attempts: AiScanAttempt[],
-  suggestions: AiPostingSuggestion[],
-): string[] {
-  return isPostingNotCreated(attempts, suggestions)
-    ? ["not_created"]
-    : [...new Set(suggestions.map((s) => s.status))];
+export function activityPostingStatuses(attempts: AiScanAttempt[], suggestions: AiPostingSuggestion[]): string[] {
+  return isPostingNotCreated(attempts, suggestions) ? ['not_created'] : [...new Set(suggestions.map((s) => s.status))];
 }
 
 export function formatExtractedAdvice(advice: ExtractedPaymentAdvice): string {
@@ -108,24 +96,24 @@ export function formatExtractedAdvice(advice: ExtractedPaymentAdvice): string {
           ...(doc.deductions ?? []).map((deduction) =>
             [`>> Less ${deduction.type}`, deduction.reference, deduction.date, deduction.amount]
               .filter(Boolean)
-              .join(" | "),
+              .join(' | '),
           ),
         ]),
-      ].join("\n"),
+      ].join('\n'),
     )
-    .join("\n\n");
+    .join('\n\n');
 }
 
 export const ACTIVITY_EXPORT_COLUMNS = [
-  "activity_time",
-  "activity_type",
-  "activity_by",
-  "customer_name",
-  "invoices",
-  "credit_notes",
-  "activity_comments",
-  "ai_posting_suggestion_status",
-  "ai_posting_suggestion_detail",
+  'activity_time',
+  'activity_type',
+  'activity_by',
+  'customer_name',
+  'invoices',
+  'credit_notes',
+  'activity_comments',
+  'ai_posting_suggestion_status',
+  'ai_posting_suggestion_detail',
 ] as const;
 
 export interface ActivityExportSource {
@@ -151,50 +139,42 @@ export function buildActivityExportRow(
   const documents = advice?.receipts.flatMap((receipt) => receipt.documents) ?? [];
   const notCreated = isPostingNotCreated(attempts, suggestions);
   const missing =
-    advice?.notCreatedReason === "missing-receipt"
-      ? "receipt"
-      : advice?.notCreatedReason === "missing-document"
-        ? "document"
-        : "receipt /document";
+    advice?.notCreatedReason === 'missing-receipt'
+      ? 'receipt'
+      : advice?.notCreatedReason === 'missing-document'
+        ? 'document'
+        : 'receipt /document';
   return {
     activity_time: activity.sentDate,
     activity_type:
       activity.activityType ??
-      (activity.type === "received"
-        ? "email_reply"
-        : activity.type === "sent"
-          ? "email"
-          : activity.type),
+      (activity.type === 'received' ? 'email_reply' : activity.type === 'sent' ? 'email' : activity.type),
     activity_by: `${activity.senderName} <${activity.senderEmail}>`,
     customer_name:
-      activity.customerName ??
-      suggestions.find((suggestion) => suggestion.bundle)?.bundle?.customer.name ??
-      "",
+      activity.customerName ?? suggestions.find((suggestion) => suggestion.bundle)?.bundle?.customer.name ?? '',
     invoices: [
       ...new Set([
         ...(activity.invoiceLinks ?? []),
-        ...documents.filter((d) => d.type !== "CreditNote").map((d) => d.reference),
+        ...documents.filter((d) => d.type !== 'CreditNote').map((d) => d.reference),
       ]),
-    ].join("\n"),
+    ].join('\n'),
     credit_notes: [
       ...new Set([
         ...(activity.creditNoteLinks ?? []),
-        ...documents.filter((d) => d.type === "CreditNote").map((d) => d.reference),
+        ...documents.filter((d) => d.type === 'CreditNote').map((d) => d.reference),
         ...documents.flatMap((d) =>
           (d.deductions ?? [])
-            .filter((deduction) => deduction.type === "Disc" && deduction.reference)
+            .filter((deduction) => deduction.type === 'Disc' && deduction.reference)
             .map((deduction) => deduction.reference!),
         ),
       ]),
-    ].join("\n"),
+    ].join('\n'),
     activity_comments: activity.bodyFull ?? activity.bodyPreview,
     ai_posting_suggestion_status: notCreated
       ? `Not Created - No matching ${missing} found`
       : suggestions.length
-        ? [...new Set(suggestions.map((s) => s.status))].join(", ")
-        : (latest?.diagnosis ?? ""),
-    ai_posting_suggestion_detail: advice
-      ? formatExtractedAdvice(advice)
-      : (latest?.explanation.join("\n") ?? ""),
+        ? [...new Set(suggestions.map((s) => s.status))].join(', ')
+        : (latest?.diagnosis ?? ''),
+    ai_posting_suggestion_detail: advice ? formatExtractedAdvice(advice) : (latest?.explanation.join('\n') ?? ''),
   };
 }

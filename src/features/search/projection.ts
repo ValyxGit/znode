@@ -1,1 +1,1 @@
-export * from "./model/projection";
+export * from './model/projection';

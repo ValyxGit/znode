@@ -23,9 +23,9 @@
  * with `gsap.set`; subsequent moves animate.
  */
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
-import gsap from "gsap";
-import { prefersReducedMotion } from "@/lib/motion";
+import { useEffect, useRef, useState, type ComponentType } from 'react';
+import gsap from 'gsap';
+import { prefersReducedMotion } from '@/lib/motion';
 
 export interface PillTab<T extends string = string> {
   id: T;
@@ -56,17 +56,17 @@ interface PillTabsProps<T extends string = string> {
    * "nav" (default) — active tab uses brand-500 (purple). Use for page/section navigation.
    * "control" — active tab uses neutral-800. Use for form-context segmented controls.
    */
-  variant?: "nav" | "control";
+  variant?: 'nav' | 'control';
 }
 
 export function PillTabs<T extends string = string>({
   tabs,
   activeTab,
   onChange,
-  className = "",
+  className = '',
   stretch = false,
   compact = false,
-  variant = "nav",
+  variant = 'nav',
 }: PillTabsProps<T>) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -80,7 +80,7 @@ export function PillTabs<T extends string = string>({
 
     const activeBtn = wrapper.querySelector<HTMLElement>(`[data-pill-tab="${activeTab}"]`);
     if (!activeBtn) {
-      gsap.to(pill, { autoAlpha: 0, duration: 0.15, ease: "power2.out" });
+      gsap.to(pill, { autoAlpha: 0, duration: 0.15, ease: 'power2.out' });
       return;
     }
 
@@ -109,8 +109,8 @@ export function PillTabs<T extends string = string>({
         height: targetH,
         autoAlpha: 1,
         duration: 0.25,
-        ease: "power3.out",
-        overwrite: "auto",
+        ease: 'power3.out',
+        overwrite: 'auto',
       });
     }
   }, [activeTab, tabs.length]);
@@ -120,7 +120,7 @@ export function PillTabs<T extends string = string>({
       ref={wrapperRef}
       role="tablist"
       aria-orientation="horizontal"
-      className={`relative bg-neutral-100 flex gap-[4px] items-center p-[4px] ${variant === "control" ? "rounded-card" : "rounded-segment"} ${stretch ? "w-full" : "w-fit"} ${compact ? "rounded-segment" : ""} ${className}`}
+      className={`relative bg-neutral-100 flex gap-[4px] items-center p-[4px] ${variant === 'control' ? 'rounded-card' : 'rounded-segment'} ${stretch ? 'w-full' : 'w-fit'} ${compact ? 'rounded-segment' : ''} ${className}`}
     >
       <div
         ref={pillRef}
@@ -142,19 +142,19 @@ export function PillTabs<T extends string = string>({
             title={tooltip}
             onClick={() => !disabled && onChange(id)}
             className={`
-              relative z-[1] flex items-center justify-center ${compact ? "gap-[4px]" : "gap-[8px]"}
-              ${compact ? "px-[8px]" : "px-[12px]"} py-[4px] rounded-control ${stretch ? "flex-1" : "shrink-0"}
+              relative z-[1] flex items-center justify-center ${compact ? 'gap-[4px]' : 'gap-[8px]'}
+              ${compact ? 'px-[8px]' : 'px-[12px]'} py-[4px] rounded-control ${stretch ? 'flex-1' : 'shrink-0'}
               transition-colors duration-150 ease-out
-              ${variant === "control" ? "text-p-sm leading-[20px]" : "text-p-sm leading-[20px]"} text-center whitespace-nowrap
+              ${variant === 'control' ? 'text-p-sm leading-[20px]' : 'text-p-sm leading-[20px]'} text-center whitespace-nowrap
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1
               ${
                 disabled
-                  ? "text-neutral-400 cursor-not-allowed"
+                  ? 'text-neutral-400 cursor-not-allowed'
                   : active
-                    ? variant === "control"
-                      ? "text-neutral-700 cursor-pointer"
-                      : "text-brand-500 cursor-pointer"
-                    : "text-neutral-500 hover:text-neutral-700 cursor-pointer"
+                    ? variant === 'control'
+                      ? 'text-neutral-700 cursor-pointer'
+                      : 'text-brand-500 cursor-pointer'
+                    : 'text-neutral-500 hover:text-neutral-700 cursor-pointer'
               }
             `}
             style={{ fontWeight: 500 }}
@@ -167,7 +167,7 @@ export function PillTabs<T extends string = string>({
                   text-p-sm leading-none px-[5px] py-[2px]
                   rounded-full uppercase tracking-wide
                   inline-flex items-center justify-center
-                  ${disabled ? "bg-neutral-200 text-neutral-500" : "bg-brand-100 text-brand-600"}
+                  ${disabled ? 'bg-neutral-200 text-neutral-500' : 'bg-brand-100 text-brand-600'}
                 `}
                 style={{ fontWeight: 600 }}
               >
@@ -181,7 +181,7 @@ export function PillTabs<T extends string = string>({
                   rounded-full
                   inline-flex items-center justify-center
                   tabular-nums transition-colors
-                  ${active ? "bg-brand-100 text-brand-600" : "bg-neutral-200 text-neutral-500"}
+                  ${active ? 'bg-brand-100 text-brand-600' : 'bg-neutral-200 text-neutral-500'}
                 `}
                 style={{ fontWeight: 500 }}
               >

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import * as React from "react";
-import * as PopoverPrimitive from "@radix-ui/react-popover";
+import * as React from 'react';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
 
-import { cn } from "./utils";
-import "./overlay-motion.css";
-import "./dropdown-sizing.css";
+import { cn } from './utils';
+import './overlay-motion.css';
+import './dropdown-sizing.css';
 
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
@@ -21,10 +21,7 @@ const PopoverTrigger = React.forwardRef<
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentProps<typeof PopoverPrimitive.Content>
->(function PopoverContent(
-  { className, align = "center", sideOffset = 4, collisionPadding = 8, ...props },
-  ref,
-) {
+>(function PopoverContent({ className, align = 'center', sideOffset = 4, collisionPadding = 8, ...props }, ref) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
@@ -34,7 +31,7 @@ const PopoverContent = React.forwardRef<
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "bg-popover text-popover-foreground z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-md border p-4 shadow-md outline-hidden",
+          'bg-popover text-popover-foreground z-50 w-72 origin-(--radix-popover-content-transform-origin) rounded-md border p-4 shadow-md outline-hidden',
           className,
         )}
         {...props}

@@ -1,13 +1,11 @@
-import type { Receipt } from "./receipts";
+import type { Receipt } from './receipts';
 
-export type ReceiptEdit = Pick<Receipt, "customerName" | "notes" | "reference" | "amount"> &
-  Partial<Pick<Receipt, "modeOfPayment" | "bank">>;
-export type ReceiptOverride = Partial<ReceiptEdit> & { status?: "Void"; attachmentCount?: number };
+export type ReceiptEdit = Pick<Receipt, 'customerName' | 'notes' | 'reference' | 'amount'> &
+  Partial<Pick<Receipt, 'modeOfPayment' | 'bank'>>;
+export type ReceiptOverride = Partial<ReceiptEdit> & { status?: 'Void'; attachmentCount?: number };
 
 export type ReceiptEditResult =
-  | { ok: true }
-  | { ok: false; reason: "invalid" }
-  | { ok: false; reason: "below-posted"; postedAmount: number };
+  { ok: true } | { ok: false; reason: 'invalid' } | { ok: false; reason: 'below-posted'; postedAmount: number };
 
 export function receiptAmountBelowPosted(receipt: Receipt, amount: number): number | undefined {
   const postedAmount = receipt.postedAmount;
@@ -15,14 +13,14 @@ export function receiptAmountBelowPosted(receipt: Receipt, amount: number): numb
 }
 
 export function receiptActionPolicy(receipt: Receipt, bankDerived: boolean) {
-  const canEdit = receipt.status !== "Void";
-  const canDelete = receipt.status === "Draft";
+  const canEdit = receipt.status !== 'Void';
+  const canDelete = receipt.status === 'Draft';
   const canEditUnappliedDetails =
     canEdit &&
-    ["Draft", "Unposted", "Unapplied"].includes(receipt.status) &&
-    receipt.applicationState !== "applied" &&
+    ['Draft', 'Unposted', 'Unapplied'].includes(receipt.status) &&
+    receipt.applicationState !== 'applied' &&
     (receipt.postedAmount ?? 0) === 0;
-  const canEditPayment = canEditUnappliedDetails && !bankDerived && receipt.source === "Manual";
+  const canEditPayment = canEditUnappliedDetails && !bankDerived && receipt.source === 'Manual';
   return {
     canEdit,
     canDelete,
@@ -33,16 +31,12 @@ export function receiptActionPolicy(receipt: Receipt, bankDerived: boolean) {
     canEditAmount:
       canEdit &&
       !bankDerived &&
-      ((canEditUnappliedDetails && receipt.source === "Manual") ||
+      ((canEditUnappliedDetails && receipt.source === 'Manual') ||
         (receipt.postedAmount !== undefined && receipt.postedAmount > 0)),
   };
 }
 
-export function buildReceiptEdit(
-  receipt: Receipt,
-  values: ReceiptEdit,
-  bankDerived: boolean,
-): ReceiptOverride | null {
+export function buildReceiptEdit(receipt: Receipt, values: ReceiptEdit, bankDerived: boolean): ReceiptOverride | null {
   const policy = receiptActionPolicy(receipt, bankDerived);
   if (!policy.canEdit) return null;
 
@@ -65,12 +59,12 @@ export function buildReceiptEdit(
     const mode = values.modeOfPayment ?? receipt.modeOfPayment;
     const modeChanged = mode !== receipt.modeOfPayment;
     if (modeChanged) edit.modeOfPayment = mode;
-    if (mode === "Cash") {
-      if (policy.canEditPayment && modeChanged) edit.bank = "—";
+    if (mode === 'Cash') {
+      if (policy.canEditPayment && modeChanged) edit.bank = '—';
     } else {
       const bank = values.bank?.trim();
-      if (policy.canEditPayment && modeChanged && (!bank || bank === "—")) return null;
-      if (bank && bank !== "—" && bank !== receipt.bank) edit.bank = bank;
+      if (policy.canEditPayment && modeChanged && (!bank || bank === '—')) return null;
+      if (bank && bank !== '—' && bank !== receipt.bank) edit.bank = bank;
     }
   }
   return edit;

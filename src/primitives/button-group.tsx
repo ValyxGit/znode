@@ -1,7 +1,7 @@
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import * as React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
 
-import { cn } from "./utils";
+import { cn } from './utils';
 
 /**
  * ButtonGroup — a flex wrapper that clusters Button instances with
@@ -13,28 +13,28 @@ import { cn } from "./utils";
  * Intentionally minimal — no "attached" / segmented mode (use PillTabs for
  * that), no "equal-width" prop (use individual Button widths).
  */
-const buttonGroupVariants = cva("inline-flex", {
+const buttonGroupVariants = cva('inline-flex', {
   variants: {
     orientation: {
-      horizontal: "flex-row items-center",
-      vertical: "flex-col items-stretch",
+      horizontal: 'flex-row items-center',
+      vertical: 'flex-col items-stretch',
     },
     gap: {
-      sm: "gap-[4px]",
-      default: "gap-[8px]",
-      lg: "gap-[12px]",
+      sm: 'gap-[4px]',
+      default: 'gap-[8px]',
+      lg: 'gap-[12px]',
     },
     align: {
-      start: "justify-start",
-      center: "justify-center",
-      end: "justify-end",
-      between: "justify-between w-full",
+      start: 'justify-start',
+      center: 'justify-center',
+      end: 'justify-end',
+      between: 'justify-between w-full',
     },
   },
   defaultVariants: {
-    orientation: "horizontal",
-    gap: "default",
-    align: "start",
+    orientation: 'horizontal',
+    gap: 'default',
+    align: 'start',
   },
 });
 

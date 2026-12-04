@@ -5,7 +5,7 @@ export interface PostingReceipt {
   amount: number;
   availableForPosting: number;
   postedReceipt: number;
-  postingStatus: "Unposted" | "Partially Posted";
+  postingStatus: 'Unposted' | 'Partially Posted';
   bank: string;
   category: string;
   hasAiSuggestion?: boolean;

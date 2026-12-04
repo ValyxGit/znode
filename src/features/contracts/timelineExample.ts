@@ -1,1 +1,1 @@
-export * from "./model/timelineExample";
+export * from './model/timelineExample';

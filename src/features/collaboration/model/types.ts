@@ -1,7 +1,7 @@
-import type { Screen } from "@/types/navigation";
+import type { Screen } from '@/types/navigation';
 
-export type AvatarColor = "brand" | "info" | "success" | "warning" | "danger" | "neutral";
-export type UserRole = "ceo" | "engineering" | "design" | "pm" | "other";
+export type AvatarColor = 'brand' | 'info' | 'success' | 'warning' | 'danger' | 'neutral';
+export type UserRole = 'ceo' | 'engineering' | 'design' | 'pm' | 'other';
 
 /**
  * Frontend user shape. After Phase 3, `id` IS the Discord snowflake.
@@ -66,7 +66,7 @@ export interface ContextSnapshot {
   label?: string;
 }
 
-export type ThreadStatus = "open" | "resolved";
+export type ThreadStatus = 'open' | 'resolved';
 
 export interface CommentThread {
   id: string;

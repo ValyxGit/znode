@@ -1,1 +1,1 @@
-export * from "./model/merge";
+export * from './model/merge';

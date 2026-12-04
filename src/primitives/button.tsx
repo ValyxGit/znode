@@ -1,8 +1,8 @@
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
+import * as React from 'react';
+import { Slot } from '@radix-ui/react-slot';
+import { cva, type VariantProps } from 'class-variance-authority';
 
-import { cn } from "./utils";
+import { cn } from './utils';
 
 /**
  * Button — the canonical interactive primitive.
@@ -29,41 +29,39 @@ import { cn } from "./utils";
  * Paragraph, designed for UI controls.
  */
 const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium cursor-pointer " +
-    "transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out " +
-    "active:scale-[0.97] active:transition-transform active:duration-75 " +
-    "disabled:pointer-events-none disabled:opacity-50 " +
+  'relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium cursor-pointer ' +
+    'transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out ' +
+    'active:scale-[0.97] active:transition-transform active:duration-75 ' +
+    'disabled:pointer-events-none disabled:opacity-50 ' +
     "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 " +
-    "outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+    'outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
   {
     variants: {
       variant: {
-        primary:
-          "dashboard-button-primary bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-700/40",
-        secondary:
-          "dashboard-button-secondary bg-white border hover:bg-neutral-50 focus-visible:ring-brand-500/40",
-        ghost: "text-neutral-700 hover:bg-neutral-100 focus-visible:ring-brand-500/40",
+        primary: 'dashboard-button-primary bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-700/40',
+        secondary: 'dashboard-button-secondary bg-white border hover:bg-neutral-50 focus-visible:ring-brand-500/40',
+        ghost: 'text-neutral-700 hover:bg-neutral-100 focus-visible:ring-brand-500/40',
         destructive:
-          "bg-danger-50 border border-danger-200 text-danger-700 hover:bg-danger-100 focus-visible:ring-danger-500/40",
-        link: "text-brand-500 underline-offset-4 hover:underline focus-visible:ring-brand-500/40",
+          'bg-danger-50 border border-danger-200 text-danger-700 hover:bg-danger-100 focus-visible:ring-danger-500/40',
+        link: 'text-brand-500 underline-offset-4 hover:underline focus-visible:ring-brand-500/40',
       },
       size: {
-        default: "h-8 px-3 text-l-compact rounded-control",
-        sm: "h-7 px-2.5 text-l-compact rounded-chip",
-        lg: "h-10 px-4 text-l-md rounded-control",
-        icon: "size-8 rounded-control",
-        "icon-sm": "size-7 rounded-chip",
-        "icon-lg": "size-10 rounded-control",
+        default: 'h-8 px-3 text-l-compact rounded-control',
+        sm: 'h-7 px-2.5 text-l-compact rounded-chip',
+        lg: 'h-10 px-4 text-l-md rounded-control',
+        icon: 'size-8 rounded-control',
+        'icon-sm': 'size-7 rounded-chip',
+        'icon-lg': 'size-10 rounded-control',
       },
     },
     defaultVariants: {
-      variant: "ghost",
-      size: "default",
+      variant: 'ghost',
+      size: 'default',
     },
   },
 );
 
-type ButtonProps = React.ComponentProps<"button"> &
+type ButtonProps = React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
     loading?: boolean;
@@ -79,14 +77,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     asChild = false,
     loading = false,
     success = false,
-    successLabel = "Saved",
+    successLabel = 'Saved',
     disabled,
     children,
     ...props
   },
   ref,
 ) {
-  const Comp = asChild ? Slot : "button";
+  const Comp = asChild ? Slot : 'button';
 
   // When loading, hide label visually but keep it in flow so width stays
   // constant — no reflow, button can't be re-clicked, and a spinner overlays.
@@ -151,12 +149,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
 
 function Spinner() {
   return (
-    <svg
-      className="size-4 animate-spin"
-      viewBox="0 0 16 16"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
+    <svg className="size-4 animate-spin" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
       <path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
@@ -166,13 +159,7 @@ function Spinner() {
 function CheckIcon() {
   return (
     <svg className="size-4" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M3.5 8.5l3 3 6-6.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

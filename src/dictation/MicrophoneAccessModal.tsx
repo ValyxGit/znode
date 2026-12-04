@@ -1,7 +1,7 @@
-import microphoneIllustration from "@/assets/illustrations/microphone-permission-ui.webp";
-import { Button } from "@/primitives/button";
-import { ButtonGroup } from "@/primitives/button-group";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/primitives/dialog";
+import microphoneIllustration from '@/assets/illustrations/microphone-permission-ui.webp';
+import { Button } from '@/primitives/button';
+import { ButtonGroup } from '@/primitives/button-group';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/primitives/dialog';
 
 export function MicrophoneAccessModal({
   open,
@@ -24,9 +24,7 @@ export function MicrophoneAccessModal({
         }}
       >
         <div className="border-b border-border px-6 py-5">
-          <DialogTitle className="pr-8 text-h6 font-medium text-foreground">
-            Search with your voice
-          </DialogTitle>
+          <DialogTitle className="pr-8 text-h6 font-medium text-foreground">Search with your voice</DialogTitle>
         </div>
         <div className="px-6 py-4">
           <img
@@ -41,19 +39,13 @@ export function MicrophoneAccessModal({
             <br />
             You can review and edit the text before searching.
           </DialogDescription>
-          <p className="mt-4 text-p-sm text-muted-foreground">
-            Your browser will ask for permission.
-          </p>
+          <p className="mt-4 text-p-sm text-muted-foreground">Your browser will ask for permission.</p>
         </div>
         <ButtonGroup align="end" className="border-t border-border bg-neutral-50 px-6 py-4">
           <Button variant="secondary" autoFocus onClick={() => onOpenChange(false)}>
             Not now
           </Button>
-          <Button
-            variant="primary"
-            className="bg-brand-600 text-white hover:bg-brand-700"
-            onClick={onEnable}
-          >
+          <Button variant="primary" className="bg-brand-600 text-white hover:bg-brand-700" onClick={onEnable}>
             Enable microphone
           </Button>
         </ButtonGroup>

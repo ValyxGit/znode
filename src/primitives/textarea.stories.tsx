@@ -1,22 +1,22 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { Textarea } from "./textarea";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Textarea } from './textarea';
 
 const meta = {
-  title: "Atoms/Textarea",
+  title: 'Molecules/Chat session/Atoms/textarea',
   component: Textarea,
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
-    layout: "padded",
+    layout: 'padded',
   },
   args: {
-    placeholder: "Ask a follow-up about this reconciliation…",
+    placeholder: 'Ask a follow-up about this reconciliation…',
     rows: 3,
-    "aria-label": "Message",
+    'aria-label': 'Message',
   },
   argTypes: {
-    placeholder: { control: "text" },
-    rows: { control: { type: "number", min: 1, max: 12 } },
-    disabled: { control: "boolean" },
+    placeholder: { control: 'text' },
+    rows: { control: { type: 'number', min: 1, max: 12 } },
+    disabled: { control: 'boolean' },
   },
 } satisfies Meta<typeof Textarea>;
 
@@ -25,5 +25,5 @@ type Story = StoryObj<typeof Textarea>;
 
 export const Playground: Story = {};
 export const Compact: Story = {
-  args: { rows: 1, placeholder: "Message Valyx", className: "min-h-12" },
+  args: { rows: 1, placeholder: 'Message Valyx', className: 'min-h-12' },
 };

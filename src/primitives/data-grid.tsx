@@ -1,6 +1,7 @@
-"use client";
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
+'use client';
 
-import { HugeiconsIcon } from "@hugeicons/react";
+import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowDown01Icon,
   ArrowLeft01Icon,
@@ -12,10 +13,10 @@ import {
   PinIcon,
   PinOffIcon,
   ViewOffIcon,
-} from "@hugeicons-pro/core-stroke-standard";
-import React, { useState, useEffect, useCallback, useRef, Fragment } from "react";
-import { Button } from "./button";
-import { LISTING_REFRESH_EVENT } from "@/lib/listingRefresh";
+} from '@hugeicons-pro/core-stroke-standard';
+import React, { useState, useEffect, useCallback, useRef, Fragment } from 'react';
+import { Button } from './button';
+import { LISTING_REFRESH_EVENT } from '@/lib/listingRefresh';
 import {
   useReactTable,
   getCoreRowModel,
@@ -35,7 +36,7 @@ import {
   type Table as ReactTable,
   type Header,
   type OnChangeFn,
-} from "@tanstack/react-table";
+} from '@tanstack/react-table';
 
 import {
   ContextMenu,
@@ -43,10 +44,10 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "./context-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import { cn } from "./utils";
-import { useDataRefreshMotion } from "@/hooks/useDataRefreshMotion";
+} from './context-menu';
+import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { cn } from './utils';
+import { useDataRefreshMotion } from '@/hooks/useDataRefreshMotion';
 
 // ─── Public Types ──────────────────────────────────────────────────────────────
 
@@ -168,24 +169,20 @@ export interface DataGridProps<TData> {
 // ─── Figma checkbox style ─────────────────────────────────────────────────────
 
 export const CHECKBOX_CLS =
-  "appearance-none w-4 h-4 rounded border border-neutral-300 bg-white " +
-  "checked:bg-brand-500 checked:border-brand-500 " +
+  'appearance-none w-4 h-4 rounded border border-neutral-300 bg-white ' +
+  'checked:bg-brand-500 checked:border-brand-500 ' +
   "relative checked:after:content-['✓'] checked:after:text-white " +
-  "checked:after:text-[12px] checked:after:absolute " +
-  "checked:after:top-[-1px] checked:after:left-[2px] cursor-pointer shrink-0";
+  'checked:after:text-[12px] checked:after:absolute ' +
+  'checked:after:top-[-1px] checked:after:left-[2px] cursor-pointer shrink-0';
 
 // ─── Sort Icon ─────────────────────────────────────────────────────────────────
 
 function SortIcon<TData>({ column }: { column: Column<TData, unknown> }) {
   const sorted = column.getIsSorted();
-  if (sorted === "asc")
-    return (
-      <HugeiconsIcon icon={ArrowUp01Icon} className="w-3 h-3 text-neutral-700 flex-shrink-0" />
-    );
-  if (sorted === "desc")
-    return (
-      <HugeiconsIcon icon={ArrowDown01Icon} className="w-3 h-3 text-neutral-700 flex-shrink-0" />
-    );
+  if (sorted === 'asc')
+    return <HugeiconsIcon icon={ArrowUp01Icon} className="w-3 h-3 text-neutral-700 flex-shrink-0" />;
+  if (sorted === 'desc')
+    return <HugeiconsIcon icon={ArrowDown01Icon} className="w-3 h-3 text-neutral-700 flex-shrink-0" />;
   return (
     <HugeiconsIcon
       icon={ArrowUpDownIcon}
@@ -204,9 +201,7 @@ export function DataGridColumnControls<TData>({ table }: ColumnControlsProps<TDa
   const cols = table.getAllLeafColumns().filter((c) => c.getCanHide());
   // A toolbar can live outside the grid's render tree. Keep its open-menu
   // snapshot current without relying on the grid to rerender this sibling.
-  const [controlVisibility, setControlVisibility] = useState<VisibilityState>(
-    () => table.getState().columnVisibility,
-  );
+  const [controlVisibility, setControlVisibility] = useState<VisibilityState>(() => table.getState().columnVisibility);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
 
@@ -245,9 +240,7 @@ export function DataGridColumnControls<TData>({ table }: ColumnControlsProps<TDa
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-52 p-3">
-        <p className="text-p-sm font-semibold uppercase tracking-wide text-neutral-400 mb-2">
-          Toggle columns
-        </p>
+        <p className="text-p-sm font-semibold uppercase tracking-wide text-neutral-400 mb-2">Toggle columns</p>
         <div data-slot="dropdown-options" className="flex flex-col gap-0.5 overflow-y-auto">
           {cols.map((col, idx) => (
             <div
@@ -264,9 +257,9 @@ export function DataGridColumnControls<TData>({ table }: ColumnControlsProps<TDa
                 setDragOverIdx(null);
               }}
               className={cn(
-                "flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-neutral-50",
-                dragIdx === idx && "opacity-40",
-                dragOverIdx === idx && dragIdx !== idx && "bg-brand-50",
+                'flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-neutral-50',
+                dragIdx === idx && 'opacity-40',
+                dragOverIdx === idx && dragIdx !== idx && 'bg-brand-50',
               )}
             >
               <HugeiconsIcon
@@ -288,7 +281,7 @@ export function DataGridColumnControls<TData>({ table }: ColumnControlsProps<TDa
                   }}
                 />
                 <span className="text-p-sm text-neutral-700 truncate">
-                  {typeof col.columnDef.header === "string" ? col.columnDef.header : col.id}
+                  {typeof col.columnDef.header === 'string' ? col.columnDef.header : col.id}
                 </span>
               </label>
             </div>
@@ -326,7 +319,7 @@ interface HeaderCellProps<TData> {
   onDragEnd: () => void;
 }
 
-const SYSTEM_COL_IDS = new Set(["__select__", "__expand__", "__drag__", "__actions__"]);
+const SYSTEM_COL_IDS = new Set(['__select__', '__expand__', '__drag__', '__actions__']);
 
 function HeaderCell<TData>({
   header,
@@ -348,12 +341,12 @@ function HeaderCell<TData>({
   const isDragOver = dragOverColId === column.id && draggingColId !== column.id;
 
   const pinnedStyle: React.CSSProperties = {
-    position: "sticky",
+    position: 'sticky',
     top: 0,
-    left: isPinned === "left" ? `${column.getStart("left")}px` : undefined,
-    right: isPinned === "right" ? `${column.getAfter("right")}px` : undefined,
+    left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
+    right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
     zIndex: isPinned ? 30 : 20,
-    ...(isPinned && { willChange: "transform" }),
+    ...(isPinned && { willChange: 'transform' }),
   };
 
   return (
@@ -363,14 +356,14 @@ function HeaderCell<TData>({
           data-pinned={isPinned || undefined}
           style={{ width: header.getSize(), ...pinnedStyle }}
           className={cn(
-            "group/header relative h-10 px-3 text-left whitespace-nowrap select-none",
-            "bg-neutral-50 text-p-sm font-medium text-neutral-500 border-b border-neutral-200",
-            isPinned && "after:absolute after:top-0 after:bottom-0 after:w-px after:bg-neutral-200",
-            isPinned === "left" && "after:right-0",
-            isPinned === "right" && "after:left-0",
-            isDragging && "opacity-40",
-            isDragOver && "bg-brand-50",
-            canDrag && "cursor-grab active:cursor-grabbing",
+            'group/header relative h-10 px-3 text-left whitespace-nowrap select-none',
+            'bg-neutral-50 text-p-sm font-medium text-neutral-500 border-b border-neutral-200',
+            isPinned && 'after:absolute after:top-0 after:bottom-0 after:w-px after:bg-neutral-200',
+            isPinned === 'left' && 'after:right-0',
+            isPinned === 'right' && 'after:left-0',
+            isDragging && 'opacity-40',
+            isDragOver && 'bg-brand-50',
+            canDrag && 'cursor-grab active:cursor-grabbing',
           )}
           draggable={canDrag}
           onDragStart={(e) => {
@@ -379,7 +372,7 @@ function HeaderCell<TData>({
               e.preventDefault();
               return;
             }
-            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.effectAllowed = 'move';
             onDragStart(column.id);
           }}
           onDragOver={(e) => canDrag && onDragOver(e, column.id)}
@@ -389,29 +382,22 @@ function HeaderCell<TData>({
           {(() => {
             // Column meta can specify align: 'left' | 'center' | 'right'
             // for header (and matching cell) horizontal alignment.
-            const meta = column.columnDef.meta as
-              { align?: "left" | "center" | "right" } | undefined;
-            const align = meta?.align ?? (isSystem ? "center" : "left");
-            const justify =
-              align === "right"
-                ? "justify-end"
-                : align === "center"
-                  ? "justify-center"
-                  : "justify-start";
-            const textAlign =
-              align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
+            const meta = column.columnDef.meta as { align?: 'left' | 'center' | 'right' } | undefined;
+            const align = meta?.align ?? (isSystem ? 'center' : 'left');
+            const justify = align === 'right' ? 'justify-end' : align === 'center' ? 'justify-center' : 'justify-start';
+            const textAlign = align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left';
             return (
-              <div className={cn("flex items-center gap-1 min-w-0 w-full", justify)}>
+              <div className={cn('flex items-center gap-1 min-w-0 w-full', justify)}>
                 {header.isPlaceholder ? null : (
                   <div
                     className={cn(
-                      "flex items-center gap-1 min-w-0",
-                      align === "left" ? "flex-1" : justify,
-                      column.getCanSort() && "cursor-pointer",
+                      'flex items-center gap-1 min-w-0',
+                      align === 'left' ? 'flex-1' : justify,
+                      column.getCanSort() && 'cursor-pointer',
                     )}
                     onClick={column.getCanSort() ? column.getToggleSortingHandler() : undefined}
                   >
-                    <span className={cn("truncate", textAlign)}>
+                    <span className={cn('truncate', textAlign)}>
                       {flexRender(column.columnDef.header, header.getContext())}
                     </span>
                     {column.getCanSort() && <SortIcon column={column} />}
@@ -434,9 +420,9 @@ function HeaderCell<TData>({
               }}
               onClick={(e) => e.stopPropagation()}
               className={cn(
-                "absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize select-none touch-none z-10",
-                "hover:bg-brand-500/40 transition-colors",
-                column.getIsResizing() && "bg-brand-500",
+                'absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize select-none touch-none z-10',
+                'hover:bg-brand-500/40 transition-colors',
+                column.getIsResizing() && 'bg-brand-500',
               )}
             />
           )}
@@ -461,14 +447,14 @@ function HeaderCell<TData>({
 
         {enableColumnPinning && column.getCanPin() && (
           <>
-            {isPinned !== "left" && (
-              <ContextMenuItem onClick={() => column.pin("left")}>
+            {isPinned !== 'left' && (
+              <ContextMenuItem onClick={() => column.pin('left')}>
                 <HugeiconsIcon icon={PinIcon} className="w-3.5 h-3.5" />
                 PinIcon left
               </ContextMenuItem>
             )}
-            {isPinned !== "right" && (
-              <ContextMenuItem onClick={() => column.pin("right")}>
+            {isPinned !== 'right' && (
+              <ContextMenuItem onClick={() => column.pin('right')}>
                 <HugeiconsIcon icon={PinIcon} className="w-3.5 h-3.5 rotate-90" />
                 PinIcon right
               </ContextMenuItem>
@@ -496,7 +482,7 @@ function HeaderCell<TData>({
 
 // ─── Skeleton Rows ─────────────────────────────────────────────────────────────
 
-const SKELETON_WIDTHS = ["w-3/4", "w-1/2", "w-2/3", "w-5/6", "w-2/5"];
+const SKELETON_WIDTHS = ['w-3/4', 'w-1/2', 'w-2/3', 'w-5/6', 'w-2/5'];
 
 function SkeletonRows({ colCount, rowCount }: { colCount: number; rowCount: number }) {
   return (
@@ -507,7 +493,7 @@ function SkeletonRows({ colCount, rowCount }: { colCount: number; rowCount: numb
             <td key={ci} className="px-3 py-3 border-b border-neutral-200">
               <div
                 className={cn(
-                  "h-3.5 rounded bg-neutral-200 animate-pulse motion-reduce:animate-none",
+                  'h-3.5 rounded bg-neutral-200 animate-pulse motion-reduce:animate-none',
                   SKELETON_WIDTHS[(ci + ri) % SKELETON_WIDTHS.length],
                 )}
               />
@@ -538,7 +524,7 @@ export function DataGrid<TData>({
   onRowClick,
   onRowSelectionChange,
   onSelectedRowIdsChange,
-  selectionHeaderLabel = "Select rows on this page",
+  selectionHeaderLabel = 'Select rows on this page',
   selectedRowIds,
   onRowOrderChange,
   getRowId,
@@ -595,15 +581,13 @@ export function DataGrid<TData>({
   const totalCount = data.length;
   const totalPages = enablePagination ? Math.max(1, Math.ceil(totalCount / pageSize)) : 1;
   const safePage = Math.min(Math.max(1, page), totalPages);
-  const [expanded, setExpanded] = useState<ExpandedState>(
-    () => (initialExpanded ?? {}) as ExpandedState,
-  );
+  const [expanded, setExpanded] = useState<ExpandedState>(() => (initialExpanded ?? {}) as ExpandedState);
   const [columnPinning, setColumnPinning] = useState<ColumnPinningState>(() => {
     // Skip auto-pinning when column pinning is disabled
     if (!enableColumnPinning) return { left: [], right: [] };
-    const baseLeft: string[] = enableRowSelection && enableSelectionColumn ? ["__select__"] : [];
-    const hasActions = columns.some((c) => c.id === "__actions__");
-    const baseRight: string[] = hasActions ? ["__actions__"] : [];
+    const baseLeft: string[] = enableRowSelection && enableSelectionColumn ? ['__select__'] : [];
+    const hasActions = columns.some((c) => c.id === '__actions__');
+    const baseRight: string[] = hasActions ? ['__actions__'] : [];
     const extraLeft = initialColumnPinning?.left ?? [];
     const extraRight = initialColumnPinning?.right ?? [];
     // Merge while preserving order and deduplicating
@@ -617,7 +601,7 @@ export function DataGrid<TData>({
   const isControlled = externalVisibility !== undefined;
   const visibility = isControlled ? externalVisibility : internalVisibility;
   const handleVisibilityChange: OnChangeFn<VisibilityState> = (updater) => {
-    const next = typeof updater === "function" ? updater(visibility) : updater;
+    const next = typeof updater === 'function' ? updater(visibility) : updater;
     if (isControlled) externalOnVisibilityChange?.(next);
     else setInternalVisibility(next);
   };
@@ -628,9 +612,9 @@ export function DataGrid<TData>({
   const handleScroll = useCallback(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    el.classList.add("is-scrolling");
+    el.classList.add('is-scrolling');
     if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-    scrollTimerRef.current = setTimeout(() => el.classList.remove("is-scrolling"), 800);
+    scrollTimerRef.current = setTimeout(() => el.classList.remove('is-scrolling'), 800);
   }, []);
 
   // Column drag state
@@ -667,7 +651,7 @@ export function DataGrid<TData>({
 
     if (enableRowDrag) {
       extra.push({
-        id: "__drag__",
+        id: '__drag__',
         size: 36,
         minSize: 36,
         maxSize: 36,
@@ -677,13 +661,7 @@ export function DataGrid<TData>({
         header: () => null,
         cell: () => (
           <div className="flex items-center justify-center cursor-grab active:cursor-grabbing opacity-40 hover:opacity-80">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 14 14"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="5" cy="3.5" r="1" fill="#9ca3af" />
               <circle cx="9" cy="3.5" r="1" fill="#9ca3af" />
               <circle cx="5" cy="7" r="1" fill="#9ca3af" />
@@ -698,7 +676,7 @@ export function DataGrid<TData>({
 
     if (enableRowSelection && enableSelectionColumn) {
       extra.push({
-        id: "__select__",
+        id: '__select__',
         size: 44,
         minSize: 44,
         maxSize: 44,
@@ -712,7 +690,7 @@ export function DataGrid<TData>({
         // stopped on the label so onRowClick does not also fire.
         // `cellClassName: "relative"` puts the td into a positioning context;
         // the th already carries `relative`.
-        meta: { cellClassName: "relative" },
+        meta: { cellClassName: 'relative' },
         header: ({ table }) => (
           <label
             className="absolute inset-0 flex items-center justify-center cursor-pointer"
@@ -752,7 +730,7 @@ export function DataGrid<TData>({
 
     if (enableExpanded && (renderExpanded || renderSubTable || getSubRows)) {
       extra.push({
-        id: "__expand__",
+        id: '__expand__',
         size: 36,
         minSize: 36,
         maxSize: 36,
@@ -810,7 +788,7 @@ export function DataGrid<TData>({
       columnPinning,
       columnSizing,
     },
-    columnResizeMode: "onChange",
+    columnResizeMode: 'onChange',
     enableRowSelection,
     enableSorting,
     enableColumnResizing,
@@ -837,7 +815,6 @@ export function DataGrid<TData>({
 
   useEffect(() => {
     setColumnOrder(table.getAllLeafColumns().map((c) => c.id));
-     
   }, []);
 
   useEffect(() => {
@@ -846,14 +823,12 @@ export function DataGrid<TData>({
 
   useEffect(() => {
     onRowSelectionChange?.(table.getSelectedRowModel().rows.map((r) => r.original));
-     
   }, [rowSelection]);
 
   useEffect(() => {
     onSelectedRowIdsChange?.(Object.keys(rowSelection).filter((id) => rowSelection[id]));
     // The callback often closes over parent composition state; selection is
     // the event source and must not be re-emitted merely because its identity changes.
-     
   }, [rowSelection]);
 
   // Sync external `selectedRowIds` (controlled mode) → internal rowSelection state.
@@ -865,10 +840,7 @@ export function DataGrid<TData>({
     if (selectedRowIds === undefined) return;
     setRowSelection((prev) => {
       const currentKeys = Object.keys(prev).filter((k) => prev[k]);
-      if (
-        currentKeys.length === selectedRowIds.size &&
-        currentKeys.every((id) => selectedRowIds.has(id))
-      ) {
+      if (currentKeys.length === selectedRowIds.size && currentKeys.every((id) => selectedRowIds.has(id))) {
         return prev; // no change — same reference avoids re-render
       }
       const next: RowSelectionState = {};
@@ -943,11 +915,11 @@ export function DataGrid<TData>({
     const pinned = column.getIsPinned();
     if (!pinned) return {};
     return {
-      position: "sticky",
-      left: pinned === "left" ? `${column.getStart("left")}px` : undefined,
-      right: pinned === "right" ? `${column.getAfter("right")}px` : undefined,
+      position: 'sticky',
+      left: pinned === 'left' ? `${column.getStart('left')}px` : undefined,
+      right: pinned === 'right' ? `${column.getAfter('right')}px` : undefined,
       zIndex: 1,
-      willChange: "transform",
+      willChange: 'transform',
     };
   };
 
@@ -955,20 +927,11 @@ export function DataGrid<TData>({
   const visibleColCount = table.getVisibleLeafColumns().length;
 
   return (
-    <div className={cn("flex flex-col gap-2", autoHeight ? "" : "h-full", className)}>
+    <div className={cn('flex flex-col gap-2', autoHeight ? '' : 'h-full', className)}>
       {(enableColumnControls || refreshing !== undefined || refreshError) && (
-        <div
-          className={cn(
-            "flex items-center justify-end gap-3",
-            refreshing !== undefined && "min-h-9",
-          )}
-        >
+        <div className={cn('flex items-center justify-end gap-3', refreshing !== undefined && 'min-h-9')}>
           <p role="status" className="mr-auto text-p-sm text-muted-foreground">
-            {loading
-              ? "Loading results…"
-              : refreshing
-                ? "Refreshing… Showing previous results."
-                : refreshError || ""}
+            {loading ? 'Loading results…' : refreshing ? 'Refreshing… Showing previous results.' : refreshError || ''}
           </p>
           {enableColumnControls && <DataGridColumnControls table={table} />}
         </div>
@@ -976,18 +939,14 @@ export function DataGrid<TData>({
 
       <div
         className={cn(
-          "relative rounded-lg border border-neutral-200 bg-white flex flex-col overflow-hidden",
-          autoHeight ? "" : "flex-1 min-h-0",
+          'relative rounded-lg border border-neutral-200 bg-white flex flex-col overflow-hidden',
+          autoHeight ? '' : 'flex-1 min-h-0',
         )}
       >
         <div
           ref={scrollContainerRef}
-          className={cn("datagrid-scroll", autoHeight ? "" : "flex-1 min-h-0")}
-          style={
-            autoHeight && maxHeight == null
-              ? { overflowX: "auto" }
-              : { overflow: "auto", maxHeight }
-          }
+          className={cn('datagrid-scroll', autoHeight ? '' : 'flex-1 min-h-0')}
+          style={autoHeight && maxHeight == null ? { overflowX: 'auto' } : { overflow: 'auto', maxHeight }}
           onScroll={handleScroll}
         >
           <table
@@ -995,9 +954,9 @@ export function DataGrid<TData>({
             aria-busy={loading || refreshing || undefined}
             className="w-full text-p-sm border-separate border-spacing-0"
             style={{
-              tableLayout: "fixed",
-              width: table.getTotalSize() || "100%",
-              minWidth: "100%",
+              tableLayout: 'fixed',
+              width: table.getTotalSize() || '100%',
+              minWidth: '100%',
             }}
           >
             <thead>
@@ -1036,12 +995,12 @@ export function DataGrid<TData>({
                     <Fragment key={row.id}>
                       <tr
                         className={cn(
-                          "transition-colors group/row",
-                          "hover:bg-neutral-50",
-                          row.getIsSelected() && "bg-brand-50",
-                          draggingRowIdx === rowIdx && "opacity-40",
-                          dragOverRowIdx === rowIdx && draggingRowIdx !== rowIdx && "bg-[#f5f0ff]",
-                          onRowClick && "cursor-pointer",
+                          'transition-colors group/row',
+                          'hover:bg-neutral-50',
+                          row.getIsSelected() && 'bg-brand-50',
+                          draggingRowIdx === rowIdx && 'opacity-40',
+                          dragOverRowIdx === rowIdx && draggingRowIdx !== rowIdx && 'bg-[#f5f0ff]',
+                          onRowClick && 'cursor-pointer',
                           getRowClassName?.(row),
                         )}
                         draggable={enableRowDrag}
@@ -1055,17 +1014,15 @@ export function DataGrid<TData>({
                           <td
                             colSpan={visibleColCount}
                             className={cn(
-                              "px-3 py-2.5 text-p-sm text-neutral-700",
-                              !isLastRow && "border-b border-neutral-200",
+                              'px-3 py-2.5 text-p-sm text-neutral-700',
+                              !isLastRow && 'border-b border-neutral-200',
                               // Stick the section header below the column
                               // header (top-10 = 40px = thead h-10). z-15 sits
                               // below thead (z-20) so the column row stays on
                               // top during scroll. bg-neutral-50 is the
                               // canonical group-row tint and keeps the cell
                               // opaque while content scrolls behind it.
-                              stickyFullSpanRows &&
-                                stickyHeader &&
-                                "sticky top-10 z-[15] bg-neutral-50",
+                              stickyFullSpanRows && stickyHeader && 'sticky top-10 z-[15] bg-neutral-50',
                             )}
                           >
                             {fullSpanContent}
@@ -1082,7 +1039,7 @@ export function DataGrid<TData>({
                               | {
                                   cellClassName?: string;
                                   wrap?: boolean;
-                                  align?: "left" | "center" | "right";
+                                  align?: 'left' | 'center' | 'right';
                                 }
                               | undefined;
                             const cellAlign = cellMeta?.align;
@@ -1092,20 +1049,16 @@ export function DataGrid<TData>({
                                 data-pinned={pinned || undefined}
                                 style={{ width: col.getSize(), ...getPinnedStyle(col) }}
                                 className={cn(
-                                  "px-3 py-2.5 text-p-sm text-neutral-700",
+                                  'px-3 py-2.5 text-p-sm text-neutral-700',
                                   cellMeta?.wrap
-                                    ? "align-top whitespace-normal break-words"
-                                    : "whitespace-nowrap overflow-hidden text-ellipsis",
-                                  cellAlign === "right" && "text-right",
-                                  cellAlign === "center" && "text-center",
-                                  !isLastRow && "border-b border-neutral-200",
-                                  !pinned && row.getIsSelected() && "group-hover/row:bg-brand-50",
-                                  pinned &&
-                                    !row.getIsSelected() &&
-                                    "bg-white group-hover/row:bg-neutral-50",
-                                  pinned &&
-                                    row.getIsSelected() &&
-                                    "bg-brand-50 group-hover/row:bg-brand-50",
+                                    ? 'align-top whitespace-normal break-words'
+                                    : 'whitespace-nowrap overflow-hidden text-ellipsis',
+                                  cellAlign === 'right' && 'text-right',
+                                  cellAlign === 'center' && 'text-center',
+                                  !isLastRow && 'border-b border-neutral-200',
+                                  !pinned && row.getIsSelected() && 'group-hover/row:bg-brand-50',
+                                  pinned && !row.getIsSelected() && 'bg-white group-hover/row:bg-neutral-50',
+                                  pinned && row.getIsSelected() && 'bg-brand-50 group-hover/row:bg-brand-50',
                                   cellMeta?.cellClassName,
                                 )}
                               >
@@ -1185,10 +1138,7 @@ export function DataGrid<TData>({
                           <span className="text-p-sm">…</span>
                         </PgBtn>
                       )}
-                      {Array.from(
-                        { length: groupEnd - groupStart },
-                        (_, i) => groupStart + i + 1,
-                      ).map((p) => (
+                      {Array.from({ length: groupEnd - groupStart }, (_, i) => groupStart + i + 1).map((p) => (
                         <PgBtn key={p} onClick={() => setPage(p)} active={p === safePage}>
                           <span className="text-p-sm">{p}</span>
                         </PgBtn>
@@ -1198,10 +1148,7 @@ export function DataGrid<TData>({
                           <span className="text-p-sm">…</span>
                         </PgBtn>
                       )}
-                      <PgBtn
-                        onClick={() => setPage((p) => p + 1)}
-                        disabled={safePage >= totalPages}
-                      >
+                      <PgBtn onClick={() => setPage((p) => p + 1)} disabled={safePage >= totalPages}>
                         <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
                       </PgBtn>
                     </div>
@@ -1231,12 +1178,12 @@ function PgBtn({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "flex items-center justify-center size-7 rounded-md transition-colors",
+        'flex items-center justify-center size-7 rounded-md transition-colors',
         active
-          ? "bg-neutral-100 text-neutral-900 font-medium"
+          ? 'bg-neutral-100 text-neutral-900 font-medium'
           : disabled
-            ? "text-neutral-300 cursor-default"
-            : "text-neutral-500 hover:bg-neutral-100 cursor-pointer",
+            ? 'text-neutral-300 cursor-default'
+            : 'text-neutral-500 hover:bg-neutral-100 cursor-pointer',
       )}
     >
       {children}

@@ -1,12 +1,12 @@
-import { isFreshWorkspace, HINDWARE_EMPTY_COLLECTIONS } from "../shared/workspaceSeedPolicy";
-import { useCallback, useMemo, useRef, type Dispatch, type SetStateAction } from "react";
+import { isFreshWorkspace, HINDWARE_EMPTY_COLLECTIONS } from '../shared/workspaceSeedPolicy';
+import { useCallback, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
 
-import { PERSIST_PREFIX, usePersistedState } from "./usePersistedState";
+import { PERSIST_PREFIX, usePersistedState } from './usePersistedState';
 
 type InitialWorkspaceValue<T> = T | ((workspaceId: string) => T);
 
 function readLegacyValue<T>(key: string | undefined): { exists: boolean; value?: T } {
-  if (!key || typeof window === "undefined") return { exists: false };
+  if (!key || typeof window === 'undefined') return { exists: false };
   try {
     const raw = window.localStorage.getItem(PERSIST_PREFIX + key);
     return raw === null ? { exists: false } : { exists: true, value: JSON.parse(raw) as T };
@@ -16,9 +16,9 @@ function readLegacyValue<T>(key: string | undefined): { exists: boolean; value?:
 }
 
 function readLegacyWorkspaceId(fallback: string): string {
-  if (typeof window === "undefined") return fallback;
+  if (typeof window === 'undefined') return fallback;
   try {
-    const raw = window.localStorage.getItem(PERSIST_PREFIX + "activeCustomerId");
+    const raw = window.localStorage.getItem(PERSIST_PREFIX + 'activeCustomerId');
     return raw === null ? fallback : (JSON.parse(raw) as string);
   } catch {
     return fallback;
@@ -47,8 +47,7 @@ export function useWorkspacePersistedState<T>(
   );
 
   const initialForWorkspace = useCallback(
-    (id: string): T =>
-      typeof initial === "function" ? (initial as (id: string) => T)(id) : initial,
+    (id: string): T => (typeof initial === 'function' ? (initial as (id: string) => T)(id) : initial),
     [initial],
   );
   const fallbackForWorkspace = useCallback(
@@ -66,7 +65,7 @@ export function useWorkspacePersistedState<T>(
     (update) => {
       setValuesByWorkspace((previous) => {
         const current = previous[workspaceId] ?? fallbackForWorkspace(workspaceId);
-        const next = typeof update === "function" ? (update as (value: T) => T)(current) : update;
+        const next = typeof update === 'function' ? (update as (value: T) => T)(current) : update;
         return { ...previous, [workspaceId]: next };
       });
     },
@@ -85,10 +84,6 @@ export function useHindwareIsolatedState<T>(
 ): [T, Dispatch<SetStateAction<T>>] {
   const legacy = usePersistedState<T>(legacyKey, demo);
   const emptyRef = useRef(empty);
-  const hindware = useWorkspacePersistedState<T>(
-    legacyKey + "ByWorkspaceV1",
-    workspaceId,
-    emptyRef.current,
-  );
+  const hindware = useWorkspacePersistedState<T>(legacyKey + 'ByWorkspaceV1', workspaceId, emptyRef.current);
   return isFreshWorkspace(workspaceId) ? hindware : legacy;
 }

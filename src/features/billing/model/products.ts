@@ -7,12 +7,12 @@ export interface Product {
   attributesCount: number;
   usageDriversCount: number;
   feesCount: number;
-  status: "Active" | "Draft" | "Archived";
-  billingType?: "fixed" | "usage";
-  pricingVariation?: "same" | "varies";
+  status: 'Active' | 'Draft' | 'Archived';
+  billingType?: 'fixed' | 'usage';
+  pricingVariation?: 'same' | 'varies';
   lastModifiedBy?: string;
   lastModifiedAt?: string;
-  customFieldValues?: Record<string, any>;
+  customFieldValues?: Record<string, unknown>;
   /**
    * Optional Chart of Accounts override for SALES_REVENUE on lines that
    * reference this product. Falls back to the org-level SALES_REVENUE

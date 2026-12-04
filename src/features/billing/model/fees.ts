@@ -13,16 +13,16 @@ export interface Fee {
    * fee panel state. Mirrors `feeLimitsPerCurrency`'s shape.
    */
   taxRatePerCurrency?: Record<string, string>;
-  pricingType: "Fixed" | "Variable";
+  pricingType: 'Fixed' | 'Variable';
   usageDrivers: string[];
   currency: string;
-  status: "Active" | "Draft";
+  status: 'Active' | 'Draft';
   configuredCurrencies?: string[];
   feeLimitsPerCurrency?: Record<
     string,
     {
       enabled: boolean;
-      type: "fixed" | "variable";
+      type: 'fixed' | 'variable';
       fixedMin: string;
       fixedMax: string;
       proRata: boolean;
@@ -39,7 +39,7 @@ export interface Fee {
       fixedAmount?: string;
       enableProRata?: boolean;
       perUnitPrice?: string;
-      tiers?: any[];
+      tiers?: unknown[];
       minMaxType?: string;
       flatRate?: string;
       perUsagePrice?: string;

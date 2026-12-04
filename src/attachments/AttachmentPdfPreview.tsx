@@ -1,20 +1,15 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  getDocument,
-  GlobalWorkerOptions,
-  type PDFDocumentProxy,
-  type RenderTask,
-} from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import { Button } from "@/primitives/button";
-import { AttachmentDocumentSkeleton, AttachmentPreviewSkeleton } from "./AttachmentPreviewSkeleton";
+import { useEffect, useRef, useState } from 'react';
+import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { Button } from '@/primitives/button';
+import { AttachmentDocumentSkeleton, AttachmentPreviewSkeleton } from './AttachmentPreviewSkeleton';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
 function PdfPage({ document, number }: { document: PDFDocumentProxy; number: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState('');
   const [error, setError] = useState(false);
   const [rendered, setRendered] = useState(false);
   useEffect(() => {
@@ -45,14 +40,14 @@ function PdfPage({ document, number }: { document: PDFDocumentProxy; number: num
         if (!disposed && current === generation) setRendered(true);
         const content = await page.getTextContent();
         if (!disposed && current === generation) {
-          setText(content.items.map((item) => ("str" in item ? item.str : "")).join(" "));
+          setText(content.items.map((item) => ('str' in item ? item.str : '')).join(' '));
           setError(false);
         }
       } catch (reason) {
         if (
           !disposed &&
           current === generation &&
-          !(reason instanceof Error && reason.name === "RenderingCancelledException")
+          !(reason instanceof Error && reason.name === 'RenderingCancelledException')
         )
           setError(true);
       }
@@ -62,7 +57,7 @@ function PdfPage({ document, number }: { document: PDFDocumentProxy; number: num
         visible = entry.isIntersecting;
         if (visible) void render();
       },
-      { rootMargin: "400px" },
+      { rootMargin: '400px' },
     );
     intersection.observe(container);
     const resize = new ResizeObserver(() => {
@@ -86,7 +81,7 @@ function PdfPage({ document, number }: { document: PDFDocumentProxy; number: num
       {!rendered && !error && <AttachmentDocumentSkeleton />}
       <canvas
         ref={canvasRef}
-        className={rendered ? "block h-auto w-full" : "absolute inset-0 h-auto w-full opacity-0"}
+        className={rendered ? 'block h-auto w-full' : 'absolute inset-0 h-auto w-full opacity-0'}
         aria-label={`Page ${number}`}
         role="img"
       />
@@ -124,17 +119,14 @@ export default function AttachmentPdfPreview({ src, fileName }: { src: string; f
   return (
     <div
       className="min-h-0 min-w-0 flex-1 overflow-auto bg-neutral-100 p-4 sm:p-8"
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       aria-label={`PDF preview: ${fileName}`}
     >
       {error ? (
         <div className="py-8 text-center" role="alert">
           <p className="text-p-sm text-foreground">This PDF could not be opened.</p>
-          <Button
-            variant="secondary"
-            className="mt-3"
-            onClick={() => setAttempt((value) => value + 1)}
-          >
+          <Button variant="secondary" className="mt-3" onClick={() => setAttempt((value) => value + 1)}>
             Retry
           </Button>
         </div>

@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  type Dispatch,
-  type RefObject,
-  type SetStateAction,
-} from "react";
+import { useCallback, useEffect, useMemo, type Dispatch, type RefObject, type SetStateAction } from 'react';
 
 type GridSelection = Record<string, boolean>;
 interface SelectionTable {
@@ -14,38 +7,22 @@ interface SelectionTable {
 }
 type TableRef = RefObject<SelectionTable | null>;
 
-export function retainSelectionIds(
-  previous: Set<string>,
-  eligible: ReadonlySet<string>,
-): Set<string> {
+export function retainSelectionIds(previous: Set<string>, eligible: ReadonlySet<string>): Set<string> {
   if ([...previous].every((id) => eligible.has(id))) return previous;
   return new Set([...previous].filter((id) => eligible.has(id)));
 }
 
-export function retainSelectedRows<T>(
-  previous: T[],
-  eligible: ReadonlySet<string>,
-  getId: (row: T) => string,
-): T[] {
+export function retainSelectedRows<T>(previous: T[], eligible: ReadonlySet<string>, getId: (row: T) => string): T[] {
   if (previous.every((row) => eligible.has(getId(row)))) return previous;
   return previous.filter((row) => eligible.has(getId(row)));
 }
 
-export function retainGridSelection(
-  previous: GridSelection,
-  eligible: ReadonlySet<string>,
-): GridSelection {
+export function retainGridSelection(previous: GridSelection, eligible: ReadonlySet<string>): GridSelection {
   if (Object.keys(previous).every((id) => !previous[id] || eligible.has(id))) return previous;
-  return Object.fromEntries(
-    Object.entries(previous).filter(([id, selected]) => !selected || eligible.has(id)),
-  );
+  return Object.fromEntries(Object.entries(previous).filter(([id, selected]) => !selected || eligible.has(id)));
 }
 
-export function resolveSelectedRows<T>(
-  rows: readonly T[],
-  selection: GridSelection,
-  getId: (row: T) => string,
-): T[] {
+export function resolveSelectedRows<T>(rows: readonly T[], selection: GridSelection, getId: (row: T) => string): T[] {
   return rows.filter((row) => selection[getId(row)]);
 }
 
@@ -86,9 +63,7 @@ export function useFilteredRowSelection<T>(
       const grid = tableRef?.current;
       const next = grid ? resolveSelectedRows(rows, grid.getState().rowSelection, getId) : pageRows;
       setSelected((previous) =>
-        previous.length === next.length && previous.every((row, index) => row === next[index])
-          ? previous
-          : next,
+        previous.length === next.length && previous.every((row, index) => row === next[index]) ? previous : next,
       );
     },
     [rows, setSelected, tableRef, getId],

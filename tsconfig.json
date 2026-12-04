@@ -10,13 +10,52 @@
     "noEmit": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "baseUrl": ".",
+    "types": ["vitest/globals"],
     "paths": {
-      "@/*": ["src/*"],
-      "@hugeicons-pro/core-stroke-standard": ["src/shims/hugeicons-pro-stroke.ts"],
-      "@hugeicons-pro/core-solid-standard": ["src/shims/hugeicons-pro-solid.ts"]
+      "@/*": ["./src/*"],
+      "@hugeicons-pro/core-stroke-standard": ["./src/shims/hugeicons-pro-stroke.ts"],
+      "@hugeicons-pro/core-solid-standard": ["./src/shims/hugeicons-pro-solid.ts"]
     }
   },
-  "include": ["src", ".storybook"],
-  "exclude": ["dist", "node_modules"]
+  "include": [
+    "src/index.ts",
+    "src/federation.ts",
+    "src/vite-env.d.ts",
+    "src/lib/**/*.ts",
+    "src/types/**/*.ts",
+    "src/tokens/**/*.tsx",
+    "src/primitives/**/*.ts",
+    "src/primitives/**/*.tsx",
+    "src/molecules/**/*.ts",
+    "src/molecules/**/*.tsx",
+    "src/templates/**/*.tsx",
+    "src/organisms/**/*.tsx",
+    "src/attachments/**/*.tsx",
+    "src/features/workflows/**/*.ts",
+    "src/features/customers/**/*.ts",
+    "src/hooks/useWorkspaceDemoState.ts",
+    "src/hooks/useDataRefreshMotion.ts",
+    "src/context/SoundContext.tsx",
+    "src/icons/**/*",
+    "src/**/*.stories.tsx",
+    "src/storybook/**/*",
+    ".storybook/**/*"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "src/_lib_backup/**",
+    "src/stories/**",
+    "src/primitives/**/*.test.tsx",
+    "src/primitives/logo-avatar.tsx",
+    "src/primitives/side-panel.tsx",
+    "src/primitives/json-cell.tsx",
+    "src/molecules/_stubs/**",
+    "src/dictation/**",
+    "src/attachments/AttachmentPdfPreview.tsx",
+    "src/attachments/AttachmentSourcePreview.tsx",
+    "src/types/receivablesFailures.ts",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
 }

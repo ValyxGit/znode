@@ -16,12 +16,12 @@
  * one pass after summing.
  */
 
-import type { Invoice } from "../../sales/index";
-import type { CreditNote } from "../../sales/index";
-import type { DebitNote } from "../../sales/index";
-import type { Receipt } from "../../sales/index";
-import type { LegacyLedger } from "../types";
-import { ACC_ID } from "../accountIds";
+import type { Invoice } from '../../sales/index';
+import type { CreditNote } from '../../sales/index';
+import type { DebitNote } from '../../sales/index';
+import type { Receipt } from '../../sales/index';
+import type { LegacyLedger } from '../types';
+import { ACC_ID } from '../accountIds';
 
 /** Parse a "DD MMM YYYY" or ISO date string into a Date. Returns null if it
  *  can't be parsed; callers should treat null as "ignore this row". */
@@ -36,20 +36,7 @@ function parseDocDate(raw: string): Date | null {
   const m = raw.match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);
   if (!m) return null;
   const [, day, mon, year] = m;
-  const idx = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ].indexOf(mon!);
+  const idx = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(mon!);
   if (idx < 0) return null;
   return new Date(Number(year), idx, Number(day));
 }
@@ -74,10 +61,10 @@ export interface DerivedRow {
   label: string;
   /** Always positive. The `side` field decides Dr vs Cr at journal time. */
   amount: number;
-  side: "Dr" | "Cr";
+  side: 'Dr' | 'Cr';
   /** Where this row came from — "live" for AR derived from open invoices,
    *  "legacy" for mapped legacy ledgers. Drives the "Source" column. */
-  origin: "live" | "legacy";
+  origin: 'live' | 'legacy';
 }
 
 export interface ArByCustomerRow {
@@ -174,8 +161,8 @@ export function computeOpeningBalances({
       customerId: row.customerId,
       label: row.customerName,
       amount: Math.abs(row.net),
-      side: row.net > 0 ? "Dr" : "Cr",
-      origin: "live",
+      side: row.net > 0 ? 'Dr' : 'Cr',
+      origin: 'live',
     });
   }
 
@@ -190,7 +177,7 @@ export function computeOpeningBalances({
       label: lg.name,
       amount: lg.closingBalance,
       side: lg.side,
-      origin: "legacy",
+      origin: 'legacy',
     });
   }
 
@@ -247,33 +234,33 @@ export function computeDerivedAccountRows({
     const round2 = (n: number) => Math.round(n * 100) / 100;
     if (netInter > 0) {
       out.push({
-        key: "gst-igst",
+        key: 'gst-igst',
         accountId: ACC_ID.IGST,
         customerId: null,
-        label: "IGST output on invoices (computed)",
+        label: 'IGST output on invoices (computed)',
         amount: round2(netInter),
-        side: "Cr",
-        origin: "live",
+        side: 'Cr',
+        origin: 'live',
       });
     }
     if (netIntra > 0) {
       out.push({
-        key: "gst-cgst",
+        key: 'gst-cgst',
         accountId: ACC_ID.CGST,
         customerId: null,
-        label: "CGST output on invoices (computed)",
+        label: 'CGST output on invoices (computed)',
         amount: round2(netIntra / 2),
-        side: "Cr",
-        origin: "live",
+        side: 'Cr',
+        origin: 'live',
       });
       out.push({
-        key: "gst-sgst",
+        key: 'gst-sgst',
         accountId: ACC_ID.SGST,
         customerId: null,
-        label: "SGST output on invoices (computed)",
+        label: 'SGST output on invoices (computed)',
         amount: round2(netIntra / 2),
-        side: "Cr",
-        origin: "live",
+        side: 'Cr',
+        origin: 'live',
       });
     }
   }
@@ -285,40 +272,40 @@ export function computeDerivedAccountRows({
   for (const r of receipts) {
     if (!onOrBefore(r.transactionDate, migrationDate)) continue;
     if (r.tdsAmount && r.tdsAmount > 0) tds += r.tdsAmount;
-    if (r.applicationState === "unidentified") unidentified += r.amount;
-    else if (r.applicationState === "on_account") unearned += r.amount;
+    if (r.applicationState === 'unidentified') unidentified += r.amount;
+    else if (r.applicationState === 'on_account') unearned += r.amount;
   }
   if (tds > 0) {
     out.push({
-      key: "tds-receivable",
+      key: 'tds-receivable',
       accountId: ACC_ID.TDS,
       customerId: null,
-      label: "TDS deducted on receipts (computed)",
+      label: 'TDS deducted on receipts (computed)',
       amount: tds,
-      side: "Dr",
-      origin: "live",
+      side: 'Dr',
+      origin: 'live',
     });
   }
   if (unidentified > 0) {
     out.push({
-      key: "unidentified-receipts",
+      key: 'unidentified-receipts',
       accountId: ACC_ID.UNIDENTIFIED,
       customerId: null,
-      label: "Unidentified receipts (computed)",
+      label: 'Unidentified receipts (computed)',
       amount: unidentified,
-      side: "Cr",
-      origin: "live",
+      side: 'Cr',
+      origin: 'live',
     });
   }
   if (unearned > 0) {
     out.push({
-      key: "unearned-revenue",
+      key: 'unearned-revenue',
       accountId: ACC_ID.UNEARNED,
       customerId: null,
-      label: "Customer advances (computed)",
+      label: 'Customer advances (computed)',
       amount: unearned,
-      side: "Cr",
-      origin: "live",
+      side: 'Cr',
+      origin: 'live',
     });
   }
 
@@ -331,12 +318,12 @@ export function isPreAccountingRecord(
   docDate: string,
   companySettings: {
     onboardingComplete: boolean;
-    migrationMode: "new" | "existing" | null;
+    migrationMode: 'new' | 'existing' | null;
     migrationDate: string | null;
   },
 ): boolean {
   if (!companySettings.onboardingComplete) return false;
-  if (companySettings.migrationMode !== "existing") return false;
+  if (companySettings.migrationMode !== 'existing') return false;
   if (!companySettings.migrationDate) return false;
   return onOrBefore(docDate, companySettings.migrationDate);
 }

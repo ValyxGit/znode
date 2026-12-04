@@ -1,7 +1,7 @@
-export type UsageValidationMode = "transformation" | "contract_matching";
+export type UsageValidationMode = 'transformation' | 'contract_matching';
 
 export interface UsageValidationArtifact {
-  kind: "transformed_usage" | "matching_report";
+  kind: 'transformed_usage' | 'matching_report';
   filename: string;
   size: number;
   expiresAt: string;
@@ -24,16 +24,15 @@ interface UsageValidationRunBase {
 
 export type UsageValidationRunResult =
   | (UsageValidationRunBase & {
-      status: "succeeded";
+      status: 'succeeded';
       artifact: UsageValidationArtifact;
     })
   | (UsageValidationRunBase & {
-      status: "failed";
+      status: 'failed';
       failure: { code: string; safeMessage: string };
     });
 
-export type UsageValidationStage =
-  "uploading" | "queued" | "transforming" | "matching" | "building_report";
+export type UsageValidationStage = 'uploading' | 'queued' | 'transforming' | 'matching' | 'building_report';
 
 /**
  * Frontend integration boundary. The implementation must invoke the

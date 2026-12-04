@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import { useAuth } from "../context/AuthContext";
-import { useApp } from "../context/AppContext";
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
+import { useApp } from '../context/AppContext';
 import {
   readSearchHistory,
   addSearchHistory,
@@ -10,13 +10,13 @@ import {
   getRecentSearchHistory,
   type SearchHistoryEntry,
   type SearchClarification,
-} from "../features/search/history";
-import type { SearchScope } from "../features/search/engine";
+} from '../features/search/history';
+import type { SearchScope } from '../features/search/engine';
 
 export function useSearchHistory() {
   const { currentUser } = useAuth();
   const { activeCustomerId } = useApp();
-  const userId = currentUser?.id ?? "demo-session";
+  const userId = currentUser?.id ?? 'demo-session';
   const key = `${userId}:${activeCustomerId}`;
   const [state, setState] = useState<{ key: string; entries: SearchHistoryEntry[] }>({
     key,
@@ -36,7 +36,7 @@ export function useSearchHistory() {
     record(
       query: string,
       scope: SearchScope,
-      origin: "voice" | "typed",
+      origin: 'voice' | 'typed',
       clarifications?: SearchClarification[],
       keywordFallback = false,
     ) {
@@ -52,33 +52,33 @@ export function useSearchHistory() {
           ...(clarifications?.length ? { clarifications } : {}),
         });
         if (!next.some((entry) => entry.id === entryId))
-          toast.error("Search history could not be saved on this device.");
+          toast.error('Search history could not be saved on this device.');
         setState({
           key,
           entries: next,
         });
       } catch {
-        toast.error("Search history could not be saved on this device.");
+        toast.error('Search history could not be saved on this device.');
       }
     },
     remove(id: string) {
       try {
         const next = deleteSearchHistory(localStorage, userId, activeCustomerId, id);
-        if (next.some((entry) => entry.id === id)) toast.error("Could not delete this search.");
+        if (next.some((entry) => entry.id === id)) toast.error('Could not delete this search.');
         setState({ key, entries: next });
       } catch {
-        toast.error("Could not delete this search.");
+        toast.error('Could not delete this search.');
       }
     },
     clear() {
       try {
         if (!clearSearchHistory(localStorage, userId, activeCustomerId)) {
-          toast.error("Could not clear search history.");
+          toast.error('Could not clear search history.');
           return;
         }
         setState({ key, entries: [] });
       } catch {
-        toast.error("Could not clear search history.");
+        toast.error('Could not clear search history.');
       }
     },
   };

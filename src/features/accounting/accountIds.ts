@@ -1,1 +1,1 @@
-export { ACC_ID } from "./model/accountIds";
+export { ACC_ID } from './model/accountIds';

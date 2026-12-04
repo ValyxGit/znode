@@ -1,7 +1,7 @@
-import { isLocalDate, isValidTimeZone } from "@/lib/dateTime";
-import type { BillingCycleUnit } from "../feeBillingPeriod";
-import { addBillingCycleClamped } from "../feeBillingPeriod";
-import type { IanaTimeZone, LocalDate } from "@/types/dateTime";
+import { isLocalDate, isValidTimeZone } from '@/lib/dateTime';
+import type { BillingCycleUnit } from '../feeBillingPeriod';
+import { addBillingCycleClamped } from '../feeBillingPeriod';
+import type { IanaTimeZone, LocalDate } from '@/types/dateTime';
 
 export interface CalendarCadenceInput {
   count: number;
@@ -28,7 +28,7 @@ export interface ControlPeriod {
   scheduleRef: CanonicalScheduleRef;
 }
 
-export type ScheduleErrorCode = "INVALID_SCHEDULE" | "INVALID_RANGE" | "INCOMPATIBLE_PERIOD";
+export type ScheduleErrorCode = 'INVALID_SCHEDULE' | 'INVALID_RANGE' | 'INCOMPATIBLE_PERIOD';
 
 export class GroupedControlScheduleError extends Error {
   constructor(
@@ -49,7 +49,7 @@ function assertSchedule(schedule: CanonicalScheduleRef): void {
     !Number.isInteger(schedule.cadence.count) ||
     schedule.cadence.count < 1
   ) {
-    throw new GroupedControlScheduleError("INVALID_SCHEDULE", "Invalid canonical schedule.");
+    throw new GroupedControlScheduleError('INVALID_SCHEDULE', 'Invalid canonical schedule.');
   }
 }
 
@@ -57,14 +57,10 @@ function assertSchedule(schedule: CanonicalScheduleRef): void {
 export function boundaryAt(schedule: CanonicalScheduleRef, ordinal: number): LocalDate {
   assertSchedule(schedule);
   if (!Number.isInteger(ordinal) || ordinal < 0) {
-    throw new GroupedControlScheduleError("INVALID_RANGE", "Ordinal must be non-negative.");
+    throw new GroupedControlScheduleError('INVALID_RANGE', 'Ordinal must be non-negative.');
   }
   if (ordinal === 0) return schedule.anchorDate;
-  return addBillingCycleClamped(
-    schedule.anchorDate,
-    schedule.cadence.count * ordinal,
-    schedule.cadence.unit,
-  );
+  return addBillingCycleClamped(schedule.anchorDate, schedule.cadence.count * ordinal, schedule.cadence.unit);
 }
 
 export function expandBillingCycles(
@@ -73,13 +69,8 @@ export function expandBillingCycles(
   count: number,
 ): ControlPeriod[] {
   assertSchedule(schedule);
-  if (
-    !Number.isInteger(startOrdinal) ||
-    startOrdinal < 0 ||
-    !Number.isInteger(count) ||
-    count < 0
-  ) {
-    throw new GroupedControlScheduleError("INVALID_RANGE", "Period range is invalid.");
+  if (!Number.isInteger(startOrdinal) || startOrdinal < 0 || !Number.isInteger(count) || count < 0) {
+    throw new GroupedControlScheduleError('INVALID_RANGE', 'Period range is invalid.');
   }
   return Array.from({ length: count }, (_, offset) => {
     const ordinal = startOrdinal + offset;
@@ -112,7 +103,7 @@ export function expandControlPeriods(
 export function assertPeriodCompatibility(
   billingCadence: CalendarCadenceInput,
   controlCadence: CalendarCadenceInput,
-  billingType: "Prepaid" | "Postpaid",
+  billingType: 'Prepaid' | 'Postpaid',
 ): number {
   if (
     !Number.isInteger(billingCadence.count) ||
@@ -120,33 +111,30 @@ export function assertPeriodCompatibility(
     !Number.isInteger(controlCadence.count) ||
     controlCadence.count < 1
   ) {
-    throw new GroupedControlScheduleError("INCOMPATIBLE_PERIOD", "Cadences must be positive.");
+    throw new GroupedControlScheduleError('INCOMPATIBLE_PERIOD', 'Cadences must be positive.');
   }
   const toDays = (cadence: CalendarCadenceInput) =>
-    cadence.unit === "day" ? cadence.count : cadence.unit === "week" ? cadence.count * 7 : null;
+    cadence.unit === 'day' ? cadence.count : cadence.unit === 'week' ? cadence.count * 7 : null;
   const billingDays = toDays(billingCadence);
   const controlDays = toDays(controlCadence);
   const toMonths = (cadence: CalendarCadenceInput) =>
-    cadence.unit === "month" ? cadence.count : cadence.unit === "year" ? cadence.count * 12 : null;
+    cadence.unit === 'month' ? cadence.count : cadence.unit === 'year' ? cadence.count * 12 : null;
   const billingMonths = toMonths(billingCadence);
   const controlMonths = toMonths(controlCadence);
   const billingUnits = billingDays ?? billingMonths;
   const controlUnits = controlDays ?? controlMonths;
   const sameFamily = (billingDays !== null) === (controlDays !== null);
   if (!sameFamily || !billingUnits || !controlUnits) {
-    throw new GroupedControlScheduleError(
-      "INCOMPATIBLE_PERIOD",
-      "Cadences use incompatible units.",
-    );
+    throw new GroupedControlScheduleError('INCOMPATIBLE_PERIOD', 'Cadences use incompatible units.');
   }
-  const dividend = billingType === "Prepaid" ? billingUnits : controlUnits;
-  const divisor = billingType === "Prepaid" ? controlUnits : billingUnits;
+  const dividend = billingType === 'Prepaid' ? billingUnits : controlUnits;
+  const divisor = billingType === 'Prepaid' ? controlUnits : billingUnits;
   if (dividend % divisor !== 0) {
     throw new GroupedControlScheduleError(
-      "INCOMPATIBLE_PERIOD",
-      billingType === "Prepaid"
-        ? "A prepaid control period must divide the billing cycle exactly."
-        : "A postpaid control period must be a whole multiple of the billing cycle.",
+      'INCOMPATIBLE_PERIOD',
+      billingType === 'Prepaid'
+        ? 'A prepaid control period must divide the billing cycle exactly.'
+        : 'A postpaid control period must be a whole multiple of the billing cycle.',
     );
   }
   return dividend / divisor;

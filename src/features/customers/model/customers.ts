@@ -20,7 +20,7 @@ export interface CustomerAddress {
 export interface Customer {
   id: string;
   name: string;
-  status: "Prospect" | "Live" | "Inactive" | "Churned";
+  status: 'Prospect' | 'Live' | 'Inactive' | 'Churned';
   gst: string;
   pan: string;
   buyerId: string;

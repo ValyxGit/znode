@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { ScrollArea } from "./scroll-area";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ScrollArea } from './scroll-area';
 
-const meta: Meta = { title: "Atoms/ScrollArea" };
+const meta: Meta = { title: 'Molecules/Chat session/Atoms/scroll-area' };
 export default meta;
 type Story = StoryObj;
 

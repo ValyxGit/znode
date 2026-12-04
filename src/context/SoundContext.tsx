@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, type ReactNode } from "react";
+import { createContext, useCallback, useContext, type ReactNode } from 'react';
 
 type SoundContextValue = {
   enabled: boolean;
@@ -12,9 +12,7 @@ const SoundContext = createContext<SoundContextValue>({
 
 export function SoundProvider({ children }: { children: ReactNode }) {
   const play = useCallback((_cue: string) => undefined, []);
-  return (
-    <SoundContext.Provider value={{ enabled: false, play }}>{children}</SoundContext.Provider>
-  );
+  return <SoundContext.Provider value={{ enabled: false, play }}>{children}</SoundContext.Provider>;
 }
 
 export function useSound() {

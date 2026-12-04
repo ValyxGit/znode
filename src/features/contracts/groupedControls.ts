@@ -1,1 +1,1 @@
-export * from "./model/groupedControls";
+export * from './model/groupedControls';

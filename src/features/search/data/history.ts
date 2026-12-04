@@ -1,18 +1,18 @@
-import { SEARCH_KIND_LABELS, type SearchScope } from "../engine";
-import type { SearchClarification } from "../query";
-export type { SearchClarification } from "../query";
+import { SEARCH_KIND_LABELS, type SearchScope } from '../engine';
+import type { SearchClarification } from '../query';
+export type { SearchClarification } from '../query';
 
 export interface SearchHistoryEntry {
   id: string;
   query: string;
   scope: SearchScope;
-  origin: "typed" | "voice";
+  origin: 'typed' | 'voice';
   submittedAt: number;
   clarifications?: SearchClarification[];
   keywordFallback?: boolean;
 }
 
-type HistoryStorage = Pick<Storage, "getItem" | "setItem">;
+type HistoryStorage = Pick<Storage, 'getItem' | 'setItem'>;
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_ENTRIES = 500;
 const MAX_STORAGE_LENGTH = 1_000_000;
@@ -28,12 +28,12 @@ function validClarifications(value: unknown): value is SearchClarification[] {
     value.every(
       (item) =>
         item &&
-        typeof item === "object" &&
+        typeof item === 'object' &&
         !Array.isArray(item) &&
-        typeof item.question === "string" &&
+        typeof item.question === 'string' &&
         item.question.trim().length > 0 &&
         item.question.length <= 512 &&
-        typeof item.answer === "string" &&
+        typeof item.answer === 'string' &&
         item.answer.trim().length > 0 &&
         item.answer.length <= 512,
     )
@@ -46,25 +46,24 @@ function normalizeEntries(entries: unknown, now: number): SearchHistoryEntry[] {
   let serializedLength = 2;
   return entries
     .filter((entry): entry is SearchHistoryEntry => {
-      if (!entry || typeof entry !== "object") return false;
+      if (!entry || typeof entry !== 'object') return false;
       const value = entry as Partial<SearchHistoryEntry>;
       return (
-        typeof value.id === "string" &&
+        typeof value.id === 'string' &&
         value.id.length > 0 &&
         value.id.length <= 128 &&
-        typeof value.query === "string" &&
+        typeof value.query === 'string' &&
         value.query.trim().length > 0 &&
         value.query.length <= 512 &&
-        typeof value.scope === "string" &&
-        (value.scope === "all" ||
-          Object.prototype.hasOwnProperty.call(SEARCH_KIND_LABELS, value.scope)) &&
-        (value.origin === "typed" || value.origin === "voice") &&
-        typeof value.submittedAt === "number" &&
+        typeof value.scope === 'string' &&
+        (value.scope === 'all' || Object.prototype.hasOwnProperty.call(SEARCH_KIND_LABELS, value.scope)) &&
+        (value.origin === 'typed' || value.origin === 'voice') &&
+        typeof value.submittedAt === 'number' &&
         Number.isFinite(value.submittedAt) &&
         value.submittedAt > now - RETENTION_MS &&
         value.submittedAt <= now &&
         (value.clarifications === undefined || validClarifications(value.clarifications)) &&
-        (value.keywordFallback === undefined || typeof value.keywordFallback === "boolean")
+        (value.keywordFallback === undefined || typeof value.keywordFallback === 'boolean')
       );
     })
     .sort((a, b) => b.submittedAt - a.submittedAt)
@@ -121,10 +120,7 @@ export function writeSearchHistory(
 ): boolean {
   if (!userId || !workspaceId) return false;
   try {
-    storage.setItem(
-      storageKey(userId, workspaceId),
-      JSON.stringify(normalizeEntries(entries, now)),
-    );
+    storage.setItem(storageKey(userId, workspaceId), JSON.stringify(normalizeEntries(entries, now)));
     return true;
   } catch {
     return false;
@@ -139,10 +135,7 @@ export function addSearchHistory(
   now = Date.now(),
 ): SearchHistoryEntry[] {
   if (!userId || !workspaceId) return [];
-  const entries = normalizeEntries(
-    [entry, ...readSearchHistory(storage, userId, workspaceId, now)],
-    now,
-  );
+  const entries = normalizeEntries([entry, ...readSearchHistory(storage, userId, workspaceId, now)], now);
   return writeSearchHistory(storage, userId, workspaceId, entries, now)
     ? entries
     : readSearchHistory(storage, userId, workspaceId, now);
@@ -160,11 +153,7 @@ export function deleteSearchHistory(
   return writeSearchHistory(storage, userId, workspaceId, entries, now) ? entries : previous;
 }
 
-export function clearSearchHistory(
-  storage: HistoryStorage,
-  userId: string,
-  workspaceId: string,
-): boolean {
+export function clearSearchHistory(storage: HistoryStorage, userId: string, workspaceId: string): boolean {
   return writeSearchHistory(storage, userId, workspaceId, []);
 }
 

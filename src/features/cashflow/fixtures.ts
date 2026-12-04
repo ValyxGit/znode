@@ -1,1 +1,1 @@
-export { DEMO_POSTING_RECEIPTS } from "./fixtures/posting";
+export { DEMO_POSTING_RECEIPTS } from './fixtures/posting';

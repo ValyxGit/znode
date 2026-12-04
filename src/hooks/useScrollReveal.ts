@@ -1,7 +1,7 @@
-import { useEffect, type RefObject } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { prefersReducedMotion } from "../lib/motion";
+import { useEffect, type RefObject } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { prefersReducedMotion } from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,10 +16,7 @@ function findScroller(el: HTMLElement): HTMLElement | Window {
   let node: HTMLElement | null = el;
   while (node) {
     const cs = getComputedStyle(node);
-    if (
-      (cs.overflowY === "auto" || cs.overflowY === "scroll") &&
-      node.scrollHeight > node.clientHeight
-    ) {
+    if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
       return node;
     }
     node = node.parentElement;
@@ -55,13 +52,7 @@ export function useScrollReveal(
     start?: string;
   } = {},
 ) {
-  const {
-    selector = "[data-reveal]",
-    y = 20,
-    duration = 0.6,
-    stagger = 0.08,
-    start = "top 92%",
-  } = options;
+  const { selector = '[data-reveal]', y = 20, duration = 0.6, stagger = 0.08, start = 'top 92%' } = options;
 
   useEffect(() => {
     const scope = scopeRef.current;
@@ -79,13 +70,13 @@ export function useScrollReveal(
         y,
         duration,
         delay: i * stagger,
-        ease: "power3.out",
-        clearProps: "opacity,transform",
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
         scrollTrigger: {
           trigger: el,
           scroller: scroller === window ? undefined : (scroller as HTMLElement),
           start,
-          toggleActions: "play none none none",
+          toggleActions: 'play none none none',
           once: true,
         },
       });

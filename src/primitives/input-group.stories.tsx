@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "./input-group";
-import { Input } from "./input";
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from './input-group';
+import { Input } from './input';
 
-const meta: Meta = { title: "Atoms/InputGroup" };
+const meta: Meta = { title: 'Molecules/Chat session/Atoms/input-group' };
 export default meta;
 type Story = StoryObj;
 

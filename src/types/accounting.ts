@@ -1,1 +1,1 @@
-export * from "../features/accounting/types";
+export * from '../features/accounting/types';

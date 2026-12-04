@@ -1,30 +1,32 @@
-import type { Preview } from "@storybook/react";
-import { TooltipProvider } from "@/primitives/tooltip";
-import { Toaster } from "sonner";
-import "../src/styles/index.css";
+import type { Preview } from '@storybook/react-vite';
+import { TooltipProvider } from '@/primitives/tooltip';
+import { Toaster } from 'sonner';
+import '../src/styles/index.css';
 
 const preview: Preview = {
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   parameters: {
-    layout: "padded",
+    layout: 'padded',
     controls: {
       expanded: true,
       matchers: { color: /(background|color)$/i, date: /Date$/i },
     },
     docs: { toc: true },
-    options: {
-      storySort: {
-        order: ["Atoms", ["ChatCardSurface", "ShimmerText", "Disclosure", "*"], ["*"]],
-      },
-    },
   },
   decorators: [
     (Story, context) => {
-      const isDark = context.globals.theme === "dark";
+      const isDark = context.globals.theme === 'dark';
+      const fullscreen = context.parameters.layout === 'fullscreen';
       return (
-        <div className={isDark ? "dark" : ""}>
+        <div className={isDark ? 'dark' : ''}>
           <TooltipProvider delayDuration={200}>
-            <div className="min-h-[200px] bg-background p-6 text-foreground antialiased">
+            <div
+              className={
+                fullscreen
+                  ? 'min-h-0 bg-background text-foreground antialiased'
+                  : 'min-h-[200px] bg-background p-6 text-foreground antialiased'
+              }
+            >
               <Story />
             </div>
             <Toaster position="top-center" richColors />
@@ -35,18 +37,18 @@ const preview: Preview = {
   ],
   globalTypes: {
     theme: {
-      name: "Theme",
-      description: "Light or dark",
-      defaultValue: "light",
+      name: 'Theme',
+      description: 'Light or dark',
       toolbar: {
-        icon: "circlehollow",
+        icon: 'circlehollow',
         items: [
-          { value: "light", title: "Light" },
-          { value: "dark", title: "Dark" },
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
         ],
       },
     },
   },
+  initialGlobals: { theme: 'light' },
 };
 
 export default preview;

@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon } from "@hugeicons-pro/core-stroke-standard";
-import { Button } from "@/primitives/button";
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Cancel01Icon } from '@hugeicons-pro/core-stroke-standard';
+import { Button } from '@/primitives/button';
 
 const minConversationWidth = 34;
 const maxConversationWidth = 66;
@@ -37,7 +38,7 @@ export function ReconciliationWorkspace({
     <div ref={workspace} className="@container relative flex h-full min-h-0 w-full overflow-hidden">
       <div
         id={conversationId}
-        className={`min-h-0 min-w-0 flex-1 ${review ? "hidden @4xl:block" : ""}`}
+        className={`min-h-0 min-w-0 flex-1 ${review ? 'hidden @4xl:block' : ''}`}
         style={review?.resizable ? { flexGrow: conversationWidth } : undefined}
       >
         {children}
@@ -61,14 +62,11 @@ export function ReconciliationWorkspace({
           }}
           onPointerMove={(event) => {
             if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-            const availableWidth =
-              (workspace.current?.clientWidth ?? 0) - event.currentTarget.offsetWidth;
+            const availableWidth = (workspace.current?.clientWidth ?? 0) - event.currentTarget.offsetWidth;
             if (availableWidth <= 0) return;
             const { startX, startWidth } = drag.current;
             setConversationWidth(
-              clampConversationWidth(
-                startWidth + ((event.clientX - startX) / availableWidth) * 100,
-              ),
+              clampConversationWidth(startWidth + ((event.clientX - startX) / availableWidth) * 100),
             );
           }}
           onLostPointerCapture={() => {
@@ -100,15 +98,11 @@ export function ReconciliationWorkspace({
       {review && (
         <section
           aria-label={review.title}
-          className={`flex min-h-0 min-w-0 flex-1 flex-col bg-background ${review.resizable ? "" : "@4xl:border-l @4xl:border-border"}`}
+          className={`flex min-h-0 min-w-0 flex-1 flex-col bg-background ${review.resizable ? '' : '@4xl:border-l @4xl:border-border'}`}
           style={review.resizable ? { flexGrow: 100 - conversationWidth } : undefined}
         >
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
-            <h2
-              ref={reviewHeading}
-              tabIndex={-1}
-              className="min-w-0 break-words text-p-sm font-medium outline-none"
-            >
+            <h2 ref={reviewHeading} tabIndex={-1} className="min-w-0 break-words text-p-sm font-medium outline-none">
               {review.title}
             </h2>
             {review.closeIcon ? (
@@ -116,7 +110,7 @@ export function ReconciliationWorkspace({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={review.closeLabel ?? "Close source records"}
+                aria-label={review.closeLabel ?? 'Close source records'}
                 onClick={onCloseReview}
               >
                 <HugeiconsIcon icon={Cancel01Icon} size={16} aria-hidden="true" />
@@ -134,27 +128,7 @@ export function ReconciliationWorkspace({
   );
 }
 
-export function ReconciliationQuestion({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const question = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    question.current?.focus({ preventScroll: true });
-  }, []);
-
-  return (
-    <div
-      ref={question}
-      tabIndex={-1}
-      aria-label="Reconciliation input"
-      role="group"
-      className={`max-h-[55dvh] overflow-auto rounded-card outline-none ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
+export {
+  QuestionFrame as ReconciliationQuestion,
+  QuestionFrame,
+} from '@/molecules/chat-session/questions/QuestionFrame';

@@ -1,17 +1,17 @@
-import type { Product } from "../../billing/index";
-import type { Contract } from "../../contracts/index";
-import type { Customer } from "../../customers/index";
-import type { CreditNote } from "../../sales/index";
-import type { DebitNote } from "../../sales/index";
-import type { Invoice } from "../../sales/index";
-import type { Receipt } from "../../sales/index";
-import type { SearchDocument } from "../engine";
-import type { BillingReport } from "../../billing/reports";
-import type { PartnerPayment } from "../../cashflow/paymentsData";
-import type { BankTransaction } from "../../cashflow/bankTransactionsData";
-import type { Fee } from "../../billing/index";
-import type { ActivityEmail } from "../../customers/index";
-import { extendSearchDocuments } from "../adapters";
+import type { Product } from '../../billing/index';
+import type { Contract } from '../../contracts/index';
+import type { Customer } from '../../customers/index';
+import type { CreditNote } from '../../sales/index';
+import type { DebitNote } from '../../sales/index';
+import type { Invoice } from '../../sales/index';
+import type { Receipt } from '../../sales/index';
+import type { SearchDocument } from '../engine';
+import type { BillingReport } from '../../billing/reports';
+import type { PartnerPayment } from '../../cashflow/paymentsData';
+import type { BankTransaction } from '../../cashflow/bankTransactionsData';
+import type { Fee } from '../../billing/index';
+import type { ActivityEmail } from '../../customers/index';
+import { extendSearchDocuments } from '../adapters';
 
 export interface SearchSources {
   timeZone?: string;
@@ -34,7 +34,7 @@ function values(...items: (string | undefined)[]): string[] {
 }
 
 function subtitle(...items: (string | undefined)[]): string {
-  return values(...items).join(" · ");
+  return values(...items).join(' · ');
 }
 
 /**
@@ -46,8 +46,7 @@ export function buildSearchDocuments(sources: SearchSources): SearchDocument[] {
   const byBuyer = new Map<string, Customer[]>();
   const byName = new Map<string, Customer[]>();
   for (const customer of sources.customers) {
-    if (customer.buyerId)
-      byBuyer.set(customer.buyerId, [...(byBuyer.get(customer.buyerId) ?? []), customer]);
+    if (customer.buyerId) byBuyer.set(customer.buyerId, [...(byBuyer.get(customer.buyerId) ?? []), customer]);
     const name = customer.name.trim().toLocaleLowerCase();
     byName.set(name, [...(byName.get(name) ?? []), customer]);
   }
@@ -59,16 +58,10 @@ export function buildSearchDocuments(sources: SearchSources): SearchDocument[] {
     ...sources.customers.map((customer): SearchDocument => ({
       id: `customer:${customer.id}`,
       recordId: customer.id,
-      kind: "customer",
+      kind: 'customer',
       title: customer.name,
       subtitle: subtitle(customer.buyerId, customer.email, customer.city),
-      identifiers: values(
-        customer.id,
-        customer.buyerId,
-        customer.gst,
-        customer.pan,
-        customer.email,
-      ),
+      identifiers: values(customer.id, customer.buyerId, customer.gst, customer.pan, customer.email),
       keywords: values(
         customer.email,
         customer.phone,
@@ -87,7 +80,7 @@ export function buildSearchDocuments(sources: SearchSources): SearchDocument[] {
     ...sources.products.map((product): SearchDocument => ({
       id: `product:${product.id}`,
       recordId: product.id,
-      kind: "product",
+      kind: 'product',
       title: product.name,
       subtitle: subtitle(product.code, product.description),
       identifiers: values(product.id, product.code, product.hsn),
@@ -97,7 +90,7 @@ export function buildSearchDocuments(sources: SearchSources): SearchDocument[] {
     ...sources.invoices.map((invoice): SearchDocument => ({
       id: `invoice:${invoice.id}`,
       recordId: invoice.id,
-      kind: "invoice",
+      kind: 'invoice',
       title: invoice.number,
       subtitle: subtitle(invoice.customerName, invoice.date),
       identifiers: values(invoice.id, invoice.number, invoice.buyerId, invoice.irn),
@@ -116,7 +109,7 @@ export function buildSearchDocuments(sources: SearchSources): SearchDocument[] {
     ...sources.contracts.map((contract): SearchDocument => ({
       id: `contract:${contract.id}`,
       recordId: contract.id,
-      kind: "contract",
+      kind: 'contract',
       title: contract.contractNumber,
       subtitle: subtitle(contract.customerName, contract.startDate),
       identifiers: values(contract.id, contract.contractNumber, contract.buyerId),
@@ -133,7 +126,7 @@ export function buildSearchDocuments(sources: SearchSources): SearchDocument[] {
     ...sources.creditNotes.map((note): SearchDocument => ({
       id: `credit-note:${note.id}`,
       recordId: note.id,
-      kind: "credit-note",
+      kind: 'credit-note',
       title: note.number,
       subtitle: subtitle(note.customerName, note.date),
       identifiers: values(note.id, note.number, note.buyerId),
@@ -153,7 +146,7 @@ export function buildSearchDocuments(sources: SearchSources): SearchDocument[] {
     ...sources.debitNotes.map((note): SearchDocument => ({
       id: `debit-note:${note.id}`,
       recordId: note.id,
-      kind: "debit-note",
+      kind: 'debit-note',
       title: note.number,
       subtitle: subtitle(note.customerName, note.date),
       identifiers: values(note.id, note.number, note.buyerId, note.irn),
@@ -173,7 +166,7 @@ export function buildSearchDocuments(sources: SearchSources): SearchDocument[] {
     ...sources.receipts.map((receipt): SearchDocument => ({
       id: `receipt:${receipt.id}`,
       recordId: receipt.id,
-      kind: "receipt",
+      kind: 'receipt',
       title: receipt.id,
       subtitle: subtitle(receipt.reference, receipt.customerName),
       identifiers: values(receipt.id, receipt.reference),
