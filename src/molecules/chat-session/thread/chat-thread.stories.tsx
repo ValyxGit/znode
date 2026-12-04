@@ -17,11 +17,11 @@ import {
 import { TdsWorking as WorkingIndicator } from '../turns/WorkingIndicator';
 import { EmailDraftCard, type EmailDraftFields } from '../drafts/EmailDraftCard';
 import { AgentPromptUploadMenu } from '../composer/PromptAttachments';
-import { AgentPromptComposer } from '@/organisms/AgentPromptComposer';
-import { AgentConversationLayout, AgentConversationComposer } from '@/templates/AgentConversationLayout';
-import type { Customer } from '@/features/customers';
-import { SEED_TDS_CUSTOMERS } from '@/features/workflows/fixtures';
-import type { TdsScope } from '@/features/workflows/tds';
+import { AgentPromptComposer } from '@/molecules/composer/AgentPromptComposer';
+import { AgentConversationLayout, AgentConversationComposer } from '@/molecules/layouts/AgentConversationLayout';
+import type { Customer } from '@/models/customers';
+import { SEED_TDS_CUSTOMERS } from '@/models/workflows/fixtures';
+import type { TdsScope } from '@/models/workflows/tds';
 
 const meta = {
   title: 'Molecules/Chat session/Thread',

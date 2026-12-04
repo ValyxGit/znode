@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { AgentAssistantText } from '@/molecules/chat-session/messages/AssistantText';
 import { AgentUserMessage } from '@/molecules/chat-session/messages/UserMessage';
-import { AgentConversationLayout, AgentConversationComposer } from '@/templates/AgentConversationLayout';
-import { ReconciliationWorkspace } from '@/templates/ReconciliationWorkspace';
+import { AgentConversationLayout, AgentConversationComposer } from '@/molecules/layouts/AgentConversationLayout';
+import { ReconciliationWorkspace } from '@/molecules/layouts/ReconciliationWorkspace';
 
 const meta = {
   title: 'Molecules/Chat session/Layout',

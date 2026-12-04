@@ -5,8 +5,8 @@ import { Checkbox } from '@/primitives/checkbox';
 import { DateField } from '@/primitives/date-field';
 import { Label } from '@/primitives/label';
 import { Input } from '@/primitives/input';
-import { SEED_TDS_CUSTOMERS } from '@/features/workflows/fixtures';
-import { validTdsScope, type TdsQuestion, type TdsScope } from '@/features/workflows/tds';
+import { SEED_TDS_CUSTOMERS } from '@/models/workflows/fixtures';
+import { validTdsScope, type TdsQuestion, type TdsScope } from '@/models/workflows/tds';
 export function TdsQuestionChoices({
   question,
   title,

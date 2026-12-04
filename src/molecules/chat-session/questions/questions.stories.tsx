@@ -3,7 +3,7 @@ import { QuestionFrame } from './QuestionFrame';
 import { ChoiceOptionRow } from './ChoiceOptionRow';
 import { DateRangeQuestion } from './DateRangeQuestion';
 import { TdsQuestionChoices as ChoiceQuestion } from './ChoiceQuestion';
-import type { TdsScope } from '@/features/workflows/tds';
+import type { TdsScope } from '@/models/workflows/tds';
 
 const meta = {
   title: 'Molecules/Chat session/Parts/Questions',

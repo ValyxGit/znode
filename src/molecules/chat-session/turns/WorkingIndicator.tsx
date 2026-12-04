@@ -1,7 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Loading03Icon, CheckmarkCircle02Icon, ArrowDown01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { Button } from '@/primitives/button';
-import type { TdsChat } from '@/features/workflows/tds';
+import type { TdsChat } from '@/models/workflows/tds';
 export function TdsWorking({ pending, onResume }: { pending: TdsChat['pending']; onResume: () => void }) {
   if (!pending) return null;
   if (pending.status === 'stopped')

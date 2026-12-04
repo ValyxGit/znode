@@ -6,4 +6,3 @@ storybook-static
 verify-results.tsv
 .env*
 .env.local
-src/_lib_backup/

@@ -39,7 +39,12 @@ const CHAT_TOKEN_STORIES = [
 ];
 
 const config: StorybookConfig = {
-  stories: ['../src/molecules/chat-session/**/*.stories.@(ts|tsx)', ...CHAT_TOKEN_STORIES, ...CHAT_ATOM_STORIES],
+  stories: [
+    '../src/molecules/chat-session/**/*.stories.@(ts|tsx)',
+    '../src/molecules/composer/**/*.stories.@(ts|tsx)',
+    ...CHAT_TOKEN_STORIES,
+    ...CHAT_ATOM_STORIES,
+  ],
   staticDirs: ['./public'],
   addons: ['@storybook/addon-links', '@storybook/addon-mcp', '@storybook/addon-docs'],
   framework: {

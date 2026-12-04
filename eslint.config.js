@@ -24,7 +24,7 @@ const lintFiles = [
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'storybook-static/**', 'node_modules/**', 'src/_lib_backup/**', 'scripts/**', 'schemas/**'],
+    ignores: ['dist/**', 'storybook-static/**', 'node_modules/**', 'scripts/**', 'schemas/**'],
   },
   {
     files: lintFiles,

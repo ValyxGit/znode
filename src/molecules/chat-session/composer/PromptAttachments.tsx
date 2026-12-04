@@ -2,7 +2,7 @@ import { Cancel01Icon, PlusSignIcon, Upload01Icon } from '@hugeicons-pro/core-st
 import { HugeiconsIcon } from '@hugeicons/react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { AttachmentDescriptor } from '@/types/attachments';
-import { AttachmentLink } from '@/attachments/AttachmentLink';
+import { AttachmentLink } from '@/molecules/attachments/AttachmentLink';
 import { Button } from '@/primitives/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/primitives/dropdown-menu';
 import { Input } from '@/primitives/input';

@@ -26,10 +26,10 @@ import {
   tdsLiveSourceNames,
   type TdsLiveSource,
   type TdsLiveScope,
-} from '@/features/workflows/tds';
-import type { Customer } from '@/features/customers';
-import { resolveSegmentCustomers } from '@/features/customers/model/segments';
-import { useCustomerSegments } from '@/features/customers/useCustomerSegments';
+} from '@/models/workflows/tds';
+import type { Customer } from '@/models/customers';
+import { resolveSegmentCustomers } from '@/models/customers/model/segments';
+import { useCustomerSegments } from '@/models/customers/useCustomerSegments';
 import { DEFAULT_TIME_ZONE, localDateAt } from '@/lib/dateTime';
 import { Button } from '@/primitives/button';
 import { CardIcon } from '@/primitives/card-icon';
