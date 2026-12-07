@@ -1,20 +1,18 @@
-# Chat UI registry (atoms only)
+# Chat UI registry
 
-**LLM:** [`schemas/chat-atoms-llm.json`](../schemas/chat-atoms-llm.json)  
-**Host:** [`schemas/chat-atoms-metadata.json`](../schemas/chat-atoms-metadata.json) (mirror: `chat-components-metadata.json`)
+Setup: **[chat-interactive-ui.md](./chat-interactive-ui.md)**.
 
-Molecules and templates are **not** registered here. See Storybook **Molecules / Chat session** and [`molecules-chat-session.md`](./molecules-chat-session.md) for composed UI.
+## Files (`schemas/`)
 
-| Field           | Meaning                                                           |
-| --------------- | ----------------------------------------------------------------- |
-| `componentName` | Named export from `znode/ChatUI`                                  |
-| `layer`         | Always `atom` (includes chat tokens)                              |
-| `description`   | What it is                                                        |
-| `useCase`       | When the model should emit it                                     |
-| `props[]`       | `required`, `optional`, `llmProvides`, `hostProvides`, `controls` |
-| `input`         | JSON Schema for LLM-injected props                                |
-| `output`        | Events/payloads back to the LLM                                   |
+| File                                                                                | Role                                                                                                                                       |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`chat-llm-metadata.json`](../schemas/chat-llm-metadata.json)                       | **LLM** — each component has **`propsSchema`** (JSON Schema: `properties`, `required`, types, enums, descriptions) + `userEvents` payloads |
+| [`chat-atoms-metadata.json`](../schemas/chat-atoms-metadata.json)                   | **Host** — `hostProps` (callbacks), full `input` / `output` per atom                                                                       |
+| [`chat-blocks-metadata.json`](../schemas/chat-blocks-metadata.json)                 | **Host** — blocks, patterns, `hostProps` per block                                                                                         |
+| [`chat-interaction-card.schema.json`](../schemas/chat-interaction-card.schema.json) | Validate `InteractionCardSpec`                                                                                                             |
 
-Regenerate: `npm run chat-ui-registry` → `scripts/build-chat-ui-registry.mjs`
+**LLM rule of thumb:** only set keys listed under `propsSchema.properties` for that component. Keys in `propsSchema.required` must be present.
 
-More detail: [`chat-atoms-metadata.md`](./chat-atoms-metadata.md)
+Regenerate: `npm run chat-ui-registry`
+
+Edit blocks: `scripts/chat-blocks-registry.mjs` · atoms: `scripts/build-chat-ui-registry.mjs` + `scripts/chat-atoms-llm-enrichments.mjs`

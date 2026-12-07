@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 /**
- * Writes schemas/chat-atoms-metadata.json (+ mirror chat-components-metadata.json).
- * Writes schemas/chat-atoms-llm.json — model-facing props only (no host/callback keys).
- * Atoms only — no molecules.
+ * Writes schemas/chat-atoms-metadata.json (host atoms, all props + llmProvides flags).
+ * Writes schemas/chat-blocks-metadata.json (host blocks, patterns, card LLM fields).
+ * Writes schemas/chat-llm-metadata.json (LLM master derived from metadata).
  * Run: npm run chat-ui-registry
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { enrichments, llmProtocol } from './chat-atoms-llm-enrichments.mjs';
+import { enrichments, llmAtomsFallbackProtocol, llmMasterCardRules } from './chat-atoms-llm-enrichments.mjs';
+import { blocks, cardSpecLlmFields, interaction } from './chat-blocks-registry.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outPrimary = path.join(root, 'schemas/chat-atoms-metadata.json');
-const outLegacy = path.join(root, 'schemas/chat-components-metadata.json');
-const outLlm = path.join(root, 'schemas/chat-atoms-llm.json');
+const schemasDir = path.join(root, 'schemas');
+const outHostAtoms = path.join(schemasDir, 'chat-atoms-metadata.json');
+const outHostBlocks = path.join(schemasDir, 'chat-blocks-metadata.json');
+const outLlmMaster = path.join(schemasDir, 'chat-llm-metadata.json');
 
 const dynamicImport = {
   npmPackage: '@valyx/znode',
@@ -78,38 +80,130 @@ function jsonTypeFromPropType(type) {
   return 'string';
 }
 
-function toLlmPropField(p, inputSchema, enrichment) {
-  const schemaProp = inputSchema?.properties?.[p.name];
-  const description =
-    enrichment?.props?.[p.name] ?? (p.controls ? `${p.controls} Type: ${p.type}.` : `Type: ${p.type}.`);
-  const field = { required: Boolean(p.required), description };
-  const enumVals = schemaProp?.enum ?? parseEnumFromType(p.type);
-  if (enumVals) field.enum = enumVals;
-  else field.type = schemaProp?.type ?? jsonTypeFromPropType(p.type);
-  if (schemaProp?.format) field.format = schemaProp.format;
-  if (schemaProp?.items) field.items = schemaProp.items;
-  if (inputSchema?.required?.includes(p.name)) field.required = true;
-  return field;
+function buildAtomPropsSchema(atom) {
+  const enrichment = enrichments[atom.componentName] ?? {};
+  const llmProps = atom.props.filter((p) => p.llmProvides);
+  const properties = {};
+  const required = [];
+  for (const p of llmProps) {
+    const isRequired = Boolean(p.required) || atom.input?.required?.includes(p.name);
+    const fromInput = atom.input?.properties?.[p.name] ?? {};
+    const description = enrichment.props?.[p.name] ?? p.controls ?? '';
+    const propSchema = { ...fromInput, description };
+    const enumVals = fromInput.enum ?? parseEnumFromType(p.type);
+    if (enumVals && !propSchema.enum) propSchema.enum = enumVals;
+    if (!propSchema.type) propSchema.type = jsonTypeFromPropType(p.type);
+    properties[p.name] = propSchema;
+    if (isRequired) required.push(p.name);
+  }
+  return {
+    type: 'object',
+    properties,
+    ...(required.length ? { required: [...new Set(required)] } : {}),
+  };
+}
+
+function buildBlockPropsSchema(block) {
+  const llmProps = (block.props ?? []).filter((p) => p.llmProvides);
+  const properties = {};
+  const required = [];
+  for (const p of llmProps) {
+    let propSchema;
+    if (p.jsonSchema) propSchema = { ...p.jsonSchema, description: p.description };
+    else if (p.enum) propSchema = { type: 'string', enum: p.enum, description: p.description };
+    else if (p.type?.includes('[]')) propSchema = { type: 'array', description: p.description };
+    else propSchema = { type: 'string', description: p.description };
+    if (p.default !== undefined) propSchema.default = p.default;
+    properties[p.name] = propSchema;
+    if (p.required) required.push(p.name);
+  }
+  return {
+    type: 'object',
+    properties,
+    ...(required.length ? { required } : {}),
+  };
+}
+
+function cardSpecToPropsSchema(cardSpecLlmFields) {
+  const properties = {};
+  const required = [];
+  for (const [name, field] of Object.entries(cardSpecLlmFields)) {
+    const { required: isReq, description, jsonSchema, enum: enumVals, type } = field;
+    properties[name] =
+      jsonSchema != null
+        ? { ...jsonSchema, description }
+        : {
+            type: type ?? 'string',
+            ...(enumVals ? { enum: enumVals } : {}),
+            description,
+          };
+    if (isReq) required.push(name);
+  }
+  return { type: 'object', properties, ...(required.length ? { required } : {}) };
+}
+
+function finalizeHostAtom(atom) {
+  const enrichment = enrichments[atom.componentName] ?? {};
+  const hostProps = atom.props
+    .filter((p) => !p.llmProvides)
+    .map((p) => ({
+      name: p.name,
+      type: p.type,
+      required: Boolean(p.required),
+      description: p.controls || '',
+    }));
+  return {
+    componentName: atom.componentName,
+    layer: atom.layer,
+    description: enrichment.description ?? atom.description,
+    whenToUse: enrichment.whenToUse ?? atom.useCase,
+    hostProps,
+    input: atom.input,
+    output: atom.output ?? [],
+  };
+}
+
+function finalizeHostBlock(block) {
+  const hostProps = (block.props ?? [])
+    .filter((p) => !p.llmProvides)
+    .map((p) => ({
+      name: p.name,
+      type: p.type,
+      required: Boolean(p.required),
+      description: p.description,
+    }));
+  const { props: _drop, ...rest } = block;
+  return { ...rest, hostProps };
 }
 
 function toLlmAtom(atom) {
   const enrichment = enrichments[atom.componentName] ?? {};
-  const props = {};
-  for (const p of atom.props) {
-    if (!(p.llmProvides ?? false)) continue;
-    props[p.name] = toLlmPropField(p, atom.input, enrichment);
-  }
   const userEvents = (atom.output ?? []).map((o) => ({
     event: o.event,
-    description: enrichment.userEvents?.[o.event] ?? `User fired event ${o.event}. See payload schema.`,
+    description: enrichment.userEvents?.[o.event] ?? `User fired event ${o.event}.`,
     payload: o.payload,
   }));
   return {
     componentName: atom.componentName,
     description: enrichment.description ?? atom.description,
     whenToUse: enrichment.whenToUse ?? atom.useCase,
-    props,
+    propsSchema: buildAtomPropsSchema(atom),
     ...(userEvents.length ? { userEvents } : {}),
+  };
+}
+
+function toLlmBlock(block) {
+  return {
+    componentName: block.componentName,
+    ...(block.aliases?.length ? { aliases: block.aliases } : {}),
+    ...(block.pattern ? { pattern: block.pattern } : {}),
+    description: block.description,
+    whenToUse: block.whenToUse,
+    propsSchema: buildBlockPropsSchema(block),
+    outputs: (block.outputs ?? []).map((o) => ({
+      event: o.event,
+      description: o.description,
+    })),
   };
 }
 
@@ -179,7 +273,7 @@ const atoms = [
     componentName: 'Combobox',
     layer: 'atom',
     description: 'Searchable multi-select with chip display.',
-    useCase: 'Form-side segment multi-select — not in-thread CustomerQuestion.',
+    useCase: 'Form-side segment multi-select — not in-thread CustomerScopeBlock.',
     props: [
       prop('options', 'ComboboxOption[]', true, true, 'value + label pairs.'),
       prop('value', 'string[]', true, true, 'Selected option values.'),
@@ -331,8 +425,8 @@ const atoms = [
   c({
     componentName: 'Textarea',
     layer: 'atom',
-    description: 'Multi-line text for composer and drafts.',
-    useCase: 'AgentPromptComposer body, email message field.',
+    description: 'Multi-line text for drafts and longer answers inside blocks.',
+    useCase: 'EmailDraftBlock message field, free-text Other rows in scope blocks.',
     props: [
       prop('value', 'string', false, true, 'Controlled text.'),
       prop('placeholder', 'string', false, true, 'Hint.'),
@@ -397,7 +491,7 @@ const atoms = [
     componentName: 'PillTabs',
     layer: 'atom',
     description: 'Segmented pill control for sibling views.',
-    useCase: 'Customers vs Segments tabs in CustomerQuestion (variant=control, compact).',
+    useCase: 'Customers vs Segments tabs in CustomerScopeBlock (variant=control, compact).',
     props: [
       prop('tabs', 'PillTab[]', true, true, 'id, label, count, badge, disabled.'),
       prop('activeTab', 'string', true, true, 'Selected tab id.'),
@@ -621,25 +715,108 @@ const atoms = [
   }),
 ];
 
-const metadata = {
-  schemaVersion: '1.0.0',
+const hostAtomEntries = atoms.map(finalizeHostAtom);
+
+const LLM_SCHEMA_VERSION = '1.3.0';
+
+const llmPreface = {
+  summary:
+    '@valyx/znode supplies interactive chat blocks and atoms loaded by the host via znode/ChatUI. The assistant does not emit React, callbacks, or molecule names.',
+  paragraphs: [
+    'Default output: one InteractionCardSpec on turn.interactionCard. The host mounts ChatInteractionCard (zoolander) which resolves each child component name from blocks[] or atoms[].',
+    'Pick an interaction pattern (patterns + decisionOrder), then emit a block from blocks[] with only keys listed in that block propsSchema. Use atoms[] only when no block fits (atomsFallbackProtocol).',
+    'Never emit transcript components, layout shells, ChatInteractionCard, or internal molecules (ChoiceOptionsList, MultiSelectList, …). Card title belongs in spec.header, not a nested block.',
+  ],
+};
+
+const documentStructure = [
+  'preface',
+  'documentStructure',
+  'propsSchemaGuide',
+  'layering',
+  'decisionOrder',
+  'dateEmissionGuide',
+  'patterns',
+  'interactionCard',
+  'rules',
+  'blocks',
+  'atoms',
+  'atomsFallbackProtocol',
+];
+
+const propsSchemaGuide = {
+  meaning:
+    'Each component propsSchema lists every prop the LLM may set. required[] lists mandatory keys; other keys in properties are optional.',
+  omit: 'Props the host hydrates (customers, draft, upload handlers) are absent from LLM propsSchema — see chat-blocks-metadata.json / chat-atoms-metadata.json hostProps.',
+  types: 'Use enum, format, and description on each property; do not invent undeclared keys or callback props.',
+};
+
+const hostAtoms = {
+  schemaVersion: LLM_SCHEMA_VERSION,
   scope: 'atoms',
+  audience: 'host',
   description:
-    'Chat-session atoms only (primitives + tokens) for zoolander dynamic import from @valyx/znode / znode/ChatUI.',
+    'Tier-1 chat atoms for the host: hostProps (callbacks/data you hydrate), input/output JSON shapes. Prompt order: chat-llm-metadata.json → documentStructure.',
+  llmMaster: 'chat-llm-metadata.json',
   dynamicImport,
-  atoms,
+  atoms: hostAtomEntries,
 };
 
-const llmMetadata = {
-  schemaVersion: '1.0.0',
+const hostBlocks = {
+  schemaVersion: LLM_SCHEMA_VERSION,
+  scope: 'blocks',
+  audience: 'host',
+  package: '@valyx/znode',
+  description:
+    'Master-card blocks + patterns. hostProps = host hydration; LLM propsSchema in chat-llm-metadata.json (read documentStructure).',
+  llmMaster: 'chat-llm-metadata.json',
+  masterCardHost: 'valyx-react (zoolander)',
+  cardSpecSchema: 'chat-interaction-card.schema.json',
+  sourceRoot: 'src/chat-session',
+  interaction,
+  blocks: blocks.map(finalizeHostBlock),
+};
+
+const llmAtomEntries = atoms.map(toLlmAtom);
+
+const llmMaster = {
+  schemaVersion: LLM_SCHEMA_VERSION,
   audience: 'llm',
-  purpose: 'Chat UI atoms the assistant may reference in agent.session turn.blocks — controllable props only.',
-  protocol: llmProtocol,
-  atoms: atoms.map(toLlmAtom),
+  purpose:
+    'LLM bundle: read documentStructure in order. propsSchema.properties lists all settable props; required[] marks mandatory keys only.',
+  integrationGuide: 'docs/chat-interactive-ui.md',
+  humanCatalog: 'docs/chat-interaction-catalog.md',
+  preface: llmPreface,
+  documentStructure,
+  propsSchemaGuide,
+  layering: interaction.layering,
+  decisionOrder: interaction.decisionOrder,
+  dateEmissionGuide: interaction.dateEmissionGuide,
+  patterns: interaction.patterns,
+  interactionCard: {
+    description:
+      'InteractionCardSpec JSON on turn.interactionCard — rendered by zoolander ChatInteractionCard, not imported from @valyx/znode.',
+    propsSchema: cardSpecToPropsSchema(cardSpecLlmFields),
+  },
+  rules: llmMasterCardRules,
+  blocks: blocks.map(toLlmBlock),
+  atoms: llmAtomEntries,
+  atomsFallbackProtocol: llmAtomsFallbackProtocol,
+  cardSpecSchema: 'chat-interaction-card.schema.json',
+  primaryExport: 'blocks',
+  lookupGuide: interaction.lookupGuide,
+  rendering: interaction.rendering,
+  hostRegistries: {
+    atoms: 'chat-atoms-metadata.json',
+    blocks: 'chat-blocks-metadata.json',
+  },
 };
 
-writeFileSync(outPrimary, JSON.stringify(metadata, null, 2) + '\n');
-writeFileSync(outLegacy, JSON.stringify(metadata, null, 2) + '\n');
-writeFileSync(outLlm, JSON.stringify(llmMetadata, null, 2) + '\n');
-console.log(`Wrote ${outPrimary} (${metadata.atoms.length} atoms, host registry)`);
-console.log(`Wrote ${outLlm} (${llmMetadata.atoms.length} atoms, LLM catalog)`);
+writeFileSync(outHostAtoms, JSON.stringify(hostAtoms, null, 2) + '\n');
+writeFileSync(outHostBlocks, JSON.stringify(hostBlocks, null, 2) + '\n');
+writeFileSync(outLlmMaster, JSON.stringify(llmMaster, null, 2) + '\n');
+console.log(`Wrote ${outHostAtoms} (${hostAtoms.atoms.length} atoms)`);
+console.log(
+  `Wrote ${outHostBlocks} (${hostBlocks.blocks.length} blocks, ${hostBlocks.interaction.patterns.length} patterns)`,
+);
+console.log(`Wrote ${outLlmMaster} (LLM master)`);

@@ -1,20 +1,14 @@
-# Chat session building blocks
+# Chat atoms (Storybook + LLM)
 
-All Storybook atoms live under **Molecules / Chat session / Atoms** (same layer as Thread and Parts).
+**Chat session → Atoms** in Storybook lists tier-1 primitives under `src/chat-session/atoms/<Name>/`.
 
-## Selection
+Pattern demos and block assemblies live under **Molecules** and **Organisms** — see [STORYBOOK.md](./STORYBOOK.md).
 
-| Need                   | Component                                     |
-| ---------------------- | --------------------------------------------- |
-| Multi-select in a turn | `Checkbox` lists (`CustomerQuestion`)         |
-| Multi-select on forms  | `Combobox` chips                              |
-| Single, searchable     | `SelectCombobox`                              |
-| Short enum             | `Select`                                      |
-| Vertical single choice | `RadioGroup`                                  |
-| Numbered shortcuts     | `Kbd` + `Button` → molecule `ChoiceOptionRow` |
+**LLM:** [`chat-llm-metadata.json`](../schemas/chat-llm-metadata.json) → `atoms[]` with `propsSchema`.  
+**Host:** [`chat-atoms-metadata.json`](../schemas/chat-atoms-metadata.json) → `hostProps`.
 
-## Atoms in Storybook
+Internal list molecules (`MultiSelectList`, `ScopedSearchCheckboxList`) have no atom stories — they appear under **Molecules** pattern folders.
 
-`button`, `button-group`, `input`, `textarea`, `label`, `checkbox`, `combobox`, `select`, `radio-group`, `date-field`, `input-group`, `kbd`, `pill-tabs`, `card`, `dialog`, `alert-dialog`, `dropdown-menu`, `popover`, `tooltip`, `separator`, `scroll-area`, `skeleton`, and tokens `ChatCardSurface`, `ShimmerText`, `Disclosure`.
+**Date:** prefer **`DateRangeBlock`** / **`ChoiceBlock`** (Organisms) for periods; **`DateField`** atom for atoms-only custom ranges.
 
-Grid/shell primitives (`DataGrid`, `SidePanel`, …) stay in the package but are not listed in Storybook — they are not chat building blocks.
+Regenerate metadata: `npm run chat-ui-registry`.

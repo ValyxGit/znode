@@ -1,0 +1,37 @@
+{
+  "cardId": "period-q3",
+  "turnId": "turn-2",
+  "header": {
+    "title": "Reconciliation period",
+    "description": "Pick one period — single-select list pattern (not multi-select scope)."
+  },
+  "children": [
+    {
+      "blockId": "qf-period",
+      "component": "QuestionFrame",
+      "props": { "label": "Period" },
+      "children": [
+        {
+          "blockId": "q-period",
+          "component": "ChoiceBlock",
+          "props": {
+            "question": "period",
+            "title": "Which period should I reconcile?",
+            "scope": {
+              "start": "2026-07-01",
+              "end": "2026-09-30",
+              "customerIds": []
+            }
+          },
+          "awaitUser": true,
+          "outputs": ["select", "other"]
+        }
+      ]
+    }
+  ],
+  "submit": {
+    "blockId": "submit-period",
+    "label": "Continue",
+    "variant": "primary"
+  }
+}

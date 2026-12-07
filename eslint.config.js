@@ -80,7 +80,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/primitives/**/*', 'src/tokens/**/*', 'src/storybook/**/*', '.storybook/**/*', '**/*.stories.tsx'],
+    files: ['src/primitives/**/*', 'src/storybook/**/*', '.storybook/**/*', '**/*.stories.tsx'],
     rules: {
       'react-hooks/exhaustive-deps': 'off',
     },

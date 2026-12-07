@@ -1,21 +1,30 @@
 # Storybook coverage
 
-One tree: **Molecules / Chat session**.
+Sidebar: **`Chat session`** → **Organisms** | **Molecules** | **Atoms** (see `.storybook/main.ts` `storySorts`).
 
-| Sidebar    | What                                        |
-| ---------- | ------------------------------------------- |
-| **Thread** | Interactive turns (start here)              |
-| **Layout** | Split workspace (`ReconciliationWorkspace`) |
-| **Atoms**  | Primitives + chat tokens used in agent chat |
-| **Parts**  | Slot molecules for wiring                   |
+| Tier          | Path                                          | Purpose                                                                         |
+| ------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
+| **Organisms** | `src/chat-session/organisms/**/*.stories.tsx` | LLM **blocks** (`CustomerScopeBlock`, …) with `StoryCardDecorator` card chrome  |
+| **Molecules** | `src/chat-session/molecules/stories/`         | Interaction **mechanics** and dashboard-parity molecules (not JSON block names) |
+| **Atoms**     | `src/chat-session/atoms/<Name>/`              | Tier-1 controls the LLM may compose in atoms-only fallback                      |
 
-Atom semantics: [atoms-chat-catalog.md](./atoms-chat-catalog.md).
+`ChatInteractionCard` (master card) lives in **zoolander**, not znode. Organisms **Registry** lists block names and sample JSON paths.
+
+Legacy story `id` values (e.g. `molecules-chat-session-molecules-structured-edit`) remain on some CSF meta for bookmarks.
+
+If folders are missing, reset the dev index:
+
+```bash
+npm run storybook:reset
+```
+
+Turn off **Show new and modified stories since last commit** in the sidebar filters.
 
 ```bash
 npm run diagnostics
-npm run check    # typecheck + lint + format:check + vitest
+npm run check
 ```
 
-Vitest smoke tests live under `src/**/__tests__/**` (same layout as zoolander). Playwright is not used in this package.
+Use the **/ui-review** skill to inspect changed components in Storybook.
 
 **Hugeicons:** Pro shims unless `@hugeicons-pro/*` is installed locally.

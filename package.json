@@ -15,6 +15,7 @@
     "prepare": "npm run build:types",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
+    "storybook:reset": "rm -rf node_modules/.cache/storybook && storybook dev -p 6006",
     "build-storybook": "storybook build",
     "lint": "eslint src .storybook vitest.setup.ts vite.config.ts eslint.config.js \"**/*.stories.tsx\" --max-warnings 0",
     "format": "prettier --write .",
@@ -23,6 +24,7 @@
     "verify": "bash scripts/verify-components.sh",
     "diagnostics": "bash scripts/storybook-diagnostics.sh",
     "chat-ui-registry": "node scripts/build-chat-ui-registry.mjs",
+    "hugeicons-shim:sync": "node scripts/sync-hugeicons-shims.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
   },
   "dependencies": {
@@ -121,6 +123,10 @@
     "./ChatUI": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./protocol": {
+      "types": "./dist/chat-session/protocol/index.d.ts",
+      "import": "./dist/chat-session/protocol/index.js"
     },
     "./styles.css": "./dist/chat-ui.css",
     "./remote": {

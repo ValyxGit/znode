@@ -1,19 +1,16 @@
 export { cn } from '@/lib/utils';
 
-export * from '@/primitives';
-export * from '@/tokens/ChatCardSurface';
-export * from '@/tokens/ShimmerText';
-export * from '@/tokens/Disclosure';
+/** Chat UI: atoms, molecules, organisms (canonical). */
+export * from '@/chat-session';
 
-export { AgentUserMessage } from '@/molecules/chat-session/messages/UserMessage';
-export { AgentConversationLayout } from '@/molecules/layouts/AgentConversationLayout';
-export { ReconciliationWorkspace } from '@/molecules/layouts/ReconciliationWorkspace';
-
-/** Chat-session molecules (Home agent chat on valyx-dashboard). */
-export * from '@/molecules/chat-session';
-export { StatusFilterPopover, type StatusFilterPopoverProps } from '@/molecules/filters/StatusFilterPopover';
-
-export { AgentPromptComposer } from '@/molecules/composer/AgentPromptComposer';
-
-export * from '@/molecules/attachments/AttachmentPreviewList';
-export * from '@/molecules/attachments/AttachmentPreviewDialog';
+/** Product-shell primitives not part of chat-session tiers. */
+export * from '@/primitives/calendar';
+export * from '@/primitives/command';
+export * from '@/primitives/context-menu';
+export * from '@/primitives/data-grid';
+export * from '@/primitives/json-cell';
+export * from '@/primitives/logo-avatar';
+export * from '@/primitives/sheet';
+export * from '@/primitives/side-panel';
+export * from '@/primitives/switch';
+export * from '@/primitives/toggle';

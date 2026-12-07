@@ -15,46 +15,61 @@
   },
   "turn": {
     "turnId": "turn-3",
-    "blocks": [
-      {
-        "blockId": "u1",
-        "component": "AgentUserMessage",
-        "props": {
-          "children": "Reconcile Q3 Form 26AS for our top customers."
-        }
-      },
-      {
-        "blockId": "a1",
-        "component": "AgentAssistantText",
-        "props": {
-          "text": "Sure — pick which customers or segment to include in scope."
-        }
-      },
-      {
-        "blockId": "qf1",
-        "component": "QuestionFrame",
-        "props": {
-          "label": "Reconciliation customers"
-        },
-        "children": [
-          {
-            "blockId": "q1",
-            "component": "CustomerQuestion",
-            "props": {
-              "customers": [
-                { "id": "apex", "name": "Apex Industries", "buyerId": "BUY-001" },
-                { "id": "northstar", "name": "Northstar", "buyerId": "BUY-002" }
-              ]
-            },
-            "awaitUser": true,
-            "outputs": ["answer", "other"]
+    "transcript": {
+      "description": "Rendered by host — not part of ChatInteractionCard",
+      "blocks": [
+        {
+          "blockId": "u1",
+          "component": "AgentUserMessage",
+          "props": {
+            "children": "Reconcile Q3 Form 26AS for our top customers."
           }
-        ]
+        },
+        {
+          "blockId": "a1",
+          "component": "AgentAssistantText",
+          "props": {
+            "text": "Sure — pick which customers or segment to include in scope."
+          }
+        }
+      ]
+    },
+    "interactionCard": {
+      "cardId": "scope-q3",
+      "turnId": "turn-3",
+      "children": [
+        {
+          "blockId": "qf1",
+          "component": "QuestionFrame",
+          "props": { "label": "Reconciliation customers" },
+          "children": [
+            {
+              "blockId": "q1",
+              "component": "CustomerScopeBlock",
+              "props": {
+                "customers": [
+                  { "id": "apex", "name": "Apex Industries", "buyerId": "BUY-001" },
+                  { "id": "northstar", "name": "Northstar", "buyerId": "BUY-002" }
+                ],
+                "segments": [],
+                "submitVariant": "masterCard"
+              },
+              "awaitUser": true,
+              "outputs": ["change", "answer", "other"]
+            }
+          ]
+        }
+      ],
+      "submit": {
+        "blockId": "submit-scope",
+        "label": "Submit scope",
+        "disabledUntilDirty": true
       }
-    ]
+    }
   },
   "metadata": {
-    "registrySchemaVersion": "1.0.0",
+    "registrySchemaVersion": "1.1.0",
+    "blocksSchemaVersion": "1.1.0",
     "workflow": "tds-reconciliation"
   }
 }

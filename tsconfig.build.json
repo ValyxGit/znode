@@ -14,14 +14,10 @@
     "src/vite-env.d.ts",
     "src/lib/**/*.ts",
     "src/types/**/*.ts",
-    "src/tokens/**/*.tsx",
     "src/primitives/**/*.ts",
     "src/primitives/**/*.tsx",
-    "src/molecules/**/*.ts",
-    "src/molecules/**/*.tsx",
-    "src/models/workflows/**/*.ts",
-    "src/models/customers/**/*.ts",
-    "src/hooks/useWorkspaceDemoState.ts",
+    "src/chat-session/**/*.ts",
+    "src/chat-session/**/*.tsx",
     "src/hooks/useDataRefreshMotion.ts",
     "src/hooks/usePanelMotion.ts"
   ],
@@ -31,8 +27,6 @@
     "src/primitives/logo-avatar.tsx",
     "src/primitives/side-panel.tsx",
     "src/primitives/json-cell.tsx",
-    "src/molecules/attachments/AttachmentPdfPreview.tsx",
-    "src/molecules/attachments/AttachmentSourcePreview.tsx",
     "**/*.test.ts",
     "**/*.test.tsx"
   ]

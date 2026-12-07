@@ -14,8 +14,7 @@ SEARCH_ROOT="$ROOT/apps/web/src/app"
 # Core names from chat-session component audit §3
 NAMES=(
   Button ButtonGroup Input Textarea Checkbox Select Popover Dialog Sheet DataGrid
-  AgentUserMessage AgentAssistantText AgentPromptComposer AgentConversationLayout
-  ReconciliationWorkspace StatusFilterPopover MultiSelectList WorkingIndicator TurnStepper
+  AgentUserMessage AgentAssistantText MultiSelectList WorkingIndicator TurnStepper
 )
 
 echo -e "name\tstatus" > "$OUT"

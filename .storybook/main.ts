@@ -6,45 +6,47 @@ import path, { dirname } from 'node:path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-/** Atoms used in Home agent chat — no product-grid shell in Storybook. */
-const CHAT_ATOM_STORIES = [
-  'alert-dialog',
-  'button',
-  'button-group',
-  'card',
-  'checkbox',
-  'combobox',
-  'date-field',
-  'dialog',
-  'dropdown-menu',
-  'input',
-  'input-group',
-  'kbd',
-  'label',
-  'pill-tabs',
-  'popover',
-  'radio-group',
-  'scroll-area',
-  'select',
-  'separator',
-  'skeleton',
-  'textarea',
-  'tooltip',
-].map((name) => `../src/primitives/${name}.stories.tsx`);
+const CHAT_SESSION_ATOM_STORIES = '../src/chat-session/atoms/**/*.stories.tsx';
+const CHAT_SESSION_MOLECULE_STORIES = '../src/chat-session/molecules/stories/*.stories.tsx';
+const CHAT_SESSION_ORGANISM_STORIES = '../src/chat-session/organisms/**/*.stories.tsx';
 
-const CHAT_TOKEN_STORIES = [
-  '../src/tokens/ChatCardSurface.stories.tsx',
-  '../src/tokens/Disclosure.stories.tsx',
-  '../src/tokens/ShimmerText.stories.tsx',
-];
+/** Storybook 11 reads `storySorts` here (not `preview.parameters.options.storySort`). */
+const CHAT_SESSION_STORY_SORT = {
+  order: [
+    'Chat session',
+    [
+      'Organisms',
+      [
+        'Registry',
+        'CustomerScopeBlock',
+        'ChoiceBlock',
+        'DateRangeBlock',
+        'FileUploadBlock',
+        'PortalConnectBlock',
+        'EmailDraftBlock',
+        'QuestionFrame',
+        '*',
+      ],
+      'Molecules',
+      [
+        'Single-select list',
+        'Multi-select scope',
+        'Date range',
+        'File and portal',
+        'Structured edit',
+        'Display and details',
+        '*',
+      ],
+      'Atoms',
+      ['*'],
+    ],
+    '*',
+  ],
+};
 
 const config: StorybookConfig = {
-  stories: [
-    '../src/molecules/chat-session/**/*.stories.@(ts|tsx)',
-    '../src/molecules/composer/**/*.stories.@(ts|tsx)',
-    ...CHAT_TOKEN_STORIES,
-    ...CHAT_ATOM_STORIES,
-  ],
+  stories: [CHAT_SESSION_ATOM_STORIES, CHAT_SESSION_MOLECULE_STORIES, CHAT_SESSION_ORGANISM_STORIES],
+  storySorts: [CHAT_SESSION_STORY_SORT],
   staticDirs: ['./public'],
   addons: ['@storybook/addon-links', '@storybook/addon-mcp', '@storybook/addon-docs'],
   framework: {
@@ -62,7 +64,6 @@ const config: StorybookConfig = {
     config.plugins = (config.plugins ?? []).filter((p) => (p as { name?: string }).name !== 'module-federation');
     return config;
   },
-  storySorts: [{ order: ['Molecules', ['Chat session', ['Thread', 'Layout', 'Atoms', 'Parts', '*']]] }],
 };
 
 export default config;

@@ -1,0 +1,33 @@
+{
+  "cardId": "scope-q3",
+  "turnId": "turn-3",
+  "children": [
+    {
+      "blockId": "qf1",
+      "component": "QuestionFrame",
+      "props": { "label": "Reconciliation customers" },
+      "children": [
+        {
+          "blockId": "q1",
+          "component": "CustomerScopeBlock",
+          "props": {
+            "customers": [
+              { "id": "apex", "name": "Apex Industries", "buyerId": "BUY-001" },
+              { "id": "northstar", "name": "Northstar", "buyerId": "BUY-002" },
+              { "id": "meridian", "name": "Meridian", "buyerId": "BUY-003" }
+            ],
+            "segments": [],
+            "submitVariant": "masterCard"
+          },
+          "awaitUser": true,
+          "outputs": ["change", "answer", "other"]
+        }
+      ]
+    }
+  ],
+  "submit": {
+    "blockId": "submit-scope",
+    "label": "Submit scope",
+    "disabledUntilDirty": true
+  }
+}

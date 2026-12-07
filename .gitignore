@@ -1,6 +1,7 @@
 node_modules
 dist
 storybook-static
+.mf/
 .DS_Store
 *.log
 verify-results.tsv

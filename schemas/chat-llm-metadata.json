@@ -1,0 +1,1369 @@
+{
+  "schemaVersion": "1.3.0",
+  "audience": "llm",
+  "purpose": "LLM bundle: read documentStructure in order. propsSchema.properties lists all settable props; required[] marks mandatory keys only.",
+  "integrationGuide": "docs/chat-interactive-ui.md",
+  "humanCatalog": "docs/chat-interaction-catalog.md",
+  "preface": {
+    "summary": "@valyx/znode supplies interactive chat blocks and atoms loaded by the host via znode/ChatUI. The assistant does not emit React, callbacks, or molecule names.",
+    "paragraphs": [
+      "Default output: one InteractionCardSpec on turn.interactionCard. The host mounts ChatInteractionCard (zoolander) which resolves each child component name from blocks[] or atoms[].",
+      "Pick an interaction pattern (patterns + decisionOrder), then emit a block from blocks[] with only keys listed in that block propsSchema. Use atoms[] only when no block fits (atomsFallbackProtocol).",
+      "Never emit transcript components, layout shells, ChatInteractionCard, or internal molecules (ChoiceOptionsList, MultiSelectList, …). Card title belongs in spec.header, not a nested block."
+    ]
+  },
+  "documentStructure": [
+    "preface",
+    "documentStructure",
+    "propsSchemaGuide",
+    "layering",
+    "decisionOrder",
+    "dateEmissionGuide",
+    "patterns",
+    "interactionCard",
+    "rules",
+    "blocks",
+    "atoms",
+    "atomsFallbackProtocol"
+  ],
+  "propsSchemaGuide": {
+    "meaning": "Each component propsSchema lists every prop the LLM may set. required[] lists mandatory keys; other keys in properties are optional.",
+    "omit": "Props the host hydrates (customers, draft, upload handlers) are absent from LLM propsSchema — see chat-blocks-metadata.json / chat-atoms-metadata.json hostProps.",
+    "types": "Use enum, format, and description on each property; do not invent undeclared keys or callback props."
+  },
+  "layering": {
+    "organism": {
+      "llmEmits": false,
+      "implementedBy": "valyx-react (zoolander)",
+      "hostComponent": "ChatInteractionCard",
+      "role": "Host mounts master card: InteractionCardSpec, change journal, card submit."
+    },
+    "block": {
+      "llmEmits": true,
+      "registry": "chat-blocks-metadata.json#blocks",
+      "role": "Default: one block per user question inside spec.children."
+    },
+    "atom": {
+      "llmEmits": true,
+      "registry": "chat-atoms-metadata.json#atoms",
+      "role": "Fallback when no block fits; atoms-only session shape."
+    },
+    "molecule": {
+      "llmEmits": false,
+      "role": "Implementation only — never emit in JSON."
+    }
+  },
+  "decisionOrder": [
+    "Many customers/segments with search → multiSelectScope → CustomerScopeBlock",
+    "One of a few labeled options with shortcuts → singleSelectList → ChoiceBlock or DateRangeBlock",
+    "One of many searchable labels → singleSelectSearch → SelectCombobox / Combobox atoms",
+    "Upload or portal → fileAndSource → FileUploadBlock / PortalConnectBlock",
+    "Edit fields then send → structuredEdit → EmailDraftBlock",
+    "Otherwise → compose atoms; use propsSchema.required from chat-llm-metadata.json"
+  ],
+  "dateEmissionGuide": [
+    {
+      "userJob": "Reconciliation period with presets, custom range, and Other",
+      "emit": "DateRangeBlock",
+      "pattern": "dateRange"
+    },
+    {
+      "userJob": "TDS-guided period question (numbered choices)",
+      "emit": "ChoiceBlock",
+      "pattern": "singleSelectList",
+      "requiredProps": {
+        "question": "period",
+        "title": "…"
+      }
+    },
+    {
+      "userJob": "Custom start/end without a fitting block",
+      "emit": "DateField atoms (two rows) + Label atoms",
+      "pattern": "atomsFallback"
+    },
+    {
+      "userJob": "Full-page calendar grid",
+      "emit": "Not in registry — use DateField or blocks above"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "singleSelectList",
+      "summary": "User picks exactly one option from a short vertical list (numbered rows, optional expand panel, optional Other row).",
+      "cardinality": "1",
+      "emit": {
+        "preferBlocks": ["ChoiceBlock", "DateRangeBlock"],
+        "avoid": ["CustomerScopeBlock", "Checkbox multi-row for the same question"]
+      },
+      "userEvents": ["select", "other", "submit"]
+    },
+    {
+      "id": "multiSelectScope",
+      "summary": "User picks zero or more customers or a segment; search, tabs, journal while editing.",
+      "cardinality": "0..n",
+      "emit": {
+        "preferBlocks": ["CustomerScopeBlock"],
+        "requiredProps": {
+          "submitVariant": "masterCard"
+        }
+      },
+      "userEvents": ["change", "answer", "other"]
+    },
+    {
+      "id": "multiSelectList",
+      "summary": "Checkbox list without product scope chrome; flat many-of-many.",
+      "cardinality": "0..n",
+      "emit": {
+        "preferAtoms": ["Checkbox"],
+        "note": "Prefer CustomerScopeBlock for reconciliation customers."
+      },
+      "userEvents": ["change"]
+    },
+    {
+      "id": "singleSelectSearch",
+      "summary": "User picks one option from a large searchable set.",
+      "cardinality": "1",
+      "emit": {
+        "preferAtoms": ["SelectCombobox", "Combobox", "Select"],
+        "avoid": ["ChoiceBlock"]
+      },
+      "userEvents": ["change", "select"]
+    },
+    {
+      "id": "freeText",
+      "summary": "User types a free-form string.",
+      "cardinality": "1 string",
+      "emit": {
+        "preferAtoms": ["Input", "Textarea"]
+      },
+      "userEvents": ["change", "other"]
+    },
+    {
+      "id": "dateRange",
+      "summary": "User picks a reporting period (preset row or custom start/end).",
+      "cardinality": "1 range",
+      "emit": {
+        "preferBlocks": ["DateRangeBlock"]
+      },
+      "userEvents": ["submit", "other"]
+    },
+    {
+      "id": "fileAndSource",
+      "summary": "User uploads files or connects an external portal.",
+      "cardinality": "files | connection",
+      "emit": {
+        "preferBlocks": ["FileUploadBlock", "PortalConnectBlock"]
+      },
+      "userEvents": ["confirm", "files", "connect", "cancel"]
+    },
+    {
+      "id": "structuredEdit",
+      "summary": "User edits structured fields then commits (e.g. email).",
+      "cardinality": "object",
+      "emit": {
+        "preferBlocks": ["EmailDraftBlock"]
+      },
+      "userEvents": ["change", "send"]
+    },
+    {
+      "id": "confirm",
+      "summary": "User confirms card after edits (master card submit).",
+      "cardinality": "action",
+      "emit": {
+        "cardFields": ["spec.submit"],
+        "journal": true
+      },
+      "userEvents": ["submit"]
+    }
+  ],
+  "interactionCard": {
+    "description": "InteractionCardSpec JSON on turn.interactionCard — rendered by zoolander ChatInteractionCard, not imported from @valyx/znode.",
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "description": "Stable id for this card instance."
+        },
+        "turnId": {
+          "type": "string",
+          "description": "Host turn correlation."
+        },
+        "header": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "description": "Card chrome — only place for title/description (not a nested block)."
+        },
+        "submit": {
+          "type": "object",
+          "required": ["blockId", "label"],
+          "properties": {
+            "blockId": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "variant": {
+              "enum": ["primary", "secondary"]
+            },
+            "disabledUntilDirty": {
+              "type": "boolean"
+            }
+          },
+          "description": "Master card primary action."
+        },
+        "children": {
+          "type": "array",
+          "description": "Nested InteractionBlockSpec[]; each child uses a block from blocks[]."
+        }
+      },
+      "required": ["cardId", "children"]
+    }
+  },
+  "rules": [
+    "Read patterns and decisionOrder first; choose a pattern id, then emit a block from blocks[] (not molecule names).",
+    "singleSelectList → ChoiceBlock or DateRangeBlock. multiSelectScope → CustomerScopeBlock. Never swap them.",
+    "Emit InteractionCardSpec on turn.interactionCard; host owns transcript, layout, and workspace chrome.",
+    "CustomerScopeBlock inside the master card: props.submitVariant = masterCard; wire change, answer, other.",
+    "Card title via spec.header only — never nest ChatCardHeader as a block.",
+    "Use spec.submit with disabledUntilDirty when the user must edit before sending.",
+    "Host-owned state (upload, draft, portal): only emit block ids and LLM-serializable props; see chat-blocks-metadata.json."
+  ],
+  "blocks": [
+    {
+      "componentName": "CustomerScopeBlock",
+      "aliases": ["CustomerQuestion"],
+      "pattern": "multiSelectScope",
+      "description": "Multi-select scope (customers/segments, search, tabs). Not single-select ChoiceBlock.",
+      "whenToUse": "User must pick zero or more customers or a segment. Inside ChatInteractionCard always set submitVariant to masterCard.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "submitVariant": {
+            "type": "string",
+            "enum": ["inline", "masterCard"],
+            "description": "Always masterCard inside ChatInteractionCard so journal + card submit handle commit.",
+            "default": "masterCard"
+          }
+        },
+        "required": ["submitVariant"]
+      },
+      "outputs": [
+        {
+          "event": "change",
+          "description": "Journal while editing (masterCard mode)."
+        },
+        {
+          "event": "answer",
+          "description": "Final scope selection on commit."
+        },
+        {
+          "event": "other",
+          "description": "Free-text Other customer/segment."
+        }
+      ]
+    },
+    {
+      "componentName": "ChoiceBlock",
+      "aliases": ["ChoiceQuestion"],
+      "pattern": "singleSelectList",
+      "description": "Numbered single-select list for guided TDS questions.",
+      "whenToUse": "One answer from a short list (period, source, etc.). Not for multi-customer scope.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "enum": ["period", "customers", "source", "connection", "upload"],
+            "description": "Which question template to render."
+          },
+          "title": {
+            "type": "string",
+            "description": "Prompt shown above the choice list."
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date"
+              },
+              "end": {
+                "type": "string",
+                "format": "date"
+              },
+              "customerIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Period context when question is period or customers."
+          }
+        },
+        "required": ["question", "title"]
+      },
+      "outputs": [
+        {
+          "event": "select",
+          "description": "User picked a preset or completed an expand row."
+        },
+        {
+          "event": "other",
+          "description": "User submitted Other text."
+        }
+      ]
+    },
+    {
+      "componentName": "DateRangeBlock",
+      "pattern": "dateRange",
+      "description": "Preset periods plus custom range and Other text row.",
+      "whenToUse": "User chooses a reconciliation period without TDS question enum.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputs": [
+        {
+          "event": "submit",
+          "description": "Preset or confirmed custom range (start/end)."
+        },
+        {
+          "event": "other",
+          "description": "Free-text period answer."
+        }
+      ]
+    },
+    {
+      "componentName": "FileUploadBlock",
+      "pattern": "fileAndSource",
+      "description": "Pick upload vs portal, stage files, confirm for reconciliation.",
+      "whenToUse": "User must attach Form 26AS or similar; host owns file IO.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "description": "Display label for the active period (e.g. Q3 FY26)."
+          }
+        }
+      },
+      "outputs": [
+        {
+          "event": "confirm",
+          "description": "User confirmed staged sources."
+        },
+        {
+          "event": "files",
+          "description": "File staging metadata from host handlers."
+        }
+      ]
+    },
+    {
+      "componentName": "PortalConnectBlock",
+      "pattern": "fileAndSource",
+      "description": "Income Tax Portal sign-in embedded in the card.",
+      "whenToUse": "User connects portal credentials instead of uploading.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "description": "Display period label on the connect card."
+          }
+        }
+      },
+      "outputs": [
+        {
+          "event": "connect",
+          "description": "Portal sign-in succeeded."
+        },
+        {
+          "event": "cancel",
+          "description": "User dismissed connect flow."
+        }
+      ]
+    },
+    {
+      "componentName": "EmailDraftBlock",
+      "pattern": "structuredEdit",
+      "description": "Collections payment-follow-up email editor.",
+      "whenToUse": "User edits recipient/subject/body then sends.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputs": [
+        {
+          "event": "change",
+          "description": "Draft field edited."
+        },
+        {
+          "event": "send",
+          "description": "User sent the email."
+        }
+      ]
+    },
+    {
+      "componentName": "QuestionFrame",
+      "description": "Scroll/focus wrapper around a child block.",
+      "whenToUse": "Optional accessibility label + scroll region inside the master card.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Accessible name for the guided input region.",
+            "default": "Reconciliation input"
+          }
+        }
+      },
+      "outputs": []
+    }
+  ],
+  "atoms": [
+    {
+      "componentName": "Button",
+      "description": "Primary click control for confirm actions, choice rows, and light chrome in the chat thread.",
+      "whenToUse": "Use for explicit user commitments: Submit, Continue, Confirm. Use variant primary for the main CTA of the turn; ghost/secondary for alternate actions; destructive only for irreversible actions. Set type submit when this button finalizes input collected in sibling blocks in the same turn.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "variant": {
+            "type": "string",
+            "description": "Visual emphasis. primary = main action; secondary/ghost = secondary; destructive = delete/discard; link = low-emphasis inline action.",
+            "enum": ["ghost", "primary", "secondary", "destructive", "link"]
+          },
+          "size": {
+            "type": "string",
+            "description": "default for standard in-thread buttons; sm in dense toolbars; icon* sizes for square icon-only controls (pair with minimal label only when documented).",
+            "enum": ["default", "sm", "lg", "icon", "icon-sm", "icon-lg"]
+          },
+          "loading": {
+            "type": "boolean",
+            "description": "True while async work runs after click; shows spinner on the button."
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Brief success state after a completed action."
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "True when the user must not proceed; explain why in assistant message text above the block."
+          },
+          "children": {
+            "type": "string",
+            "description": "Visible button label. Use short verb-led copy (Submit, Continue, View report). Required on every Button block."
+          },
+          "type": {
+            "type": "string",
+            "description": "submit when activating this button should complete the current question turn; button for non-terminal actions.",
+            "enum": ["button", "submit"]
+          }
+        },
+        "required": ["children"]
+      },
+      "userEvents": [
+        {
+          "event": "click",
+          "description": "User activated the button. Payload is empty; pair with other blocks for semantic answers or use as pure confirmation.",
+          "payload": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Checkbox",
+      "description": "Boolean control for selecting one row in a list (e.g. customers) inside the thread.",
+      "whenToUse": "Emit one Checkbox block per selectable row, or a small set. For many rows, group inside a ScrollArea block in the host. Do not use for single enum pick — use RadioGroup or SelectCombobox.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "checked": {
+            "type": "boolean",
+            "description": "Whether the row is selected (boolean). Host may use indeterminate for partial group selection; prefer true/false in agent.session."
+          },
+          "defaultChecked": {
+            "description": "Initial selection when you do not need to update checked from a prior userEvent in the same turn.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "Row cannot be toggled."
+          },
+          "aria-label": {
+            "type": "string",
+            "description": "Required accessible name when there is no visible text label; use the customer or entity name."
+          }
+        }
+      },
+      "userEvents": [
+        {
+          "event": "checkedChange",
+          "description": "User toggled the box. payload.checked is the new boolean state.",
+          "payload": {
+            "type": "object",
+            "required": ["checked"],
+            "properties": {
+              "checked": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Combobox",
+      "description": "Searchable multi-select with removable chips (form-side pattern).",
+      "whenToUse": "Multiple values with search, typically filters or segment pickers outside CustomerScopeBlock. For in-thread scope use CustomerScopeBlock inside ChatInteractionCard.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["value", "label"],
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "All choices as { value, label } (optional disabled). value must be stable ids."
+          },
+          "value": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of selected option value strings; subset of options[].value."
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Label on the closed trigger when nothing focused."
+          },
+          "searchPlaceholder": {
+            "type": "string",
+            "description": "Placeholder inside the search field when open."
+          },
+          "emptyText": {
+            "description": "Copy when filter matches no options.",
+            "type": "string"
+          },
+          "className": {
+            "description": "Optional layout width (host styling); omit unless layout constraints are known.",
+            "type": "string"
+          }
+        },
+        "required": ["options", "value"]
+      },
+      "userEvents": [
+        {
+          "event": "change",
+          "description": "Selection changed. payload.value is the full string[] of selected values.",
+          "payload": {
+            "type": "object",
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "SelectCombobox",
+      "description": "Searchable single-select dropdown.",
+      "whenToUse": "One of many options with type-to-filter (e.g. pick one segment). For short fixed lists without search use Select.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["value", "label"],
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "Choices as { value, label }."
+          },
+          "value": {
+            "type": "string",
+            "description": "Selected option value; must match one of options[].value."
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Trigger label when value empty or unset."
+          },
+          "searchPlaceholder": {
+            "description": "Search field hint when list is open.",
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "User cannot open or change selection."
+          },
+          "autoFocus": {
+            "description": "Open/focus list on mount — use sparingly for single-field turns.",
+            "type": "boolean"
+          },
+          "ariaLabel": {
+            "description": "Accessible name for the trigger when label is not visible.",
+            "type": "string"
+          }
+        },
+        "required": ["options", "value"]
+      },
+      "userEvents": [
+        {
+          "event": "change",
+          "description": "User picked a new option. payload.value is the selected string.",
+          "payload": {
+            "type": "object",
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Select",
+      "description": "Single-select for short lists without search (native Radix select pattern).",
+      "whenToUse": "Small enums (e.g. period preset: MTD, QTD). For searchable lists use SelectCombobox.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Controlled selected value string."
+          },
+          "defaultValue": {
+            "description": "Initial value if not controlling value across events.",
+            "type": "string"
+          },
+          "disabled": {
+            "description": "Prevent opening the list.",
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["value", "label"],
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Array of { value, label } rendered as select items. Required to define choices (use instead of React children)."
+          }
+        },
+        "required": ["items"]
+      },
+      "userEvents": [
+        {
+          "event": "valueChange",
+          "description": "User chose an item. payload.value is the new selection.",
+          "payload": {
+            "type": "object",
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "RadioGroup",
+      "description": "Vertical single-choice list (mutually exclusive options).",
+      "whenToUse": "Branching questions with 2–5 clear alternatives (e.g. upload vs portal).",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Question title / fieldset legend shown above options."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional helper text under the label."
+          },
+          "value": {
+            "type": "string",
+            "description": "Currently selected option value; must match one of options[].value."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["value", "label"],
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "List of { value, label, optional disabled }."
+          },
+          "name": {
+            "description": "Optional group name for accessibility when multiple radio groups appear in one turn.",
+            "type": "string"
+          }
+        },
+        "required": ["label", "value", "options"]
+      },
+      "userEvents": [
+        {
+          "event": "change",
+          "description": "User selected an option. payload.value is the chosen option value.",
+          "payload": {
+            "type": "object",
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Input",
+      "description": "Single-line text field styled for Finova chat forms.",
+      "whenToUse": "Search, rename, email, or short free-text answers. Use type search for customer lookup rows.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "HTML input type: text, search, email, etc. Use search for filter bars."
+          },
+          "value": {
+            "type": "string",
+            "description": "Controlled current text."
+          },
+          "defaultValue": {
+            "description": "Initial text if not driving value from userEvents.",
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Hint when empty."
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "Non-editable field."
+          },
+          "aria-label": {
+            "description": "Accessible name when no visible Label block is paired.",
+            "type": "string"
+          }
+        }
+      },
+      "userEvents": [
+        {
+          "event": "change",
+          "description": "Text changed. payload.value is the full string.",
+          "payload": {
+            "type": "object",
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Textarea",
+      "description": "Multi-line text for longer answers, email drafts, or Other fields in blocks.",
+      "whenToUse": "Email body, notes, or any answer longer than one line.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "Controlled body text."
+          },
+          "placeholder": {
+            "type": "string",
+            "description": "Hint when empty."
+          },
+          "rows": {
+            "type": "number",
+            "description": "Approximate visible line count (number)."
+          },
+          "disabled": {
+            "description": "Read-only.",
+            "type": "boolean"
+          }
+        }
+      },
+      "userEvents": [
+        {
+          "event": "change",
+          "description": "Content changed. payload.value is the full string.",
+          "payload": {
+            "type": "object",
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Label",
+      "description": "Accessible label paired with another control in the same turn.",
+      "whenToUse": "Place before Input, DateField, or Combobox blocks; set htmlFor to match control id when id is set.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "htmlFor": {
+            "type": "string",
+            "description": "Id of the associated control in the same turn."
+          },
+          "children": {
+            "type": "string",
+            "description": "Visible label text."
+          }
+        },
+        "required": ["children"]
+      }
+    },
+    {
+      "componentName": "DateField",
+      "description": "Date or date-time picker with calendar affordance.",
+      "whenToUse": "Use only in atoms-only fallback: pair two DateFields with Labels for custom start/end. For reconciliation periods in a card prefer DateRangeBlock (dateRange) or ChoiceBlock with question period (singleSelectList). value must be ISO YYYY-MM-DD (or datetime-local when type is datetime-local).",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "date",
+            "description": "ISO date string for the current selection."
+          },
+          "type": {
+            "type": "string",
+            "description": "date for day precision; datetime-local when time matters.",
+            "enum": ["date", "datetime-local"]
+          },
+          "min": {
+            "type": "string",
+            "description": "Earliest allowed date (ISO string)."
+          },
+          "max": {
+            "type": "string",
+            "description": "Latest allowed date (ISO string)."
+          },
+          "size": {
+            "description": "default or sm for row density in compact questions.",
+            "enum": ["default", "sm"],
+            "type": "string"
+          },
+          "disabled": {
+            "description": "Cannot change date.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Element id; pair with Label htmlFor.",
+            "type": "string"
+          }
+        },
+        "required": ["value"]
+      },
+      "userEvents": [
+        {
+          "event": "change",
+          "description": "Date changed. payload.value is the new ISO string.",
+          "payload": {
+            "type": "object",
+            "required": ["value"],
+            "properties": {
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "PillTabs",
+      "description": "Segmented tabs switching between sibling views in one question.",
+      "whenToUse": "Customers vs Segments in CustomerScopeBlock. Always set variant to control and compact true. activeTab must equal one of tabs[].id.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "tabs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label"],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              }
+            },
+            "description": "Tab definitions: id (stable key), label (visible text), optional count, badge, disabled."
+          },
+          "activeTab": {
+            "type": "string",
+            "description": "id of the visible tab; must match a tab in tabs."
+          },
+          "variant": {
+            "enum": ["nav", "control"],
+            "description": "Use control for in-turn forms; nav for page-level chrome (rare in chat blocks).",
+            "type": "string"
+          },
+          "compact": {
+            "type": "boolean",
+            "description": "Tighter spacing; default true for questions."
+          },
+          "stretch": {
+            "description": "Equal-width tab buttons across the row.",
+            "type": "boolean"
+          }
+        },
+        "required": ["tabs", "activeTab"]
+      },
+      "userEvents": [
+        {
+          "event": "change",
+          "description": "User switched tab. payload.activeTab is the new tab id.",
+          "payload": {
+            "type": "object",
+            "required": ["activeTab"],
+            "properties": {
+              "activeTab": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Card",
+      "description": "Bordered container for grouping in-thread content.",
+      "whenToUse": "Visual grouping of metrics or summaries; usually only className is set from the LLM — inner structure is composed from other blocks adjacent in the turn.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "className": {
+            "type": "string",
+            "description": "Optional layout/spacing classes."
+          }
+        }
+      }
+    },
+    {
+      "componentName": "ChatCardSurface",
+      "description": "Agent chat card shell matching Valyx card tokens.",
+      "whenToUse": "Wrap a set of blocks as a guided question or tool result card; set density padded for inner form spacing.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "density": {
+            "enum": ["default", "padded"],
+            "description": "default or padded (extra inner padding for forms).",
+            "type": "string"
+          },
+          "as": {
+            "description": "Semantic wrapper: div, section, or article.",
+            "enum": ["div", "section", "article"],
+            "type": "string"
+          },
+          "className": {
+            "type": "string",
+            "description": "Additional styling hooks."
+          }
+        }
+      }
+    },
+    {
+      "componentName": "ShimmerText",
+      "description": "Loading shimmer on assistant-visible text.",
+      "whenToUse": "Placeholder while tool/working state has no final copy yet.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "string",
+            "description": "Text shown with shimmer animation (e.g. 'Analyzing…')."
+          },
+          "className": {
+            "description": "Optional typography classes.",
+            "type": "string"
+          }
+        },
+        "required": ["children"]
+      }
+    },
+    {
+      "componentName": "Disclosure",
+      "description": "Expandable details/summary section.",
+      "whenToUse": "Optional depth (steps, evidence) without leaving the turn.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "description": "Always-visible row title (string)."
+          },
+          "defaultOpen": {
+            "type": "boolean",
+            "description": "Initially expanded if true."
+          },
+          "open": {
+            "type": "boolean",
+            "description": "Controlled expanded state when syncing with user interaction."
+          }
+        },
+        "required": ["summary"]
+      },
+      "userEvents": [
+        {
+          "event": "toggle",
+          "description": "User expanded/collapsed. payload.open is the new boolean state.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Kbd",
+      "description": "Keyboard shortcut badge for numbered choices.",
+      "whenToUse": "Show shortcut hint beside a choice (1, 2, ⌘K).",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "string",
+            "description": "Character(s) displayed in the badge."
+          }
+        },
+        "required": ["children"]
+      }
+    },
+    {
+      "componentName": "Separator",
+      "description": "Horizontal or vertical divider between sections.",
+      "whenToUse": "Separate option groups or card regions.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "orientation": {
+            "type": "string",
+            "description": "horizontal or vertical.",
+            "enum": ["horizontal", "vertical"]
+          },
+          "className": {
+            "description": "Margin/spacing via utility classes.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "componentName": "ScrollArea",
+      "description": "Scrollable viewport for tall lists.",
+      "whenToUse": "Long checkbox lists; set className height (e.g. max-h) — scrollable content is composed from other blocks by the host.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "className": {
+            "type": "string",
+            "description": "Height/width constraints for the scroll region."
+          }
+        }
+      }
+    },
+    {
+      "componentName": "Skeleton",
+      "description": "Loading placeholder shape.",
+      "whenToUse": "Card or row loading before data arrives.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "className": {
+            "type": "string",
+            "description": "Size and shape via utility classes."
+          }
+        }
+      }
+    },
+    {
+      "componentName": "ButtonGroup",
+      "description": "Horizontal cluster for related actions.",
+      "whenToUse": "Multiple buttons in header or footer rows; children are host-composed — LLM sets layout className only.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "className": {
+            "type": "string",
+            "description": "Flex/layout on the group wrapper."
+          }
+        }
+      }
+    },
+    {
+      "componentName": "InputGroup",
+      "description": "Input with prefix/suffix addons.",
+      "whenToUse": "Currency, units, or search icon patterns; inner structure host-composed.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "className": {
+            "description": "Wrapper layout classes.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "componentName": "Dialog",
+      "description": "Modal overlay for secondary tasks (rename, edit).",
+      "whenToUse": "Rare in agent.session; set open true to show. Content structure is host-driven.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether the dialog is visible."
+          }
+        }
+      },
+      "userEvents": [
+        {
+          "event": "openChange",
+          "description": "Dialog opened or closed. payload.open is the new visibility.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "AlertDialog",
+      "description": "Blocking confirmation modal.",
+      "whenToUse": "Destructive confirm (delete chat). Set open true; host renders title/actions.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether the alert is visible."
+          }
+        }
+      },
+      "userEvents": [
+        {
+          "event": "confirm",
+          "description": "User confirmed the destructive action.",
+          "payload": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "event": "cancel",
+          "description": "User dismissed without confirming.",
+          "payload": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "DropdownMenu",
+      "description": "Menu opened from a trigger button.",
+      "whenToUse": "Overflow actions; open when menu should start visible.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Controlled menu visibility."
+          }
+        }
+      },
+      "userEvents": [
+        {
+          "event": "select",
+          "description": "User chose a menu item. payload.action identifies the item (host-defined).",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Popover",
+      "description": "Anchored floating panel.",
+      "whenToUse": "Combobox surfaces and contextual panels; usually host-composed with triggers.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether the popover is visible."
+          }
+        }
+      },
+      "userEvents": [
+        {
+          "event": "openChange",
+          "description": "Popover opened or closed. payload.open is boolean.",
+          "payload": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Tooltip",
+      "description": "Hint on hover/focus for icon-only controls.",
+      "whenToUse": "Explain icon buttons in chrome.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Tooltip text (string)."
+          }
+        },
+        "required": ["content"]
+      }
+    }
+  ],
+  "atomsFallbackProtocol": {
+    "sessionType": "agent.session",
+    "userEventType": "agent.userEvent",
+    "blockShape": {
+      "blockId": "Stable id for this block; reference it in agent.userEvent.",
+      "componentName": "Must match atoms[].componentName exactly.",
+      "props": "Only keys listed under that atom's props object.",
+      "awaitUser": "Set true when you must receive agent.userEvent before continuing.",
+      "outputEvents": "Optional hints; must match events listed on the atom's userEvents."
+    },
+    "rules": [
+      "Every key in block.props must be declared on that atom. Do not send callbacks, refs, or undeclared keys.",
+      "Host attaches interaction handlers; you learn what happened via agent.userEvent and each atom's userEvents payload.",
+      "Compose flows from multiple blocks in turn.blocks (tabs + inputs + checkboxes + submit button).",
+      "For product in-thread questions, use ChatInteractionCard + blocks[] instead of atom soup."
+    ]
+  },
+  "cardSpecSchema": "chat-interaction-card.schema.json",
+  "primaryExport": "blocks",
+  "lookupGuide": [
+    "1. Read rules and decisionOrder; choose patterns[].id for the user job.",
+    "2. Emit turn.interactionCard (InteractionCardSpec) — not a block component named ChatInteractionCard.",
+    "3. Put each user-facing step in interactionCard.children[] using blocks[] component names.",
+    "4. Use atoms[] only when decisionOrder ends with \"Otherwise\" / no block fits.",
+    "5. Never emit molecules or znode-internal module paths."
+  ],
+  "rendering": {
+    "masterCard": {
+      "llmEmits": "turn.interactionCard envelope only",
+      "hostPackage": "valyx-react (zoolander)",
+      "hostComponent": "ChatInteractionCard",
+      "schema": "chat-interaction-card.schema.json"
+    },
+    "interactiveComponents": {
+      "package": "@valyx/znode",
+      "moduleFederation": "znode/ChatUI",
+      "registry": ["blocks", "atoms"]
+    }
+  },
+  "hostRegistries": {
+    "atoms": "chat-atoms-metadata.json",
+    "blocks": "chat-blocks-metadata.json"
+  }
+}

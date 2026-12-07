@@ -14,7 +14,7 @@ TypeScript **7** for `npm run build:types` / `npm run typecheck` (`@typescript/n
 ```bash
 npm install          # runs prepare → emits dist/*.d.ts for consumers
 npm run check        # typecheck (TS7) + lint (zero warnings)
-npm run storybook    # atoms + chat-session molecules (same set as Vercel)
+npm run storybook    # master card, pattern molecules, blocks, atoms (no full threads)
 npm run build-storybook  # static output for Vercel (`storybook-static/`)
 npm run build        # declaration emit + Vite ESM + remoteEntry.js
 npm run preview      # serve federated remote locally
@@ -68,12 +68,24 @@ federation({
 Load components:
 
 ```ts
-const { AgentConversationLayout, Button } = await import('znode/ChatUI');
+const { CustomerScopeBlock, Button } = await import('znode/ChatUI');
 ```
 
 ## Icons
 
-When `@hugeicons-pro/*` is not licensed in your environment, Vite/TS resolve to [`src/shims/hugeicons-pro-*.ts`](src/shims/) stub icons so builds and Storybook still run. Install the Pro packages and remove those aliases for production pixel parity with design-ValyxApp.
+When `@hugeicons-pro/*` is not licensed, Vite/TS alias those packages to small generated shims ([`src/shims/hugeicons-pro-stroke.ts`](src/shims/hugeicons-pro-stroke.ts)) that export placeholder icon data for every Pro icon **this repo imports**. After adding a new Pro icon import, run `npm run hugeicons-shim:sync`. Install the real Pro packages and drop the aliases for production parity with design-ValyxApp.
+
+## Interactive chat (agents)
+
+**Blocks + registries** in znode; **master card** (`ChatInteractionCard`) in zoolander.
+
+| Role                        | Doc section                                                  |
+| --------------------------- | ------------------------------------------------------------ |
+| Backend / agent             | [chat-interactive-ui.md](./docs/chat-interactive-ui.md) §1–2 |
+| FE contributor (znode)      | §3                                                           |
+| Host integrator (zoolander) | §4                                                           |
+
+Storybook: [docs/STORYBOOK.md](./docs/STORYBOOK.md).
 
 ## Design parity
 

@@ -1,6 +1,7 @@
-/** Narrative copy for schemas/chat-atoms-llm.json (model-facing only). */
+/** Narrative copy merged into chat-atoms-metadata.json (llmProvides props) and chat-llm-metadata.json. */
 
-export const llmProtocol = {
+/** Atoms-only session shape (`turn.blocks`). Prefer InteractionCardSpec in chat-llm-metadata.json. */
+export const llmAtomsFallbackProtocol = {
   sessionType: 'agent.session',
   userEventType: 'agent.userEvent',
   blockShape: {
@@ -14,9 +15,19 @@ export const llmProtocol = {
     'Every key in block.props must be declared on that atom. Do not send callbacks, refs, or undeclared keys.',
     "Host attaches interaction handlers; you learn what happened via agent.userEvent and each atom's userEvents payload.",
     'Compose flows from multiple blocks in turn.blocks (tabs + inputs + checkboxes + submit button).',
-    'Prefer compact in-thread patterns: PillTabs variant control, checkbox lists for multi-select, SelectCombobox for searchable single pick.',
+    'For product in-thread questions, use ChatInteractionCard + blocks[] instead of atom soup.',
   ],
 };
+
+export const llmMasterCardRules = [
+  'Read patterns and decisionOrder first; choose a pattern id, then emit a block from blocks[] (not molecule names).',
+  'singleSelectList → ChoiceBlock or DateRangeBlock. multiSelectScope → CustomerScopeBlock. Never swap them.',
+  'Emit InteractionCardSpec on turn.interactionCard; host owns transcript, layout, and workspace chrome.',
+  'CustomerScopeBlock inside the master card: props.submitVariant = masterCard; wire change, answer, other.',
+  'Card title via spec.header only — never nest ChatCardHeader as a block.',
+  'Use spec.submit with disabledUntilDirty when the user must edit before sending.',
+  'Host-owned state (upload, draft, portal): only emit block ids and LLM-serializable props; see chat-blocks-metadata.json.',
+];
 
 /**
  * @type {Record<string, { description?: string, whenToUse?: string, props?: Record<string, string>, userEvents?: Record<string, string> }>}
@@ -61,7 +72,7 @@ export const enrichments = {
   Combobox: {
     description: 'Searchable multi-select with removable chips (form-side pattern).',
     whenToUse:
-      'Multiple values with search, typically filters or segment pickers outside the compact CustomerQuestion list pattern. For in-thread customer multi-select prefer multiple Checkbox blocks.',
+      'Multiple values with search, typically filters or segment pickers outside CustomerScopeBlock. For in-thread scope use CustomerScopeBlock inside ChatInteractionCard.',
     props: {
       options: 'All choices as { value, label } (optional disabled). value must be stable ids.',
       value: 'Array of selected option value strings; subset of options[].value.',
@@ -135,7 +146,7 @@ export const enrichments = {
     },
   },
   Textarea: {
-    description: 'Multi-line text for longer answers or composer-style input.',
+    description: 'Multi-line text for longer answers, email drafts, or Other fields in blocks.',
     whenToUse: 'Email body, notes, or any answer longer than one line.',
     props: {
       value: 'Controlled body text.',
@@ -158,7 +169,7 @@ export const enrichments = {
   DateField: {
     description: 'Date or date-time picker with calendar affordance.',
     whenToUse:
-      'Custom date ranges, due dates, period end. value must be ISO YYYY-MM-DD (or datetime-local format when type is datetime-local).',
+      'Use only in atoms-only fallback: pair two DateFields with Labels for custom start/end. For reconciliation periods in a card prefer DateRangeBlock (dateRange) or ChoiceBlock with question period (singleSelectList). value must be ISO YYYY-MM-DD (or datetime-local when type is datetime-local).',
     props: {
       value: 'ISO date string for the current selection.',
       type: 'date for day precision; datetime-local when time matters.',
@@ -175,7 +186,7 @@ export const enrichments = {
   PillTabs: {
     description: 'Segmented tabs switching between sibling views in one question.',
     whenToUse:
-      'Customers vs Segments (or similar). Always set variant to control and compact true for in-thread CustomerQuestion-style UI. activeTab must equal one of tabs[].id.',
+      'Customers vs Segments in CustomerScopeBlock. Always set variant to control and compact true. activeTab must equal one of tabs[].id.',
     props: {
       tabs: 'Tab definitions: id (stable key), label (visible text), optional count, badge, disabled.',
       activeTab: 'id of the visible tab; must match a tab in tabs.',

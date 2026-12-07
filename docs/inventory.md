@@ -7,29 +7,28 @@ Aligned with Home chat on [valyx-dashboard](https://valyx-dashboard.vercel.app/)
 - Design reference: [ValyxGit/design-ValyxApp](https://github.com/ValyxGit/design-ValyxApp)
 - Molecule map: [molecules-chat-session.md](./molecules-chat-session.md)
 - Building blocks: [atoms-chat-catalog.md](./atoms-chat-catalog.md) (Storybook)
-- LLM: [`schemas/chat-atoms-llm.json`](../schemas/chat-atoms-llm.json) · Host: [`schemas/chat-atoms-metadata.json`](../schemas/chat-atoms-metadata.json), [chat-atoms-metadata.md](./chat-atoms-metadata.md)
+- **Interactive UI (BE + LLM):** [chat-interactive-ui.md](./chat-interactive-ui.md)
+- **Interaction catalog:** [chat-interaction-catalog.md](./chat-interaction-catalog.md)
+- LLM: [`schemas/chat-llm-metadata.json`](../schemas/chat-llm-metadata.json) (generated)
+- Host metadata: [`schemas/chat-blocks-metadata.json`](../schemas/chat-blocks-metadata.json) · [`schemas/chat-atoms-metadata.json`](../schemas/chat-atoms-metadata.json)
 
 ## Library exports
 
-| Layer              | Exports                                                                                                         |
-| ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Tokens             | `ChatCardSurface`, `agentChatCard`, `tdsCard`, `ShimmerText`, `Disclosure`, `FormGroup`, `StatusMessage`        |
-| Primitives         | `src/primitives/*` — tier-1 chat atoms + **`RadioGroup`**; form multi-select = **Combobox**                     |
-| Molecules          | `src/molecules/chat-session/*` — messages, chrome, rail, turns, questions, selection, composer, details, drafts |
-| Filters (non-chat) | `StatusFilterPopover` in `src/molecules/filters/`                                                               |
-| Templates          | `AgentConversationLayout`, `ReconciliationWorkspace`                                                            |
-| Organisms          | `AgentPromptComposer`                                                                                           |
+| Layer        | Exports                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Primitives   | `src/primitives/*` shims → `src/chat-session/atoms/*` — tier-1 chat atoms incl. **`ChatCardSurface`**, **`ShimmerText`**, **`Disclosure`** |
+| Chat session | `src/chat-session/{atoms,molecules,organisms,protocol}` — blocks in `organisms/` (master card in zoolander)                                |
 
 ## Renames (audit §3.3)
 
-| Product name             | Library export      |
-| ------------------------ | ------------------- |
-| `TdsChatHeaderActions`   | `ChatHeaderActions` |
-| `TdsChatMenu`            | `ChatMenu`          |
-| `TdsChatActionDialog`    | `ChatActionDialog`  |
-| `TdsCardHeader`          | `ChatCardHeader`    |
-| `TdsWorking`             | `WorkingIndicator`  |
-| `TdsTurnStepper`         | `TurnStepper`       |
-| `TdsQuestionChoices`     | `ChoiceQuestion`    |
-| `TdsCustomerQuestion`    | `CustomerQuestion`  |
-| `ReconciliationQuestion` | `QuestionFrame`     |
+| Product name             | Library export                                         |
+| ------------------------ | ------------------------------------------------------ |
+| `TdsChatHeaderActions`   | `ChatHeaderActions`                                    |
+| `TdsChatMenu`            | `ChatMenu`                                             |
+| `TdsChatActionDialog`    | `ChatActionDialog`                                     |
+| `TdsWorking`             | `WorkingIndicator`                                     |
+| `TdsCardHeader`          | `ChatInteractionCard` `spec.header` (not a JSON block) |
+| `TdsQuestionChoices`     | `ChoiceQuestion`                                       |
+| `TdsCustomerQuestion`    | `CustomerScopeBlock` / alias `CustomerQuestion`        |
+| `ReconciliationQuestion` | `QuestionFrame`                                        |
+| —                        | **`ChatInteractionCard`** (zoolander host organism)    |

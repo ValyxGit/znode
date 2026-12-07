@@ -1,13 +1,39 @@
-# Chat atoms metadata (LLM ↔ zoolander)
+# Chat UI schemas
 
-| File                                | Audience                                                                                                               |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **`chat-atoms-llm.json`**           | **LLM** — controllable props only, rich descriptions, `userEvents`, protocol rules (no `llmProvides` / `hostProvides`) |
-| **`chat-atoms-metadata.json`**      | **Host (zoolander)** — full prop list, `input` / `output`, `dynamicImport`                                             |
-| **`chat-components-metadata.json`** | Mirror of host registry                                                                                                |
+## Layout (4 registry files + samples)
 
-Regenerate all three: `npm run chat-ui-registry`  
-Enrich LLM copy: `scripts/chat-atoms-llm-enrichments.mjs`  
-Source of truth for atoms: `scripts/build-chat-ui-registry.mjs`
+| File                                    | Audience   | Contents                                                                        |
+| --------------------------------------- | ---------- | ------------------------------------------------------------------------------- |
+| **`chat-llm-metadata.json`**            | LLM        | Generated — read **`documentStructure`** in order; `propsSchema` per block/atom |
+| **`chat-atoms-metadata.json`**          | Host       | Generated — `hostProps`, `input`, `output`                                      |
+| **`chat-blocks-metadata.json`**         | Host       | Generated — blocks, patterns, `hostProps`                                       |
+| **`chat-interaction-card.schema.json`** | Validation | JSON Schema for `InteractionCardSpec`                                           |
 
-Molecules are not registered — compose atoms in `agent.session` or add a molecules registry later.
+**LLM prompts:** load **`chat-llm-metadata.json`** starting with `preface` → `layering` → `decisionOrder` → `patterns` → `blocks` / `atoms`.  
+**Host runtime / hydration:** `chat-blocks-metadata.json` + `chat-atoms-metadata.json`.
+
+`propsSchema.properties` lists every prop the model may set; `required` marks mandatory keys only (optional props remain in `properties` without being required).
+
+Regenerate all three JSON registries:
+
+```bash
+npm run chat-ui-registry
+```
+
+Sources:
+
+- Atoms: `scripts/build-chat-ui-registry.mjs` + `scripts/chat-atoms-llm-enrichments.mjs`
+- Blocks & patterns: `scripts/chat-blocks-registry.mjs`
+
+Guide: [../docs/chat-interactive-ui.md](../docs/chat-interactive-ui.md)
+
+## Samples (`samples/`)
+
+| File                                         | Purpose                       |
+| -------------------------------------------- | ----------------------------- |
+| `agent-interaction-card-customer-scope.json` | `multiSelectScope` card       |
+| `agent-interaction-card-period-choice.json`  | `ChoiceBlock` / single-select |
+| `agent-session-tds-scope.json`               | Session + `interactionCard`   |
+| `agent-session-atoms-example.json`           | Atoms-only fallback           |
+| `agent-user-event-answer.json`               | Submit / `answer`             |
+| `agent-user-event-change.json`               | Journal / `change`            |

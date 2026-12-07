@@ -1,7 +1,9 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.3.0",
   "scope": "atoms",
-  "description": "Chat-session atoms only (primitives + tokens) for zoolander dynamic import from @valyx/znode / znode/ChatUI.",
+  "audience": "host",
+  "description": "Tier-1 chat atoms for the host: hostProps (callbacks/data you hydrate), input/output JSON shapes. Prompt order: chat-llm-metadata.json → documentStructure.",
+  "llmMaster": "chat-llm-metadata.json",
   "dynamicImport": {
     "npmPackage": "@valyx/znode",
     "moduleFederation": {
@@ -14,80 +16,14 @@
     {
       "componentName": "Button",
       "layer": "atom",
-      "description": "Primary interactive control for submit, choices, chrome.",
-      "useCase": "Submit turn, choice rows, header actions.",
-      "props": [
-        {
-          "name": "variant",
-          "type": "ghost|primary|secondary|destructive|link",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Visual emphasis."
-        },
-        {
-          "name": "size",
-          "type": "default|sm|lg|icon|icon-sm|icon-lg",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "default=32px; sm=chrome."
-        },
-        {
-          "name": "loading",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Async submit spinner."
-        },
-        {
-          "name": "success",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Success flash after submit."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Disable interaction."
-        },
-        {
-          "name": "children",
-          "type": "ReactNode",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Button label or icon."
-        },
+      "description": "Primary click control for confirm actions, choice rows, and light chrome in the chat thread.",
+      "whenToUse": "Use for explicit user commitments: Submit, Continue, Confirm. Use variant primary for the main CTA of the turn; ghost/secondary for alternate actions; destructive only for irreversible actions. Set type submit when this button finalizes input collected in sibling blocks in the same turn.",
+      "hostProps": [
         {
           "name": "onClick",
           "type": "() => void",
           "required": false,
-          "optional": true,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Click handler (host)."
-        },
-        {
-          "name": "type",
-          "type": "button|submit",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Form submit vs button."
+          "description": "Click handler (host)."
         }
       ],
       "input": {
@@ -129,53 +65,14 @@
     {
       "componentName": "Checkbox",
       "layer": "atom",
-      "description": "Boolean toggle used in customer lists.",
-      "useCase": "In-thread multi-select beside customer names.",
-      "props": [
-        {
-          "name": "checked",
-          "type": "boolean | indeterminate",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Selected state."
-        },
-        {
-          "name": "defaultChecked",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Uncontrolled initial state."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Non-interactive row."
-        },
+      "description": "Boolean control for selecting one row in a list (e.g. customers) inside the thread.",
+      "whenToUse": "Emit one Checkbox block per selectable row, or a small set. For many rows, group inside a ScrollArea block in the host. Do not use for single enum pick — use RadioGroup or SelectCombobox.",
+      "hostProps": [
         {
           "name": "onCheckedChange",
           "type": "(checked: boolean) => void",
           "required": false,
-          "optional": true,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Selection changed."
-        },
-        {
-          "name": "aria-label",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Accessible name when no visible label."
+          "description": "Selection changed."
         }
       ],
       "input": {
@@ -210,71 +107,14 @@
     {
       "componentName": "Combobox",
       "layer": "atom",
-      "description": "Searchable multi-select with chip display.",
-      "useCase": "Form-side segment multi-select — not in-thread CustomerQuestion.",
-      "props": [
-        {
-          "name": "options",
-          "type": "ComboboxOption[]",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "value + label pairs."
-        },
-        {
-          "name": "value",
-          "type": "string[]",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Selected option values."
-        },
+      "description": "Searchable multi-select with removable chips (form-side pattern).",
+      "whenToUse": "Multiple values with search, typically filters or segment pickers outside CustomerScopeBlock. For in-thread scope use CustomerScopeBlock inside ChatInteractionCard.",
+      "hostProps": [
         {
           "name": "onChange",
           "type": "(value: string[]) => void",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Chips updated."
-        },
-        {
-          "name": "placeholder",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Empty trigger label."
-        },
-        {
-          "name": "searchPlaceholder",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Search field placeholder."
-        },
-        {
-          "name": "emptyText",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "No search results copy."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Width/layout."
+          "description": "Chips updated."
         }
       ],
       "input": {
@@ -335,79 +175,13 @@
       "componentName": "SelectCombobox",
       "layer": "atom",
       "description": "Searchable single-select dropdown.",
-      "useCase": "Pick one segment or enum with filtering.",
-      "props": [
-        {
-          "name": "options",
-          "type": "ComboboxOption[]",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Choices."
-        },
-        {
-          "name": "value",
-          "type": "string",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Selected value."
-        },
+      "whenToUse": "One of many options with type-to-filter (e.g. pick one segment). For short fixed lists without search use Select.",
+      "hostProps": [
         {
           "name": "onChange",
           "type": "(value: string) => void",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "New selection."
-        },
-        {
-          "name": "placeholder",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Unset label."
-        },
-        {
-          "name": "searchPlaceholder",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Search hint."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Read-only."
-        },
-        {
-          "name": "autoFocus",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Open list after mount."
-        },
-        {
-          "name": "ariaLabel",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Trigger a11y name."
+          "description": "New selection."
         }
       ],
       "input": {
@@ -461,62 +235,20 @@
     {
       "componentName": "Select",
       "layer": "atom",
-      "description": "Radix single-select for short lists.",
-      "useCase": "Period enum without search.",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Controlled value."
-        },
-        {
-          "name": "defaultValue",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Initial value."
-        },
+      "description": "Single-select for short lists without search (native Radix select pattern).",
+      "whenToUse": "Small enums (e.g. period preset: MTD, QTD). For searchable lists use SelectCombobox.",
+      "hostProps": [
         {
           "name": "onValueChange",
           "type": "(value: string) => void",
           "required": false,
-          "optional": true,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Value picked."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Disable."
-        },
-        {
-          "name": "items",
-          "type": "SelectItem[]",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Options as value + label."
+          "description": "Value picked."
         },
         {
           "name": "children",
           "type": "SelectTrigger/Content/Item",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Host composes items."
+          "description": "Host composes items."
         }
       ],
       "input": {
@@ -561,62 +293,14 @@
     {
       "componentName": "RadioGroup",
       "layer": "atom",
-      "description": "Vertical single-choice radio list.",
-      "useCase": "Portal vs upload source in a guided branch.",
-      "props": [
-        {
-          "name": "label",
-          "type": "string",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Fieldset legend text."
-        },
-        {
-          "name": "description",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Helper under label."
-        },
-        {
-          "name": "value",
-          "type": "string",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Selected option value."
-        },
-        {
-          "name": "options",
-          "type": "RadioGroupOption[]",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "value, label, optional disabled."
-        },
+      "description": "Vertical single-choice list (mutually exclusive options).",
+      "whenToUse": "Branching questions with 2–5 clear alternatives (e.g. upload vs portal).",
+      "hostProps": [
         {
           "name": "onChange",
           "type": "(value: string) => void",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Selection committed."
-        },
-        {
-          "name": "name",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Group name for a11y."
+          "description": "Selection committed."
         }
       ],
       "input": {
@@ -670,71 +354,14 @@
     {
       "componentName": "Input",
       "layer": "atom",
-      "description": "Native text input styled for Finova.",
-      "useCase": "Customer search, rename field, free-text other.",
-      "props": [
-        {
-          "name": "type",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "search, text, email, etc."
-        },
-        {
-          "name": "value",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Controlled value."
-        },
-        {
-          "name": "defaultValue",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Uncontrolled initial."
-        },
-        {
-          "name": "placeholder",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Placeholder."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Disable."
-        },
+      "description": "Single-line text field styled for Finova chat forms.",
+      "whenToUse": "Search, rename, email, or short free-text answers. Use type search for customer lookup rows.",
+      "hostProps": [
         {
           "name": "onChange",
           "type": "ChangeEventHandler",
           "required": false,
-          "optional": true,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Input changed."
-        },
-        {
-          "name": "aria-label",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Accessible name."
+          "description": "Input changed."
         }
       ],
       "input": {
@@ -772,53 +399,14 @@
     {
       "componentName": "Textarea",
       "layer": "atom",
-      "description": "Multi-line text for composer and drafts.",
-      "useCase": "AgentPromptComposer body, email message field.",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Controlled text."
-        },
-        {
-          "name": "placeholder",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Hint."
-        },
-        {
-          "name": "rows",
-          "type": "number",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Visible height."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Disable."
-        },
+      "description": "Multi-line text for longer answers, email drafts, or Other fields in blocks.",
+      "whenToUse": "Email body, notes, or any answer longer than one line.",
+      "hostProps": [
         {
           "name": "onChange",
           "type": "ChangeEventHandler",
           "required": false,
-          "optional": true,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Text changed."
+          "description": "Text changed."
         }
       ],
       "input": {
@@ -853,28 +441,9 @@
     {
       "componentName": "Label",
       "layer": "atom",
-      "description": "Accessible label for form controls.",
-      "useCase": "Pair with Input, DateField, Combobox.",
-      "props": [
-        {
-          "name": "htmlFor",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Associated control id."
-        },
-        {
-          "name": "children",
-          "type": "ReactNode",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Label text."
-        }
-      ],
+      "description": "Accessible label paired with another control in the same turn.",
+      "whenToUse": "Place before Input, DateField, or Combobox blocks; set htmlFor to match control id when id is set.",
+      "hostProps": [],
       "input": {
         "type": "object",
         "required": ["children"],
@@ -892,80 +461,14 @@
     {
       "componentName": "DateField",
       "layer": "atom",
-      "description": "Date or datetime-local input with calendar icon.",
-      "useCase": "DateRangeQuestion custom period.",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "ISO date YYYY-MM-DD."
-        },
+      "description": "Date or date-time picker with calendar affordance.",
+      "whenToUse": "Use only in atoms-only fallback: pair two DateFields with Labels for custom start/end. For reconciliation periods in a card prefer DateRangeBlock (dateRange) or ChoiceBlock with question period (singleSelectList). value must be ISO YYYY-MM-DD (or datetime-local when type is datetime-local).",
+      "hostProps": [
         {
           "name": "onChange",
           "type": "(value: string) => void",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Date picked."
-        },
-        {
-          "name": "type",
-          "type": "date|datetime-local",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Precision."
-        },
-        {
-          "name": "min",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Min date."
-        },
-        {
-          "name": "max",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Max date."
-        },
-        {
-          "name": "size",
-          "type": "default|sm",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Row density."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Disable."
-        },
-        {
-          "name": "id",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "For Label htmlFor."
+          "description": "Date picked."
         }
       ],
       "input": {
@@ -1005,62 +508,14 @@
     {
       "componentName": "PillTabs",
       "layer": "atom",
-      "description": "Segmented pill control for sibling views.",
-      "useCase": "Customers vs Segments tabs in CustomerQuestion (variant=control, compact).",
-      "props": [
-        {
-          "name": "tabs",
-          "type": "PillTab[]",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "id, label, count, badge, disabled."
-        },
-        {
-          "name": "activeTab",
-          "type": "string",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Selected tab id."
-        },
+      "description": "Segmented tabs switching between sibling views in one question.",
+      "whenToUse": "Customers vs Segments in CustomerScopeBlock. Always set variant to control and compact true. activeTab must equal one of tabs[].id.",
+      "hostProps": [
         {
           "name": "onChange",
           "type": "(id) => void",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Tab switched."
-        },
-        {
-          "name": "variant",
-          "type": "nav|control",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "control for in-turn forms."
-        },
-        {
-          "name": "compact",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Tighter spacing in questions."
-        },
-        {
-          "name": "stretch",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Equal width tabs."
+          "description": "Tab switched."
         }
       ],
       "input": {
@@ -1114,26 +569,14 @@
     {
       "componentName": "Card",
       "layer": "atom",
-      "description": "Bordered surface with Header/Content/Footer slots.",
-      "useCase": "In-thread metric or tool summary blocks.",
-      "props": [
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Layout."
-        },
+      "description": "Bordered container for grouping in-thread content.",
+      "whenToUse": "Visual grouping of metrics or summaries; usually only className is set from the LLM — inner structure is composed from other blocks adjacent in the turn.",
+      "hostProps": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "CardHeader, CardContent, etc."
+          "description": "CardHeader, CardContent, etc."
         }
       ],
       "input": {
@@ -1149,44 +592,14 @@
     {
       "componentName": "ChatCardSurface",
       "layer": "token",
-      "description": "Styled wrapper matching agent chat card tokens.",
-      "useCase": "Outer shell for guided questions and tool cards.",
-      "props": [
-        {
-          "name": "density",
-          "type": "default|padded",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "padded adds inner spacing."
-        },
-        {
-          "name": "as",
-          "type": "div|section|article",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Semantic element."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Extra classes."
-        },
+      "description": "Agent chat card shell matching Valyx card tokens.",
+      "whenToUse": "Wrap a set of blocks as a guided question or tool result card; set density padded for inner form spacing.",
+      "hostProps": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Turn content."
+          "description": "Turn content."
         }
       ],
       "input": {
@@ -1205,28 +618,9 @@
     {
       "componentName": "ShimmerText",
       "layer": "token",
-      "description": "Shimmer styling for loading assistant copy.",
-      "useCase": "Working/tool running placeholder text.",
-      "props": [
-        {
-          "name": "children",
-          "type": "ReactNode",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Text to shimmer."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Extra classes."
-        }
-      ],
+      "description": "Loading shimmer on assistant-visible text.",
+      "whenToUse": "Placeholder while tool/working state has no final copy yet.",
+      "hostProps": [],
       "input": {
         "type": "object",
         "required": ["children"],
@@ -1241,44 +635,14 @@
     {
       "componentName": "Disclosure",
       "layer": "token",
-      "description": "Native details/summary expandable block.",
-      "useCase": "Expand step details inside a turn.",
-      "props": [
-        {
-          "name": "summary",
-          "type": "ReactNode",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Summary row label."
-        },
-        {
-          "name": "defaultOpen",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Initially expanded."
-        },
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Controlled open state."
-        },
+      "description": "Expandable details/summary section.",
+      "whenToUse": "Optional depth (steps, evidence) without leaving the turn.",
+      "hostProps": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Expanded body."
+          "description": "Expanded body."
         }
       ],
       "input": {
@@ -1313,19 +677,9 @@
     {
       "componentName": "Kbd",
       "layer": "atom",
-      "description": "Keyboard shortcut badge.",
-      "useCase": "Numbered choice shortcuts in ChoiceOptionRow.",
-      "props": [
-        {
-          "name": "children",
-          "type": "ReactNode",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Key label e.g. 1 or ⌘K."
-        }
-      ],
+      "description": "Keyboard shortcut badge for numbered choices.",
+      "whenToUse": "Show shortcut hint beside a choice (1, 2, ⌘K).",
+      "hostProps": [],
       "input": {
         "type": "object",
         "required": ["children"],
@@ -1340,28 +694,9 @@
     {
       "componentName": "Separator",
       "layer": "atom",
-      "description": "Horizontal or vertical divider.",
-      "useCase": "Between card sections or option groups.",
-      "props": [
-        {
-          "name": "orientation",
-          "type": "horizontal|vertical",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Layout axis."
-        },
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Spacing."
-        }
-      ],
+      "description": "Horizontal or vertical divider between sections.",
+      "whenToUse": "Separate option groups or card regions.",
+      "hostProps": [],
       "input": {
         "type": "object",
         "properties": {
@@ -1375,26 +710,14 @@
     {
       "componentName": "ScrollArea",
       "layer": "atom",
-      "description": "Scrollable region with styled scrollbar.",
-      "useCase": "Long customer checkbox lists.",
-      "props": [
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Height/width."
-        },
+      "description": "Scrollable viewport for tall lists.",
+      "whenToUse": "Long checkbox lists; set className height (e.g. max-h) — scrollable content is composed from other blocks by the host.",
+      "hostProps": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Scrollable content."
+          "description": "Scrollable content."
         }
       ],
       "input": {
@@ -1410,19 +733,9 @@
     {
       "componentName": "Skeleton",
       "layer": "atom",
-      "description": "Loading placeholder block.",
-      "useCase": "Card or row loading shapes.",
-      "props": [
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Width/height via Tailwind."
-        }
-      ],
+      "description": "Loading placeholder shape.",
+      "whenToUse": "Card or row loading before data arrives.",
+      "hostProps": [],
       "input": {
         "type": "object",
         "properties": {
@@ -1436,26 +749,14 @@
     {
       "componentName": "ButtonGroup",
       "layer": "atom",
-      "description": "Clusters related header actions.",
-      "useCase": "Chat header workflow + menu row.",
-      "props": [
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Layout."
-        },
+      "description": "Horizontal cluster for related actions.",
+      "whenToUse": "Multiple buttons in header or footer rows; children are host-composed — LLM sets layout className only.",
+      "hostProps": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Buttons."
+          "description": "Buttons."
         }
       ],
       "input": {
@@ -1472,25 +773,13 @@
       "componentName": "InputGroup",
       "layer": "atom",
       "description": "Input with prefix/suffix addons.",
-      "useCase": "Currency or search-with-icon fields in questions.",
-      "props": [
-        {
-          "name": "className",
-          "type": "string",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Wrapper."
-        },
+      "whenToUse": "Currency, units, or search icon patterns; inner structure host-composed.",
+      "hostProps": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "InputGroupAddon + Input."
+          "description": "InputGroupAddon + Input."
         }
       ],
       "input": {
@@ -1502,35 +791,20 @@
     {
       "componentName": "Dialog",
       "layer": "atom",
-      "description": "Modal dialog shell (rename chat).",
-      "useCase": "ChatActionDialog content.",
-      "props": [
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Visible."
-        },
+      "description": "Modal overlay for secondary tasks (rename, edit).",
+      "whenToUse": "Rare in agent.session; set open true to show. Content structure is host-driven.",
+      "hostProps": [
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
           "required": false,
-          "optional": true,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Open/close."
+          "description": "Open/close."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "DialogContent."
+          "description": "DialogContent."
         }
       ],
       "input": {
@@ -1558,35 +832,20 @@
     {
       "componentName": "AlertDialog",
       "layer": "atom",
-      "description": "Blocking confirm dialog.",
-      "useCase": "Delete chat confirmation.",
-      "props": [
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Visible."
-        },
+      "description": "Blocking confirmation modal.",
+      "whenToUse": "Destructive confirm (delete chat). Set open true; host renders title/actions.",
+      "hostProps": [
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
           "required": false,
-          "optional": true,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Dismiss."
+          "description": "Dismiss."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Title, description, actions."
+          "description": "Title, description, actions."
         }
       ],
       "input": {
@@ -1617,35 +876,20 @@
     {
       "componentName": "DropdownMenu",
       "layer": "atom",
-      "description": "Action menu from trigger button.",
-      "useCase": "Chat overflow, upload menu.",
-      "props": [
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Controlled open."
-        },
+      "description": "Menu opened from a trigger button.",
+      "whenToUse": "Overflow actions; open when menu should start visible.",
+      "hostProps": [
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
           "required": false,
-          "optional": true,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Menu toggled."
+          "description": "Menu toggled."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Trigger + DropdownMenuContent."
+          "description": "Trigger + DropdownMenuContent."
         }
       ],
       "input": {
@@ -1673,35 +917,20 @@
     {
       "componentName": "Popover",
       "layer": "atom",
-      "description": "Floating anchored panel.",
-      "useCase": "Combobox list surface.",
-      "props": [
-        {
-          "name": "open",
-          "type": "boolean",
-          "required": false,
-          "optional": true,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Visible."
-        },
+      "description": "Anchored floating panel.",
+      "whenToUse": "Combobox surfaces and contextual panels; usually host-composed with triggers.",
+      "hostProps": [
         {
           "name": "onOpenChange",
           "type": "(open: boolean) => void",
           "required": false,
-          "optional": true,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Open changed."
+          "description": "Open changed."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "Trigger + content."
+          "description": "Trigger + content."
         }
       ],
       "input": {
@@ -1729,26 +958,14 @@
     {
       "componentName": "Tooltip",
       "layer": "atom",
-      "description": "Hover/focus hint.",
-      "useCase": "Icon buttons in chrome.",
-      "props": [
-        {
-          "name": "content",
-          "type": "string",
-          "required": true,
-          "optional": false,
-          "llmProvides": true,
-          "hostProvides": false,
-          "controls": "Tooltip message."
-        },
+      "description": "Hint on hover/focus for icon-only controls.",
+      "whenToUse": "Explain icon buttons in chrome.",
+      "hostProps": [
         {
           "name": "children",
           "type": "ReactNode",
           "required": true,
-          "optional": false,
-          "llmProvides": false,
-          "hostProvides": true,
-          "controls": "TooltipProvider > Tooltip > Trigger + Content."
+          "description": "TooltipProvider > Tooltip > Trigger + Content."
         }
       ],
       "input": {

@@ -166,39 +166,38 @@ describe('${p.name}', () => {
   writeFileSync(path.join(primDir, `${p.file}.test.tsx`), content);
 }
 
-const tokensDir = path.join(root, 'src/tokens/__tests__');
-mkdirSync(tokensDir, { recursive: true });
-
-const tokens = [
+const atomTokens = [
   {
-    file: 'ChatCardSurface',
+    folder: 'ChatCardSurface',
     body: `render(<ChatCardSurface>Inner</ChatCardSurface>);\n    expect(screen.getByText('Inner')).toBeInTheDocument();`,
   },
   {
-    file: 'Disclosure',
+    folder: 'Disclosure',
     body: `render(<Disclosure summary="Summary">Details</Disclosure>);\n    expect(screen.getByText('Summary')).toBeInTheDocument();`,
   },
   {
-    file: 'ShimmerText',
+    folder: 'ShimmerText',
     body: `render(<ShimmerText>Loading</ShimmerText>);\n    expect(screen.getByText('Loading')).toBeInTheDocument();`,
   },
 ];
 
-for (const t of tokens) {
+for (const t of atomTokens) {
+  const testDir = path.join(root, 'src/chat-session/atoms', t.folder, '__tests__');
+  mkdirSync(testDir, { recursive: true });
   const content = `import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ${t.file} } from '../${t.file}';
+import { ${t.folder} } from '../${t.folder}';
 
-describe('${t.file}', () => {
+describe('${t.folder}', () => {
   it('renders', () => {
     ${t.body}
   });
 });
 `;
-  writeFileSync(path.join(tokensDir, `${t.file}.test.tsx`), content);
+  writeFileSync(path.join(testDir, `${t.folder}.test.tsx`), content);
 }
 
-const molDir = path.join(root, 'src/molecules/chat-session/__tests__');
+const molDir = path.join(root, 'src/chat-session/__tests__');
 mkdirSync(molDir, { recursive: true });
 
 writeFileSync(
