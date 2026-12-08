@@ -26,7 +26,11 @@ done
 echo "== Chat session molecules =="
 PATTERN_STORIES=(
   choice-options-list.stories.tsx
+  multi-select-scope.stories.tsx
+  multi-select-list.stories.tsx
   date-range.stories.tsx
+  file-and-portal.stories.tsx
+  transcript-chrome.stories.tsx
   structured-edit.stories.tsx
   display-and-details.stories.tsx
 )
@@ -39,14 +43,14 @@ done
 
 echo "== Chat session organisms =="
 ORGANISM_STORIES=(
-  organisms/blocks/Blocks.stories.tsx
-  organisms/CustomerScopeBlock/CustomerScopeBlock.stories.tsx
-  organisms/ChoiceBlock.stories.tsx
-  organisms/DateRangeBlock.stories.tsx
-  organisms/FileUploadBlock.stories.tsx
-  organisms/PortalConnectBlock.stories.tsx
-  organisms/EmailDraftBlock.stories.tsx
-  organisms/QuestionFrame.stories.tsx
+  organisms/Registry.stories.tsx
+  organisms/TabbedMultiSelect/TabbedMultiSelect.stories.tsx
+  organisms/ChoiceList/ChoiceList.stories.tsx
+  organisms/DateRangePicker/DateRangePicker.stories.tsx
+  organisms/FileSourcePicker/FileSourcePicker.stories.tsx
+  organisms/ConnectionForm/ConnectionForm.stories.tsx
+  organisms/StructuredForm/StructuredForm.stories.tsx
+  organisms/QuestionFrame/QuestionFrame.stories.tsx
 )
 for f in "${ORGANISM_STORIES[@]}"; do
   if [[ ! -f "$ROOT/src/chat-session/$f" ]]; then

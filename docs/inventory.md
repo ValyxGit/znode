@@ -21,14 +21,14 @@ Aligned with Home chat on [valyx-dashboard](https://valyx-dashboard.vercel.app/)
 
 ## Renames (audit §3.3)
 
-| Product name             | Library export                                         |
-| ------------------------ | ------------------------------------------------------ |
-| `TdsChatHeaderActions`   | `ChatHeaderActions`                                    |
-| `TdsChatMenu`            | `ChatMenu`                                             |
-| `TdsChatActionDialog`    | `ChatActionDialog`                                     |
-| `TdsWorking`             | `WorkingIndicator`                                     |
-| `TdsCardHeader`          | `ChatInteractionCard` `spec.header` (not a JSON block) |
-| `TdsCustomerQuestion`    | `MultiSelectScopeBlock` (aliases `CustomerScopeBlock`, `CustomerQuestion`) |
-| `TdsQuestionChoices`     | `SingleSelectListBlock` (aliases `ChoiceBlock`, `ChoiceQuestion`)          |
-| `ReconciliationQuestion` | `QuestionFrame`                                        |
-| —                        | **`ChatInteractionCard`** (zoolander host organism)    |
+| Product name             | Library export                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `TdsChatHeaderActions`   | `ChatHeaderActions`                                                                 |
+| `TdsChatMenu`            | `ChatMenu`                                                                          |
+| `TdsChatActionDialog`    | `ChatActionDialog`                                                                  |
+| `TdsWorking`             | `WorkingIndicator`                                                                  |
+| `TdsCardHeader`          | `ChatInteractionCard` `spec.header` (not a JSON block)                              |
+| `TdsCustomerQuestion`    | `TabbedMultiSelect` (host aliases include `CustomerScopeBlock`, `CustomerQuestion`) |
+| `TdsQuestionChoices`     | `ChoiceList` (host aliases include `ChoiceBlock`, `ChoiceQuestion`)                 |
+| `ReconciliationQuestion` | `QuestionFrame`                                                                     |
+| —                        | **`ChatInteractionCard`** (zoolander host organism)                                 |

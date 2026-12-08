@@ -68,7 +68,7 @@ federation({
 Load components:
 
 ```ts
-const { CustomerScopeBlock, Button } = await import('znode/ChatUI');
+const { TabbedMultiSelect, Button } = await import('znode/ChatUI');
 ```
 
 ## Icons

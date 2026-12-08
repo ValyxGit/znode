@@ -117,6 +117,7 @@ export const organisms = [
   },
   {
     componentName: 'FileSourcePicker',
+    aliases: ['FileUploadBlock'],
     sourceFolder: 'src/chat-session/organisms/FileSourcePicker',
     pattern: 'fileAndSource',
     description: 'Stage a file per slot then continue.',
@@ -130,6 +131,7 @@ export const organisms = [
   },
   {
     componentName: 'ConnectionForm',
+    aliases: ['PortalConnectBlock'],
     sourceFolder: 'src/chat-session/organisms/ConnectionForm',
     pattern: 'fileAndSource',
     description: 'Saved credentials or sign-in flow.',
@@ -142,6 +144,7 @@ export const organisms = [
   },
   {
     componentName: 'StructuredForm',
+    aliases: ['EmailDraftBlock'],
     sourceFolder: 'src/chat-session/organisms/StructuredForm',
     pattern: 'structuredEdit',
     description: 'Recipient, subject, message fields.',

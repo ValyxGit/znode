@@ -32,5 +32,4 @@ function QuestionFrame({ children, className, label = 'Guided input' }: Question
 
 QuestionFrame.displayName = 'QuestionFrame';
 
-
 export { QuestionFrame };

@@ -9,6 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enrichments, llmAtomsFallbackProtocol, llmMasterCardRules } from './chat-atoms-llm-enrichments.mjs';
+import { blockLlmPropsSchemas } from './chat-blocks-llm-schemas.mjs';
 import { blockAtomComposition, blocks, cardSpecLlmFields, interaction, organisms } from './chat-blocks-registry.mjs';
 import { molecules as moleculeRegistry } from './chat-molecules-registry.mjs';
 
@@ -19,6 +20,7 @@ const schemasDir = path.join(root, 'schemas');
 const outHostAtoms = path.join(schemasDir, 'chat-atoms-metadata.json');
 const outHostBlocks = path.join(schemasDir, 'chat-blocks-metadata.json');
 const outLlmMaster = path.join(schemasDir, 'chat-llm-metadata.json');
+const outLlmBlocks = path.join(schemasDir, 'chat-llm-blocks-metadata.json');
 
 const dynamicImport = {
   npmPackage: '@valyx/znode',
@@ -107,6 +109,9 @@ function buildAtomPropsSchema(atom) {
 }
 
 function buildBlockPropsSchema(block) {
+  const fromRegistry = blockLlmPropsSchemas[block.componentName];
+  if (fromRegistry) return structuredClone(fromRegistry);
+
   const llmProps = (block.props ?? []).filter((p) => p.llmProvides);
   if (!llmProps.length && block.schemaExport) {
     return {
@@ -621,7 +626,7 @@ const atoms = [
     componentName: 'PillTabs',
     layer: 'atom',
     description: 'Segmented pill control for sibling views.',
-    useCase: 'Customers vs Segments tabs in CustomerScopeBlock (variant=control, compact).',
+    useCase: 'Item vs group tabs in TabbedMultiSelect (variant=control, compact).',
     props: [
       prop('tabs', 'PillTab[]', true, true, 'id, label, count, badge, disabled.'),
       prop('activeTab', 'string', true, true, 'Selected tab id.'),
@@ -965,12 +970,71 @@ const hostMolecules = {
   molecules: moleculeRegistry,
 };
 
+const patternBlockOrganisms = registryOrganisms.filter(
+  (o) => o.pattern && interaction.patterns.some((p) => p.id === o.pattern),
+);
+const llmBlockEntries = patternBlockOrganisms.map(toLlmBlock);
+
+const blocksByPattern = Object.fromEntries(
+  interaction.patterns.map((p) => [
+    p.id,
+    llmBlockEntries.filter((b) => b.pattern === p.id).map((b) => b.componentName),
+  ]),
+);
+
+const llmBlocksBundle = {
+  schemaVersion: LLM_SCHEMA_VERSION,
+  audience: 'llm',
+  purpose:
+    'Slim LLM bundle for the five interaction patterns (singleSelectList, multiSelectScope, dateRange, fileAndSource, structuredEdit). Full propsSchema per block; load with chat-llm-metadata.json for atoms fallback.',
+  fullBundle: 'chat-llm-metadata.json',
+  hostRegistry: 'chat-blocks-metadata.json',
+  integrationGuide: 'docs/chat-interactive-ui.md',
+  humanCatalog: 'docs/chat-interaction-catalog.md',
+  documentStructure: [
+    'preface',
+    'documentStructure',
+    'propsSchemaGuide',
+    'decisionOrder',
+    'patterns',
+    'blocksByPattern',
+    'interactionCard',
+    'rules',
+    'blocks',
+    'samples',
+  ],
+  preface: {
+    summary:
+      'Emit turn.interactionCard whose children[] use these block components by name. Set only keys listed in each block propsSchema.properties; required[] keys are mandatory.',
+    paragraphs: [
+      'Match the user goal to a pattern id, then emit the listed preferOrganisms component with serializable props.',
+      'Card title and submit chrome live on InteractionCardSpec (header, submit) — not inside block props.',
+      'Callbacks (onAnswer, onDirtyChange, …) are host-owned; declare them on each child.outputs in the card spec.',
+    ],
+  },
+  propsSchemaGuide,
+  decisionOrder: interaction.decisionOrder,
+  patterns: interaction.patterns,
+  blocksByPattern,
+  interactionCard: llmMaster.interactionCard,
+  rules: llmMasterCardRules.filter((r) => !r.includes('atoms-only') && !r.startsWith('Compose flows')),
+  blocks: llmBlockEntries,
+  samples: {
+    singleSelectList: 'schemas/samples/agent-interaction-card-period-choice.json',
+    multiSelectScope: 'schemas/samples/agent-interaction-card-customer-scope.json',
+  },
+  cardSpecSchema: 'chat-interaction-card.schema.json',
+  lookupGuide: interaction.lookupGuide.slice(0, 3),
+};
+
 writeFileSync(outHostAtoms, JSON.stringify(hostAtoms, null, 2) + '\n');
 writeFileSync(outHostBlocks, JSON.stringify(hostBlocks, null, 2) + '\n');
 writeFileSync(outMolecules, JSON.stringify(hostMolecules, null, 2) + '\n');
 writeFileSync(outLlmMaster, JSON.stringify(llmMaster, null, 2) + '\n');
+writeFileSync(outLlmBlocks, JSON.stringify(llmBlocksBundle, null, 2) + '\n');
 console.log(`Wrote ${outHostAtoms} (${hostAtoms.atoms.length} atoms)`);
 console.log(
   `Wrote ${outHostBlocks} (${hostBlocks.blocks.length} blocks, ${hostBlocks.interaction.patterns.length} patterns)`,
 );
 console.log(`Wrote ${outLlmMaster} (LLM master)`);
+console.log(`Wrote ${outLlmBlocks} (${llmBlocksBundle.blocks.length} pattern blocks)`);

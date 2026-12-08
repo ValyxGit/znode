@@ -9,15 +9,7 @@ export type DisclosureProps = Omit<DetailsHTMLAttributes<HTMLDetailsElement>, 'o
   open?: boolean;
 };
 
-function Disclosure({
-  summary,
-  summaryClassName,
-  className,
-  children,
-  defaultOpen,
-  open,
-  ...props
-}: DisclosureProps) {
+function Disclosure({ summary, summaryClassName, className, children, defaultOpen, open, ...props }: DisclosureProps) {
   const openProps = open !== undefined ? { open } : defaultOpen ? { open: true as const } : {};
 
   return (

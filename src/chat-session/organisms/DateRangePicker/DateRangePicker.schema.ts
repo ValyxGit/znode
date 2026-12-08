@@ -4,7 +4,7 @@ import {
   DateRangePanelSchema,
   ListOtherOptionSchema,
 } from '@/chat-session/protocol/schemas/common';
-import { UnknownFunctionSchema, OptionalBoolean } from '@/chat-session/protocol/typebox-helpers';
+import { OptionalBoolean } from '@/chat-session/protocol/typebox-helpers';
 
 export const DateRangePickerLlmPropsSchema = Type.Object({
   title: Type.String(),

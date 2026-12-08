@@ -22,10 +22,7 @@ export function BlockPrompt({ title, titleId, children, className }: BlockPrompt
   const headingId = titleId ?? autoId;
 
   return (
-    <section
-      className={cn(agentChatCard, 'space-y-3 p-4', className)}
-      aria-labelledby={headingId}
-    >
+    <section className={cn(agentChatCard, 'space-y-3 p-4', className)} aria-labelledby={headingId}>
       <h3 id={headingId} className="text-p-md font-medium text-neutral-700 dark:text-foreground">
         {title}
       </h3>

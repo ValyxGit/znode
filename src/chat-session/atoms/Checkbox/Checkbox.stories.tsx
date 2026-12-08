@@ -8,7 +8,8 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'In-thread multi-select lists. See **Thread → TDS — scope customers**.',
+        component:
+          'In-thread multi-select lists. See **Organisms → TabbedMultiSelect** or **Molecules → Multi-select scope**.',
       },
     },
   },

@@ -1,16 +1,8 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import type { ComponentProps, ReactNode } from 'react';
 import { CardIcon } from '@/chat-session/atoms/CardIcon';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { ChatCardHeaderPropsSchema, type ChatCardHeaderProps } from './ChatCardHeader.schema';
 
-function ChatCardHeader({
-  title,
-  icon,
-  description,
-  actions,
-  id,
-}: ChatCardHeaderProps) {
+function ChatCardHeader({ title, icon, description, actions, id }: ChatCardHeaderProps) {
   validateChatProps(ChatCardHeaderPropsSchema, { title, icon, description, actions, id }, 'ChatCardHeader');
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">

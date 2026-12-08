@@ -82,4 +82,3 @@ export function ChoiceOptionRow({
 }
 
 ChoiceOptionRow.displayName = 'ChoiceOptionRow';
-

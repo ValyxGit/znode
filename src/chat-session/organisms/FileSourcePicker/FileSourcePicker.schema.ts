@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { OptionalBoolean, OptionalString, UnknownFunctionSchema } from '@/chat-session/protocol/typebox-helpers';
+import { OptionalString } from '@/chat-session/protocol/typebox-helpers';
 
 export const FileSlotSchema = Type.Object({
   id: Type.String(),

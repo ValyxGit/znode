@@ -56,90 +56,41 @@
     {
       "id": "singleSelectList",
       "summary": "Pick one option from a short list.",
-      "preferOrganisms": [
-        "ChoiceList"
-      ],
-      "preferMolecules": [
-        "ChoiceOptionsList"
-      ],
-      "preferAtoms": [
-        "RadioGroup",
-        "Button"
-      ]
+      "preferOrganisms": ["ChoiceList"],
+      "preferMolecules": ["ChoiceOptionsList"],
+      "preferAtoms": ["RadioGroup", "Button"]
     },
     {
       "id": "multiSelectScope",
       "summary": "Pick many items with search and optional tabs.",
-      "preferOrganisms": [
-        "TabbedMultiSelect"
-      ],
-      "preferMolecules": [
-        "ScopedSearchCheckboxList"
-      ]
+      "preferOrganisms": ["TabbedMultiSelect"],
+      "preferMolecules": ["ScopedSearchCheckboxList"]
     },
     {
       "id": "dateRange",
       "summary": "Pick a date range via presets and/or custom fields.",
-      "preferOrganisms": [
-        "DateRangePicker"
-      ],
-      "preferMolecules": [
-        "DateRangeFields"
-      ],
-      "preferAtoms": [
-        "DateField",
-        "Label"
-      ]
+      "preferOrganisms": ["DateRangePicker"],
+      "preferMolecules": ["DateRangeFields"],
+      "preferAtoms": ["DateField", "Label"]
     },
     {
       "id": "fileAndSource",
       "summary": "Upload files or connect an external account.",
-      "preferOrganisms": [
-        "FileSourcePicker",
-        "ConnectionForm"
-      ]
+      "preferOrganisms": ["FileSourcePicker", "ConnectionForm"]
     },
     {
       "id": "structuredEdit",
       "summary": "Edit structured fields then submit.",
-      "preferOrganisms": [
-        "StructuredForm"
-      ]
+      "preferOrganisms": ["StructuredForm"]
     }
   ],
   "blockAtomComposition": {
-    "ChoiceList": [
-      "ChoiceOptionsList",
-      "BlockPrompt"
-    ],
-    "DateRangePicker": [
-      "ChoiceOptionsList",
-      "DateRangeFields",
-      "BlockPrompt"
-    ],
-    "TabbedMultiSelect": [
-      "PillTabs",
-      "ScopedSearchCheckboxList",
-      "Checkbox",
-      "Input"
-    ],
-    "FileSourcePicker": [
-      "BlockPrompt",
-      "FileDropTarget",
-      "Input"
-    ],
-    "ConnectionForm": [
-      "ChoiceOptionsList",
-      "Dialog",
-      "Input",
-      "Label"
-    ],
-    "StructuredForm": [
-      "Input",
-      "Textarea",
-      "Select",
-      "ChatCardSurface"
-    ],
+    "ChoiceList": ["ChoiceOptionsList", "BlockPrompt"],
+    "DateRangePicker": ["ChoiceOptionsList", "DateRangeFields", "BlockPrompt"],
+    "TabbedMultiSelect": ["PillTabs", "ScopedSearchCheckboxList", "Checkbox", "Input"],
+    "FileSourcePicker": ["BlockPrompt", "FileDropTarget", "Input"],
+    "ConnectionForm": ["ChoiceOptionsList", "Dialog", "Input", "Label"],
+    "StructuredForm": ["Input", "Textarea", "Select", "ChatCardSurface"],
     "QuestionFrame": []
   },
   "interactionCard": {
@@ -155,10 +106,7 @@
           "description": "InteractionBlockSpec[]"
         }
       },
-      "required": [
-        "cardId",
-        "children"
-      ]
+      "required": ["cardId", "children"]
     }
   },
   "rules": [
@@ -173,19 +121,10 @@
   "organisms": [
     {
       "componentName": "TabbedMultiSelect",
-      "aliases": [
-        "MultiSelectScopeBlock",
-        "CustomerScopeBlock",
-        "CustomerQuestion"
-      ],
+      "aliases": ["MultiSelectScopeBlock", "CustomerScopeBlock", "CustomerQuestion"],
       "sourceFolder": "src/chat-session/organisms/TabbedMultiSelect",
       "pattern": "multiSelectScope",
-      "composition": [
-        "PillTabs",
-        "ScopedSearchCheckboxList",
-        "Checkbox",
-        "Input"
-      ],
+      "composition": ["PillTabs", "ScopedSearchCheckboxList", "Checkbox", "Input"],
       "description": "Searchable multi-select with optional group tab.",
       "whenToUse": "User picks zero or more items; optional tab for item groups.",
       "propsSchema": {
@@ -210,17 +149,10 @@
     },
     {
       "componentName": "ChoiceList",
-      "aliases": [
-        "SingleSelectListBlock",
-        "ChoiceBlock",
-        "ChoiceQuestion"
-      ],
+      "aliases": ["SingleSelectListBlock", "ChoiceBlock", "ChoiceQuestion"],
       "sourceFolder": "src/chat-session/organisms/ChoiceList",
       "pattern": "singleSelectList",
-      "composition": [
-        "ChoiceOptionsList",
-        "BlockPrompt"
-      ],
+      "composition": ["ChoiceOptionsList", "BlockPrompt"],
       "description": "Titled list of preset/expandable options.",
       "whenToUse": "User picks exactly one value from LLM-provided options.",
       "propsSchema": {
@@ -239,11 +171,7 @@
       "componentName": "DateRangePicker",
       "sourceFolder": "src/chat-session/organisms/DateRangePicker",
       "pattern": "dateRange",
-      "composition": [
-        "ChoiceOptionsList",
-        "DateRangeFields",
-        "BlockPrompt"
-      ],
+      "composition": ["ChoiceOptionsList", "DateRangeFields", "BlockPrompt"],
       "description": "Presets, custom range, optional other text.",
       "whenToUse": "User picks start/end dates from provided presets.",
       "propsSchema": {
@@ -264,13 +192,10 @@
     },
     {
       "componentName": "FileSourcePicker",
+      "aliases": ["FileUploadBlock"],
       "sourceFolder": "src/chat-session/organisms/FileSourcePicker",
       "pattern": "fileAndSource",
-      "composition": [
-        "BlockPrompt",
-        "FileDropTarget",
-        "Input"
-      ],
+      "composition": ["BlockPrompt", "FileDropTarget", "Input"],
       "description": "Stage a file per slot then continue.",
       "whenToUse": "User must attach a file for a named slot.",
       "propsSchema": {
@@ -295,14 +220,10 @@
     },
     {
       "componentName": "ConnectionForm",
+      "aliases": ["PortalConnectBlock"],
       "sourceFolder": "src/chat-session/organisms/ConnectionForm",
       "pattern": "fileAndSource",
-      "composition": [
-        "ChoiceOptionsList",
-        "Dialog",
-        "Input",
-        "Label"
-      ],
+      "composition": ["ChoiceOptionsList", "Dialog", "Input", "Label"],
       "description": "Saved credentials or sign-in flow.",
       "whenToUse": "User connects an external account.",
       "propsSchema": {
@@ -323,14 +244,10 @@
     },
     {
       "componentName": "StructuredForm",
+      "aliases": ["EmailDraftBlock"],
       "sourceFolder": "src/chat-session/organisms/StructuredForm",
       "pattern": "structuredEdit",
-      "composition": [
-        "Input",
-        "Textarea",
-        "Select",
-        "ChatCardSurface"
-      ],
+      "composition": ["Input", "Textarea", "Select", "ChatCardSurface"],
       "description": "Recipient, subject, message fields.",
       "whenToUse": "User edits a small field set then submits.",
       "propsSchema": {
@@ -365,19 +282,10 @@
   "blocks": [
     {
       "componentName": "TabbedMultiSelect",
-      "aliases": [
-        "MultiSelectScopeBlock",
-        "CustomerScopeBlock",
-        "CustomerQuestion"
-      ],
+      "aliases": ["MultiSelectScopeBlock", "CustomerScopeBlock", "CustomerQuestion"],
       "sourceFolder": "src/chat-session/organisms/TabbedMultiSelect",
       "pattern": "multiSelectScope",
-      "composition": [
-        "PillTabs",
-        "ScopedSearchCheckboxList",
-        "Checkbox",
-        "Input"
-      ],
+      "composition": ["PillTabs", "ScopedSearchCheckboxList", "Checkbox", "Input"],
       "description": "Searchable multi-select with optional group tab.",
       "whenToUse": "User picks zero or more items; optional tab for item groups.",
       "propsSchema": {
@@ -402,17 +310,10 @@
     },
     {
       "componentName": "ChoiceList",
-      "aliases": [
-        "SingleSelectListBlock",
-        "ChoiceBlock",
-        "ChoiceQuestion"
-      ],
+      "aliases": ["SingleSelectListBlock", "ChoiceBlock", "ChoiceQuestion"],
       "sourceFolder": "src/chat-session/organisms/ChoiceList",
       "pattern": "singleSelectList",
-      "composition": [
-        "ChoiceOptionsList",
-        "BlockPrompt"
-      ],
+      "composition": ["ChoiceOptionsList", "BlockPrompt"],
       "description": "Titled list of preset/expandable options.",
       "whenToUse": "User picks exactly one value from LLM-provided options.",
       "propsSchema": {
@@ -431,11 +332,7 @@
       "componentName": "DateRangePicker",
       "sourceFolder": "src/chat-session/organisms/DateRangePicker",
       "pattern": "dateRange",
-      "composition": [
-        "ChoiceOptionsList",
-        "DateRangeFields",
-        "BlockPrompt"
-      ],
+      "composition": ["ChoiceOptionsList", "DateRangeFields", "BlockPrompt"],
       "description": "Presets, custom range, optional other text.",
       "whenToUse": "User picks start/end dates from provided presets.",
       "propsSchema": {
@@ -456,13 +353,10 @@
     },
     {
       "componentName": "FileSourcePicker",
+      "aliases": ["FileUploadBlock"],
       "sourceFolder": "src/chat-session/organisms/FileSourcePicker",
       "pattern": "fileAndSource",
-      "composition": [
-        "BlockPrompt",
-        "FileDropTarget",
-        "Input"
-      ],
+      "composition": ["BlockPrompt", "FileDropTarget", "Input"],
       "description": "Stage a file per slot then continue.",
       "whenToUse": "User must attach a file for a named slot.",
       "propsSchema": {
@@ -487,14 +381,10 @@
     },
     {
       "componentName": "ConnectionForm",
+      "aliases": ["PortalConnectBlock"],
       "sourceFolder": "src/chat-session/organisms/ConnectionForm",
       "pattern": "fileAndSource",
-      "composition": [
-        "ChoiceOptionsList",
-        "Dialog",
-        "Input",
-        "Label"
-      ],
+      "composition": ["ChoiceOptionsList", "Dialog", "Input", "Label"],
       "description": "Saved credentials or sign-in flow.",
       "whenToUse": "User connects an external account.",
       "propsSchema": {
@@ -515,14 +405,10 @@
     },
     {
       "componentName": "StructuredForm",
+      "aliases": ["EmailDraftBlock"],
       "sourceFolder": "src/chat-session/organisms/StructuredForm",
       "pattern": "structuredEdit",
-      "composition": [
-        "Input",
-        "Textarea",
-        "Select",
-        "ChatCardSurface"
-      ],
+      "composition": ["Input", "Textarea", "Select", "ChatCardSurface"],
       "description": "Recipient, subject, message fields.",
       "whenToUse": "User edits a small field set then submits.",
       "propsSchema": {
@@ -564,10 +450,7 @@
         "description": "See ChoiceOptionsListLlmPropsSchema in src/chat-session/molecules/ChoiceOptionsList (TypeBox).",
         "additionalProperties": true
       },
-      "composition": [
-        "ChoiceOptionRow",
-        "ChoiceOptionTextRow"
-      ]
+      "composition": ["ChoiceOptionRow", "ChoiceOptionTextRow"]
     },
     {
       "componentName": "DateRangeFields",
@@ -578,10 +461,7 @@
         "description": "See DateRangeFieldsLlmPropsSchema in src/chat-session/molecules/DateRangeFields (TypeBox).",
         "additionalProperties": true
       },
-      "composition": [
-        "DateField",
-        "Label"
-      ]
+      "composition": ["DateField", "Label"]
     },
     {
       "componentName": "BlockPrompt",
@@ -602,9 +482,7 @@
         "description": "See ChoiceOptionRowLlmPropsSchema in src/chat-session/molecules/ChoiceOptionRow (TypeBox).",
         "additionalProperties": true
       },
-      "composition": [
-        "Button"
-      ]
+      "composition": ["Button"]
     },
     {
       "componentName": "ScopedSearchCheckboxList",
@@ -615,11 +493,7 @@
         "description": "See ScopedSearchCheckboxListLlmPropsSchema in src/chat-session/atoms/ScopedSearchCheckboxList (TypeBox).",
         "additionalProperties": true
       },
-      "composition": [
-        "Checkbox",
-        "Input",
-        "ScrollArea"
-      ]
+      "composition": ["Checkbox", "Input", "ScrollArea"]
     }
   ],
   "atoms": [
@@ -633,25 +507,12 @@
           "variant": {
             "type": "string",
             "description": "Visual emphasis. primary = main action; secondary/ghost = secondary; destructive = delete/discard; link = low-emphasis inline action.",
-            "enum": [
-              "ghost",
-              "primary",
-              "secondary",
-              "destructive",
-              "link"
-            ]
+            "enum": ["ghost", "primary", "secondary", "destructive", "link"]
           },
           "size": {
             "type": "string",
             "description": "default for standard in-thread buttons; sm in dense toolbars; icon* sizes for square icon-only controls (pair with minimal label only when documented).",
-            "enum": [
-              "default",
-              "sm",
-              "lg",
-              "icon",
-              "icon-sm",
-              "icon-lg"
-            ]
+            "enum": ["default", "sm", "lg", "icon", "icon-sm", "icon-lg"]
           },
           "loading": {
             "type": "boolean",
@@ -672,15 +533,10 @@
           "type": {
             "type": "string",
             "description": "submit when activating this button should complete the current question turn; button for non-terminal actions.",
-            "enum": [
-              "button",
-              "submit"
-            ]
+            "enum": ["button", "submit"]
           }
         },
-        "required": [
-          "children"
-        ]
+        "required": ["children"]
       },
       "userEvents": [
         {
@@ -724,9 +580,7 @@
           "description": "User toggled the box. payload.checked is the new boolean state.",
           "payload": {
             "type": "object",
-            "required": [
-              "checked"
-            ],
+            "required": ["checked"],
             "properties": {
               "checked": {
                 "type": "boolean"
@@ -747,10 +601,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "id",
-                "label"
-              ],
+              "required": ["id", "label"],
               "properties": {
                 "id": {
                   "type": "string"
@@ -777,10 +628,7 @@
             "description": "Fieldset name for the list."
           }
         },
-        "required": [
-          "options",
-          "selectedIds"
-        ]
+        "required": ["options", "selectedIds"]
       },
       "userEvents": [
         {
@@ -788,9 +636,7 @@
           "description": "Selection changed. payload.selectedIds is string[].",
           "payload": {
             "type": "object",
-            "required": [
-              "selectedIds"
-            ],
+            "required": ["selectedIds"],
             "properties": {
               "selectedIds": {
                 "type": "array",
@@ -838,11 +684,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "searchValue",
-          "options",
-          "selectedIds"
-        ]
+        "required": ["searchValue", "options", "selectedIds"]
       },
       "userEvents": [
         {
@@ -850,9 +692,7 @@
           "description": "payload.selectedIds updated.",
           "payload": {
             "type": "object",
-            "required": [
-              "selectedIds"
-            ],
+            "required": ["selectedIds"],
             "properties": {
               "selectedIds": {
                 "type": "array",
@@ -876,10 +716,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "value",
-                "label"
-              ],
+              "required": ["value", "label"],
               "properties": {
                 "value": {
                   "type": "string"
@@ -918,10 +755,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "options",
-          "value"
-        ]
+        "required": ["options", "value"]
       },
       "userEvents": [
         {
@@ -929,9 +763,7 @@
           "description": "Selection changed. payload.value is the full string[] of selected values.",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "array",
@@ -955,10 +787,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "value",
-                "label"
-              ],
+              "required": ["value", "label"],
               "properties": {
                 "value": {
                   "type": "string"
@@ -998,10 +827,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "options",
-          "value"
-        ]
+        "required": ["options", "value"]
       },
       "userEvents": [
         {
@@ -1009,9 +835,7 @@
           "description": "User picked a new option. payload.value is the selected string.",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -1044,10 +868,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "value",
-                "label"
-              ],
+              "required": ["value", "label"],
               "properties": {
                 "value": {
                   "type": "string"
@@ -1060,9 +881,7 @@
             "description": "Array of { value, label } rendered as select items. Required to define choices (use instead of React children)."
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "userEvents": [
         {
@@ -1070,9 +889,7 @@
           "description": "User chose an item. payload.value is the new selection.",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -1105,10 +922,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "value",
-                "label"
-              ],
+              "required": ["value", "label"],
               "properties": {
                 "value": {
                   "type": "string"
@@ -1128,11 +942,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "label",
-          "value",
-          "options"
-        ]
+        "required": ["label", "value", "options"]
       },
       "userEvents": [
         {
@@ -1140,9 +950,7 @@
           "description": "User selected an option. payload.value is the chosen option value.",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -1191,9 +999,7 @@
           "description": "Text changed. payload.value is the full string.",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -1234,9 +1040,7 @@
           "description": "Content changed. payload.value is the full string.",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -1262,9 +1066,7 @@
             "description": "Visible label text."
           }
         },
-        "required": [
-          "children"
-        ]
+        "required": ["children"]
       }
     },
     {
@@ -1282,10 +1084,7 @@
           "type": {
             "type": "string",
             "description": "date for day precision; datetime-local when time matters.",
-            "enum": [
-              "date",
-              "datetime-local"
-            ]
+            "enum": ["date", "datetime-local"]
           },
           "min": {
             "type": "string",
@@ -1297,10 +1096,7 @@
           },
           "size": {
             "description": "default or sm for row density in compact questions.",
-            "enum": [
-              "default",
-              "sm"
-            ],
+            "enum": ["default", "sm"],
             "type": "string"
           },
           "disabled": {
@@ -1312,9 +1108,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "value"
-        ]
+        "required": ["value"]
       },
       "userEvents": [
         {
@@ -1322,9 +1116,7 @@
           "description": "Date changed. payload.value is the new ISO string.",
           "payload": {
             "type": "object",
-            "required": [
-              "value"
-            ],
+            "required": ["value"],
             "properties": {
               "value": {
                 "type": "string"
@@ -1345,10 +1137,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "id",
-                "label"
-              ],
+              "required": ["id", "label"],
               "properties": {
                 "id": {
                   "type": "string"
@@ -1368,10 +1157,7 @@
             "description": "id of the visible tab; must match a tab in tabs."
           },
           "variant": {
-            "enum": [
-              "nav",
-              "control"
-            ],
+            "enum": ["nav", "control"],
             "description": "Use control for in-turn forms; nav for page-level chrome (rare in chat blocks).",
             "type": "string"
           },
@@ -1384,10 +1170,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "tabs",
-          "activeTab"
-        ]
+        "required": ["tabs", "activeTab"]
       },
       "userEvents": [
         {
@@ -1395,9 +1178,7 @@
           "description": "User switched tab. payload.activeTab is the new tab id.",
           "payload": {
             "type": "object",
-            "required": [
-              "activeTab"
-            ],
+            "required": ["activeTab"],
             "properties": {
               "activeTab": {
                 "type": "string"
@@ -1429,20 +1210,13 @@
         "type": "object",
         "properties": {
           "density": {
-            "enum": [
-              "default",
-              "padded"
-            ],
+            "enum": ["default", "padded"],
             "description": "default or padded (extra inner padding for forms).",
             "type": "string"
           },
           "as": {
             "description": "Semantic wrapper: div, section, or article.",
-            "enum": [
-              "div",
-              "section",
-              "article"
-            ],
+            "enum": ["div", "section", "article"],
             "type": "string"
           },
           "className": {
@@ -1468,9 +1242,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "children"
-        ]
+        "required": ["children"]
       }
     },
     {
@@ -1493,9 +1265,7 @@
             "description": "Controlled expanded state when syncing with user interaction."
           }
         },
-        "required": [
-          "summary"
-        ]
+        "required": ["summary"]
       },
       "userEvents": [
         {
@@ -1524,9 +1294,7 @@
             "description": "Character(s) displayed in the badge."
           }
         },
-        "required": [
-          "children"
-        ]
+        "required": ["children"]
       }
     },
     {
@@ -1539,10 +1307,7 @@
           "orientation": {
             "type": "string",
             "description": "horizontal or vertical.",
-            "enum": [
-              "horizontal",
-              "vertical"
-            ]
+            "enum": ["horizontal", "vertical"]
           },
           "className": {
             "description": "Margin/spacing via utility classes.",
@@ -1735,9 +1500,7 @@
             "description": "Tooltip text (string)."
           }
         },
-        "required": [
-          "content"
-        ]
+        "required": ["content"]
       }
     }
   ],
@@ -1776,11 +1539,7 @@
     "interactiveComponents": {
       "package": "@valyx/znode",
       "moduleFederation": "znode/ChatUI",
-      "registry": [
-        "atoms",
-        "molecules",
-        "organisms"
-      ]
+      "registry": ["atoms", "molecules", "organisms"]
     }
   },
   "hostRegistries": {

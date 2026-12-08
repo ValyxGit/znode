@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Static } from '@sinclair/typebox';
 import { ChoiceOptionRow } from '@/chat-session/molecules/ChoiceOptionRow';
@@ -59,9 +58,7 @@ export function TabbedMultiSelect(props: TabbedMultiSelectProps) {
   const masterCard = submitVariant === 'masterCard';
 
   const search = query.trim().toLowerCase();
-  const matches = items.filter((item) =>
-    `${item.label} ${item.description ?? ''}`.toLowerCase().includes(search),
-  );
+  const matches = items.filter((item) => `${item.label} ${item.description ?? ''}`.toLowerCase().includes(search));
   const picked = items.filter((item) => selected.has(item.id));
 
   const groupOptions = useMemo(
@@ -170,9 +167,7 @@ export function TabbedMultiSelect(props: TabbedMultiSelectProps) {
           const exact = groupOptions.filter(({ group }) => group.label.toLowerCase() === name);
           if (exact.length === 1) selectGroup(exact[0]);
           else
-            setGroupError(
-              exact.length ? 'Choose a matching group from the list.' : 'No group found with that name.',
-            );
+            setGroupError(exact.length ? 'Choose a matching group from the list.' : 'No group found with that name.');
           return;
         }
         if (other.trim()) onOther(other.trim());

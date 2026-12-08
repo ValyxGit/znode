@@ -33,20 +33,20 @@ Each family answers: **what is the user deciding?** and **how many values?**
 
 | Pattern ID           | User job                                                                      | Cardinality        | When to use                                                                     | Preferred emission                                                          |
 | -------------------- | ----------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `singleSelectList`   | Pick **one** labeled option from a short list (often with keyboard shortcuts) | 1                  | 2–8 options; optional “expand row” (dates, sub-form) or numbered **Other** text | `SingleSelectListBlock`, `DateRangeBlock`, or `ChoiceOptionsList` inside host-only UI |
-| `multiSelectScope`   | Pick **many** entities (customers, segments) with search/tabs                 | 0…n                | Reconciliation scope, “which accounts”                                          | `MultiSelectScopeBlock` + `submitVariant: "masterCard"`                     |
+| `singleSelectList`   | Pick **one** labeled option from a short list (often with keyboard shortcuts) | 1                  | 2–8 options; optional “expand row” (dates, sub-form) or numbered **Other** text | `ChoiceList`, `DateRangePicker`, or `ChoiceOptionsList` inside host-only UI |
+| `multiSelectScope`   | Pick **many** entities with search/tabs                                       | 0…n                | Customer scope, “which accounts”, segment groups                                | `TabbedMultiSelect` + `submitVariant: "masterCard"`                         |
 | `multiSelectList`    | Pick **many** from a flat list (no product chrome)                            | 0…n                | Building block inside a block; atoms-only flows                                 | `MultiSelectList` / `Checkbox` rows (atoms)                                 |
-| `singleSelectSearch` | Pick **one** from a **large** searchable set                                  | 1                  | Hundreds of options, typeahead                                                  | `Select` / `Combobox` atoms (not `ChoiceBlock`)                             |
+| `singleSelectSearch` | Pick **one** from a **large** searchable set                                  | 1                  | Hundreds of options, typeahead                                                  | `Select` / `Combobox` atoms (not `ChoiceList`)                              |
 | `freeText`           | Type an unconstrained answer                                                  | 1 string           | “Other”, naming, short text                                                     | `Input` / `Textarea` atoms, or `singleSelectList` **text row**              |
-| `dateRange`          | Pick a **period** (preset or custom range)                                    | 1 range            | Financial periods                                                               | `DateRangeBlock` (presets + expand + other)                                 |
-| `fileAndSource`      | Attach files or connect external source                                       | files / connection | TDS, statements                                                                 | `FileUploadBlock`, `PortalConnectBlock`                                     |
-| `structuredEdit`     | Edit a **record** (fields, send)                                              | object             | Email draft, forms                                                              | `EmailDraftBlock`                                                           |
+| `dateRange`          | Pick a **period** (preset or custom range)                                    | 1 range            | Reporting periods                                                               | `DateRangePicker` (presets + expand + other)                                |
+| `fileAndSource`      | Attach files or connect external source                                       | files / connection | Statements, portal import                                                       | `FileSourcePicker`, `ConnectionForm`                                        |
+| `structuredEdit`     | Edit a **record** (fields, send)                                              | object             | Email draft, forms                                                              | `StructuredForm`                                                            |
 | `confirm`            | Explicit commit / dismiss                                                     | action             | After edits or destructive step                                                 | `spec.submit` + journal; `Button` atom in atoms-only                        |
 
 **Do not confuse:**
 
 - `singleSelectList` ≠ `multiSelectScope` — numbered **one tap = one answer** vs **checkboxes + search + submit**.
-- `SingleSelectListBlock` ≠ `MultiSelectScopeBlock` — one-of-few **numbered list** vs **checkbox scope**.
+- `ChoiceList` ≠ `TabbedMultiSelect` — one-of-few **numbered list** vs **checkbox scope**.
 - Blocks ≠ molecules in JSON — molecules (`ChoiceOptionsList`, `ScopedSearchCheckboxList`) are **implementation**; the LLM list is **blocks + atoms**.
 
 ---
@@ -55,15 +55,15 @@ Each family answers: **what is the user deciding?** and **how many values?**
 
 ### Tier A — Blocks (`chat-llm-metadata.json` → `blocks`)
 
-| Block                | Pattern(s)                      | Notes                                                 |
-| -------------------- | ------------------------------- | ----------------------------------------------------- |
-| `TabbedMultiSelect`  | `multiSelectScope`              | Checkboxes + search; `submitVariant: "masterCard"`. Legacy aliases: `MultiSelectScopeBlock`, `CustomerScopeBlock` |
-| `ChoiceList`         | `singleSelectList`              | Numbered list — not a dropdown. Legacy aliases: `SingleSelectListBlock`, `ChoiceBlock` |
-| `DateRangePicker`    | `dateRange`, `singleSelectList` | Presets + custom range + other text                   |
-| `FileSourcePicker`   | `fileAndSource`                 | Host-owned upload state                               |
-| `ConnectionForm`     | `fileAndSource`                 | Portal sign-in embedded                               |
-| `StructuredForm`     | `structuredEdit`                | Host-owned draft state                                |
-| `QuestionFrame`      | (wrapper)                       | Scroll/focus; child is the real block                 |
+| Block               | Pattern(s)                      | Notes                                                                                                             |
+| ------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `TabbedMultiSelect` | `multiSelectScope`              | Checkboxes + search; `submitVariant: "masterCard"`. Legacy aliases: `MultiSelectScopeBlock`, `CustomerScopeBlock` |
+| `ChoiceList`        | `singleSelectList`              | Numbered list — not a dropdown. Legacy aliases: `SingleSelectListBlock`, `ChoiceBlock`                            |
+| `DateRangePicker`   | `dateRange`, `singleSelectList` | Presets + custom range + other text                                                                               |
+| `FileSourcePicker`  | `fileAndSource`                 | Host-owned upload state. Alias: `FileUploadBlock`                                                                 |
+| `ConnectionForm`    | `fileAndSource`                 | Portal sign-in embedded. Alias: `PortalConnectBlock`                                                              |
+| `StructuredForm`    | `structuredEdit`                | Host-owned draft state. Alias: `EmailDraftBlock`                                                                  |
+| `QuestionFrame`     | (wrapper)                       | Scroll/focus; child is the real block                                                                             |
 
 ### Tier B — Atoms (`chat-llm-metadata.json` → `atoms`)
 
@@ -77,13 +77,13 @@ These are **implementation** pieces. The LLM emits **blocks** (or **atoms**), no
 
 | Molecule                   | Pattern(s)                            | Used by                                                                                           |
 | -------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `ChoiceOptionsList`        | `singleSelectList`, `dateRange`       | `ChoiceBlock`, `DateRangeBlock`, portal credential/source picks                                   |
+| `ChoiceOptionsList`        | `singleSelectList`, `dateRange`       | `ChoiceList`, `DateRangePicker`, `ConnectionForm` credential/source picks                         |
 | `ChoiceOptionRow`          | `singleSelectList`                    | rows in `ChoiceOptionsList`                                                                       |
 | `ChoiceOptionTextRow`      | `freeText`                            | numbered Other row in lists; customer scope Other                                                 |
-| `ScopedSearchCheckboxList` | `multiSelectList`, `multiSelectScope` | `MultiSelectScopeBlock` customers tab                                                             |
+| `ScopedSearchCheckboxList` | `multiSelectList`, `multiSelectScope` | `TabbedMultiSelect` items tab                                                                     |
 | `MultiSelectList`          | `multiSelectList`                     | primitive inside `ScopedSearchCheckboxList`                                                       |
 | `QuestionFrame`            | wrapper                               | scroll/focus around a block in the card                                                           |
-| `EmailDraftCard`           | `structuredEdit`                      | `EmailDraftBlock`                                                                                 |
+| `EmailDraftCard`           | `structuredEdit`                      | `StructuredForm` (internal draft UI)                                                              |
 | `ActivityDetails`          | (display)                             | portal/status detail grids in connect flows                                                       |
 | Upload / portal UI         | `fileAndSource`                       | still largely in `TurnControls` / `ConnectionCard` — candidate to split into file molecules later |
 
@@ -102,12 +102,12 @@ Not interaction patterns for the card; host renders the thread/layout.
 
 ## Storybook vs JSON
 
-| Surface                                           | Role                                                          |
-| ------------------------------------------------- | ------------------------------------------------------------- |
-| **9 pattern folders** under Molecules             | Human demos aligned to interaction families (see table below) |
-| **9** patterns in `chat-blocks-metadata.json`     | Canonical family IDs for hosts and models                     |
-| **7** blocks in `chat-llm-metadata.json` `blocks` | What the model should usually put in `spec.children`          |
-| **15+** molecules in source                       | React implementation; not named in card JSON                  |
+| Surface                                                    | Role                                                 |
+| ---------------------------------------------------------- | ---------------------------------------------------- |
+| **Pattern stories** under Molecules (`molecules/stories/`) | Human demos aligned to interaction families          |
+| **5** patterns in `chat-blocks-metadata.json`              | Canonical family IDs for hosts and models            |
+| **7** organisms in `chat-llm-metadata.json` `blocks`       | What the model should usually put in `spec.children` |
+| **15+** molecules in source                                | React implementation; not named in card JSON         |
 
 Pick a **pattern** first, emit a **block** (or atom), implement blocks from shared molecules — upload/draft/file rows still need more extraction from legacy turn UI.
 
@@ -118,7 +118,7 @@ Pick a **pattern** first, emit a **block** (or atom), implement blocks from shar
 | Gap                                            | Direction                                                                                 |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | No JSON block for generic `singleSelectSearch` | Keep atoms (`Combobox`) or add `SearchableSelectBlock` when a third product flow needs it |
-| `ChoiceBlock` tied to TDS question enum        | Long term: `SingleSelectBlock` with `items[]` in spec; `ChoiceBlock` becomes thin adapter |
+| Product-specific choice templates              | Prefer `ChoiceList` with LLM-authored `options[]` in the spec                             |
 | Multi-select without customers/segments        | Atoms compose or future `MultiSelectBlock` with `options[]`                               |
 | LLM emits molecules by mistake                 | Schemas + samples only reference blocks/atoms; patterns doc is canonical                  |
 | Host state (upload, draft)                     | Documented in block metadata `hostProvides`; stories simulate state                       |
@@ -135,16 +135,16 @@ Canonical sidebar map: **[STORYBOOK.md](./STORYBOOK.md)**. Summary:
 | **Molecules** | Pattern mechanics (`ChoiceOptionsList`, …) — not JSON names |
 | **Atoms**     | LLM-composable controls (`DateField`, `Button`, …)          |
 
-Date periods: **`DateRangeBlock`** / **`ChoiceBlock`** in Organisms; **`DateField`** in Atoms for fallback. See `dateEmissionGuide` in `chat-llm-metadata.json`.
+Date periods: **`DateRangePicker`** / **`ChoiceList`** in Organisms; **`DateField`** in Atoms for fallback. See `dateEmissionGuide` in `chat-llm-metadata.json`.
 
 ---
 
 ## Samples
 
-| Sample                                                                                                        | Pattern                              |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| [`agent-interaction-card-customer-scope.json`](../schemas/samples/agent-interaction-card-customer-scope.json) | `multiSelectScope`                   |
-| [`agent-interaction-card-period-choice.json`](../schemas/samples/agent-interaction-card-period-choice.json)   | `singleSelectList` via `ChoiceBlock` |
-| [`agent-session-atoms-example.json`](../schemas/samples/agent-session-atoms-example.json)                     | atoms-only compose                   |
+| Sample                                                                                                        | Pattern                             |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| [`agent-interaction-card-customer-scope.json`](../schemas/samples/agent-interaction-card-customer-scope.json) | `multiSelectScope`                  |
+| [`agent-interaction-card-period-choice.json`](../schemas/samples/agent-interaction-card-period-choice.json)   | `singleSelectList` via `ChoiceList` |
+| [`agent-session-atoms-example.json`](../schemas/samples/agent-session-atoms-example.json)                     | atoms-only compose                  |
 
 See [chat-ui-protocol.md](./chat-ui-protocol.md) for journal/submit wiring.

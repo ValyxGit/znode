@@ -28,6 +28,7 @@ export function StructuredForm(props: StructuredFormProps) {
   } = props;
 
   const recipientId = useId();
+  const subjectId = useId();
   const recipient = recipients.find(({ id }) => id === draft.contactId);
   const sendEnabled = canSend ?? Boolean(recipient && draft.subject.trim() && draft.message.trim());
 
@@ -62,9 +63,10 @@ export function StructuredForm(props: StructuredFormProps) {
             </SelectContent>
           </Select>
         </div>
-        <label className="flex min-w-0 items-center gap-3 border-b border-border px-3 py-1.5">
+        <label htmlFor={subjectId} className="flex min-w-0 items-center gap-3 border-b border-border px-3 py-1.5">
           <span className="w-14 shrink-0 text-p-sm text-muted-foreground">Subject</span>
           <Input
+            id={subjectId}
             className="h-9 flex-1 border-transparent bg-transparent px-2"
             value={draft.subject}
             onChange={(event) => onChange({ subject: event.currentTarget.value })}

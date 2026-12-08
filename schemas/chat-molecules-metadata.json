@@ -9,10 +9,7 @@
       "description": "Numbered preset, expandable, and text rows.",
       "whenToUse": "Compose a single-select list without organism chrome.",
       "schemaExport": "ChoiceOptionsListLlmPropsSchema",
-      "composition": [
-        "ChoiceOptionRow",
-        "ChoiceOptionTextRow"
-      ]
+      "composition": ["ChoiceOptionRow", "ChoiceOptionTextRow"]
     },
     {
       "componentName": "DateRangeFields",
@@ -20,10 +17,7 @@
       "description": "Paired start/end date inputs.",
       "whenToUse": "Custom date range without preset list.",
       "schemaExport": "DateRangeFieldsLlmPropsSchema",
-      "composition": [
-        "DateField",
-        "Label"
-      ]
+      "composition": ["DateField", "Label"]
     },
     {
       "componentName": "BlockPrompt",
@@ -38,9 +32,7 @@
       "sourceFolder": "src/chat-session/molecules/ChoiceOptionRow",
       "description": "Single selectable row with shortcut.",
       "schemaExport": "ChoiceOptionRowLlmPropsSchema",
-      "composition": [
-        "Button"
-      ]
+      "composition": ["Button"]
     },
     {
       "componentName": "ScopedSearchCheckboxList",
@@ -48,11 +40,7 @@
       "description": "Search field with checkbox list.",
       "whenToUse": "Flat multi-select with search (atom folder; molecule tier in registry).",
       "schemaExport": "ScopedSearchCheckboxListLlmPropsSchema",
-      "composition": [
-        "Checkbox",
-        "Input",
-        "ScrollArea"
-      ]
+      "composition": ["Checkbox", "Input", "ScrollArea"]
     }
   ]
 }

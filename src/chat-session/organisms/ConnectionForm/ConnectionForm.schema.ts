@@ -1,6 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { SavedCredentialSchema } from '@/chat-session/protocol/schemas/common';
-import { OptionalBoolean, OptionalString, UnknownFunctionSchema } from '@/chat-session/protocol/typebox-helpers';
+import { OptionalString, UnknownFunctionSchema } from '@/chat-session/protocol/typebox-helpers';
 
 export const ConnectionFormLlmPropsSchema = Type.Object({
   period: OptionalString,

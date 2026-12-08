@@ -22,12 +22,7 @@ export type ChatCardSurfaceProps = HTMLAttributes<HTMLElement> &
     as?: 'div' | 'section' | 'article';
   };
 
-function ChatCardSurface({
-  as: Comp = 'section',
-  density = 'default',
-  className,
-  ...props
-}: ChatCardSurfaceProps) {
+function ChatCardSurface({ as: Comp = 'section', density = 'default', className, ...props }: ChatCardSurfaceProps) {
   return <Comp className={cn(chatCardSurfaceVariants({ density }), className)} {...props} />;
 }
 

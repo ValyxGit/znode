@@ -17,16 +17,7 @@ export type ChatRailEntryProps = {
 /**
  * One row in the Home chat rail (history / attention). Compose into product's `AgentChatRail`.
  */
-function ChatRailEntry({
-  id,
-  title,
-  displayTitle,
-  active,
-  status,
-  reason,
-  actions,
-  onOpen,
-}: ChatRailEntryProps) {
+function ChatRailEntry({ id, title, displayTitle, active, status, reason, actions, onOpen }: ChatRailEntryProps) {
   const label = displayTitle ?? title;
 
   return (

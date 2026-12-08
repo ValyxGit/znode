@@ -2,11 +2,11 @@
 
 Sidebar: **`Chat session`** → **Organisms** | **Molecules** | **Atoms** (see `.storybook/main.ts` `storySorts`).
 
-| Tier          | Path                                          | Purpose                                                                         |
-| ------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
-| **Organisms** | `src/chat-session/organisms/**/*.stories.tsx` | LLM **blocks** (`CustomerScopeBlock`, …) with `StoryCardDecorator` card chrome  |
-| **Molecules** | `src/chat-session/molecules/stories/`         | Interaction **mechanics** and dashboard-parity molecules (not JSON block names) |
-| **Atoms**     | `src/chat-session/atoms/<Name>/`              | Tier-1 controls the LLM may compose in atoms-only fallback                      |
+| Tier          | Path                                          | Purpose                                                                                                          |
+| ------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Organisms** | `src/chat-session/organisms/**/*.stories.tsx` | LLM **blocks** (`TabbedMultiSelect`, `ChoiceList`, …) + **Registry** index; card chrome via `StoryCardDecorator` |
+| **Molecules** | `src/chat-session/molecules/stories/`         | Interaction **patterns** (multi-select scope, date range, file and portal, …) and dashboard-parity molecules     |
+| **Atoms**     | `src/chat-session/atoms/<Name>/`              | Tier-1 controls the LLM may compose in atoms-only fallback                                                       |
 
 `ChatInteractionCard` (master card) lives in **zoolander**, not znode. Organisms **Registry** lists block names and sample JSON paths.
 

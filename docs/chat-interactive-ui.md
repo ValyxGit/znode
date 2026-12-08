@@ -38,14 +38,14 @@ flowchart LR
   T --> host
 ```
 
-| Layer              | Who emits it                    | Examples                                      |
-| ------------------ | ------------------------------- | --------------------------------------------- |
-| Transcript         | Host                            | `AgentUserMessage`, `AgentAssistantText`      |
-| Layout             | Host (zoolander)                | Conversation / workspace shells               |
-| **Master card**    | **LLM spec → host mounts card** | `ChatInteractionCard` + `InteractionCardSpec` |
-| Blocks inside card | **LLM**                         | `CustomerScopeBlock`, `ChoiceBlock`, …        |
-| Atoms              | LLM when no block fits          | `Button`, `DateField`, …                      |
-| Molecules          | **Never** in JSON               | `ChoiceOptionsList`, internal React           |
+| Layer              | Who emits it                    | Examples                                                |
+| ------------------ | ------------------------------- | ------------------------------------------------------- |
+| Transcript         | Host                            | `AgentUserMessage`, `AgentAssistantText`                |
+| Layout             | Host (zoolander)                | Conversation / workspace shells                         |
+| **Master card**    | **LLM spec → host mounts card** | `ChatInteractionCard` + `InteractionCardSpec`           |
+| Blocks inside card | **LLM**                         | `TabbedMultiSelect`, `ChoiceList`, `DateRangePicker`, … |
+| Atoms              | LLM when no block fits          | `Button`, `DateField`, …                                |
+| Molecules          | **Never** in JSON               | `ChoiceOptionsList`, internal React                     |
 
 ---
 
@@ -90,12 +90,12 @@ Full example: [`schemas/samples/agent-session-tds-scope.json`](../schemas/sample
 
 ### 1.3 Host hydration
 
-| Block                | Host provides                    |
-| -------------------- | -------------------------------- |
-| `CustomerScopeBlock` | `customers`, `segments` lists    |
-| `FileUploadBlock`    | upload state, file handlers      |
-| `EmailDraftBlock`    | `draft`, `recipients`            |
-| `PortalConnectBlock` | saved accounts, connect handlers |
+| Block               | Host typically provides                                                              |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| `TabbedMultiSelect` | Callbacks, optional `registerCommit`; may merge live `items` / `groups` by `blockId` |
+| `FileSourcePicker`  | File pick handlers, upload progress                                                  |
+| `StructuredForm`    | `draft`, `recipients`, `onChange`                                                    |
+| `ConnectionForm`    | `savedAccounts`, connect / upload handlers                                           |
 
 See `hostProps` in block/atom metadata. The model must not invent secrets or callback props.
 
@@ -145,7 +145,7 @@ _Copy or adapt into the system prompt; keep `chat-llm-metadata.json` as structur
 2. Read `documentStructure` in metadata — do not skip `decisionOrder` and `dateEmissionGuide`.
 3. Pick a **pattern**, then a **block** from `blocks[]`.
 4. Set **`spec.header`** for title — not nested header blocks.
-5. **`CustomerScopeBlock`:** `submitVariant: "masterCard"` in cards.
+5. **`TabbedMultiSelect`** in master cards: `submitVariant: "masterCard"`.
 6. Only keys in each component **`propsSchema.properties`**; respect **`required`**.
 7. Never emit molecule names or callbacks.
 
@@ -160,15 +160,15 @@ _Copy or adapt into the system prompt; keep `chat-llm-metadata.json` as structur
 
 ### 2.3 Block registry (short)
 
-| `component`          | Pattern          |
-| -------------------- | ---------------- |
-| `CustomerScopeBlock` | multiSelectScope |
-| `ChoiceBlock`        | singleSelectList |
-| `DateRangeBlock`     | dateRange        |
-| `FileUploadBlock`    | fileAndSource    |
-| `PortalConnectBlock` | fileAndSource    |
-| `EmailDraftBlock`    | structuredEdit   |
-| `QuestionFrame`      | wrapper          |
+| `component` (canonical) | Pattern          | Legacy aliases (host resolves)         |
+| ----------------------- | ---------------- | -------------------------------------- |
+| `TabbedMultiSelect`     | multiSelectScope | `CustomerScopeBlock`, …                |
+| `ChoiceList`            | singleSelectList | `ChoiceBlock`, `SingleSelectListBlock` |
+| `DateRangePicker`       | dateRange        | —                                      |
+| `FileSourcePicker`      | fileAndSource    | `FileUploadBlock`                      |
+| `ConnectionForm`        | fileAndSource    | `PortalConnectBlock`                   |
+| `StructuredForm`        | structuredEdit   | `EmailDraftBlock`                      |
+| `QuestionFrame`         | wrapper          | —                                      |
 
 Few-shot: [`agent-interaction-card-customer-scope.json`](../schemas/samples/agent-interaction-card-customer-scope.json), [`agent-interaction-card-period-choice.json`](../schemas/samples/agent-interaction-card-period-choice.json).
 
@@ -223,12 +223,12 @@ Hydrate props listed in `hostProps` before render. Wire handlers in TypeScript �
 
 A parallel contract (reference simulator: `stream-and-cards.html`) keeps **one card object on the stream** that the **server** owns:
 
-| Area | Server | Browser |
-| ---- | ------ | ------- |
-| Identity & lifecycle | `cardId`, `type`, `revision`, `state` (`active` / `answered` / `expired` / `superseded`) | Renders from the latest card JSON |
-| User values | `fields[]` with `fieldId`, `kind`, `value`, upload/search `href`s | Draft edits locally; submit sends `values` keyed by `fieldId` |
-| Actions | `actions[]` with `actionId`, `enabled`, `links.actions` POST | Every action includes `revision` for stale/expired handling |
-| Display copy | `props` (titles, columns, labels) | Presentation only |
+| Area                 | Server                                                                                   | Browser                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Identity & lifecycle | `cardId`, `type`, `revision`, `state` (`active` / `answered` / `expired` / `superseded`) | Renders from the latest card JSON                             |
+| User values          | `fields[]` with `fieldId`, `kind`, `value`, upload/search `href`s                        | Draft edits locally; submit sends `values` keyed by `fieldId` |
+| Actions              | `actions[]` with `actionId`, `enabled`, `links.actions` POST                             | Every action includes `revision` for stale/expired handling   |
+| Display copy         | `props` (titles, columns, labels)                                                        | Presentation only                                             |
 
 Submit body example: `{ "cardId", "actionId", "revision", "values": { "ourLedger": "file_…", "period": "last_quarter" } }`. Stream events: `message` (new card), `message_updated` (revision/state), `turn_started`.
 

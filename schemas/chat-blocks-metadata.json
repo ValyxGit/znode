@@ -25,11 +25,7 @@
       "interactiveComponents": {
         "package": "@valyx/znode",
         "moduleFederation": "znode/ChatUI",
-        "registry": [
-          "atoms",
-          "molecules",
-          "organisms"
-        ]
+        "registry": ["atoms", "molecules", "organisms"]
       }
     },
     "layering": {
@@ -50,55 +46,32 @@
       {
         "id": "singleSelectList",
         "summary": "Pick one option from a short list.",
-        "preferOrganisms": [
-          "ChoiceList"
-        ],
-        "preferMolecules": [
-          "ChoiceOptionsList"
-        ],
-        "preferAtoms": [
-          "RadioGroup",
-          "Button"
-        ]
+        "preferOrganisms": ["ChoiceList"],
+        "preferMolecules": ["ChoiceOptionsList"],
+        "preferAtoms": ["RadioGroup", "Button"]
       },
       {
         "id": "multiSelectScope",
         "summary": "Pick many items with search and optional tabs.",
-        "preferOrganisms": [
-          "TabbedMultiSelect"
-        ],
-        "preferMolecules": [
-          "ScopedSearchCheckboxList"
-        ]
+        "preferOrganisms": ["TabbedMultiSelect"],
+        "preferMolecules": ["ScopedSearchCheckboxList"]
       },
       {
         "id": "dateRange",
         "summary": "Pick a date range via presets and/or custom fields.",
-        "preferOrganisms": [
-          "DateRangePicker"
-        ],
-        "preferMolecules": [
-          "DateRangeFields"
-        ],
-        "preferAtoms": [
-          "DateField",
-          "Label"
-        ]
+        "preferOrganisms": ["DateRangePicker"],
+        "preferMolecules": ["DateRangeFields"],
+        "preferAtoms": ["DateField", "Label"]
       },
       {
         "id": "fileAndSource",
         "summary": "Upload files or connect an external account.",
-        "preferOrganisms": [
-          "FileSourcePicker",
-          "ConnectionForm"
-        ]
+        "preferOrganisms": ["FileSourcePicker", "ConnectionForm"]
       },
       {
         "id": "structuredEdit",
         "summary": "Edit structured fields then submit.",
-        "preferOrganisms": [
-          "StructuredForm"
-        ]
+        "preferOrganisms": ["StructuredForm"]
       }
     ],
     "decisionOrder": [
@@ -110,48 +83,18 @@
     ]
   },
   "blockAtomComposition": {
-    "ChoiceList": [
-      "ChoiceOptionsList",
-      "BlockPrompt"
-    ],
-    "DateRangePicker": [
-      "ChoiceOptionsList",
-      "DateRangeFields",
-      "BlockPrompt"
-    ],
-    "TabbedMultiSelect": [
-      "PillTabs",
-      "ScopedSearchCheckboxList",
-      "Checkbox",
-      "Input"
-    ],
-    "FileSourcePicker": [
-      "BlockPrompt",
-      "FileDropTarget",
-      "Input"
-    ],
-    "ConnectionForm": [
-      "ChoiceOptionsList",
-      "Dialog",
-      "Input",
-      "Label"
-    ],
-    "StructuredForm": [
-      "Input",
-      "Textarea",
-      "Select",
-      "ChatCardSurface"
-    ],
+    "ChoiceList": ["ChoiceOptionsList", "BlockPrompt"],
+    "DateRangePicker": ["ChoiceOptionsList", "DateRangeFields", "BlockPrompt"],
+    "TabbedMultiSelect": ["PillTabs", "ScopedSearchCheckboxList", "Checkbox", "Input"],
+    "FileSourcePicker": ["BlockPrompt", "FileDropTarget", "Input"],
+    "ConnectionForm": ["ChoiceOptionsList", "Dialog", "Input", "Label"],
+    "StructuredForm": ["Input", "Textarea", "Select", "ChatCardSurface"],
     "QuestionFrame": []
   },
   "organisms": [
     {
       "componentName": "TabbedMultiSelect",
-      "aliases": [
-        "MultiSelectScopeBlock",
-        "CustomerScopeBlock",
-        "CustomerQuestion"
-      ],
+      "aliases": ["MultiSelectScopeBlock", "CustomerScopeBlock", "CustomerQuestion"],
       "sourceFolder": "src/chat-session/organisms/TabbedMultiSelect",
       "pattern": "multiSelectScope",
       "description": "Searchable multi-select with optional group tab.",
@@ -211,11 +154,7 @@
     },
     {
       "componentName": "ChoiceList",
-      "aliases": [
-        "SingleSelectListBlock",
-        "ChoiceBlock",
-        "ChoiceQuestion"
-      ],
+      "aliases": ["SingleSelectListBlock", "ChoiceBlock", "ChoiceQuestion"],
       "sourceFolder": "src/chat-session/organisms/ChoiceList",
       "pattern": "singleSelectList",
       "description": "Titled list of preset/expandable options.",
@@ -275,6 +214,7 @@
     },
     {
       "componentName": "FileSourcePicker",
+      "aliases": ["FileUploadBlock"],
       "sourceFolder": "src/chat-session/organisms/FileSourcePicker",
       "pattern": "fileAndSource",
       "description": "Stage a file per slot then continue.",
@@ -319,10 +259,14 @@
           "required": false,
           "description": ""
         }
-      ]
+      ],
+      "aliasExportMap": {
+        "FileUploadBlock": "FileSourcePicker"
+      }
     },
     {
       "componentName": "ConnectionForm",
+      "aliases": ["PortalConnectBlock"],
       "sourceFolder": "src/chat-session/organisms/ConnectionForm",
       "pattern": "fileAndSource",
       "description": "Saved credentials or sign-in flow.",
@@ -363,10 +307,14 @@
           "required": false,
           "description": ""
         }
-      ]
+      ],
+      "aliasExportMap": {
+        "PortalConnectBlock": "ConnectionForm"
+      }
     },
     {
       "componentName": "StructuredForm",
+      "aliases": ["EmailDraftBlock"],
       "sourceFolder": "src/chat-session/organisms/StructuredForm",
       "pattern": "structuredEdit",
       "description": "Recipient, subject, message fields.",
@@ -395,7 +343,10 @@
           "required": false,
           "description": ""
         }
-      ]
+      ],
+      "aliasExportMap": {
+        "EmailDraftBlock": "StructuredForm"
+      }
     },
     {
       "componentName": "QuestionFrame",
@@ -411,11 +362,7 @@
   "blocks": [
     {
       "componentName": "TabbedMultiSelect",
-      "aliases": [
-        "MultiSelectScopeBlock",
-        "CustomerScopeBlock",
-        "CustomerQuestion"
-      ],
+      "aliases": ["MultiSelectScopeBlock", "CustomerScopeBlock", "CustomerQuestion"],
       "sourceFolder": "src/chat-session/organisms/TabbedMultiSelect",
       "pattern": "multiSelectScope",
       "description": "Searchable multi-select with optional group tab.",
@@ -475,11 +422,7 @@
     },
     {
       "componentName": "ChoiceList",
-      "aliases": [
-        "SingleSelectListBlock",
-        "ChoiceBlock",
-        "ChoiceQuestion"
-      ],
+      "aliases": ["SingleSelectListBlock", "ChoiceBlock", "ChoiceQuestion"],
       "sourceFolder": "src/chat-session/organisms/ChoiceList",
       "pattern": "singleSelectList",
       "description": "Titled list of preset/expandable options.",
@@ -539,6 +482,7 @@
     },
     {
       "componentName": "FileSourcePicker",
+      "aliases": ["FileUploadBlock"],
       "sourceFolder": "src/chat-session/organisms/FileSourcePicker",
       "pattern": "fileAndSource",
       "description": "Stage a file per slot then continue.",
@@ -583,10 +527,14 @@
           "required": false,
           "description": ""
         }
-      ]
+      ],
+      "aliasExportMap": {
+        "FileUploadBlock": "FileSourcePicker"
+      }
     },
     {
       "componentName": "ConnectionForm",
+      "aliases": ["PortalConnectBlock"],
       "sourceFolder": "src/chat-session/organisms/ConnectionForm",
       "pattern": "fileAndSource",
       "description": "Saved credentials or sign-in flow.",
@@ -627,10 +575,14 @@
           "required": false,
           "description": ""
         }
-      ]
+      ],
+      "aliasExportMap": {
+        "PortalConnectBlock": "ConnectionForm"
+      }
     },
     {
       "componentName": "StructuredForm",
+      "aliases": ["EmailDraftBlock"],
       "sourceFolder": "src/chat-session/organisms/StructuredForm",
       "pattern": "structuredEdit",
       "description": "Recipient, subject, message fields.",
@@ -659,7 +611,10 @@
           "required": false,
           "description": ""
         }
-      ]
+      ],
+      "aliasExportMap": {
+        "EmailDraftBlock": "StructuredForm"
+      }
     },
     {
       "componentName": "QuestionFrame",

@@ -29,11 +29,11 @@ Guide: [../docs/chat-interactive-ui.md](../docs/chat-interactive-ui.md)
 
 ## Samples (`samples/`)
 
-| File                                         | Purpose                       |
-| -------------------------------------------- | ----------------------------- |
-| `agent-interaction-card-customer-scope.json` | `multiSelectScope` card       |
+| File                                         | Purpose                      |
+| -------------------------------------------- | ---------------------------- |
+| `agent-interaction-card-customer-scope.json` | `multiSelectScope` card      |
 | `agent-interaction-card-period-choice.json`  | `ChoiceList` / single-select |
-| `agent-session-tabbed-multi-select.json`     | Session + `interactionCard`   |
-| `agent-session-atoms-example.json`           | Atoms-only fallback           |
-| `agent-user-event-answer.json`               | Submit / `answer`             |
-| `agent-user-event-change.json`               | Journal / `change`            |
+| `agent-session-tabbed-multi-select.json`     | Session + `interactionCard`  |
+| `agent-session-atoms-example.json`           | Atoms-only fallback          |
+| `agent-user-event-answer.json`               | Submit / `answer`            |
+| `agent-user-event-change.json`               | Journal / `change`           |

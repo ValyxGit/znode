@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const CHAT_SESSION_ATOM_STORIES = '../src/chat-session/atoms/**/*.stories.tsx';
-const CHAT_SESSION_MOLECULE_STORIES = '../src/chat-session/molecules/stories/*.stories.tsx';
+const CHAT_SESSION_MOLECULE_STORIES = '../src/chat-session/molecules/**/*.stories.tsx';
 const CHAT_SESSION_ORGANISM_STORIES = '../src/chat-session/organisms/**/*.stories.tsx';
 
 /** Storybook 11 reads `storySorts` here (not `preview.parameters.options.storySort`). */
@@ -35,6 +35,8 @@ const CHAT_SESSION_STORY_SORT = {
         'File and portal',
         'Structured edit',
         'Display and details',
+        'Transcript chrome',
+        'Multi-select list',
         '*',
       ],
       'Atoms',

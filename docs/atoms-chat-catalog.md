@@ -9,6 +9,6 @@ Pattern demos and block assemblies live under **Molecules** and **Organisms** â€
 
 Internal list molecules (`MultiSelectList`, `ScopedSearchCheckboxList`) have no atom stories â€” they appear under **Molecules** pattern folders.
 
-**Date:** prefer **`DateRangeBlock`** / **`ChoiceBlock`** (Organisms) for periods; **`DateField`** atom for atoms-only custom ranges.
+**Date:** prefer **`DateRangePicker`** / **`ChoiceList`** (Organisms) for periods; **`DateField`** atom for atoms-only custom ranges.
 
 Regenerate metadata: `npm run chat-ui-registry`.

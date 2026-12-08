@@ -1,6 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { FormFieldDraftSchema, FormFieldRecipientSchema } from '@/chat-session/protocol/schemas/common';
-import { OptionalString, ReactNodeSchema, UnknownFunctionSchema } from '@/chat-session/protocol/typebox-helpers';
+import { OptionalString, ReactNodeSchema } from '@/chat-session/protocol/typebox-helpers';
 
 export const StructuredFormLlmPropsSchema = Type.Object({
   title: OptionalString,

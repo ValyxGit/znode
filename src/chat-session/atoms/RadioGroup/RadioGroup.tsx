@@ -18,15 +18,7 @@ export type RadioGroupProps = {
 };
 
 /** Accessible vertical radio list (Finova / agent draft pattern). */
-function RadioGroup({
-  label,
-  value,
-  onChange,
-  options,
-  name: nameProp,
-  className,
-  description,
-}: RadioGroupProps) {
+function RadioGroup({ label, value, onChange, options, name: nameProp, className, description }: RadioGroupProps) {
   const autoId = useId();
   const name = nameProp ?? `radio-${autoId}`;
   const descriptionId = description ? `${autoId}-desc` : undefined;

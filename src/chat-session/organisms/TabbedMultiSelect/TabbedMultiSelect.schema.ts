@@ -1,10 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
-import {
-  ItemGroupSchema,
-  SelectableItemSchema,
-  TabSpecSchema,
-} from '@/chat-session/protocol/schemas/common';
-import { OptionalString, UnknownFunctionSchema } from '@/chat-session/protocol/typebox-helpers';
+import { ItemGroupSchema, SelectableItemSchema, TabSpecSchema } from '@/chat-session/protocol/schemas/common';
+import { OptionalString } from '@/chat-session/protocol/typebox-helpers';
 
 export const TabbedMultiSelectLlmPropsSchema = Type.Object({
   title: OptionalString,
@@ -21,7 +17,7 @@ export const TabbedMultiSelectLlmPropsSchema = Type.Object({
 
 export type TabbedMultiSelectLlmProps = Static<typeof TabbedMultiSelectLlmPropsSchema>;
 
-const DirtyPayloadSchema = Type.Object({
+export const TabbedMultiSelectDirtyPayloadSchema = Type.Object({
   activeTabId: Type.String(),
   all: Type.Boolean(),
   selectedIds: Type.Array(Type.String()),
@@ -33,15 +29,11 @@ export const TabbedMultiSelectPropsSchema = Type.Intersect([
   Type.Object({
     onAnswer: Type.Unsafe<(selectedIds: string[], groupLabel?: string) => void>({ type: 'function' }),
     onOther: Type.Unsafe<(text: string) => void>({ type: 'function' }),
-    onDirtyChange: Type.Optional(
-      Type.Unsafe<(payload: TabbedMultiSelectDirtyPayload) => void>({ type: 'function' }),
-    ),
-    registerCommit: Type.Optional(
-      Type.Unsafe<(commit: () => void) => (() => void) | void>({ type: 'function' }),
-    ),
+    onDirtyChange: Type.Optional(Type.Unsafe<(payload: TabbedMultiSelectDirtyPayload) => void>({ type: 'function' })),
+    registerCommit: Type.Optional(Type.Unsafe<(commit: () => void) => (() => void) | void>({ type: 'function' })),
     blockId: Type.Optional(Type.String()),
   }),
 ]);
 
 export type TabbedMultiSelectProps = Static<typeof TabbedMultiSelectPropsSchema>;
-export type TabbedMultiSelectDirtyPayload = Static<typeof DirtyPayloadSchema>;
+export type TabbedMultiSelectDirtyPayload = Static<typeof TabbedMultiSelectDirtyPayloadSchema>;

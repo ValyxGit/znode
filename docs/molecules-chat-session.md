@@ -21,12 +21,12 @@ Story fixtures: `src/storybook/` (`StoryCardDecorator`, upload/scope helpers).
 
 See **[chat-interaction-catalog.md](./chat-interaction-catalog.md)** for patterns and LLM rules.
 
-| Layer    | LLM emits? | Location                        | Examples                               |
-| -------- | ---------- | ------------------------------- | -------------------------------------- |
-| Organism | No         | zoolander `ChatInteractionCard` | JSON spec, change journal, submit      |
-| Block    | **Yes**    | `organisms/<Name>/`             | `MultiSelectScopeBlock`, `SingleSelectListBlock`, … |
-| Molecule | No         | `molecules/*`                   | `ChoiceOptionsList`                    |
-| Atom     | Yes        | `atoms/*`                       | `DateField`, `Checkbox`, …             |
+| Layer    | LLM emits? | Location                        | Examples                                                                                         |
+| -------- | ---------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Organism | No         | zoolander `ChatInteractionCard` | JSON spec, change journal, submit                                                                |
+| Block    | **Yes**    | `organisms/<Name>/`             | `TabbedMultiSelect`, `ChoiceList`, `DateRangePicker`, … (legacy alias names resolve in the host) |
+| Molecule | No         | `molecules/*`                   | `ChoiceOptionsList`                                                                              |
+| Atom     | Yes        | `atoms/*`                       | `DateField`, `Checkbox`, …                                                                       |
 
 Card title: **`spec.header`** only.
 

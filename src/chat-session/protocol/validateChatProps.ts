@@ -9,10 +9,7 @@ function formatFirstError(schema: TSchema, value: unknown): string {
 }
 
 function isUnknownTypeError(err: unknown): boolean {
-  return (
-    err instanceof Error &&
-    (err.name === 'ValueCheckUnknownTypeError' || /Unknown type/i.test(err.message))
-  );
+  return err instanceof Error && (err.name === 'ValueCheckUnknownTypeError' || /Unknown type/i.test(err.message));
 }
 
 /** Omit callback props before validating JSON-serializable fields. */
@@ -30,12 +27,7 @@ function propsWithoutFunctions(props: unknown): unknown {
  * When the full PropsSchema includes functions (`Type.Unsafe` / `UnknownFunctionSchema`),
  * pass the matching `*LlmPropsSchema` as the fourth argument — TypeBox cannot `Check` function types.
  */
-export function validateChatProps(
-  schema: TSchema,
-  props: unknown,
-  componentName: string,
-  llmSchema?: TSchema,
-): void {
+export function validateChatProps(schema: TSchema, props: unknown, componentName: string, llmSchema?: TSchema): void {
   if (llmSchema) {
     const serializable = propsWithoutFunctions(props);
     if (!Value.Check(llmSchema, serializable)) {

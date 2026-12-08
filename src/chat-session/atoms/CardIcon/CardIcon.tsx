@@ -2,13 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
-function CardIcon({
-  icon,
-  className,
-}: {
-  icon: ComponentProps<typeof HugeiconsIcon>['icon'];
-  className?: string;
-}) {
+function CardIcon({ icon, className }: { icon: ComponentProps<typeof HugeiconsIcon>['icon']; className?: string }) {
   return (
     <span
       data-slot="card-icon"

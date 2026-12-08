@@ -10,7 +10,7 @@ export const llmAtomsFallbackProtocol = {
     props: "Only keys listed under that atom's props object.",
     awaitUser: 'Set true when you must receive agent.userEvent before continuing.',
     outputEvents:
-      "Optional React callback prop names to journal (e.g. onChange, onClick) — must match the atom component API.",
+      'Optional React callback prop names to journal (e.g. onChange, onClick) — must match the atom component API.',
   },
   rules: [
     'Every key in block.props must be declared on that atom. Do not send callbacks, refs, or undeclared keys.',
