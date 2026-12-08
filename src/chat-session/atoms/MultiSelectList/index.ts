@@ -1,1 +1,2 @@
-export { MultiSelectList, type MultiSelectListProps, type MultiSelectOption } from './MultiSelectList';
+export * from './MultiSelectList';
+export { MultiSelectListPropsSchema, MultiSelectListLlmPropsSchema } from './MultiSelectList.schema';

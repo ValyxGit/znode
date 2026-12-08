@@ -11,7 +11,7 @@ interface DiscardChangesDialogProps {
   discardLabel?: string;
 }
 
-export function DiscardChangesDialog({
+function DiscardChangesDialog({
   open,
   onDiscard,
   onCancel,
@@ -91,3 +91,5 @@ export function DiscardChangesDialog({
     </AlertDialog>
   );
 }
+
+export { DiscardChangesDialog };

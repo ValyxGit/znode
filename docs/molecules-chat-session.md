@@ -8,7 +8,7 @@ Aligned to Home agent chat on [valyx-dashboard](https://valyx-dashboard.vercel.a
 chat-session/
   atoms/<Name>/           # Tier-1 LLM atoms (+ Storybook)
   molecules/              # Internal mechanics; molecules/stories/ for pattern demos
-  organisms/              # LLM blocks + block Storybook
+  organisms/<BlockName>/  # LLM blocks (one folder per block, like atoms)
   molecules/stories/      # Pattern mechanics (not block JSON names)
   _internal/              # Legacy TDS helpers (dashboard parity)
 ```
@@ -24,7 +24,7 @@ See **[chat-interaction-catalog.md](./chat-interaction-catalog.md)** for pattern
 | Layer    | LLM emits? | Location                        | Examples                               |
 | -------- | ---------- | ------------------------------- | -------------------------------------- |
 | Organism | No         | zoolander `ChatInteractionCard` | JSON spec, change journal, submit      |
-| Block    | **Yes**    | `organisms/`                    | `CustomerScopeBlock`, `ChoiceBlock`, … |
+| Block    | **Yes**    | `organisms/<Name>/`             | `MultiSelectScopeBlock`, `SingleSelectListBlock`, … |
 | Molecule | No         | `molecules/*`                   | `ChoiceOptionsList`                    |
 | Atom     | Yes        | `atoms/*`                       | `DateField`, `Checkbox`, …             |
 

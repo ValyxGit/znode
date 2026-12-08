@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 export type ShimmerTextProps = HTMLAttributes<HTMLSpanElement>;
 
-export function ShimmerText({ className, children, ...props }: ShimmerTextProps) {
+function ShimmerText({ className, children, ...props }: ShimmerTextProps) {
   return (
     <span className={cn('t-chat-shimmer', className)} {...props}>
       {children}
@@ -12,3 +12,5 @@ export function ShimmerText({ className, children, ...props }: ShimmerTextProps)
 }
 
 ShimmerText.displayName = 'ShimmerText';
+
+export { ShimmerText };

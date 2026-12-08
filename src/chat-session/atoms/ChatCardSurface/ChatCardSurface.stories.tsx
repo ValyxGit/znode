@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ChatCardSurface, agentChatCard, tdsCard } from './ChatCardSurface';
+import { ChatCardSurface, agentChatCard, chatCardPadded } from './ChatCardSurface';
 
 const meta = {
   title: 'Chat session/Atoms/ChatCardSurface',
@@ -33,9 +33,9 @@ export const WithUtilityClass: Story = {
     children: 'agentChatCard utility class',
   },
 };
-export const TdsStack: Story = {
+export const PaddedStack: Story = {
   render: (args) => (
-    <ChatCardSurface {...args} className={tdsCard} density="padded">
+    <ChatCardSurface {...args} className={chatCardPadded} density="padded">
       <p className="text-p-sm font-medium">Ledger comparison</p>
       <p className="text-p-sm text-muted-foreground">Q3 FY26</p>
     </ChatCardSurface>

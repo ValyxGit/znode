@@ -12,7 +12,7 @@ import { CardIcon } from '@/primitives/card-icon';
 import type { AgentChat } from '../../_internal/agentChats';
 
 const chatIcons = {
-  tds: Calculator01Icon,
+  demo: Calculator01Icon,
   finance: Search01Icon,
   collections: Mail01Icon,
   northstar: File01Icon,

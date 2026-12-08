@@ -5,11 +5,11 @@
   "integrationGuide": "docs/chat-interactive-ui.md",
   "humanCatalog": "docs/chat-interaction-catalog.md",
   "preface": {
-    "summary": "@valyx/znode supplies interactive chat blocks and atoms loaded by the host via znode/ChatUI. The assistant does not emit React, callbacks, or molecule names.",
+    "summary": "@valyx/znode supplies atoms, molecules, and organisms via znode/ChatUI. The assistant emits component names with serializable props only (TypeBox propsSchema); the host binds callbacks.",
     "paragraphs": [
-      "Default output: one InteractionCardSpec on turn.interactionCard. The host mounts ChatInteractionCard (zoolander) which resolves each child component name from blocks[] or atoms[].",
-      "Pick an interaction pattern (patterns + decisionOrder), then emit a block from blocks[] with only keys listed in that block propsSchema. Use atoms[] only when no block fits (atomsFallbackProtocol).",
-      "Never emit transcript components, layout shells, ChatInteractionCard, or internal molecules (ChoiceOptionsList, MultiSelectList, …). Card title belongs in spec.header, not a nested block."
+      "Default output: turn.interactionCard with children[] using atoms, molecules, or organisms by name.",
+      "Pick a pattern (patterns + decisionOrder), then emit the smallest tier that fits. All three tiers are LLM-facing.",
+      "Never emit transcript/layout shells or ChatInteractionCard as a child. Card title belongs in spec.header."
     ]
   },
   "documentStructure": [
@@ -32,402 +32,594 @@
     "types": "Use enum, format, and description on each property; do not invent undeclared keys or callback props."
   },
   "layering": {
-    "organism": {
-      "llmEmits": false,
-      "implementedBy": "valyx-react (zoolander)",
-      "hostComponent": "ChatInteractionCard",
-      "role": "Host mounts master card: InteractionCardSpec, change journal, card submit."
-    },
-    "block": {
-      "llmEmits": true,
-      "registry": "chat-blocks-metadata.json#blocks",
-      "role": "Default: one block per user question inside spec.children."
-    },
     "atom": {
       "llmEmits": true,
-      "registry": "chat-atoms-metadata.json#atoms",
-      "role": "Fallback when no block fits; atoms-only session shape."
+      "registry": "chat-atoms-metadata.json#atoms"
     },
     "molecule": {
-      "llmEmits": false,
-      "role": "Implementation only — never emit in JSON."
+      "llmEmits": true,
+      "registry": "chat-molecules-metadata.json#molecules"
+    },
+    "organism": {
+      "llmEmits": true,
+      "registry": "chat-blocks-metadata.json#organisms"
     }
   },
   "decisionOrder": [
-    "Many customers/segments with search → multiSelectScope → CustomerScopeBlock",
-    "One of a few labeled options with shortcuts → singleSelectList → ChoiceBlock or DateRangeBlock",
-    "One of many searchable labels → singleSelectSearch → SelectCombobox / Combobox atoms",
-    "Upload or portal → fileAndSource → FileUploadBlock / PortalConnectBlock",
-    "Edit fields then send → structuredEdit → EmailDraftBlock",
-    "Otherwise → compose atoms; use propsSchema.required from chat-llm-metadata.json"
-  ],
-  "dateEmissionGuide": [
-    {
-      "userJob": "Reconciliation period with presets, custom range, and Other",
-      "emit": "DateRangeBlock",
-      "pattern": "dateRange"
-    },
-    {
-      "userJob": "TDS-guided period question (numbered choices)",
-      "emit": "ChoiceBlock",
-      "pattern": "singleSelectList",
-      "requiredProps": {
-        "question": "period",
-        "title": "…"
-      }
-    },
-    {
-      "userJob": "Custom start/end without a fitting block",
-      "emit": "DateField atoms (two rows) + Label atoms",
-      "pattern": "atomsFallback"
-    },
-    {
-      "userJob": "Full-page calendar grid",
-      "emit": "Not in registry — use DateField or blocks above"
-    }
+    "Many items + search/tabs → TabbedMultiSelect or ScopedSearchCheckboxList",
+    "One of few options → ChoiceList or ChoiceOptionsList",
+    "Date range → DateRangePicker or DateRangeFields + DateField atoms",
+    "Files / connection → FileSourcePicker / ConnectionForm",
+    "Field edit → StructuredForm or atom compose"
   ],
   "patterns": [
     {
       "id": "singleSelectList",
-      "summary": "User picks exactly one option from a short vertical list (numbered rows, optional expand panel, optional Other row).",
-      "cardinality": "1",
-      "emit": {
-        "preferBlocks": ["ChoiceBlock", "DateRangeBlock"],
-        "avoid": ["CustomerScopeBlock", "Checkbox multi-row for the same question"]
-      },
-      "userEvents": ["select", "other", "submit"]
+      "summary": "Pick one option from a short list.",
+      "preferOrganisms": [
+        "ChoiceList"
+      ],
+      "preferMolecules": [
+        "ChoiceOptionsList"
+      ],
+      "preferAtoms": [
+        "RadioGroup",
+        "Button"
+      ]
     },
     {
       "id": "multiSelectScope",
-      "summary": "User picks zero or more customers or a segment; search, tabs, journal while editing.",
-      "cardinality": "0..n",
-      "emit": {
-        "preferBlocks": ["CustomerScopeBlock"],
-        "requiredProps": {
-          "submitVariant": "masterCard"
-        }
-      },
-      "userEvents": ["change", "answer", "other"]
-    },
-    {
-      "id": "multiSelectList",
-      "summary": "Checkbox list without product scope chrome; flat many-of-many.",
-      "cardinality": "0..n",
-      "emit": {
-        "preferAtoms": ["Checkbox"],
-        "note": "Prefer CustomerScopeBlock for reconciliation customers."
-      },
-      "userEvents": ["change"]
-    },
-    {
-      "id": "singleSelectSearch",
-      "summary": "User picks one option from a large searchable set.",
-      "cardinality": "1",
-      "emit": {
-        "preferAtoms": ["SelectCombobox", "Combobox", "Select"],
-        "avoid": ["ChoiceBlock"]
-      },
-      "userEvents": ["change", "select"]
-    },
-    {
-      "id": "freeText",
-      "summary": "User types a free-form string.",
-      "cardinality": "1 string",
-      "emit": {
-        "preferAtoms": ["Input", "Textarea"]
-      },
-      "userEvents": ["change", "other"]
+      "summary": "Pick many items with search and optional tabs.",
+      "preferOrganisms": [
+        "TabbedMultiSelect"
+      ],
+      "preferMolecules": [
+        "ScopedSearchCheckboxList"
+      ]
     },
     {
       "id": "dateRange",
-      "summary": "User picks a reporting period (preset row or custom start/end).",
-      "cardinality": "1 range",
-      "emit": {
-        "preferBlocks": ["DateRangeBlock"]
-      },
-      "userEvents": ["submit", "other"]
+      "summary": "Pick a date range via presets and/or custom fields.",
+      "preferOrganisms": [
+        "DateRangePicker"
+      ],
+      "preferMolecules": [
+        "DateRangeFields"
+      ],
+      "preferAtoms": [
+        "DateField",
+        "Label"
+      ]
     },
     {
       "id": "fileAndSource",
-      "summary": "User uploads files or connects an external portal.",
-      "cardinality": "files | connection",
-      "emit": {
-        "preferBlocks": ["FileUploadBlock", "PortalConnectBlock"]
-      },
-      "userEvents": ["confirm", "files", "connect", "cancel"]
+      "summary": "Upload files or connect an external account.",
+      "preferOrganisms": [
+        "FileSourcePicker",
+        "ConnectionForm"
+      ]
     },
     {
       "id": "structuredEdit",
-      "summary": "User edits structured fields then commits (e.g. email).",
-      "cardinality": "object",
-      "emit": {
-        "preferBlocks": ["EmailDraftBlock"]
-      },
-      "userEvents": ["change", "send"]
-    },
-    {
-      "id": "confirm",
-      "summary": "User confirms card after edits (master card submit).",
-      "cardinality": "action",
-      "emit": {
-        "cardFields": ["spec.submit"],
-        "journal": true
-      },
-      "userEvents": ["submit"]
+      "summary": "Edit structured fields then submit.",
+      "preferOrganisms": [
+        "StructuredForm"
+      ]
     }
   ],
+  "blockAtomComposition": {
+    "ChoiceList": [
+      "ChoiceOptionsList",
+      "BlockPrompt"
+    ],
+    "DateRangePicker": [
+      "ChoiceOptionsList",
+      "DateRangeFields",
+      "BlockPrompt"
+    ],
+    "TabbedMultiSelect": [
+      "PillTabs",
+      "ScopedSearchCheckboxList",
+      "Checkbox",
+      "Input"
+    ],
+    "FileSourcePicker": [
+      "BlockPrompt",
+      "FileDropTarget",
+      "Input"
+    ],
+    "ConnectionForm": [
+      "ChoiceOptionsList",
+      "Dialog",
+      "Input",
+      "Label"
+    ],
+    "StructuredForm": [
+      "Input",
+      "Textarea",
+      "Select",
+      "ChatCardSurface"
+    ],
+    "QuestionFrame": []
+  },
   "interactionCard": {
     "description": "InteractionCardSpec JSON on turn.interactionCard — rendered by zoolander ChatInteractionCard, not imported from @valyx/znode.",
     "propsSchema": {
       "type": "object",
       "properties": {
         "cardId": {
-          "type": "string",
-          "description": "Stable id for this card instance."
-        },
-        "turnId": {
-          "type": "string",
-          "description": "Host turn correlation."
-        },
-        "header": {
-          "type": "object",
-          "properties": {
-            "title": {
-              "type": "string"
-            },
-            "description": {
-              "type": "string"
-            }
-          },
-          "description": "Card chrome — only place for title/description (not a nested block)."
-        },
-        "submit": {
-          "type": "object",
-          "required": ["blockId", "label"],
-          "properties": {
-            "blockId": {
-              "type": "string"
-            },
-            "label": {
-              "type": "string"
-            },
-            "variant": {
-              "enum": ["primary", "secondary"]
-            },
-            "disabledUntilDirty": {
-              "type": "boolean"
-            }
-          },
-          "description": "Master card primary action."
+          "type": "string"
         },
         "children": {
           "type": "array",
-          "description": "Nested InteractionBlockSpec[]; each child uses a block from blocks[]."
+          "description": "InteractionBlockSpec[]"
         }
       },
-      "required": ["cardId", "children"]
+      "required": [
+        "cardId",
+        "children"
+      ]
     }
   },
   "rules": [
-    "Read patterns and decisionOrder first; choose a pattern id, then emit a block from blocks[] (not molecule names).",
-    "singleSelectList → ChoiceBlock or DateRangeBlock. multiSelectScope → CustomerScopeBlock. Never swap them.",
+    "Read patterns and decisionOrder first; emit atoms, molecules, or organisms by component name with serializable props.",
+    "singleSelectList → ChoiceList, ChoiceOptionsList, or DateRangePicker. multiSelectScope → TabbedMultiSelect or ScopedSearchCheckboxList.",
     "Emit InteractionCardSpec on turn.interactionCard; host owns transcript, layout, and workspace chrome.",
-    "CustomerScopeBlock inside the master card: props.submitVariant = masterCard; wire change, answer, other.",
+    "TabbedMultiSelect in master card: submitVariant = masterCard; journal onDirtyChange, onAnswer, onOther.",
     "Card title via spec.header only — never nest ChatCardHeader as a block.",
     "Use spec.submit with disabledUntilDirty when the user must edit before sending.",
     "Host-owned state (upload, draft, portal): only emit block ids and LLM-serializable props; see chat-blocks-metadata.json."
   ],
-  "blocks": [
+  "organisms": [
     {
-      "componentName": "CustomerScopeBlock",
-      "aliases": ["CustomerQuestion"],
+      "componentName": "TabbedMultiSelect",
+      "aliases": [
+        "MultiSelectScopeBlock",
+        "CustomerScopeBlock",
+        "CustomerQuestion"
+      ],
+      "sourceFolder": "src/chat-session/organisms/TabbedMultiSelect",
       "pattern": "multiSelectScope",
-      "description": "Multi-select scope (customers/segments, search, tabs). Not single-select ChoiceBlock.",
-      "whenToUse": "User must pick zero or more customers or a segment. Inside ChatInteractionCard always set submitVariant to masterCard.",
+      "composition": [
+        "PillTabs",
+        "ScopedSearchCheckboxList",
+        "Checkbox",
+        "Input"
+      ],
+      "description": "Searchable multi-select with optional group tab.",
+      "whenToUse": "User picks zero or more items; optional tab for item groups.",
       "propsSchema": {
         "type": "object",
-        "properties": {
-          "submitVariant": {
-            "type": "string",
-            "enum": ["inline", "masterCard"],
-            "description": "Always masterCard inside ChatInteractionCard so journal + card submit handle commit.",
-            "default": "masterCard"
-          }
-        },
-        "required": ["submitVariant"]
+        "description": "Serializable props: import TabbedMultiSelectLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
       },
       "outputs": [
         {
-          "event": "change",
-          "description": "Journal while editing (masterCard mode)."
+          "callback": "onDirtyChange",
+          "description": "Journal while editing (masterCard)."
         },
         {
-          "event": "answer",
-          "description": "Final scope selection on commit."
+          "callback": "onAnswer",
+          "description": "Selected ids (and optional group label)."
         },
         {
-          "event": "other",
-          "description": "Free-text Other customer/segment."
+          "callback": "onOther",
+          "description": "Free-text other value."
         }
       ]
     },
     {
-      "componentName": "ChoiceBlock",
-      "aliases": ["ChoiceQuestion"],
+      "componentName": "ChoiceList",
+      "aliases": [
+        "SingleSelectListBlock",
+        "ChoiceBlock",
+        "ChoiceQuestion"
+      ],
+      "sourceFolder": "src/chat-session/organisms/ChoiceList",
       "pattern": "singleSelectList",
-      "description": "Numbered single-select list for guided TDS questions.",
-      "whenToUse": "One answer from a short list (period, source, etc.). Not for multi-customer scope.",
+      "composition": [
+        "ChoiceOptionsList",
+        "BlockPrompt"
+      ],
+      "description": "Titled list of preset/expandable options.",
+      "whenToUse": "User picks exactly one value from LLM-provided options.",
       "propsSchema": {
         "type": "object",
-        "properties": {
-          "question": {
-            "type": "string",
-            "enum": ["period", "customers", "source", "connection", "upload"],
-            "description": "Which question template to render."
-          },
-          "title": {
-            "type": "string",
-            "description": "Prompt shown above the choice list."
-          },
-          "scope": {
-            "type": "object",
-            "properties": {
-              "start": {
-                "type": "string",
-                "format": "date"
-              },
-              "end": {
-                "type": "string",
-                "format": "date"
-              },
-              "customerIds": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Period context when question is period or customers."
-          }
-        },
-        "required": ["question", "title"]
+        "description": "Serializable props: import ChoiceListLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
       },
       "outputs": [
         {
-          "event": "select",
-          "description": "User picked a preset or completed an expand row."
-        },
-        {
-          "event": "other",
-          "description": "User submitted Other text."
+          "callback": "onAnswer",
+          "description": "Chosen value string."
         }
       ]
     },
     {
-      "componentName": "DateRangeBlock",
+      "componentName": "DateRangePicker",
+      "sourceFolder": "src/chat-session/organisms/DateRangePicker",
       "pattern": "dateRange",
-      "description": "Preset periods plus custom range and Other text row.",
-      "whenToUse": "User chooses a reconciliation period without TDS question enum.",
+      "composition": [
+        "ChoiceOptionsList",
+        "DateRangeFields",
+        "BlockPrompt"
+      ],
+      "description": "Presets, custom range, optional other text.",
+      "whenToUse": "User picks start/end dates from provided presets.",
       "propsSchema": {
         "type": "object",
-        "properties": {}
+        "description": "Serializable props: import DateRangePickerLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
       },
       "outputs": [
         {
-          "event": "submit",
-          "description": "Preset or confirmed custom range (start/end)."
+          "callback": "onAnswer",
+          "description": "start and end ISO dates."
         },
         {
-          "event": "other",
-          "description": "Free-text period answer."
+          "callback": "onOther",
+          "description": "Free-text answer."
         }
       ]
     },
     {
-      "componentName": "FileUploadBlock",
+      "componentName": "FileSourcePicker",
+      "sourceFolder": "src/chat-session/organisms/FileSourcePicker",
       "pattern": "fileAndSource",
-      "description": "Pick upload vs portal, stage files, confirm for reconciliation.",
-      "whenToUse": "User must attach Form 26AS or similar; host owns file IO.",
+      "composition": [
+        "BlockPrompt",
+        "FileDropTarget",
+        "Input"
+      ],
+      "description": "Stage a file per slot then continue.",
+      "whenToUse": "User must attach a file for a named slot.",
       "propsSchema": {
         "type": "object",
-        "properties": {
-          "period": {
-            "type": "string",
-            "description": "Display label for the active period (e.g. Q3 FY26)."
-          }
-        }
+        "description": "Serializable props: import FileSourcePickerLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
       },
       "outputs": [
         {
-          "event": "confirm",
-          "description": "User confirmed staged sources."
+          "callback": "onSelectFiles",
+          "description": "FileList from input."
         },
         {
-          "event": "files",
-          "description": "File staging metadata from host handlers."
+          "callback": "onAnswer",
+          "description": "User confirmed staged file."
+        },
+        {
+          "callback": "onDirtyChange",
+          "description": "File staged (optional journal)."
         }
       ]
     },
     {
-      "componentName": "PortalConnectBlock",
+      "componentName": "ConnectionForm",
+      "sourceFolder": "src/chat-session/organisms/ConnectionForm",
       "pattern": "fileAndSource",
-      "description": "Income Tax Portal sign-in embedded in the card.",
-      "whenToUse": "User connects portal credentials instead of uploading.",
+      "composition": [
+        "ChoiceOptionsList",
+        "Dialog",
+        "Input",
+        "Label"
+      ],
+      "description": "Saved credentials or sign-in flow.",
+      "whenToUse": "User connects an external account.",
       "propsSchema": {
         "type": "object",
-        "properties": {
-          "period": {
-            "type": "string",
-            "description": "Display period label on the connect card."
-          }
-        }
+        "description": "Serializable props: import ConnectionFormLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
       },
       "outputs": [
         {
-          "event": "connect",
-          "description": "Portal sign-in succeeded."
+          "callback": "onAnswer",
+          "description": "Connection succeeded."
         },
         {
-          "event": "cancel",
-          "description": "User dismissed connect flow."
+          "callback": "onUpload",
+          "description": "User chose upload instead."
         }
       ]
     },
     {
-      "componentName": "EmailDraftBlock",
+      "componentName": "StructuredForm",
+      "sourceFolder": "src/chat-session/organisms/StructuredForm",
       "pattern": "structuredEdit",
-      "description": "Collections payment-follow-up email editor.",
-      "whenToUse": "User edits recipient/subject/body then sends.",
+      "composition": [
+        "Input",
+        "Textarea",
+        "Select",
+        "ChatCardSurface"
+      ],
+      "description": "Recipient, subject, message fields.",
+      "whenToUse": "User edits a small field set then submits.",
       "propsSchema": {
         "type": "object",
-        "properties": {}
+        "description": "Serializable props: import StructuredFormLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
       },
       "outputs": [
         {
-          "event": "change",
-          "description": "Draft field edited."
+          "callback": "onChange",
+          "description": "Draft patch."
         },
         {
-          "event": "send",
-          "description": "User sent the email."
+          "callback": "onAnswer",
+          "description": "Submit action (send)."
         }
       ]
     },
     {
       "componentName": "QuestionFrame",
-      "description": "Scroll/focus wrapper around a child block.",
-      "whenToUse": "Optional accessibility label + scroll region inside the master card.",
+      "sourceFolder": "src/chat-session/organisms/QuestionFrame",
+      "description": "Scroll/focus wrapper around a child.",
+      "whenToUse": "Optional accessibility label around nested UI.",
       "propsSchema": {
         "type": "object",
-        "properties": {
-          "label": {
-            "type": "string",
-            "description": "Accessible name for the guided input region.",
-            "default": "Reconciliation input"
-          }
-        }
+        "description": "Serializable props: import QuestionFrameLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
       },
       "outputs": []
+    }
+  ],
+  "blocks": [
+    {
+      "componentName": "TabbedMultiSelect",
+      "aliases": [
+        "MultiSelectScopeBlock",
+        "CustomerScopeBlock",
+        "CustomerQuestion"
+      ],
+      "sourceFolder": "src/chat-session/organisms/TabbedMultiSelect",
+      "pattern": "multiSelectScope",
+      "composition": [
+        "PillTabs",
+        "ScopedSearchCheckboxList",
+        "Checkbox",
+        "Input"
+      ],
+      "description": "Searchable multi-select with optional group tab.",
+      "whenToUse": "User picks zero or more items; optional tab for item groups.",
+      "propsSchema": {
+        "type": "object",
+        "description": "Serializable props: import TabbedMultiSelectLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
+      },
+      "outputs": [
+        {
+          "callback": "onDirtyChange",
+          "description": "Journal while editing (masterCard)."
+        },
+        {
+          "callback": "onAnswer",
+          "description": "Selected ids (and optional group label)."
+        },
+        {
+          "callback": "onOther",
+          "description": "Free-text other value."
+        }
+      ]
+    },
+    {
+      "componentName": "ChoiceList",
+      "aliases": [
+        "SingleSelectListBlock",
+        "ChoiceBlock",
+        "ChoiceQuestion"
+      ],
+      "sourceFolder": "src/chat-session/organisms/ChoiceList",
+      "pattern": "singleSelectList",
+      "composition": [
+        "ChoiceOptionsList",
+        "BlockPrompt"
+      ],
+      "description": "Titled list of preset/expandable options.",
+      "whenToUse": "User picks exactly one value from LLM-provided options.",
+      "propsSchema": {
+        "type": "object",
+        "description": "Serializable props: import ChoiceListLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
+      },
+      "outputs": [
+        {
+          "callback": "onAnswer",
+          "description": "Chosen value string."
+        }
+      ]
+    },
+    {
+      "componentName": "DateRangePicker",
+      "sourceFolder": "src/chat-session/organisms/DateRangePicker",
+      "pattern": "dateRange",
+      "composition": [
+        "ChoiceOptionsList",
+        "DateRangeFields",
+        "BlockPrompt"
+      ],
+      "description": "Presets, custom range, optional other text.",
+      "whenToUse": "User picks start/end dates from provided presets.",
+      "propsSchema": {
+        "type": "object",
+        "description": "Serializable props: import DateRangePickerLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
+      },
+      "outputs": [
+        {
+          "callback": "onAnswer",
+          "description": "start and end ISO dates."
+        },
+        {
+          "callback": "onOther",
+          "description": "Free-text answer."
+        }
+      ]
+    },
+    {
+      "componentName": "FileSourcePicker",
+      "sourceFolder": "src/chat-session/organisms/FileSourcePicker",
+      "pattern": "fileAndSource",
+      "composition": [
+        "BlockPrompt",
+        "FileDropTarget",
+        "Input"
+      ],
+      "description": "Stage a file per slot then continue.",
+      "whenToUse": "User must attach a file for a named slot.",
+      "propsSchema": {
+        "type": "object",
+        "description": "Serializable props: import FileSourcePickerLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
+      },
+      "outputs": [
+        {
+          "callback": "onSelectFiles",
+          "description": "FileList from input."
+        },
+        {
+          "callback": "onAnswer",
+          "description": "User confirmed staged file."
+        },
+        {
+          "callback": "onDirtyChange",
+          "description": "File staged (optional journal)."
+        }
+      ]
+    },
+    {
+      "componentName": "ConnectionForm",
+      "sourceFolder": "src/chat-session/organisms/ConnectionForm",
+      "pattern": "fileAndSource",
+      "composition": [
+        "ChoiceOptionsList",
+        "Dialog",
+        "Input",
+        "Label"
+      ],
+      "description": "Saved credentials or sign-in flow.",
+      "whenToUse": "User connects an external account.",
+      "propsSchema": {
+        "type": "object",
+        "description": "Serializable props: import ConnectionFormLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
+      },
+      "outputs": [
+        {
+          "callback": "onAnswer",
+          "description": "Connection succeeded."
+        },
+        {
+          "callback": "onUpload",
+          "description": "User chose upload instead."
+        }
+      ]
+    },
+    {
+      "componentName": "StructuredForm",
+      "sourceFolder": "src/chat-session/organisms/StructuredForm",
+      "pattern": "structuredEdit",
+      "composition": [
+        "Input",
+        "Textarea",
+        "Select",
+        "ChatCardSurface"
+      ],
+      "description": "Recipient, subject, message fields.",
+      "whenToUse": "User edits a small field set then submits.",
+      "propsSchema": {
+        "type": "object",
+        "description": "Serializable props: import StructuredFormLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
+      },
+      "outputs": [
+        {
+          "callback": "onChange",
+          "description": "Draft patch."
+        },
+        {
+          "callback": "onAnswer",
+          "description": "Submit action (send)."
+        }
+      ]
+    },
+    {
+      "componentName": "QuestionFrame",
+      "sourceFolder": "src/chat-session/organisms/QuestionFrame",
+      "description": "Scroll/focus wrapper around a child.",
+      "whenToUse": "Optional accessibility label around nested UI.",
+      "propsSchema": {
+        "type": "object",
+        "description": "Serializable props: import QuestionFrameLlmPropsSchema from component folder (TypeBox source of truth).",
+        "additionalProperties": true
+      },
+      "outputs": []
+    }
+  ],
+  "molecules": [
+    {
+      "componentName": "ChoiceOptionsList",
+      "description": "Numbered preset, expandable, and text rows.",
+      "whenToUse": "Compose a single-select list without organism chrome.",
+      "propsSchema": {
+        "type": "object",
+        "description": "See ChoiceOptionsListLlmPropsSchema in src/chat-session/molecules/ChoiceOptionsList (TypeBox).",
+        "additionalProperties": true
+      },
+      "composition": [
+        "ChoiceOptionRow",
+        "ChoiceOptionTextRow"
+      ]
+    },
+    {
+      "componentName": "DateRangeFields",
+      "description": "Paired start/end date inputs.",
+      "whenToUse": "Custom date range without preset list.",
+      "propsSchema": {
+        "type": "object",
+        "description": "See DateRangeFieldsLlmPropsSchema in src/chat-session/molecules/DateRangeFields (TypeBox).",
+        "additionalProperties": true
+      },
+      "composition": [
+        "DateField",
+        "Label"
+      ]
+    },
+    {
+      "componentName": "BlockPrompt",
+      "description": "Titled padded card section.",
+      "whenToUse": "Wrap inner content with a prompt title.",
+      "propsSchema": {
+        "type": "object",
+        "description": "See BlockPromptLlmPropsSchema in src/chat-session/molecules/BlockPrompt (TypeBox).",
+        "additionalProperties": true
+      },
+      "composition": []
+    },
+    {
+      "componentName": "ChoiceOptionRow",
+      "description": "Single selectable row with shortcut.",
+      "propsSchema": {
+        "type": "object",
+        "description": "See ChoiceOptionRowLlmPropsSchema in src/chat-session/molecules/ChoiceOptionRow (TypeBox).",
+        "additionalProperties": true
+      },
+      "composition": [
+        "Button"
+      ]
+    },
+    {
+      "componentName": "ScopedSearchCheckboxList",
+      "description": "Search field with checkbox list.",
+      "whenToUse": "Flat multi-select with search (atom folder; molecule tier in registry).",
+      "propsSchema": {
+        "type": "object",
+        "description": "See ScopedSearchCheckboxListLlmPropsSchema in src/chat-session/atoms/ScopedSearchCheckboxList (TypeBox).",
+        "additionalProperties": true
+      },
+      "composition": [
+        "Checkbox",
+        "Input",
+        "ScrollArea"
+      ]
     }
   ],
   "atoms": [
@@ -441,12 +633,25 @@
           "variant": {
             "type": "string",
             "description": "Visual emphasis. primary = main action; secondary/ghost = secondary; destructive = delete/discard; link = low-emphasis inline action.",
-            "enum": ["ghost", "primary", "secondary", "destructive", "link"]
+            "enum": [
+              "ghost",
+              "primary",
+              "secondary",
+              "destructive",
+              "link"
+            ]
           },
           "size": {
             "type": "string",
             "description": "default for standard in-thread buttons; sm in dense toolbars; icon* sizes for square icon-only controls (pair with minimal label only when documented).",
-            "enum": ["default", "sm", "lg", "icon", "icon-sm", "icon-lg"]
+            "enum": [
+              "default",
+              "sm",
+              "lg",
+              "icon",
+              "icon-sm",
+              "icon-lg"
+            ]
           },
           "loading": {
             "type": "boolean",
@@ -467,10 +672,15 @@
           "type": {
             "type": "string",
             "description": "submit when activating this button should complete the current question turn; button for non-terminal actions.",
-            "enum": ["button", "submit"]
+            "enum": [
+              "button",
+              "submit"
+            ]
           }
         },
-        "required": ["children"]
+        "required": [
+          "children"
+        ]
       },
       "userEvents": [
         {
@@ -514,7 +724,9 @@
           "description": "User toggled the box. payload.checked is the new boolean state.",
           "payload": {
             "type": "object",
-            "required": ["checked"],
+            "required": [
+              "checked"
+            ],
             "properties": {
               "checked": {
                 "type": "boolean"
@@ -525,9 +737,9 @@
       ]
     },
     {
-      "componentName": "Combobox",
-      "description": "Searchable multi-select with removable chips (form-side pattern).",
-      "whenToUse": "Multiple values with search, typically filters or segment pickers outside CustomerScopeBlock. For in-thread scope use CustomerScopeBlock inside ChatInteractionCard.",
+      "componentName": "MultiSelectList",
+      "description": "Checkbox list primitive for flat multiSelectList (many-of-many without scope tabs).",
+      "whenToUse": "Atoms-only when no block fits; for in-thread customer scope use TabbedMultiSelect. Pair with ScrollArea for long lists.",
       "propsSchema": {
         "type": "object",
         "properties": {
@@ -535,7 +747,139 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["value", "label"],
+              "required": [
+                "id",
+                "label"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "Rows as { id, label } (label may be rich text in host UI)."
+          },
+          "selectedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Subset of options[].id currently selected."
+          },
+          "aria-label": {
+            "type": "string",
+            "description": "Fieldset name for the list."
+          }
+        },
+        "required": [
+          "options",
+          "selectedIds"
+        ]
+      },
+      "userEvents": [
+        {
+          "event": "onSelectedChange",
+          "description": "Selection changed. payload.selectedIds is string[].",
+          "payload": {
+            "type": "object",
+            "required": [
+              "selectedIds"
+            ],
+            "properties": {
+              "selectedIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "ScopedSearchCheckboxList",
+      "description": "Search + checkbox list (low-level; TabbedMultiSelect composes this internally).",
+      "whenToUse": "Do not emit in product card JSON — use TabbedMultiSelect. Listed for host/docs parity only.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "searchValue": {
+            "type": "string",
+            "description": "Current search string."
+          },
+          "searchPlaceholder": {
+            "description": "Search input placeholder.",
+            "type": "string"
+          },
+          "searchLabel": {
+            "description": "aria-label for search field.",
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "description": "Filtered-visible checkbox rows."
+          },
+          "selectedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Selected ids."
+          },
+          "emptyMessage": {
+            "description": "Shown when options empty.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "searchValue",
+          "options",
+          "selectedIds"
+        ]
+      },
+      "userEvents": [
+        {
+          "event": "onSelectedChange",
+          "description": "payload.selectedIds updated.",
+          "payload": {
+            "type": "object",
+            "required": [
+              "selectedIds"
+            ],
+            "properties": {
+              "selectedIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "Combobox",
+      "description": "Searchable multi-select with removable chips (form-side pattern).",
+      "whenToUse": "Multiple values with search, typically filters or segment pickers outside TabbedMultiSelect. For in-thread scope use TabbedMultiSelect inside ChatInteractionCard.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
               "properties": {
                 "value": {
                   "type": "string"
@@ -574,7 +918,10 @@
             "type": "string"
           }
         },
-        "required": ["options", "value"]
+        "required": [
+          "options",
+          "value"
+        ]
       },
       "userEvents": [
         {
@@ -582,7 +929,9 @@
           "description": "Selection changed. payload.value is the full string[] of selected values.",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "array",
@@ -606,7 +955,10 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["value", "label"],
+              "required": [
+                "value",
+                "label"
+              ],
               "properties": {
                 "value": {
                   "type": "string"
@@ -646,7 +998,10 @@
             "type": "string"
           }
         },
-        "required": ["options", "value"]
+        "required": [
+          "options",
+          "value"
+        ]
       },
       "userEvents": [
         {
@@ -654,7 +1009,9 @@
           "description": "User picked a new option. payload.value is the selected string.",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -687,7 +1044,10 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["value", "label"],
+              "required": [
+                "value",
+                "label"
+              ],
               "properties": {
                 "value": {
                   "type": "string"
@@ -700,7 +1060,9 @@
             "description": "Array of { value, label } rendered as select items. Required to define choices (use instead of React children)."
           }
         },
-        "required": ["items"]
+        "required": [
+          "items"
+        ]
       },
       "userEvents": [
         {
@@ -708,7 +1070,9 @@
           "description": "User chose an item. payload.value is the new selection.",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -741,7 +1105,10 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["value", "label"],
+              "required": [
+                "value",
+                "label"
+              ],
               "properties": {
                 "value": {
                   "type": "string"
@@ -761,7 +1128,11 @@
             "type": "string"
           }
         },
-        "required": ["label", "value", "options"]
+        "required": [
+          "label",
+          "value",
+          "options"
+        ]
       },
       "userEvents": [
         {
@@ -769,7 +1140,9 @@
           "description": "User selected an option. payload.value is the chosen option value.",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -818,7 +1191,9 @@
           "description": "Text changed. payload.value is the full string.",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -859,7 +1234,9 @@
           "description": "Content changed. payload.value is the full string.",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -885,13 +1262,15 @@
             "description": "Visible label text."
           }
         },
-        "required": ["children"]
+        "required": [
+          "children"
+        ]
       }
     },
     {
       "componentName": "DateField",
       "description": "Date or date-time picker with calendar affordance.",
-      "whenToUse": "Use only in atoms-only fallback: pair two DateFields with Labels for custom start/end. For reconciliation periods in a card prefer DateRangeBlock (dateRange) or ChoiceBlock with question period (singleSelectList). value must be ISO YYYY-MM-DD (or datetime-local when type is datetime-local).",
+      "whenToUse": "Use only in atoms-only fallback: pair two DateFields with Labels for custom start/end. For period picking in a card prefer DateRangePicker (dateRange) or ChoiceList (singleSelectList). value must be ISO YYYY-MM-DD (or datetime-local when type is datetime-local).",
       "propsSchema": {
         "type": "object",
         "properties": {
@@ -903,7 +1282,10 @@
           "type": {
             "type": "string",
             "description": "date for day precision; datetime-local when time matters.",
-            "enum": ["date", "datetime-local"]
+            "enum": [
+              "date",
+              "datetime-local"
+            ]
           },
           "min": {
             "type": "string",
@@ -915,7 +1297,10 @@
           },
           "size": {
             "description": "default or sm for row density in compact questions.",
-            "enum": ["default", "sm"],
+            "enum": [
+              "default",
+              "sm"
+            ],
             "type": "string"
           },
           "disabled": {
@@ -927,7 +1312,9 @@
             "type": "string"
           }
         },
-        "required": ["value"]
+        "required": [
+          "value"
+        ]
       },
       "userEvents": [
         {
@@ -935,7 +1322,9 @@
           "description": "Date changed. payload.value is the new ISO string.",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -948,7 +1337,7 @@
     {
       "componentName": "PillTabs",
       "description": "Segmented tabs switching between sibling views in one question.",
-      "whenToUse": "Customers vs Segments in CustomerScopeBlock. Always set variant to control and compact true. activeTab must equal one of tabs[].id.",
+      "whenToUse": "Customers vs Segments in TabbedMultiSelect. Always set variant to control and compact true. activeTab must equal one of tabs[].id.",
       "propsSchema": {
         "type": "object",
         "properties": {
@@ -956,7 +1345,10 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["id", "label"],
+              "required": [
+                "id",
+                "label"
+              ],
               "properties": {
                 "id": {
                   "type": "string"
@@ -976,7 +1368,10 @@
             "description": "id of the visible tab; must match a tab in tabs."
           },
           "variant": {
-            "enum": ["nav", "control"],
+            "enum": [
+              "nav",
+              "control"
+            ],
             "description": "Use control for in-turn forms; nav for page-level chrome (rare in chat blocks).",
             "type": "string"
           },
@@ -989,7 +1384,10 @@
             "type": "boolean"
           }
         },
-        "required": ["tabs", "activeTab"]
+        "required": [
+          "tabs",
+          "activeTab"
+        ]
       },
       "userEvents": [
         {
@@ -997,7 +1395,9 @@
           "description": "User switched tab. payload.activeTab is the new tab id.",
           "payload": {
             "type": "object",
-            "required": ["activeTab"],
+            "required": [
+              "activeTab"
+            ],
             "properties": {
               "activeTab": {
                 "type": "string"
@@ -1029,13 +1429,20 @@
         "type": "object",
         "properties": {
           "density": {
-            "enum": ["default", "padded"],
+            "enum": [
+              "default",
+              "padded"
+            ],
             "description": "default or padded (extra inner padding for forms).",
             "type": "string"
           },
           "as": {
             "description": "Semantic wrapper: div, section, or article.",
-            "enum": ["div", "section", "article"],
+            "enum": [
+              "div",
+              "section",
+              "article"
+            ],
             "type": "string"
           },
           "className": {
@@ -1061,7 +1468,9 @@
             "type": "string"
           }
         },
-        "required": ["children"]
+        "required": [
+          "children"
+        ]
       }
     },
     {
@@ -1084,7 +1493,9 @@
             "description": "Controlled expanded state when syncing with user interaction."
           }
         },
-        "required": ["summary"]
+        "required": [
+          "summary"
+        ]
       },
       "userEvents": [
         {
@@ -1113,7 +1524,9 @@
             "description": "Character(s) displayed in the badge."
           }
         },
-        "required": ["children"]
+        "required": [
+          "children"
+        ]
       }
     },
     {
@@ -1126,7 +1539,10 @@
           "orientation": {
             "type": "string",
             "description": "horizontal or vertical.",
-            "enum": ["horizontal", "vertical"]
+            "enum": [
+              "horizontal",
+              "vertical"
+            ]
           },
           "className": {
             "description": "Margin/spacing via utility classes.",
@@ -1319,7 +1735,9 @@
             "description": "Tooltip text (string)."
           }
         },
-        "required": ["content"]
+        "required": [
+          "content"
+        ]
       }
     }
   ],
@@ -1331,7 +1749,7 @@
       "componentName": "Must match atoms[].componentName exactly.",
       "props": "Only keys listed under that atom's props object.",
       "awaitUser": "Set true when you must receive agent.userEvent before continuing.",
-      "outputEvents": "Optional hints; must match events listed on the atom's userEvents."
+      "outputEvents": "Optional React callback prop names to journal (e.g. onChange, onClick) — must match the atom component API."
     },
     "rules": [
       "Every key in block.props must be declared on that atom. Do not send callbacks, refs, or undeclared keys.",
@@ -1343,11 +1761,10 @@
   "cardSpecSchema": "chat-interaction-card.schema.json",
   "primaryExport": "blocks",
   "lookupGuide": [
-    "1. Read rules and decisionOrder; choose patterns[].id for the user job.",
-    "2. Emit turn.interactionCard (InteractionCardSpec) — not a block component named ChatInteractionCard.",
-    "3. Put each user-facing step in interactionCard.children[] using blocks[] component names.",
-    "4. Use atoms[] only when decisionOrder ends with \"Otherwise\" / no block fits.",
-    "5. Never emit molecules or znode-internal module paths."
+    "1. Read patterns and decisionOrder; pick a pattern id.",
+    "2. Emit turn.interactionCard (InteractionCardSpec).",
+    "3. Children use atoms, molecules, or organisms by component name with generic props.",
+    "4. All tiers are LLM-facing — choose the smallest tier that fits."
   ],
   "rendering": {
     "masterCard": {
@@ -1359,7 +1776,11 @@
     "interactiveComponents": {
       "package": "@valyx/znode",
       "moduleFederation": "znode/ChatUI",
-      "registry": ["blocks", "atoms"]
+      "registry": [
+        "atoms",
+        "molecules",
+        "organisms"
+      ]
     }
   },
   "hostRegistries": {

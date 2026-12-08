@@ -1,14 +1,23 @@
 /**
- * Source of truth for block + pattern metadata (written to schemas/chat-blocks-metadata.json).
+ * Organism catalog (LLM-facing). Props schemas live in TypeBox on each component.
  */
+
+export const organismAtomComposition = {
+  ChoiceList: ['ChoiceOptionsList', 'BlockPrompt'],
+  DateRangePicker: ['ChoiceOptionsList', 'DateRangeFields', 'BlockPrompt'],
+  TabbedMultiSelect: ['PillTabs', 'ScopedSearchCheckboxList', 'Checkbox', 'Input'],
+  FileSourcePicker: ['BlockPrompt', 'FileDropTarget', 'Input'],
+  ConnectionForm: ['ChoiceOptionsList', 'Dialog', 'Input', 'Label'],
+  StructuredForm: ['Input', 'Textarea', 'Select', 'ChatCardSurface'],
+  QuestionFrame: [],
+};
 
 export const interaction = {
   lookupGuide: [
-    '1. Read rules and decisionOrder; choose patterns[].id for the user job.',
-    '2. Emit turn.interactionCard (InteractionCardSpec) — not a block component named ChatInteractionCard.',
-    '3. Put each user-facing step in interactionCard.children[] using blocks[] component names.',
-    '4. Use atoms[] only when decisionOrder ends with "Otherwise" / no block fits.',
-    '5. Never emit molecules or znode-internal module paths.',
+    '1. Read patterns and decisionOrder; pick a pattern id.',
+    '2. Emit turn.interactionCard (InteractionCardSpec).',
+    '3. Children use atoms, molecules, or organisms by component name with generic props.',
+    '4. All tiers are LLM-facing — choose the smallest tier that fits.',
   ],
   rendering: {
     masterCard: {
@@ -20,355 +29,145 @@ export const interaction = {
     interactiveComponents: {
       package: '@valyx/znode',
       moduleFederation: 'znode/ChatUI',
-      registry: ['blocks', 'atoms'],
+      registry: ['atoms', 'molecules', 'organisms'],
     },
   },
   layering: {
-    organism: {
-      llmEmits: false,
-      implementedBy: 'valyx-react (zoolander)',
-      hostComponent: 'ChatInteractionCard',
-      role: 'Host mounts master card: InteractionCardSpec, change journal, card submit.',
-    },
-    block: {
-      llmEmits: true,
-      registry: 'chat-blocks-metadata.json#blocks',
-      role: 'Default: one block per user question inside spec.children.',
-    },
-    atom: {
-      llmEmits: true,
-      registry: 'chat-atoms-metadata.json#atoms',
-      role: 'Fallback when no block fits; atoms-only session shape.',
-    },
-    molecule: {
-      llmEmits: false,
-      role: 'Implementation only — never emit in JSON.',
-    },
+    atom: { llmEmits: true, registry: 'chat-atoms-metadata.json#atoms' },
+    molecule: { llmEmits: true, registry: 'chat-molecules-metadata.json#molecules' },
+    organism: { llmEmits: true, registry: 'chat-blocks-metadata.json#organisms' },
   },
   patterns: [
     {
       id: 'singleSelectList',
-      summary:
-        'User picks exactly one option from a short vertical list (numbered rows, optional expand panel, optional Other row).',
-      cardinality: '1',
-      emit: {
-        preferBlocks: ['ChoiceBlock', 'DateRangeBlock'],
-        avoid: ['CustomerScopeBlock', 'Checkbox multi-row for the same question'],
-      },
-      userEvents: ['select', 'other', 'submit'],
+      summary: 'Pick one option from a short list.',
+      preferOrganisms: ['ChoiceList'],
+      preferMolecules: ['ChoiceOptionsList'],
+      preferAtoms: ['RadioGroup', 'Button'],
     },
     {
       id: 'multiSelectScope',
-      summary: 'User picks zero or more customers or a segment; search, tabs, journal while editing.',
-      cardinality: '0..n',
-      emit: {
-        preferBlocks: ['CustomerScopeBlock'],
-        requiredProps: { submitVariant: 'masterCard' },
-      },
-      userEvents: ['change', 'answer', 'other'],
-    },
-    {
-      id: 'multiSelectList',
-      summary: 'Checkbox list without product scope chrome; flat many-of-many.',
-      cardinality: '0..n',
-      emit: {
-        preferAtoms: ['Checkbox'],
-        note: 'Prefer CustomerScopeBlock for reconciliation customers.',
-      },
-      userEvents: ['change'],
-    },
-    {
-      id: 'singleSelectSearch',
-      summary: 'User picks one option from a large searchable set.',
-      cardinality: '1',
-      emit: { preferAtoms: ['SelectCombobox', 'Combobox', 'Select'], avoid: ['ChoiceBlock'] },
-      userEvents: ['change', 'select'],
-    },
-    {
-      id: 'freeText',
-      summary: 'User types a free-form string.',
-      cardinality: '1 string',
-      emit: { preferAtoms: ['Input', 'Textarea'] },
-      userEvents: ['change', 'other'],
+      summary: 'Pick many items with search and optional tabs.',
+      preferOrganisms: ['TabbedMultiSelect'],
+      preferMolecules: ['ScopedSearchCheckboxList'],
     },
     {
       id: 'dateRange',
-      summary: 'User picks a reporting period (preset row or custom start/end).',
-      cardinality: '1 range',
-      emit: { preferBlocks: ['DateRangeBlock'] },
-      userEvents: ['submit', 'other'],
+      summary: 'Pick a date range via presets and/or custom fields.',
+      preferOrganisms: ['DateRangePicker'],
+      preferMolecules: ['DateRangeFields'],
+      preferAtoms: ['DateField', 'Label'],
     },
     {
       id: 'fileAndSource',
-      summary: 'User uploads files or connects an external portal.',
-      cardinality: 'files | connection',
-      emit: { preferBlocks: ['FileUploadBlock', 'PortalConnectBlock'] },
-      userEvents: ['confirm', 'files', 'connect', 'cancel'],
+      summary: 'Upload files or connect an external account.',
+      preferOrganisms: ['FileSourcePicker', 'ConnectionForm'],
     },
     {
       id: 'structuredEdit',
-      summary: 'User edits structured fields then commits (e.g. email).',
-      cardinality: 'object',
-      emit: { preferBlocks: ['EmailDraftBlock'] },
-      userEvents: ['change', 'send'],
-    },
-    {
-      id: 'confirm',
-      summary: 'User confirms card after edits (master card submit).',
-      cardinality: 'action',
-      emit: { cardFields: ['spec.submit'], journal: true },
-      userEvents: ['submit'],
-    },
-  ],
-  dateEmissionGuide: [
-    {
-      userJob: 'Reconciliation period with presets, custom range, and Other',
-      emit: 'DateRangeBlock',
-      pattern: 'dateRange',
-    },
-    {
-      userJob: 'TDS-guided period question (numbered choices)',
-      emit: 'ChoiceBlock',
-      pattern: 'singleSelectList',
-      requiredProps: { question: 'period', title: '…' },
-    },
-    {
-      userJob: 'Custom start/end without a fitting block',
-      emit: 'DateField atoms (two rows) + Label atoms',
-      pattern: 'atomsFallback',
-    },
-    {
-      userJob: 'Full-page calendar grid',
-      emit: 'Not in registry — use DateField or blocks above',
+      summary: 'Edit structured fields then submit.',
+      preferOrganisms: ['StructuredForm'],
     },
   ],
   decisionOrder: [
-    'Many customers/segments with search → multiSelectScope → CustomerScopeBlock',
-    'One of a few labeled options with shortcuts → singleSelectList → ChoiceBlock or DateRangeBlock',
-    'One of many searchable labels → singleSelectSearch → SelectCombobox / Combobox atoms',
-    'Upload or portal → fileAndSource → FileUploadBlock / PortalConnectBlock',
-    'Edit fields then send → structuredEdit → EmailDraftBlock',
-    'Otherwise → compose atoms; use propsSchema.required from chat-llm-metadata.json',
+    'Many items + search/tabs → TabbedMultiSelect or ScopedSearchCheckboxList',
+    'One of few options → ChoiceList or ChoiceOptionsList',
+    'Date range → DateRangePicker or DateRangeFields + DateField atoms',
+    'Files / connection → FileSourcePicker / ConnectionForm',
+    'Field edit → StructuredForm or atom compose',
   ],
 };
 
-/** @param {boolean} llm */
-export function blockProp(name, opts) {
-  const llmProvides = opts.llmProvides ?? false;
-  return {
-    name,
-    type: opts.type ?? 'string',
-    required: Boolean(opts.required),
-    optional: !opts.required,
-    llmProvides,
-    hostProvides: opts.hostProvides ?? !llmProvides,
-    ...(opts.enum ? { enum: opts.enum } : {}),
-    ...(opts.default !== undefined ? { default: opts.default } : {}),
-    ...(opts.jsonSchema ? { jsonSchema: opts.jsonSchema } : {}),
-    description: opts.description ?? '',
-  };
-}
-
-export const blocks = [
+export const organisms = [
   {
-    componentName: 'CustomerScopeBlock',
-    aliases: ['CustomerQuestion'],
-    layer: 'block',
+    componentName: 'TabbedMultiSelect',
+    aliases: ['MultiSelectScopeBlock', 'CustomerScopeBlock', 'CustomerQuestion'],
+    sourceFolder: 'src/chat-session/organisms/TabbedMultiSelect',
     pattern: 'multiSelectScope',
-    description: 'Multi-select scope (customers/segments, search, tabs). Not single-select ChoiceBlock.',
-    whenToUse:
-      'User must pick zero or more customers or a segment. Inside ChatInteractionCard always set submitVariant to masterCard.',
-    props: [
-      blockProp('submitVariant', {
-        type: 'string',
-        enum: ['inline', 'masterCard'],
-        default: 'masterCard',
-        required: true,
-        llmProvides: true,
-        description: 'Always masterCard inside ChatInteractionCard so journal + card submit handle commit.',
-      }),
-      blockProp('customers', {
-        type: 'Customer[]',
-        required: true,
-        hostProvides: true,
-        description: 'Host hydrates customer rows ({ id, name, buyerId, … }).',
-      }),
-      blockProp('segments', {
-        type: 'Segment[]',
-        hostProvides: true,
-        description: 'Optional segment definitions for the Segments tab.',
-      }),
-    ],
+    description: 'Searchable multi-select with optional group tab.',
+    whenToUse: 'User picks zero or more items; optional tab for item groups.',
+    schemaExport: 'TabbedMultiSelectLlmPropsSchema',
     outputs: [
-      { event: 'change', description: 'Journal while editing (masterCard mode).' },
-      { event: 'answer', description: 'Final scope selection on commit.' },
-      { event: 'other', description: 'Free-text Other customer/segment.' },
+      { callback: 'onDirtyChange', description: 'Journal while editing (masterCard).' },
+      { callback: 'onAnswer', description: 'Selected ids (and optional group label).' },
+      { callback: 'onOther', description: 'Free-text other value.' },
     ],
   },
   {
-    componentName: 'ChoiceBlock',
-    aliases: ['ChoiceQuestion'],
-    layer: 'block',
+    componentName: 'ChoiceList',
+    aliases: ['SingleSelectListBlock', 'ChoiceBlock', 'ChoiceQuestion'],
+    sourceFolder: 'src/chat-session/organisms/ChoiceList',
     pattern: 'singleSelectList',
-    description: 'Numbered single-select list for guided TDS questions.',
-    whenToUse: 'One answer from a short list (period, source, etc.). Not for multi-customer scope.',
-    props: [
-      blockProp('question', {
-        type: 'string',
-        enum: ['period', 'customers', 'source', 'connection', 'upload'],
-        required: true,
-        llmProvides: true,
-        description: 'Which question template to render.',
-      }),
-      blockProp('title', {
-        type: 'string',
-        required: true,
-        llmProvides: true,
-        description: 'Prompt shown above the choice list.',
-      }),
-      blockProp('scope', {
-        type: 'object',
-        llmProvides: true,
-        description: 'Period context when question is period or customers.',
-        jsonSchema: {
-          type: 'object',
-          properties: {
-            start: { type: 'string', format: 'date' },
-            end: { type: 'string', format: 'date' },
-            customerIds: { type: 'array', items: { type: 'string' } },
-          },
-        },
-      }),
-    ],
-    outputs: [
-      { event: 'select', description: 'User picked a preset or completed an expand row.' },
-      { event: 'other', description: 'User submitted Other text.' },
-    ],
+    description: 'Titled list of preset/expandable options.',
+    whenToUse: 'User picks exactly one value from LLM-provided options.',
+    schemaExport: 'ChoiceListLlmPropsSchema',
+    outputs: [{ callback: 'onAnswer', description: 'Chosen value string.' }],
   },
   {
-    componentName: 'DateRangeBlock',
-    layer: 'block',
+    componentName: 'DateRangePicker',
+    sourceFolder: 'src/chat-session/organisms/DateRangePicker',
     pattern: 'dateRange',
-    description: 'Preset periods plus custom range and Other text row.',
-    whenToUse: 'User chooses a reconciliation period without TDS question enum.',
-    props: [],
+    description: 'Presets, custom range, optional other text.',
+    whenToUse: 'User picks start/end dates from provided presets.',
+    schemaExport: 'DateRangePickerLlmPropsSchema',
     outputs: [
-      { event: 'submit', description: 'Preset or confirmed custom range (start/end).' },
-      { event: 'other', description: 'Free-text period answer.' },
+      { callback: 'onAnswer', description: 'start and end ISO dates.' },
+      { callback: 'onOther', description: 'Free-text answer.' },
     ],
   },
   {
-    componentName: 'FileUploadBlock',
-    layer: 'block',
+    componentName: 'FileSourcePicker',
+    sourceFolder: 'src/chat-session/organisms/FileSourcePicker',
     pattern: 'fileAndSource',
-    description: 'Pick upload vs portal, stage files, confirm for reconciliation.',
-    whenToUse: 'User must attach Form 26AS or similar; host owns file IO.',
-    props: [
-      blockProp('period', {
-        type: 'string',
-        llmProvides: true,
-        description: 'Display label for the active period (e.g. Q3 FY26).',
-      }),
-    ],
+    description: 'Stage a file per slot then continue.',
+    whenToUse: 'User must attach a file for a named slot.',
+    schemaExport: 'FileSourcePickerLlmPropsSchema',
     outputs: [
-      { event: 'confirm', description: 'User confirmed staged sources.' },
-      { event: 'files', description: 'File staging metadata from host handlers.' },
+      { callback: 'onSelectFiles', description: 'FileList from input.' },
+      { callback: 'onAnswer', description: 'User confirmed staged file.' },
+      { callback: 'onDirtyChange', description: 'File staged (optional journal).' },
     ],
   },
   {
-    componentName: 'PortalConnectBlock',
-    layer: 'block',
+    componentName: 'ConnectionForm',
+    sourceFolder: 'src/chat-session/organisms/ConnectionForm',
     pattern: 'fileAndSource',
-    description: 'Income Tax Portal sign-in embedded in the card.',
-    whenToUse: 'User connects portal credentials instead of uploading.',
-    props: [
-      blockProp('period', {
-        type: 'string',
-        llmProvides: true,
-        description: 'Display period label on the connect card.',
-      }),
-      blockProp('savedAccounts', {
-        type: 'TdsSavedPortalAccount[]',
-        hostProvides: true,
-        description: 'Host supplies saved credential rows; never invent secrets in LLM JSON.',
-      }),
-    ],
+    description: 'Saved credentials or sign-in flow.',
+    whenToUse: 'User connects an external account.',
+    schemaExport: 'ConnectionFormLlmPropsSchema',
     outputs: [
-      { event: 'connect', description: 'Portal sign-in succeeded.' },
-      { event: 'cancel', description: 'User dismissed connect flow.' },
+      { callback: 'onAnswer', description: 'Connection succeeded.' },
+      { callback: 'onUpload', description: 'User chose upload instead.' },
     ],
   },
   {
-    componentName: 'EmailDraftBlock',
-    layer: 'block',
+    componentName: 'StructuredForm',
+    sourceFolder: 'src/chat-session/organisms/StructuredForm',
     pattern: 'structuredEdit',
-    description: 'Collections payment-follow-up email editor.',
-    whenToUse: 'User edits recipient/subject/body then sends.',
-    props: [
-      blockProp('draft', { type: 'EmailDraftFields', hostProvides: true, description: 'Host-owned draft state.' }),
-      blockProp('recipients', {
-        type: 'EmailDraftRecipient[]',
-        hostProvides: true,
-        description: 'Selectable contacts from host.',
-      }),
-    ],
+    description: 'Recipient, subject, message fields.',
+    whenToUse: 'User edits a small field set then submits.',
+    schemaExport: 'StructuredFormLlmPropsSchema',
     outputs: [
-      { event: 'change', description: 'Draft field edited.' },
-      { event: 'send', description: 'User sent the email.' },
+      { callback: 'onChange', description: 'Draft patch.' },
+      { callback: 'onAnswer', description: 'Submit action (send).' },
     ],
   },
   {
     componentName: 'QuestionFrame',
-    layer: 'wrapper',
+    sourceFolder: 'src/chat-session/organisms/QuestionFrame',
     pattern: null,
-    description: 'Scroll/focus wrapper around a child block.',
-    whenToUse: 'Optional accessibility label + scroll region inside the master card.',
-    props: [
-      blockProp('label', {
-        type: 'string',
-        llmProvides: true,
-        default: 'Reconciliation input',
-        description: 'Accessible name for the guided input region.',
-      }),
-    ],
+    description: 'Scroll/focus wrapper around a child.',
+    whenToUse: 'Optional accessibility label around nested UI.',
+    schemaExport: 'QuestionFrameLlmPropsSchema',
     outputs: [],
   },
 ];
 
-/** Fields on InteractionCardSpec the LLM may set (not a block component). */
 export const cardSpecLlmFields = {
-  cardId: { required: true, type: 'string', description: 'Stable id for this card instance.' },
-  turnId: { required: false, type: 'string', description: 'Host turn correlation.' },
-  header: {
-    required: false,
-    type: 'object',
-    description: 'Card chrome — only place for title/description (not a nested block).',
-    jsonSchema: {
-      type: 'object',
-      properties: {
-        title: { type: 'string' },
-        description: { type: 'string' },
-      },
-    },
-  },
-  submit: {
-    required: false,
-    type: 'object',
-    description: 'Master card primary action.',
-    jsonSchema: {
-      type: 'object',
-      required: ['blockId', 'label'],
-      properties: {
-        blockId: { type: 'string' },
-        label: { type: 'string' },
-        variant: { enum: ['primary', 'secondary'] },
-        disabledUntilDirty: { type: 'boolean' },
-      },
-    },
-  },
-  children: {
-    required: true,
-    type: 'array',
-    description: 'Nested InteractionBlockSpec[]; each child uses a block from blocks[].',
-  },
+  cardId: { required: true, type: 'string' },
+  children: { required: true, type: 'array', description: 'InteractionBlockSpec[]' },
 };
+
+/** @deprecated use organisms */
+export const blocks = organisms;
+export const blockAtomComposition = organismAtomComposition;

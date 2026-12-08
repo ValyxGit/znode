@@ -16,7 +16,7 @@ export type ChoiceOptionTextRowProps = {
 };
 
 /** Numbered “Other” row — Kbd + inline input; optional controlled value + Enter-to-submit. */
-export function ChoiceOptionTextRow({
+function ChoiceOptionTextRow({
   shortcut,
   label,
   placeholder = 'Other',
@@ -76,3 +76,5 @@ export function ChoiceOptionTextRow({
 }
 
 ChoiceOptionTextRow.displayName = 'ChoiceOptionTextRow';
+
+export { ChoiceOptionTextRow };

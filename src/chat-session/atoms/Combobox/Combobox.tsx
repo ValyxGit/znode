@@ -24,7 +24,7 @@ interface ComboboxProps {
   className?: string;
 }
 
-export function Combobox({
+function Combobox({
   options,
   value,
   onChange,
@@ -305,3 +305,5 @@ export function SelectCombobox({
     </Popover>
   );
 }
+
+export { Combobox };

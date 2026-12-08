@@ -11,16 +11,16 @@ export type MultiSelectOption = {
 export type MultiSelectListProps = {
   options: MultiSelectOption[];
   selectedIds: string[];
-  onChange: (ids: string[]) => void;
+  onSelectedChange: (ids: string[]) => void;
   className?: string;
   optionClassName?: string;
   'aria-label'?: string;
 };
 
-export function MultiSelectList({
+function MultiSelectList({
   options,
   selectedIds,
-  onChange,
+  onSelectedChange,
   className,
   optionClassName,
   'aria-label': ariaLabel,
@@ -43,7 +43,7 @@ export function MultiSelectList({
               disabled={option.disabled}
               onChange={(event) => {
                 const next = event.currentTarget.checked;
-                onChange(next ? [...selectedIds, option.id] : selectedIds.filter((id) => id !== option.id));
+                onSelectedChange(next ? [...selectedIds, option.id] : selectedIds.filter((id) => id !== option.id));
               }}
             />
             {option.label}
@@ -55,3 +55,5 @@ export function MultiSelectList({
 }
 
 MultiSelectList.displayName = 'MultiSelectList';
+
+export { MultiSelectList };

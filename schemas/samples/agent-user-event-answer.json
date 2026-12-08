@@ -5,7 +5,7 @@
   "turnId": "turn-3",
   "cardId": "scope-q3",
   "blockId": "q1",
-  "event": "answer",
+  "event": "onAnswer",
   "payload": {
     "selection": ["Apex Industries", "Northstar"]
   },

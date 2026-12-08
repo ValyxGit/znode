@@ -1,1 +1,2 @@
-export { ChatCardHeader, TdsCardHeader } from './ChatCardHeader';
+export * from './ChatCardHeader';
+export { ChatCardHeaderPropsSchema, ChatCardHeaderLlmPropsSchema } from './ChatCardHeader.schema';

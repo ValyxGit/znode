@@ -27,7 +27,7 @@ export const Playground: Story = {
         value={value}
         onChange={setValue}
         options={[
-          { value: 'portal', label: 'Income Tax Portal' },
+          { value: 'portal', label: 'external portal' },
           { value: 'upload', label: 'Upload statement' },
         ]}
       />

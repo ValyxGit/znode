@@ -15,7 +15,7 @@ export const OnIconButton: Story = {
             …
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Filter reconciliation status</TooltipContent>
+        <TooltipContent>Filter validation status</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   ),

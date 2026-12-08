@@ -9,7 +9,8 @@ export const llmAtomsFallbackProtocol = {
     componentName: 'Must match atoms[].componentName exactly.',
     props: "Only keys listed under that atom's props object.",
     awaitUser: 'Set true when you must receive agent.userEvent before continuing.',
-    outputEvents: "Optional hints; must match events listed on the atom's userEvents.",
+    outputEvents:
+      "Optional React callback prop names to journal (e.g. onChange, onClick) — must match the atom component API.",
   },
   rules: [
     'Every key in block.props must be declared on that atom. Do not send callbacks, refs, or undeclared keys.',
@@ -20,10 +21,10 @@ export const llmAtomsFallbackProtocol = {
 };
 
 export const llmMasterCardRules = [
-  'Read patterns and decisionOrder first; choose a pattern id, then emit a block from blocks[] (not molecule names).',
-  'singleSelectList → ChoiceBlock or DateRangeBlock. multiSelectScope → CustomerScopeBlock. Never swap them.',
+  'Read patterns and decisionOrder first; emit atoms, molecules, or organisms by component name with serializable props.',
+  'singleSelectList → ChoiceList, ChoiceOptionsList, or DateRangePicker. multiSelectScope → TabbedMultiSelect or ScopedSearchCheckboxList.',
   'Emit InteractionCardSpec on turn.interactionCard; host owns transcript, layout, and workspace chrome.',
-  'CustomerScopeBlock inside the master card: props.submitVariant = masterCard; wire change, answer, other.',
+  'TabbedMultiSelect in master card: submitVariant = masterCard; journal onDirtyChange, onAnswer, onOther.',
   'Card title via spec.header only — never nest ChatCardHeader as a block.',
   'Use spec.submit with disabledUntilDirty when the user must edit before sending.',
   'Host-owned state (upload, draft, portal): only emit block ids and LLM-serializable props; see chat-blocks-metadata.json.',
@@ -53,6 +54,32 @@ export const enrichments = {
         'User activated the button. Payload is empty; pair with other blocks for semantic answers or use as pure confirmation.',
     },
   },
+  MultiSelectList: {
+    description: 'Checkbox list primitive for flat multiSelectList (many-of-many without scope tabs).',
+    whenToUse:
+      'Atoms-only when no block fits; for in-thread customer scope use TabbedMultiSelect. Pair with ScrollArea for long lists.',
+    props: {
+      options: 'Rows as { id, label } (label may be rich text in host UI).',
+      selectedIds: 'Subset of options[].id currently selected.',
+      'aria-label': 'Fieldset name for the list.',
+    },
+    userEvents: {
+      onSelectedChange: 'Selection changed. payload.selectedIds is string[].',
+    },
+  },
+  ScopedSearchCheckboxList: {
+    description: 'Search + checkbox list (low-level; TabbedMultiSelect composes this internally).',
+    whenToUse: 'Do not emit in product card JSON — use TabbedMultiSelect. Listed for host/docs parity only.',
+    props: {
+      searchValue: 'Current search string.',
+      options: 'Filtered-visible checkbox rows.',
+      selectedIds: 'Selected ids.',
+    },
+    userEvents: {
+      onSelectedChange: 'payload.selectedIds updated.',
+      onSearchChange: 'Search query updated.',
+    },
+  },
   Checkbox: {
     description: 'Boolean control for selecting one row in a list (e.g. customers) inside the thread.',
     whenToUse:
@@ -72,7 +99,7 @@ export const enrichments = {
   Combobox: {
     description: 'Searchable multi-select with removable chips (form-side pattern).',
     whenToUse:
-      'Multiple values with search, typically filters or segment pickers outside CustomerScopeBlock. For in-thread scope use CustomerScopeBlock inside ChatInteractionCard.',
+      'Multiple values with search, typically filters or segment pickers outside TabbedMultiSelect. For in-thread scope use TabbedMultiSelect inside ChatInteractionCard.',
     props: {
       options: 'All choices as { value, label } (optional disabled). value must be stable ids.',
       value: 'Array of selected option value strings; subset of options[].value.',
@@ -169,7 +196,7 @@ export const enrichments = {
   DateField: {
     description: 'Date or date-time picker with calendar affordance.',
     whenToUse:
-      'Use only in atoms-only fallback: pair two DateFields with Labels for custom start/end. For reconciliation periods in a card prefer DateRangeBlock (dateRange) or ChoiceBlock with question period (singleSelectList). value must be ISO YYYY-MM-DD (or datetime-local when type is datetime-local).',
+      'Use only in atoms-only fallback: pair two DateFields with Labels for custom start/end. For period picking in a card prefer DateRangePicker (dateRange) or ChoiceList (singleSelectList). value must be ISO YYYY-MM-DD (or datetime-local when type is datetime-local).',
     props: {
       value: 'ISO date string for the current selection.',
       type: 'date for day precision; datetime-local when time matters.',
@@ -186,7 +213,7 @@ export const enrichments = {
   PillTabs: {
     description: 'Segmented tabs switching between sibling views in one question.',
     whenToUse:
-      'Customers vs Segments in CustomerScopeBlock. Always set variant to control and compact true. activeTab must equal one of tabs[].id.',
+      'Customers vs Segments in TabbedMultiSelect. Always set variant to control and compact true. activeTab must equal one of tabs[].id.',
     props: {
       tabs: 'Tab definitions: id (stable key), label (visible text), optional count, badge, disabled.',
       activeTab: 'id of the visible tab; must match a tab in tabs.',

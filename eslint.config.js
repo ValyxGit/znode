@@ -77,6 +77,17 @@ export default tseslint.config(
       'import/no-named-as-default-member': 'off',
       'import/no-named-as-default': 'off',
       'react-refresh/only-export-components': 'off',
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'zod', message: 'Use @sinclair/typebox in znode, not zod.' },
+            { name: 'zod/v3', message: 'Use @sinclair/typebox in znode, not zod.' },
+            { name: 'zod/v4', message: 'Use @sinclair/typebox in znode, not zod.' },
+          ],
+          patterns: [{ group: ['zod/*'], message: 'Use @sinclair/typebox in znode, not zod.' }],
+        },
+      ],
     },
   },
   {

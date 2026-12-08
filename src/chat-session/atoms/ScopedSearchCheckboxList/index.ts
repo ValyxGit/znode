@@ -1,1 +1,5 @@
-export { ScopedSearchCheckboxList, type ScopedSearchCheckboxListProps } from './ScopedSearchCheckboxList';
+export * from './ScopedSearchCheckboxList';
+export {
+  ScopedSearchCheckboxListPropsSchema,
+  ScopedSearchCheckboxListLlmPropsSchema,
+} from './ScopedSearchCheckboxList.schema';

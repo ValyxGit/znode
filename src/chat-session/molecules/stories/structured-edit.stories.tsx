@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Internal **`EmailDraftCard`** molecule. LLM emits **`EmailDraftBlock`** — see **Organisms / EmailDraftBlock**.',
+          'Internal **`EmailDraftCard`** molecule. LLM emits **`StructuredForm`** — see **Organisms / StructuredForm**.',
       },
     },
   },

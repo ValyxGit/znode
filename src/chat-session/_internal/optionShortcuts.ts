@@ -1,6 +1,6 @@
-export const tdsNumberShortcutHint = 'Press the number key shown beside the option you want.';
+export const numberShortcutHint = 'Press the number key shown beside the option you want.';
 
-export function selectTdsOptionByNumber(event: KeyboardEvent, container: HTMLElement) {
+export function selectOptionByNumber(event: KeyboardEvent, container: HTMLElement) {
   if (
     event.defaultPrevented ||
     event.isComposing ||

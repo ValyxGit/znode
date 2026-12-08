@@ -21,7 +21,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Multi-value chips (form-side). Uses internal Command primitive — not LLM-emitted. In-thread scope: CustomerScopeBlock.',
+          'Multi-value chips (form-side). Uses internal Command primitive — not LLM-emitted. In-thread scope: TabbedMultiSelect.',
       },
     },
   },

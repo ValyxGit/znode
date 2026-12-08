@@ -33,8 +33,8 @@ Each family answers: **what is the user deciding?** and **how many values?**
 
 | Pattern ID           | User job                                                                      | Cardinality        | When to use                                                                     | Preferred emission                                                          |
 | -------------------- | ----------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `singleSelectList`   | Pick **one** labeled option from a short list (often with keyboard shortcuts) | 1                  | 2–8 options; optional “expand row” (dates, sub-form) or numbered **Other** text | `ChoiceBlock`, `DateRangeBlock`, or `ChoiceOptionsList` inside host-only UI |
-| `multiSelectScope`   | Pick **many** entities (customers, segments) with search/tabs                 | 0…n                | Reconciliation scope, “which accounts”                                          | `CustomerScopeBlock` + `submitVariant: "masterCard"`                        |
+| `singleSelectList`   | Pick **one** labeled option from a short list (often with keyboard shortcuts) | 1                  | 2–8 options; optional “expand row” (dates, sub-form) or numbered **Other** text | `SingleSelectListBlock`, `DateRangeBlock`, or `ChoiceOptionsList` inside host-only UI |
+| `multiSelectScope`   | Pick **many** entities (customers, segments) with search/tabs                 | 0…n                | Reconciliation scope, “which accounts”                                          | `MultiSelectScopeBlock` + `submitVariant: "masterCard"`                     |
 | `multiSelectList`    | Pick **many** from a flat list (no product chrome)                            | 0…n                | Building block inside a block; atoms-only flows                                 | `MultiSelectList` / `Checkbox` rows (atoms)                                 |
 | `singleSelectSearch` | Pick **one** from a **large** searchable set                                  | 1                  | Hundreds of options, typeahead                                                  | `Select` / `Combobox` atoms (not `ChoiceBlock`)                             |
 | `freeText`           | Type an unconstrained answer                                                  | 1 string           | “Other”, naming, short text                                                     | `Input` / `Textarea` atoms, or `singleSelectList` **text row**              |
@@ -46,7 +46,7 @@ Each family answers: **what is the user deciding?** and **how many values?**
 **Do not confuse:**
 
 - `singleSelectList` ≠ `multiSelectScope` — numbered **one tap = one answer** vs **checkboxes + search + submit**.
-- `ChoiceBlock` ≠ `CustomerScopeBlock` — period/source **choice** vs **customer multi-select**.
+- `SingleSelectListBlock` ≠ `MultiSelectScopeBlock` — one-of-few **numbered list** vs **checkbox scope**.
 - Blocks ≠ molecules in JSON — molecules (`ChoiceOptionsList`, `ScopedSearchCheckboxList`) are **implementation**; the LLM list is **blocks + atoms**.
 
 ---
@@ -57,12 +57,12 @@ Each family answers: **what is the user deciding?** and **how many values?**
 
 | Block                | Pattern(s)                      | Notes                                                 |
 | -------------------- | ------------------------------- | ----------------------------------------------------- |
-| `CustomerScopeBlock` | `multiSelectScope`              | `change` + card submit; `submitVariant: "masterCard"` |
-| `ChoiceBlock`        | `singleSelectList`              | TDS-style guided question; `select` / `other`         |
-| `DateRangeBlock`     | `dateRange`, `singleSelectList` | Presets + custom range + other text                   |
-| `FileUploadBlock`    | `fileAndSource`                 | Host-owned upload state                               |
-| `PortalConnectBlock` | `fileAndSource`                 | Portal sign-in embedded                               |
-| `EmailDraftBlock`    | `structuredEdit`                | Host-owned draft state                                |
+| `TabbedMultiSelect`  | `multiSelectScope`              | Checkboxes + search; `submitVariant: "masterCard"`. Legacy aliases: `MultiSelectScopeBlock`, `CustomerScopeBlock` |
+| `ChoiceList`         | `singleSelectList`              | Numbered list — not a dropdown. Legacy aliases: `SingleSelectListBlock`, `ChoiceBlock` |
+| `DateRangePicker`    | `dateRange`, `singleSelectList` | Presets + custom range + other text                   |
+| `FileSourcePicker`   | `fileAndSource`                 | Host-owned upload state                               |
+| `ConnectionForm`     | `fileAndSource`                 | Portal sign-in embedded                               |
+| `StructuredForm`     | `structuredEdit`                | Host-owned draft state                                |
 | `QuestionFrame`      | (wrapper)                       | Scroll/focus; child is the real block                 |
 
 ### Tier B — Atoms (`chat-llm-metadata.json` → `atoms`)
@@ -80,7 +80,7 @@ These are **implementation** pieces. The LLM emits **blocks** (or **atoms**), no
 | `ChoiceOptionsList`        | `singleSelectList`, `dateRange`       | `ChoiceBlock`, `DateRangeBlock`, portal credential/source picks                                   |
 | `ChoiceOptionRow`          | `singleSelectList`                    | rows in `ChoiceOptionsList`                                                                       |
 | `ChoiceOptionTextRow`      | `freeText`                            | numbered Other row in lists; customer scope Other                                                 |
-| `ScopedSearchCheckboxList` | `multiSelectList`, `multiSelectScope` | `CustomerScopeBlock` customers tab                                                                |
+| `ScopedSearchCheckboxList` | `multiSelectList`, `multiSelectScope` | `MultiSelectScopeBlock` customers tab                                                             |
 | `MultiSelectList`          | `multiSelectList`                     | primitive inside `ScopedSearchCheckboxList`                                                       |
 | `QuestionFrame`            | wrapper                               | scroll/focus around a block in the card                                                           |
 | `EmailDraftCard`           | `structuredEdit`                      | `EmailDraftBlock`                                                                                 |

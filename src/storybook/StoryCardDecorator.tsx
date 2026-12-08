@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Button } from '@/chat-session/atoms/Button';
-import { ChatCardSurface, tdsCard } from '@/chat-session/atoms/ChatCardSurface';
+import { ChatCardSurface, chatCardPadded } from '@/chat-session/atoms/ChatCardSurface';
 
 export type StoryCardHeader = {
   title: string;
@@ -28,7 +28,7 @@ export function StoryCardDecorator({
           {header.description ? <p className="text-p-sm text-muted-foreground">{header.description}</p> : null}
         </header>
       ) : null}
-      <ChatCardSurface className={tdsCard} density="padded">
+      <ChatCardSurface className={chatCardPadded} density="padded">
         {children}
         <div className="flex justify-end pt-2">
           <Button type="button" variant="primary" size="sm" disabled>

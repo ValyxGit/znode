@@ -1,13 +1,13 @@
-# Chat session
+# Chat session UI
+
+Generic atoms, molecules, and organisms for interactive chat cards.
 
 ```
 chat-session/
-  atoms/<Name>/       ← 30 components (Button, Checkbox, ChatCardSurface, ChatCardHeader, …)
-  molecules/<Name>/   ← transcript, choices, questions, …
-  organisms/<Name>/     ← CustomerScopeBlock, Blocks/ (registry story)
-  molecules/stories/  ← pattern demos only
+  atoms/<Name>/         # LLM-facing + TypeBox *.schema.ts
+  molecules/<Name>/
+  organisms/<Name>/     # DateRangePicker, ChoiceList, TabbedMultiSelect, …
+  protocol/             # TypeBox shared types, validateChatProps
 ```
 
-Storybook: **Chat session → Atoms** (listed first), then Molecules, then Organisms.
-
-`src/primitives/*.ts` are thin re-exports for old `@/primitives/*` import paths; source of truth is `atoms/<Name>/`.
+All three tiers are LLM-facing. See `docs/chat-interaction-catalog.md` and `schemas/chat-llm-metadata.json`.

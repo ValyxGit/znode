@@ -1,11 +1,11 @@
-export const sampleChats = {
-  tds: 'TDS reconciliation',
-  finance: 'Finance investigation',
-  collections: 'Apex collections',
-  northstar: 'Northstar ledger reconciliation',
-  schedule: 'Weekly collections list',
-  balances: 'October balance confirmations',
-  'apex-ledger': 'Apex ledger reconciliation',
-} as const;
+export type AgentChat = 'demo' | 'finance' | 'collections' | 'northstar' | 'apex-ledger' | 'schedule' | 'balances';
 
-export type AgentChat = keyof typeof sampleChats;
+export const agentChatTitles: Record<AgentChat, string> = {
+  demo: 'Demo workflow',
+  finance: 'Finance review',
+  collections: 'Collections follow-up',
+  northstar: 'Northstar ledger review',
+  'apex-ledger': 'Apex ledger review',
+  schedule: 'Schedule task',
+  balances: 'Balance review',
+};

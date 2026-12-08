@@ -9,7 +9,7 @@ const meta = {
     layout: 'padded',
   },
   args: {
-    placeholder: 'Ask a follow-up about this reconciliation…',
+    placeholder: 'Ask a follow-up about this validation…',
     rows: 3,
     'aria-label': 'Message',
   },

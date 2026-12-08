@@ -9,7 +9,7 @@ export type DisclosureProps = Omit<DetailsHTMLAttributes<HTMLDetailsElement>, 'o
   open?: boolean;
 };
 
-export function Disclosure({
+function Disclosure({
   summary,
   summaryClassName,
   className,
@@ -68,3 +68,5 @@ export function StatusMessage({ className, role = 'status', children, ...props }
 }
 
 StatusMessage.displayName = 'StatusMessage';
+
+export { Disclosure };

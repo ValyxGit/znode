@@ -33,7 +33,7 @@ export const ActivityDetailsGrid: Story = {
   render: () => (
     <ActivityDetails
       rows={[
-        ['Portal', 'Income Tax'],
+        ['Portal', 'external'],
         ['Status', 'Signed in'],
         ['Period', 'Q3 FY26'],
       ]}

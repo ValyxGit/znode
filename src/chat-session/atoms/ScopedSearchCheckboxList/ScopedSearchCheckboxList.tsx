@@ -19,7 +19,7 @@ export type ScopedSearchCheckboxListProps = {
 };
 
 /** Search field + scrollable checkbox list (dashboard customer scope pattern). */
-export function ScopedSearchCheckboxList({
+function ScopedSearchCheckboxList({
   searchValue,
   onSearchChange,
   searchPlaceholder = 'Search…',
@@ -52,7 +52,7 @@ export function ScopedSearchCheckboxList({
       {allRow}
       <div className="max-h-40 overflow-y-auto">
         {options.length ? (
-          <MultiSelectList options={options} selectedIds={selectedIds} onChange={onSelectedChange} />
+          <MultiSelectList options={options} selectedIds={selectedIds} onSelectedChange={onSelectedChange} />
         ) : (
           emptyMessage && <p className="px-2 text-p-sm text-muted-foreground">{emptyMessage}</p>
         )}
@@ -62,3 +62,5 @@ export function ScopedSearchCheckboxList({
 }
 
 ScopedSearchCheckboxList.displayName = 'ScopedSearchCheckboxList';
+
+export { ScopedSearchCheckboxList };

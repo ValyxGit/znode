@@ -48,11 +48,19 @@
         },
         "props": {
           "type": "object",
-          "description": "Block props; CustomerScopeBlock.submitVariant should be masterCard in card specs"
+          "description": "Component props; TabbedMultiSelect.submitVariant should be masterCard in card specs"
         },
         "awaitUser": { "type": "boolean" },
-        "outputEvents": { "type": "array", "items": { "type": "string" } },
-        "outputs": { "type": "array", "items": { "type": "string" } },
+        "outputEvents": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^on[A-Z].*" },
+          "description": "React callback prop names to journal (must match the block component API — see chat-blocks-metadata.json#blocks[].outputs[].callback)."
+        },
+        "outputs": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^on[A-Z].*" },
+          "description": "Alias of outputEvents — callback prop names, not logical event aliases."
+        },
         "children": { "type": "array", "items": { "$ref": "#/$defs/block" } }
       }
     }

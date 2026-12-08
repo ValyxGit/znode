@@ -32,7 +32,7 @@ export type EmailDraftCardProps = {
 /**
  * In-thread email draft card (finance / collections pattern on valyx-dashboard).
  */
-export function EmailDraftCard({
+function EmailDraftCard({
   title = 'Payment follow-up draft',
   heading,
   draft,
@@ -114,3 +114,5 @@ export function EmailDraftCard({
 }
 
 EmailDraftCard.displayName = 'EmailDraftCard';
+
+export { EmailDraftCard };

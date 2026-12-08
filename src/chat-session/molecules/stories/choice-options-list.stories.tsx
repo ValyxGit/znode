@@ -5,11 +5,11 @@ import { Button } from '@/primitives/button';
 import { DateField } from '@/primitives/date-field';
 import { Label } from '@/primitives/label';
 import { ChatCardHeader } from '@/chat-session/atoms/ChatCardHeader';
-import { tdsNumberShortcutHint } from '@/chat-session/_internal/optionShortcuts';
+import { numberShortcutHint } from '@/chat-session/_internal/optionShortcuts';
 import { ChoiceOptionRow } from '@/chat-session/molecules/ChoiceOptionRow';
 import { ChoiceOptionTextRow } from '@/chat-session/molecules/ChoiceOptionTextRow';
 import { ChoiceOptionsList } from '@/chat-session/molecules/ChoiceOptionsList';
-import { tdsCard } from '@/chat-session/atoms/ChatCardSurface';
+import { chatCardPadded } from '@/chat-session/atoms/ChatCardSurface';
 const meta = {
   title: 'Chat session/Molecules/Single-select list',
   id: 'molecules-chat-session-molecules-single-select-list',
@@ -20,7 +20,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Pattern **`singleSelectList`** (see `docs/chat-interaction-catalog.md`). Molecule only — LLM emits `ChoiceBlock` / `DateRangeBlock`, not this name.',
+          'Pattern **`singleSelectList`**. LLM may emit `ChoiceList`, `ChoiceOptionsList`, or `DateRangePicker`.',
       },
     },
   },
@@ -31,10 +31,10 @@ type Story = StoryObj<typeof ChoiceOptionsList>;
 
 function CardShell({ children }: { children: React.ReactNode }) {
   return (
-    <form className={`${tdsCard} mx-auto max-w-lg flex flex-col gap-3`} onSubmit={(e) => e.preventDefault()}>
+    <form className={`${chatCardPadded} mx-auto max-w-lg flex flex-col gap-3`} onSubmit={(e) => e.preventDefault()}>
       <ChatCardHeader
-        title="Reconciliation period"
-        actions={<span className="text-p-xs text-muted-foreground">{tdsNumberShortcutHint}</span>}
+        title="Reporting period"
+        actions={<span className="text-p-xs text-muted-foreground">{numberShortcutHint}</span>}
       />
       {children}
     </form>

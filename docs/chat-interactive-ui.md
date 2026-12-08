@@ -106,7 +106,7 @@ Journal while editing:
 ```json
 {
   "blockId": "q1",
-  "event": "change",
+  "event": "onDirtyChange",
   "payload": { "selectedIds": ["apex"], "all": false, "mode": "customers" }
 }
 ```
@@ -117,9 +117,11 @@ On card submit:
 {
   "cardId": "scope-q3",
   "turnId": "turn-3",
-  "changes": [{ "blockId": "q1", "event": "answer", "payload": { … } }]
+  "changes": [{ "blockId": "q1", "event": "onAnswer", "payload": { … } }]
 }
 ```
+
+Each block lists the React callback props to journal in `children[].outputs` (same names as in `chat-blocks-metadata.json#blocks[].outputs[].callback`). The host wraps those props — no per-component alias map.
 
 Samples: [`agent-user-event-change.json`](../schemas/samples/agent-user-event-change.json), [`agent-user-event-answer.json`](../schemas/samples/agent-user-event-answer.json).
 
@@ -194,7 +196,7 @@ Few-shot: [`agent-interaction-card-customer-scope.json`](../schemas/samples/agen
 ### 3.3 Module Federation
 
 ```ts
-const { CustomerScopeBlock, DateField } = await import('znode/ChatUI');
+const { TabbedMultiSelect, DateField } = await import('znode/ChatUI');
 ```
 
 Types: `@valyx/znode` / `@valyx/znode/ChatUI`. **`ChatInteractionCard` is not in this repo.**
@@ -206,7 +208,7 @@ Types: `@valyx/znode` / `@valyx/znode/ChatUI`. **`ChatInteractionCard` is not in
 ```ts
 import { ChatInteractionCard } from '@/features/ai-workflow/interaction-card';
 
-const { CustomerScopeBlock } = await import('znode/ChatUI');
+const { TabbedMultiSelect } = await import('znode/ChatUI');
 
 <ChatInteractionCard
   spec={turn.interactionCard}
@@ -216,6 +218,21 @@ const { CustomerScopeBlock } = await import('znode/ChatUI');
 ```
 
 Hydrate props listed in `hostProps` before render. Wire handlers in TypeScript — never in LLM JSON.
+
+### 4.1 Alternate shape: server-owned cards (Ledger Recon)
+
+A parallel contract (reference simulator: `stream-and-cards.html`) keeps **one card object on the stream** that the **server** owns:
+
+| Area | Server | Browser |
+| ---- | ------ | ------- |
+| Identity & lifecycle | `cardId`, `type`, `revision`, `state` (`active` / `answered` / `expired` / `superseded`) | Renders from the latest card JSON |
+| User values | `fields[]` with `fieldId`, `kind`, `value`, upload/search `href`s | Draft edits locally; submit sends `values` keyed by `fieldId` |
+| Actions | `actions[]` with `actionId`, `enabled`, `links.actions` POST | Every action includes `revision` for stale/expired handling |
+| Display copy | `props` (titles, columns, labels) | Presentation only |
+
+Submit body example: `{ "cardId", "actionId", "revision", "values": { "ourLedger": "file_…", "period": "last_quarter" } }`. Stream events: `message` (new card), `message_updated` (revision/state), `turn_started`.
+
+**Not decided yet** whether product chat moves from `InteractionCardSpec` + block registry to this field-centric card. If we converge, answers attach **by `fieldId`** (like `values` on submit) rather than by `blockId` + journal `event`. Until then, znode blocks stay the render target; naming is aligned so callbacks in specs match component props (`onAnswer`, `onDirtyChange`, …).
 
 ---
 

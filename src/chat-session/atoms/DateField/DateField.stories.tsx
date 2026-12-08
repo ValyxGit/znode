@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'LLM atom for custom dates in **atoms-only** flows. For reconciliation periods prefer **`DateRangeBlock`** or **`ChoiceBlock`** (`question: "period"`) under **Organisms**.',
+          'LLM atom for custom dates in **atoms-only** flows. For validation periods prefer **`DateRangePicker`** or **`ChoiceList`** (`question: "period"`) under **Organisms**.',
       },
     },
   },

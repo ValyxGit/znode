@@ -18,7 +18,7 @@ export type RadioGroupProps = {
 };
 
 /** Accessible vertical radio list (Finova / agent draft pattern). */
-export function RadioGroup({
+function RadioGroup({
   label,
   value,
   onChange,
@@ -78,3 +78,5 @@ export function RadioGroup({
 }
 
 RadioGroup.displayName = 'RadioGroup';
+
+export { RadioGroup };

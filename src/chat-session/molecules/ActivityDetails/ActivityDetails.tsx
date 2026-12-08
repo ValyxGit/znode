@@ -7,7 +7,7 @@ export type ActivityDetailsProps = {
 /**
  * Label–value grid used inside chat cards (finance, collections, portal steps).
  */
-export function ActivityDetails({ rows }: ActivityDetailsProps) {
+function ActivityDetails({ rows }: ActivityDetailsProps) {
   return (
     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-p-sm">
       {rows.map(([label, value]) => (
@@ -21,3 +21,5 @@ export function ActivityDetails({ rows }: ActivityDetailsProps) {
 }
 
 ActivityDetails.displayName = 'ActivityDetails';
+
+export { ActivityDetails };

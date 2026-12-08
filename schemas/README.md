@@ -32,8 +32,8 @@ Guide: [../docs/chat-interactive-ui.md](../docs/chat-interactive-ui.md)
 | File                                         | Purpose                       |
 | -------------------------------------------- | ----------------------------- |
 | `agent-interaction-card-customer-scope.json` | `multiSelectScope` card       |
-| `agent-interaction-card-period-choice.json`  | `ChoiceBlock` / single-select |
-| `agent-session-tds-scope.json`               | Session + `interactionCard`   |
+| `agent-interaction-card-period-choice.json`  | `ChoiceList` / single-select |
+| `agent-session-tabbed-multi-select.json`     | Session + `interactionCard`   |
 | `agent-session-atoms-example.json`           | Atoms-only fallback           |
 | `agent-user-event-answer.json`               | Submit / `answer`             |
 | `agent-user-event-change.json`               | Journal / `change`            |

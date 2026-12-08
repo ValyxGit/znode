@@ -59,7 +59,7 @@ interface PillTabsProps<T extends string = string> {
   variant?: 'nav' | 'control';
 }
 
-export function PillTabs<T extends string = string>({
+function PillTabs<T extends string = string>({
   tabs,
   activeTab,
   onChange,
@@ -194,3 +194,5 @@ export function PillTabs<T extends string = string>({
     </div>
   );
 }
+
+export { PillTabs };

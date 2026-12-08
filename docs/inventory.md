@@ -28,7 +28,7 @@ Aligned with Home chat on [valyx-dashboard](https://valyx-dashboard.vercel.app/)
 | `TdsChatActionDialog`    | `ChatActionDialog`                                     |
 | `TdsWorking`             | `WorkingIndicator`                                     |
 | `TdsCardHeader`          | `ChatInteractionCard` `spec.header` (not a JSON block) |
-| `TdsQuestionChoices`     | `ChoiceQuestion`                                       |
-| `TdsCustomerQuestion`    | `CustomerScopeBlock` / alias `CustomerQuestion`        |
+| `TdsCustomerQuestion`    | `MultiSelectScopeBlock` (aliases `CustomerScopeBlock`, `CustomerQuestion`) |
+| `TdsQuestionChoices`     | `SingleSelectListBlock` (aliases `ChoiceBlock`, `ChoiceQuestion`)          |
 | `ReconciliationQuestion` | `QuestionFrame`                                        |
 | —                        | **`ChatInteractionCard`** (zoolander host organism)    |

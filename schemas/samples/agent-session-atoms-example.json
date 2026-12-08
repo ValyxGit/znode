@@ -18,7 +18,7 @@
           ]
         },
         "awaitUser": true,
-        "outputEvents": ["change"]
+        "outputEvents": ["onChange"]
       },
       {
         "blockId": "s1",
@@ -27,7 +27,7 @@
           "type": "search",
           "placeholder": "Search by name or buyer ID"
         },
-        "outputEvents": ["change"]
+        "outputEvents": ["onChange"]
       },
       {
         "blockId": "c1",
@@ -45,7 +45,7 @@
           "children": "Submit",
           "type": "submit"
         },
-        "outputEvents": ["click"]
+        "outputEvents": ["onClick"]
       }
     ]
   }

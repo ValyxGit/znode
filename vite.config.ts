@@ -38,6 +38,11 @@ export default defineConfig(({ command }) => ({
     cssCodeSplit: false,
     modulePreload: false,
   },
+  preview: {
+    host: true,
+    port: 4173,
+    strictPort: true,
+  },
   test: {
     environment: 'jsdom',
     globals: true,

@@ -94,7 +94,9 @@
           "event": "checkedChange",
           "payload": {
             "type": "object",
-            "required": ["checked"],
+            "required": [
+              "checked"
+            ],
             "properties": {
               "checked": {
                 "type": "boolean"
@@ -105,10 +107,143 @@
       ]
     },
     {
+      "componentName": "MultiSelectList",
+      "layer": "atom",
+      "description": "Checkbox list primitive for flat multiSelectList (many-of-many without scope tabs).",
+      "whenToUse": "Atoms-only when no block fits; for in-thread customer scope use TabbedMultiSelect. Pair with ScrollArea for long lists.",
+      "hostProps": [
+        {
+          "name": "onSelectedChange",
+          "type": "(ids: string[]) => void",
+          "required": false,
+          "description": "Selection changed."
+        }
+      ],
+      "input": {
+        "type": "object",
+        "required": [
+          "options",
+          "selectedIds"
+        ],
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "selectedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aria-label": {
+            "type": "string"
+          }
+        }
+      },
+      "output": [
+        {
+          "event": "onSelectedChange",
+          "payload": {
+            "type": "object",
+            "required": [
+              "selectedIds"
+            ],
+            "properties": {
+              "selectedIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "componentName": "ScopedSearchCheckboxList",
+      "layer": "atom",
+      "description": "Search + checkbox list (low-level; TabbedMultiSelect composes this internally).",
+      "whenToUse": "Do not emit in product card JSON — use TabbedMultiSelect. Listed for host/docs parity only.",
+      "hostProps": [
+        {
+          "name": "onSearchChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Search query changed."
+        },
+        {
+          "name": "onSelectedChange",
+          "type": "(ids: string[]) => void",
+          "required": false,
+          "description": "Selection changed."
+        }
+      ],
+      "input": {
+        "type": "object",
+        "required": [
+          "searchValue",
+          "options",
+          "selectedIds"
+        ],
+        "properties": {
+          "searchValue": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array"
+          },
+          "selectedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "output": [
+        {
+          "event": "onSelectedChange",
+          "payload": {
+            "type": "object",
+            "required": [
+              "selectedIds"
+            ],
+            "properties": {
+              "selectedIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "componentName": "Combobox",
       "layer": "atom",
       "description": "Searchable multi-select with removable chips (form-side pattern).",
-      "whenToUse": "Multiple values with search, typically filters or segment pickers outside CustomerScopeBlock. For in-thread scope use CustomerScopeBlock inside ChatInteractionCard.",
+      "whenToUse": "Multiple values with search, typically filters or segment pickers outside TabbedMultiSelect. For in-thread scope use TabbedMultiSelect inside ChatInteractionCard.",
       "hostProps": [
         {
           "name": "onChange",
@@ -119,13 +254,19 @@
       ],
       "input": {
         "type": "object",
-        "required": ["options", "value"],
+        "required": [
+          "options",
+          "value"
+        ],
         "properties": {
           "options": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["value", "label"],
+              "required": [
+                "value",
+                "label"
+              ],
               "properties": {
                 "value": {
                   "type": "string"
@@ -158,7 +299,9 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "array",
@@ -186,13 +329,19 @@
       ],
       "input": {
         "type": "object",
-        "required": ["options", "value"],
+        "required": [
+          "options",
+          "value"
+        ],
         "properties": {
           "options": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["value", "label"],
+              "required": [
+                "value",
+                "label"
+              ],
               "properties": {
                 "value": {
                   "type": "string"
@@ -222,7 +371,9 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -253,7 +404,9 @@
       ],
       "input": {
         "type": "object",
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "properties": {
           "value": {
             "type": "string"
@@ -262,7 +415,10 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["value", "label"],
+              "required": [
+                "value",
+                "label"
+              ],
               "properties": {
                 "value": {
                   "type": "string"
@@ -280,7 +436,9 @@
           "event": "valueChange",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -305,7 +463,11 @@
       ],
       "input": {
         "type": "object",
-        "required": ["label", "value", "options"],
+        "required": [
+          "label",
+          "value",
+          "options"
+        ],
         "properties": {
           "label": {
             "type": "string"
@@ -320,7 +482,10 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["value", "label"],
+              "required": [
+                "value",
+                "label"
+              ],
               "properties": {
                 "value": {
                   "type": "string"
@@ -341,7 +506,9 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -386,7 +553,9 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -428,7 +597,9 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -446,7 +617,9 @@
       "hostProps": [],
       "input": {
         "type": "object",
-        "required": ["children"],
+        "required": [
+          "children"
+        ],
         "properties": {
           "children": {
             "type": "string"
@@ -462,7 +635,7 @@
       "componentName": "DateField",
       "layer": "atom",
       "description": "Date or date-time picker with calendar affordance.",
-      "whenToUse": "Use only in atoms-only fallback: pair two DateFields with Labels for custom start/end. For reconciliation periods in a card prefer DateRangeBlock (dateRange) or ChoiceBlock with question period (singleSelectList). value must be ISO YYYY-MM-DD (or datetime-local when type is datetime-local).",
+      "whenToUse": "Use only in atoms-only fallback: pair two DateFields with Labels for custom start/end. For period picking in a card prefer DateRangePicker (dateRange) or ChoiceList (singleSelectList). value must be ISO YYYY-MM-DD (or datetime-local when type is datetime-local).",
       "hostProps": [
         {
           "name": "onChange",
@@ -473,7 +646,9 @@
       ],
       "input": {
         "type": "object",
-        "required": ["value"],
+        "required": [
+          "value"
+        ],
         "properties": {
           "value": {
             "type": "string",
@@ -495,7 +670,9 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": ["value"],
+            "required": [
+              "value"
+            ],
             "properties": {
               "value": {
                 "type": "string"
@@ -509,7 +686,7 @@
       "componentName": "PillTabs",
       "layer": "atom",
       "description": "Segmented tabs switching between sibling views in one question.",
-      "whenToUse": "Customers vs Segments in CustomerScopeBlock. Always set variant to control and compact true. activeTab must equal one of tabs[].id.",
+      "whenToUse": "Customers vs Segments in TabbedMultiSelect. Always set variant to control and compact true. activeTab must equal one of tabs[].id.",
       "hostProps": [
         {
           "name": "onChange",
@@ -520,13 +697,19 @@
       ],
       "input": {
         "type": "object",
-        "required": ["tabs", "activeTab"],
+        "required": [
+          "tabs",
+          "activeTab"
+        ],
         "properties": {
           "tabs": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["id", "label"],
+              "required": [
+                "id",
+                "label"
+              ],
               "properties": {
                 "id": {
                   "type": "string"
@@ -544,7 +727,10 @@
             "type": "string"
           },
           "variant": {
-            "enum": ["nav", "control"]
+            "enum": [
+              "nav",
+              "control"
+            ]
           },
           "compact": {
             "type": "boolean"
@@ -556,7 +742,9 @@
           "event": "change",
           "payload": {
             "type": "object",
-            "required": ["activeTab"],
+            "required": [
+              "activeTab"
+            ],
             "properties": {
               "activeTab": {
                 "type": "string"
@@ -606,7 +794,10 @@
         "type": "object",
         "properties": {
           "density": {
-            "enum": ["default", "padded"]
+            "enum": [
+              "default",
+              "padded"
+            ]
           },
           "className": {
             "type": "string"
@@ -623,7 +814,9 @@
       "hostProps": [],
       "input": {
         "type": "object",
-        "required": ["children"],
+        "required": [
+          "children"
+        ],
         "properties": {
           "children": {
             "type": "string"
@@ -647,7 +840,9 @@
       ],
       "input": {
         "type": "object",
-        "required": ["summary"],
+        "required": [
+          "summary"
+        ],
         "properties": {
           "summary": {
             "type": "string"
@@ -682,7 +877,9 @@
       "hostProps": [],
       "input": {
         "type": "object",
-        "required": ["children"],
+        "required": [
+          "children"
+        ],
         "properties": {
           "children": {
             "type": "string"
@@ -970,7 +1167,9 @@
       ],
       "input": {
         "type": "object",
-        "required": ["content"],
+        "required": [
+          "content"
+        ],
         "properties": {
           "content": {
             "type": "string"

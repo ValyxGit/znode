@@ -2,7 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
-export function CardIcon({
+function CardIcon({
   icon,
   className,
 }: {
@@ -21,3 +21,5 @@ export function CardIcon({
     </span>
   );
 }
+
+export { CardIcon };

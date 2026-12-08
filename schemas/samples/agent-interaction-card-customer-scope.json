@@ -1,28 +1,25 @@
 {
-  "cardId": "scope-q3",
-  "turnId": "turn-3",
+  "cardId": "scope-1",
+  "turnId": "turn-1",
   "children": [
     {
-      "blockId": "qf1",
-      "component": "QuestionFrame",
-      "props": { "label": "Reconciliation customers" },
-      "children": [
-        {
-          "blockId": "q1",
-          "component": "CustomerScopeBlock",
-          "props": {
-            "customers": [
-              { "id": "apex", "name": "Apex Industries", "buyerId": "BUY-001" },
-              { "id": "northstar", "name": "Northstar", "buyerId": "BUY-002" },
-              { "id": "meridian", "name": "Meridian", "buyerId": "BUY-003" }
-            ],
-            "segments": [],
-            "submitVariant": "masterCard"
-          },
-          "awaitUser": true,
-          "outputs": ["change", "answer", "other"]
-        }
-      ]
+      "blockId": "q1",
+      "component": "TabbedMultiSelect",
+      "props": {
+        "tabs": [
+          { "id": "items", "label": "Items" },
+          { "id": "groups", "label": "Groups" }
+        ],
+        "items": [
+          { "id": "apex", "label": "Apex Industries", "description": "BUY-001" },
+          { "id": "northstar", "label": "Northstar", "description": "BUY-002" },
+          { "id": "meridian", "label": "Meridian", "description": "BUY-003" }
+        ],
+        "groups": [],
+        "submitVariant": "masterCard"
+      },
+      "awaitUser": true,
+      "outputs": ["onDirtyChange", "onAnswer", "onOther"]
     }
   ],
   "submit": {

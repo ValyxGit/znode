@@ -7,4 +7,3 @@ export * from './atoms';
 export * from './molecules';
 export * from './organisms';
 export * from './protocol';
-export * from './domain';

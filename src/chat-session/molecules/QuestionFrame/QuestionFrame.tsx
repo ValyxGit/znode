@@ -10,9 +10,8 @@ export type QuestionFrameProps = {
 
 /**
  * Focusable scroll region wrapping a guided question card inside the chat composer area.
- * Matches `ReconciliationQuestion` on valyx-dashboard.
  */
-export function QuestionFrame({ children, className, label = 'Reconciliation input' }: QuestionFrameProps) {
+function QuestionFrame({ children, className, label = 'Guided input' }: QuestionFrameProps) {
   const question = useRef<HTMLDivElement>(null);
   useEffect(() => {
     question.current?.focus({ preventScroll: true });
@@ -33,5 +32,5 @@ export function QuestionFrame({ children, className, label = 'Reconciliation inp
 
 QuestionFrame.displayName = 'QuestionFrame';
 
-/** Legacy alias. */
-export const ReconciliationQuestion = QuestionFrame;
+
+export { QuestionFrame };

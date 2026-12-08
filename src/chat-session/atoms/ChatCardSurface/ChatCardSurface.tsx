@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils';
 
 export const agentChatCard = 'min-w-0 rounded-card border border-border bg-card shadow-card';
 
-export const tdsCard = `${agentChatCard} space-y-3 p-4`;
+/** Padded in-thread card chrome (atoms/molecules/organisms). */
+export const chatCardPadded = `${agentChatCard} space-y-3 p-4`;
 
 const chatCardSurfaceVariants = cva(agentChatCard, {
   variants: {
@@ -21,7 +22,7 @@ export type ChatCardSurfaceProps = HTMLAttributes<HTMLElement> &
     as?: 'div' | 'section' | 'article';
   };
 
-export function ChatCardSurface({
+function ChatCardSurface({
   as: Comp = 'section',
   density = 'default',
   className,
@@ -31,3 +32,5 @@ export function ChatCardSurface({
 }
 
 ChatCardSurface.displayName = 'ChatCardSurface';
+
+export { ChatCardSurface };

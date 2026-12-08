@@ -1,20 +1,17 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import type { ComponentProps, ReactNode } from 'react';
 import { CardIcon } from '@/chat-session/atoms/CardIcon';
+import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
+import { ChatCardHeaderPropsSchema, type ChatCardHeaderProps } from './ChatCardHeader.schema';
 
-export function ChatCardHeader({
+function ChatCardHeader({
   title,
   icon,
   description,
   actions,
   id,
-}: {
-  title: string;
-  icon?: ComponentProps<typeof HugeiconsIcon>['icon'];
-  description?: ReactNode;
-  actions?: ReactNode;
-  id?: string;
-}) {
+}: ChatCardHeaderProps) {
+  validateChatProps(ChatCardHeaderPropsSchema, { title, icon, description, actions, id }, 'ChatCardHeader');
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 items-start gap-3">
@@ -31,7 +28,6 @@ export function ChatCardHeader({
   );
 }
 
-/** @deprecated Use `ChatCardHeader` */
-export const TdsCardHeader = ChatCardHeader;
-
 ChatCardHeader.displayName = 'ChatCardHeader';
+
+export { ChatCardHeader };

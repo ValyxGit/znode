@@ -8,7 +8,7 @@ const meta = {
   parameters: {
     layout: 'padded',
   },
-  args: { children: 'Reconciling Form 26AS with ledger…' },
+  args: { children: 'Reconciling attached file with ledger…' },
   argTypes: { children: { control: 'text' } },
 } satisfies Meta<typeof ShimmerText>;
 

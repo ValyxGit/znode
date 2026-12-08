@@ -5,11 +5,14 @@
  * Writes schemas/chat-llm-metadata.json (LLM master derived from metadata).
  * Run: npm run chat-ui-registry
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enrichments, llmAtomsFallbackProtocol, llmMasterCardRules } from './chat-atoms-llm-enrichments.mjs';
-import { blocks, cardSpecLlmFields, interaction } from './chat-blocks-registry.mjs';
+import { blockAtomComposition, blocks, cardSpecLlmFields, interaction, organisms } from './chat-blocks-registry.mjs';
+import { molecules as moleculeRegistry } from './chat-molecules-registry.mjs';
+
+const registryOrganisms = organisms ?? blocks;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const schemasDir = path.join(root, 'schemas');
@@ -105,6 +108,13 @@ function buildAtomPropsSchema(atom) {
 
 function buildBlockPropsSchema(block) {
   const llmProps = (block.props ?? []).filter((p) => p.llmProvides);
+  if (!llmProps.length && block.schemaExport) {
+    return {
+      type: 'object',
+      description: `Serializable props: import ${block.schemaExport} from component folder (TypeBox source of truth).`,
+      additionalProperties: true,
+    };
+  }
   const properties = {};
   const required = [];
   for (const p of llmProps) {
@@ -163,17 +173,57 @@ function finalizeHostAtom(atom) {
   };
 }
 
+/** Parse *LlmPropsSchema / *PropsSchema from organism TypeBox files for host callback prop names. */
+function schemaHostPropsFromFolder(sourceFolder) {
+  const folder = path.join(root, sourceFolder);
+  const componentName = path.basename(folder);
+  const schemaPath = path.join(folder, `${componentName}.schema.ts`);
+  if (!existsSync(schemaPath)) return [];
+  const src = readFileSync(schemaPath, 'utf8');
+  const llmMatch = src.match(/LlmPropsSchema\s*=\s*Type\.Object\(\{([\s\S]*?)\}\s*(?:,|\))/);
+  const llmKeys = new Set();
+  if (llmMatch) {
+    for (const m of llmMatch[1].matchAll(/^\s*['"]?([a-zA-Z][a-zA-Z0-9_-]*)['"]?\s*:/gm)) {
+      llmKeys.add(m[1]);
+    }
+  }
+  const hostNames = new Set();
+  const propsPart = src.includes('PropsSchema') ? src.slice(src.indexOf('PropsSchema')) : src;
+  const fnProp = /^\s+(on[A-Z][a-zA-Z0-9]*|registerCommit|blockId)\s*:/gm;
+  for (const m of propsPart.matchAll(fnProp)) {
+    if (!llmKeys.has(m[1])) hostNames.add(m[1]);
+  }
+  return [...hostNames].sort().map((name) => ({
+    name,
+    type: name === 'blockId' ? 'string' : 'function',
+    required: name.startsWith('onAnswer'),
+    description: '',
+  }));
+}
+
 function finalizeHostBlock(block) {
-  const hostProps = (block.props ?? [])
-    .filter((p) => !p.llmProvides)
-    .map((p) => ({
-      name: p.name,
-      type: p.type,
-      required: Boolean(p.required),
-      description: p.description,
-    }));
+  const fromSchema = block.sourceFolder ? schemaHostPropsFromFolder(block.sourceFolder) : [];
+  const hostProps =
+    fromSchema.length > 0
+      ? fromSchema
+      : (block.props ?? [])
+          .filter((p) => !p.llmProvides)
+          .map((p) => ({
+            name: p.name,
+            type: p.type,
+            required: Boolean(p.required),
+            description: p.description,
+          }));
   const { props: _drop, ...rest } = block;
-  return { ...rest, hostProps };
+  const aliasExportMap =
+    block.aliases?.length > 0
+      ? Object.fromEntries(block.aliases.map((alias) => [alias, block.componentName]))
+      : undefined;
+  return {
+    ...rest,
+    hostProps,
+    ...(aliasExportMap ? { aliasExportMap } : {}),
+  };
 }
 
 function toLlmAtom(atom) {
@@ -193,15 +243,21 @@ function toLlmAtom(atom) {
 }
 
 function toLlmBlock(block) {
+  const composition = blockAtomComposition[block.componentName];
   return {
     componentName: block.componentName,
     ...(block.aliases?.length ? { aliases: block.aliases } : {}),
+    ...(block.deprecatedAliases?.length ? { deprecatedAliases: block.deprecatedAliases } : {}),
+    ...(block.sourceFolder ? { sourceFolder: block.sourceFolder } : {}),
+    ...(block.uiShape ? { uiShape: block.uiShape } : {}),
+    ...(block.cardinality ? { cardinality: block.cardinality } : {}),
     ...(block.pattern ? { pattern: block.pattern } : {}),
+    ...(composition?.length ? { composition } : {}),
     description: block.description,
     whenToUse: block.whenToUse,
     propsSchema: buildBlockPropsSchema(block),
     outputs: (block.outputs ?? []).map((o) => ({
-      event: o.event,
+      callback: o.callback ?? o.event,
       description: o.description,
     })),
   };
@@ -270,10 +326,84 @@ const atoms = [
     ],
   }),
   c({
+    componentName: 'MultiSelectList',
+    layer: 'atom',
+    description: 'Scrollable checkbox list for many-of-many selection (no search chrome).',
+    useCase: 'Atoms-only multiSelectList pattern; prefer TabbedMultiSelect for in-thread scope with tabs/search.',
+    props: [
+      prop('options', 'MultiSelectOption[]', true, true, '{ id, label } rows.'),
+      prop('selectedIds', 'string[]', true, true, 'Selected option ids.'),
+      prop('aria-label', 'string', false, true, 'Fieldset accessible name.'),
+      prop('onSelectedChange', '(ids: string[]) => void', false, false, 'Selection changed.'),
+    ],
+    input: {
+      type: 'object',
+      required: ['options', 'selectedIds'],
+      properties: {
+        options: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['id', 'label'],
+            properties: { id: { type: 'string' }, label: { type: 'string' }, disabled: { type: 'boolean' } },
+          },
+        },
+        selectedIds: { type: 'array', items: { type: 'string' } },
+        'aria-label': { type: 'string' },
+      },
+    },
+    output: [
+      {
+        event: 'onSelectedChange',
+        payload: {
+          type: 'object',
+          required: ['selectedIds'],
+          properties: { selectedIds: { type: 'array', items: { type: 'string' } } },
+        },
+      },
+    ],
+  }),
+  c({
+    componentName: 'ScopedSearchCheckboxList',
+    layer: 'atom',
+    description: 'Search field + checkbox list (implementation primitive for scope UI).',
+    useCase:
+      'Rare atoms-only flows; product in-thread scope uses TabbedMultiSelect block instead of emitting this atom.',
+    props: [
+      prop('searchValue', 'string', true, true, 'Controlled search query.'),
+      prop('searchPlaceholder', 'string', false, true, 'Search input placeholder.'),
+      prop('searchLabel', 'string', false, true, 'aria-label for search field.'),
+      prop('options', 'MultiSelectOption[]', true, true, 'Checkbox rows.'),
+      prop('selectedIds', 'string[]', true, true, 'Selected ids.'),
+      prop('emptyMessage', 'string', false, true, 'Shown when options empty.'),
+      prop('onSearchChange', '(value: string) => void', false, false, 'Search query changed.'),
+      prop('onSelectedChange', '(ids: string[]) => void', false, false, 'Selection changed.'),
+    ],
+    input: {
+      type: 'object',
+      required: ['searchValue', 'options', 'selectedIds'],
+      properties: {
+        searchValue: { type: 'string' },
+        options: { type: 'array' },
+        selectedIds: { type: 'array', items: { type: 'string' } },
+      },
+    },
+    output: [
+      {
+        event: 'onSelectedChange',
+        payload: {
+          type: 'object',
+          required: ['selectedIds'],
+          properties: { selectedIds: { type: 'array', items: { type: 'string' } } },
+        },
+      },
+    ],
+  }),
+  c({
     componentName: 'Combobox',
     layer: 'atom',
     description: 'Searchable multi-select with chip display.',
-    useCase: 'Form-side segment multi-select — not in-thread CustomerScopeBlock.',
+    useCase: 'Form-side segment multi-select — not in-thread TabbedMultiSelect.',
     props: [
       prop('options', 'ComboboxOption[]', true, true, 'value + label pairs.'),
       prop('value', 'string[]', true, true, 'Selected option values.'),
@@ -721,11 +851,11 @@ const LLM_SCHEMA_VERSION = '1.3.0';
 
 const llmPreface = {
   summary:
-    '@valyx/znode supplies interactive chat blocks and atoms loaded by the host via znode/ChatUI. The assistant does not emit React, callbacks, or molecule names.',
+    '@valyx/znode supplies atoms, molecules, and organisms via znode/ChatUI. The assistant emits component names with serializable props only (TypeBox propsSchema); the host binds callbacks.',
   paragraphs: [
-    'Default output: one InteractionCardSpec on turn.interactionCard. The host mounts ChatInteractionCard (zoolander) which resolves each child component name from blocks[] or atoms[].',
-    'Pick an interaction pattern (patterns + decisionOrder), then emit a block from blocks[] with only keys listed in that block propsSchema. Use atoms[] only when no block fits (atomsFallbackProtocol).',
-    'Never emit transcript components, layout shells, ChatInteractionCard, or internal molecules (ChoiceOptionsList, MultiSelectList, …). Card title belongs in spec.header, not a nested block.',
+    'Default output: turn.interactionCard with children[] using atoms, molecules, or organisms by name.',
+    'Pick a pattern (patterns + decisionOrder), then emit the smallest tier that fits. All three tiers are LLM-facing.',
+    'Never emit transcript/layout shells or ChatInteractionCard as a child. Card title belongs in spec.header.',
   ],
 };
 
@@ -774,7 +904,9 @@ const hostBlocks = {
   cardSpecSchema: 'chat-interaction-card.schema.json',
   sourceRoot: 'src/chat-session',
   interaction,
-  blocks: blocks.map(finalizeHostBlock),
+  blockAtomComposition,
+  organisms: registryOrganisms.map(finalizeHostBlock),
+  blocks: registryOrganisms.map(finalizeHostBlock),
 };
 
 const llmAtomEntries = atoms.map(toLlmAtom);
@@ -791,15 +923,28 @@ const llmMaster = {
   propsSchemaGuide,
   layering: interaction.layering,
   decisionOrder: interaction.decisionOrder,
-  dateEmissionGuide: interaction.dateEmissionGuide,
+  ...(interaction.dateEmissionGuide ? { dateEmissionGuide: interaction.dateEmissionGuide } : {}),
   patterns: interaction.patterns,
+  blockAtomComposition,
   interactionCard: {
     description:
       'InteractionCardSpec JSON on turn.interactionCard — rendered by zoolander ChatInteractionCard, not imported from @valyx/znode.',
     propsSchema: cardSpecToPropsSchema(cardSpecLlmFields),
   },
   rules: llmMasterCardRules,
-  blocks: blocks.map(toLlmBlock),
+  organisms: registryOrganisms.map(toLlmBlock),
+  blocks: registryOrganisms.map(toLlmBlock),
+  molecules: moleculeRegistry.map((m) => ({
+    componentName: m.componentName,
+    description: m.description,
+    whenToUse: m.whenToUse,
+    propsSchema: {
+      type: 'object',
+      description: `See ${m.schemaExport} in ${m.sourceFolder} (TypeBox).`,
+      additionalProperties: true,
+    },
+    ...(m.composition ? { composition: m.composition } : {}),
+  })),
   atoms: llmAtomEntries,
   atomsFallbackProtocol: llmAtomsFallbackProtocol,
   cardSpecSchema: 'chat-interaction-card.schema.json',
@@ -812,8 +957,17 @@ const llmMaster = {
   },
 };
 
+const outMolecules = path.join(schemasDir, 'chat-molecules-metadata.json');
+const hostMolecules = {
+  schemaVersion: LLM_SCHEMA_VERSION,
+  scope: 'molecules',
+  audience: 'host',
+  molecules: moleculeRegistry,
+};
+
 writeFileSync(outHostAtoms, JSON.stringify(hostAtoms, null, 2) + '\n');
 writeFileSync(outHostBlocks, JSON.stringify(hostBlocks, null, 2) + '\n');
+writeFileSync(outMolecules, JSON.stringify(hostMolecules, null, 2) + '\n');
 writeFileSync(outLlmMaster, JSON.stringify(llmMaster, null, 2) + '\n');
 console.log(`Wrote ${outHostAtoms} (${hostAtoms.atoms.length} atoms)`);
 console.log(

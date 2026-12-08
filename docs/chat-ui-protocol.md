@@ -35,22 +35,42 @@ Znode Storybook documents **Organisms** (blocks), **Molecules** (mechanics), and
 
 ```ts
 // Master card: zoolander — blocks: znode/ChatUI
-const { CustomerScopeBlock } = await import('znode/ChatUI');
+const { TabbedMultiSelect } = await import('znode/ChatUI');
 ```
+
+## Callback prop taxonomy (host + LLM `outputs`)
+
+Name props by **user intent**. `outputs` / `outputEvents` on each block must use the **exact React prop name** on that component.
+
+| Intent                                                                  | Prop               | Use in card `outputs`?                     |
+| ----------------------------------------------------------------------- | ------------------ | ------------------------------------------ |
+| Final block answer (inline or after card submit + `registerCommit`)     | `onAnswer`         | Yes                                        |
+| In-progress journal (`submitVariant: masterCard`, `disabledUntilDirty`) | `onDirtyChange`    | Yes                                        |
+| Free-text “other” path                                                  | `onOther`          | Yes                                        |
+| Controlled draft / field patch (not terminal)                           | `onChange`         | Yes when the block exposes it              |
+| Multi-id selection (controlled lists)                                   | `onSelectedChange` | Yes (atoms)                                |
+| Search query (controlled)                                               | `onSearchChange`   | Host-hydrated; rarely in LLM specs         |
+| Staging before confirm (e.g. file pick)                                 | `onSelectFiles`    | Yes when distinct from `onAnswer`          |
+| Alternate terminal path (e.g. upload instead of connect)                | `onUpload`         | Yes when distinct from `onAnswer`          |
+| Host-only commit hook for master card                                   | `registerCommit`   | **No** — injected by `ChatInteractionCard` |
+
+Primitive controls keep Radix names (`onCheckedChange`, `onOpenChange`, …) in atoms; do not list them on card blocks unless the atom is emitted directly.
+
+Legacy names removed: `onChoose`, `onConfirm`, `onSend` → use `onAnswer` on organisms.
 
 Pass [`InteractionCardSpec`](../schemas/chat-interaction-card.schema.json) (canonical sample: [`agent-interaction-card-customer-scope.json`](../schemas/samples/agent-interaction-card-customer-scope.json)).
 
 The card:
 
 1. Resolves nested `component` names from the block/atom registry.
-2. Records user-driven outputs in a **change journal** (`onChange` per `{ blockId, event, payload }`).
+2. Records user-driven outputs in a **change journal** — one entry per wired callback prop (`outputs` / `outputEvents` list names like `onAnswer`, `onDirtyChange`; journal stores `{ blockId, event, payload }` where `event` is that prop name).
 3. Runs block **commit** handlers on card submit, then calls **`onSubmit`** with `{ cardId, turnId?, changes[] }`.
 
 React callbacks are never embedded in JSON; the host wires `onSubmit` / `onChange`.
 
 ### Customer scope in a card
 
-- `CustomerScopeBlock.props.submitVariant`: **`masterCard`** (single card-level submit; journal uses **`change`** while editing).
+- `TabbedMultiSelect.props.submitVariant`: **`masterCard`** (single card-level submit; journal uses **`onDirtyChange`** while editing, **`onAnswer`** on submit).
 - Do not nest legacy steppers, tool status rows, or file receipts as card blocks.
 
 ## Session payload (host + card)
@@ -71,7 +91,7 @@ Per-change (journal):
 ```json
 {
   "blockId": "q1",
-  "event": "change",
+  "event": "onDirtyChange",
   "payload": { "selectedIds": ["apex"], "all": false, "mode": "customers" }
 }
 ```
