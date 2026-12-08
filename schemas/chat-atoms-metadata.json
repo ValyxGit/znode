@@ -686,6 +686,67 @@
       ]
     },
     {
+      "componentName": "CardIcon",
+      "layer": "atom",
+      "description": "Rounded icon badge beside card titles.",
+      "whenToUse": "Visual anchor in ChatCardHeader / StructuredForm.",
+      "hostProps": [
+        {
+          "name": "icon",
+          "type": "IconData",
+          "required": true,
+          "description": "Hugeicons stroke icon data from host."
+        }
+      ],
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": []
+    },
+    {
+      "componentName": "ChatCardHeader",
+      "layer": "atom",
+      "description": "Title row for in-thread cards (prefer InteractionCardSpec.header in master cards).",
+      "whenToUse": "Atoms-only tool cards; not a child block inside InteractionCardSpec.",
+      "hostProps": [],
+      "input": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "output": []
+    },
+    {
+      "componentName": "FileDropTarget",
+      "layer": "atom",
+      "description": "Upload label affordance (host wires hidden file input).",
+      "whenToUse": "File pick UI inside FileSourcePicker.",
+      "hostProps": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Usually FileDropTargetLabel."
+        }
+      ],
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": []
+    },
+    {
       "componentName": "Card",
       "layer": "atom",
       "description": "Bordered container for grouping in-thread content.",

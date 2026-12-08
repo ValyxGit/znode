@@ -268,6 +268,14 @@ export const blockLlmPropsSchemas = {
       canSend: { type: 'boolean', description: 'Host may gate send until valid.' },
     },
   },
+  QuestionFrame: {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      label: { type: 'string', default: 'Guided input', description: 'Accessible name for the wrapped block.' },
+      className: { type: 'string' },
+    },
+  },
 };
 
 /** Pattern ids that ship block organisms in the slim LLM bundle. */

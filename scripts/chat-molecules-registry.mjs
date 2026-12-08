@@ -31,6 +31,13 @@ export const molecules = [
     composition: ['Button'],
   },
   {
+    componentName: 'ChoiceOptionTextRow',
+    sourceFolder: 'src/chat-session/molecules/ChoiceOptionTextRow',
+    description: 'Numbered free-text row (Other answer).',
+    schemaExport: 'ChoiceOptionTextRowLlmPropsSchema',
+    composition: ['Input', 'Kbd'],
+  },
+  {
     componentName: 'ScopedSearchCheckboxList',
     sourceFolder: 'src/chat-session/atoms/ScopedSearchCheckboxList',
     description: 'Search field with checkbox list.',

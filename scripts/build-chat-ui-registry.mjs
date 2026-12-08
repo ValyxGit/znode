@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { enrichments, llmAtomsFallbackProtocol, llmMasterCardRules } from './chat-atoms-llm-enrichments.mjs';
 import { blockLlmPropsSchemas } from './chat-blocks-llm-schemas.mjs';
 import { blockAtomComposition, blocks, cardSpecLlmFields, interaction, organisms } from './chat-blocks-registry.mjs';
+import { moleculeLlmPropsSchemas } from './chat-molecules-llm-schemas.mjs';
 import { molecules as moleculeRegistry } from './chat-molecules-registry.mjs';
 
 const registryOrganisms = organisms ?? blocks;
@@ -660,6 +661,41 @@ const atoms = [
     ],
   }),
   c({
+    componentName: 'CardIcon',
+    layer: 'atom',
+    description: 'Rounded icon badge beside card titles.',
+    useCase: 'Visual anchor in ChatCardHeader / StructuredForm.',
+    props: [prop('icon', 'IconData', true, false, 'Hugeicons stroke icon data from host.')],
+    input: { type: 'object', properties: {} },
+    output: [],
+  }),
+  c({
+    componentName: 'ChatCardHeader',
+    layer: 'atom',
+    description: 'Title row for in-thread cards (prefer InteractionCardSpec.header in master cards).',
+    useCase: 'Atoms-only tool cards; not a child block inside InteractionCardSpec.',
+    props: [
+      prop('title', 'string', true, true, 'Heading text.'),
+      prop('description', 'string', false, true, 'Optional subtitle.'),
+      prop('id', 'string', false, true, 'Heading element id for aria.'),
+    ],
+    input: {
+      type: 'object',
+      required: ['title'],
+      properties: { title: { type: 'string' }, description: { type: 'string' }, id: { type: 'string' } },
+    },
+    output: [],
+  }),
+  c({
+    componentName: 'FileDropTarget',
+    layer: 'atom',
+    description: 'Upload label affordance (host wires hidden file input).',
+    useCase: 'File pick UI inside FileSourcePicker.',
+    props: [prop('children', 'ReactNode', true, false, 'Usually FileDropTargetLabel.')],
+    input: { type: 'object', properties: {} },
+    output: [],
+  }),
+  c({
     componentName: 'Card',
     layer: 'atom',
     description: 'Bordered surface with Header/Content/Footer slots.',
@@ -943,7 +979,7 @@ const llmMaster = {
     componentName: m.componentName,
     description: m.description,
     whenToUse: m.whenToUse,
-    propsSchema: {
+    propsSchema: moleculeLlmPropsSchemas[m.componentName] ?? {
       type: 'object',
       description: `See ${m.schemaExport} in ${m.sourceFolder} (TypeBox).`,
       additionalProperties: true,

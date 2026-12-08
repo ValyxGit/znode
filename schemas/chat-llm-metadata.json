@@ -687,8 +687,17 @@
       "whenToUse": "Optional accessibility label around nested UI.",
       "propsSchema": {
         "type": "object",
-        "description": "Serializable props: import QuestionFrameLlmPropsSchema from component folder (TypeBox source of truth).",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "default": "Guided input",
+            "description": "Accessible name for the wrapped block."
+          },
+          "className": {
+            "type": "string"
+          }
+        }
       },
       "outputs": []
     }
@@ -1262,8 +1271,17 @@
       "whenToUse": "Optional accessibility label around nested UI.",
       "propsSchema": {
         "type": "object",
-        "description": "Serializable props: import QuestionFrameLlmPropsSchema from component folder (TypeBox source of truth).",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "default": "Guided input",
+            "description": "Accessible name for the wrapped block."
+          },
+          "className": {
+            "type": "string"
+          }
+        }
       },
       "outputs": []
     }
@@ -1275,8 +1293,9 @@
       "whenToUse": "Compose a single-select list without organism chrome.",
       "propsSchema": {
         "type": "object",
-        "description": "See ChoiceOptionsListLlmPropsSchema in src/chat-session/molecules/ChoiceOptionsList (TypeBox).",
-        "additionalProperties": true
+        "description": "Host-composed rows (presets, expandable panels, text). Prefer ChoiceList organism in InteractionCardSpec JSON.",
+        "additionalProperties": false,
+        "properties": {}
       },
       "composition": ["ChoiceOptionRow", "ChoiceOptionTextRow"]
     },
@@ -1286,8 +1305,42 @@
       "whenToUse": "Custom date range without preset list.",
       "propsSchema": {
         "type": "object",
-        "description": "See DateRangeFieldsLlmPropsSchema in src/chat-session/molecules/DateRangeFields (TypeBox).",
-        "additionalProperties": true
+        "required": ["start", "end"],
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "ISO calendar date YYYY-MM-DD"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "ISO calendar date YYYY-MM-DD"
+          },
+          "startLabel": {
+            "type": "string"
+          },
+          "endLabel": {
+            "type": "string"
+          },
+          "min": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "ISO calendar date YYYY-MM-DD"
+          },
+          "max": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "ISO calendar date YYYY-MM-DD"
+          },
+          "startId": {
+            "type": "string"
+          },
+          "endId": {
+            "type": "string"
+          }
+        }
       },
       "composition": ["DateField", "Label"]
     },
@@ -1297,8 +1350,14 @@
       "whenToUse": "Wrap inner content with a prompt title.",
       "propsSchema": {
         "type": "object",
-        "description": "See BlockPromptLlmPropsSchema in src/chat-session/molecules/BlockPrompt (TypeBox).",
-        "additionalProperties": true
+        "required": ["title"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Section title above wrapped content."
+          }
+        }
       },
       "composition": []
     },
@@ -1307,10 +1366,22 @@
       "description": "Single selectable row with shortcut.",
       "propsSchema": {
         "type": "object",
-        "description": "See ChoiceOptionRowLlmPropsSchema in src/chat-session/molecules/ChoiceOptionRow (TypeBox).",
-        "additionalProperties": true
+        "description": "Single row inside ChoiceOptionsList; composed by host or ChoiceList organism.",
+        "additionalProperties": false,
+        "properties": {}
       },
       "composition": ["Button"]
+    },
+    {
+      "componentName": "ChoiceOptionTextRow",
+      "description": "Numbered free-text row (Other answer).",
+      "propsSchema": {
+        "type": "object",
+        "description": "Numbered “Other” text row inside ChoiceOptionsList.",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "composition": ["Input", "Kbd"]
     },
     {
       "componentName": "ScopedSearchCheckboxList",
@@ -1318,8 +1389,47 @@
       "whenToUse": "Flat multi-select with search (atom folder; molecule tier in registry).",
       "propsSchema": {
         "type": "object",
-        "description": "See ScopedSearchCheckboxListLlmPropsSchema in src/chat-session/atoms/ScopedSearchCheckboxList (TypeBox).",
-        "additionalProperties": true
+        "required": ["searchValue", "options", "selectedIds"],
+        "additionalProperties": false,
+        "properties": {
+          "searchValue": {
+            "type": "string"
+          },
+          "searchPlaceholder": {
+            "type": "string"
+          },
+          "searchLabel": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "selectedIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "emptyMessage": {
+            "type": "string"
+          }
+        }
       },
       "composition": ["Checkbox", "Input", "ScrollArea"]
     }
@@ -2015,6 +2125,47 @@
           }
         }
       ]
+    },
+    {
+      "componentName": "CardIcon",
+      "description": "Rounded icon badge beside card titles.",
+      "whenToUse": "Visual anchor in ChatCardHeader / StructuredForm.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "componentName": "ChatCardHeader",
+      "description": "Title row for in-thread cards (prefer InteractionCardSpec.header in master cards).",
+      "whenToUse": "Atoms-only tool cards; not a child block inside InteractionCardSpec.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Heading text."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional subtitle."
+          },
+          "id": {
+            "type": "string",
+            "description": "Heading element id for aria."
+          }
+        },
+        "required": ["title"]
+      }
+    },
+    {
+      "componentName": "FileDropTarget",
+      "description": "Upload label affordance (host wires hidden file input).",
+      "whenToUse": "File pick UI inside FileSourcePicker.",
+      "propsSchema": {
+        "type": "object",
+        "properties": {}
+      }
     },
     {
       "componentName": "Card",
