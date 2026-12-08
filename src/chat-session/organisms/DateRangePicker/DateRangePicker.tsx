@@ -4,6 +4,7 @@ import { ChoiceOptionsList } from '@/chat-session/molecules/ChoiceOptionsList';
 import { BlockPrompt } from '@/chat-session/molecules/BlockPrompt';
 import { DateRangeFields } from '@/chat-session/molecules/DateRangeFields';
 import { selectOptionByNumber, numberShortcutHint } from '@/chat-session/_internal/optionShortcuts';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { validateDateRange } from '@/chat-session/protocol/dateRangeValidation';
 import { DateRangePickerLlmPropsSchema, type DateRangePickerProps } from './DateRangePicker.schema';
@@ -18,11 +19,13 @@ export function DateRangePicker({
   onAnswer,
   onOther,
 }: DateRangePickerProps) {
+  const diagnostics = useChatBlockDiagnostics();
   validateChatProps(
     DateRangePickerLlmPropsSchema,
     { title, presets, allowCustomRange, customRange, other, showShortcuts },
     'DateRangePicker',
     DateRangePickerLlmPropsSchema,
+    diagnostics,
   );
 
   const id = useId();

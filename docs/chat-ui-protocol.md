@@ -53,6 +53,7 @@ Name props by **user intent**. `outputs` / `outputEvents` on each block must use
 | Staging before confirm (e.g. file pick)                                 | `onSelectFiles`    | Yes when distinct from `onAnswer`          |
 | Alternate terminal path (e.g. upload instead of connect)                | `onUpload`         | Yes when distinct from `onAnswer`          |
 | Host-only commit hook for master card                                   | `registerCommit`   | **No** — injected by `ChatInteractionCard` |
+| Invalid props at render (TypeBox / `validateChatProps`)               | `onComponentError` | **No** — journaled via diagnostics context in zoolander ([integration guide](./zoolander-master-card-integration.md)) |
 
 Primitive controls keep Radix names (`onCheckedChange`, `onOpenChange`, …) in atoms; do not list them on card blocks unless the atom is emitted directly.
 
@@ -97,4 +98,5 @@ Per-change (journal):
 ```
 
 On submit (`answer` example): [`agent-user-event-answer.json`](../schemas/samples/agent-user-event-answer.json)  
-Change sample: [`agent-user-event-change.json`](../schemas/samples/agent-user-event-change.json)
+Change sample: [`agent-user-event-change.json`](../schemas/samples/agent-user-event-change.json)  
+Component props error: [`agent-user-event-component-error.json`](../schemas/samples/agent-user-event-component-error.json)

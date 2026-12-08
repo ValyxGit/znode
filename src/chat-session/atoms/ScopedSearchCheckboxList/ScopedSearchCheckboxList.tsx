@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { Input } from '@/chat-session/atoms/Input';
+import { NestChatBlockDiagnostics, useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { cn } from '@/lib/utils';
 import { MultiSelectList } from '../MultiSelectList';
@@ -11,11 +12,13 @@ import {
 
 /** Search field + scrollable checkbox list (dashboard customer scope pattern). */
 function ScopedSearchCheckboxList(props: ScopedSearchCheckboxListProps) {
+  const diagnostics = useChatBlockDiagnostics();
   validateChatProps(
     ScopedSearchCheckboxListLlmPropsSchema,
     props,
     'ScopedSearchCheckboxList',
     ScopedSearchCheckboxListLlmPropsSchema,
+    diagnostics,
   );
   const {
     searchValue,
@@ -50,7 +53,14 @@ function ScopedSearchCheckboxList(props: ScopedSearchCheckboxListProps) {
       {allRow}
       <div className="max-h-40 overflow-y-auto">
         {options.length ? (
-          <MultiSelectList options={options} selectedIds={selectedIds} onSelectedChange={onSelectedChange} />
+          <NestChatBlockDiagnostics name="ScopedSearchCheckboxList">
+            <MultiSelectList
+              aria-label={searchLabel}
+              options={options}
+              selectedIds={selectedIds}
+              onSelectedChange={onSelectedChange}
+            />
+          </NestChatBlockDiagnostics>
         ) : (
           emptyMessage && <p className="px-2 text-p-sm text-muted-foreground">{emptyMessage}</p>
         )}

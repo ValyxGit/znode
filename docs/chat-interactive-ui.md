@@ -205,19 +205,19 @@ Types: `@valyx/znode` / `@valyx/znode/ChatUI`. **`ChatInteractionCard` is not in
 
 ## 4. Frontend — host app (zoolander)
 
+**Canonical FE guide:** **[zoolander-master-card-integration.md](./zoolander-master-card-integration.md)** — `ChatInteractionCard`, hydration, `recordBlockEvent` journal, `ChatBlockDiagnosticsProvider`, submit, and props errors.
+
 ```ts
 import { ChatInteractionCard } from '@/features/ai-workflow/interaction-card';
 
-const { TabbedMultiSelect } = await import('znode/ChatUI');
-
 <ChatInteractionCard
   spec={turn.interactionCard}
-  onChange={(entry) => { /* journal */ }}
+  onChange={(entry) => { /* journal: onDirtyChange, onComponentError, … */ }}
   onSubmit={(result) => { /* agent.userEvent / resume */ }}
 />
 ```
 
-Hydrate props listed in `hostProps` before render. Wire handlers in TypeScript — never in LLM JSON.
+Blocks load via `import('znode/ChatUI')`. Hydrate `hostProps` in the master card; wire all callbacks in TypeScript — never in LLM JSON.
 
 ### 4.1 Alternate shape: server-owned cards (Ledger Recon)
 
@@ -244,3 +244,4 @@ Submit body example: `{ "cardId", "actionId", "revision", "values": { "ourLedger
 | [chat-ui-protocol.md](./chat-ui-protocol.md)                 | Short protocol index |
 | [schemas/README.md](../schemas/README.md)                    | Schema files         |
 | [molecules-chat-session.md](./molecules-chat-session.md)     | Folder layout        |
+| [zoolander-master-card-integration.md](./zoolander-master-card-integration.md) | zoolander `ChatInteractionCard` |

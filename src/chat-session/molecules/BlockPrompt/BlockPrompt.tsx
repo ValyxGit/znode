@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { agentChatCard } from '@/chat-session/atoms/ChatCardSurface/ChatCardSurface';
 import { cn } from '@/lib/utils';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { BlockPromptLlmPropsSchema, BlockPromptPropsSchema } from './BlockPrompt.schema';
 
@@ -12,11 +13,13 @@ export type BlockPromptProps = {
 };
 
 export function BlockPrompt({ title, titleId, children, className }: BlockPromptProps) {
+  const diagnostics = useChatBlockDiagnostics();
   validateChatProps(
     BlockPromptPropsSchema,
     { title, titleId, children, className },
     'BlockPrompt',
     BlockPromptLlmPropsSchema,
+    diagnostics,
   );
   const autoId = useId();
   const headingId = titleId ?? autoId;

@@ -1,11 +1,19 @@
 import { useId } from 'react';
 import { DateField } from '@/primitives/date-field';
 import { Label } from '@/primitives/label';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { DateRangeFieldsLlmPropsSchema, type DateRangeFieldsProps } from './DateRangeFields.schema';
 
 export function DateRangeFields(props: DateRangeFieldsProps) {
-  validateChatProps(DateRangeFieldsLlmPropsSchema, props, 'DateRangeFields', DateRangeFieldsLlmPropsSchema);
+  const diagnostics = useChatBlockDiagnostics();
+  validateChatProps(
+    DateRangeFieldsLlmPropsSchema,
+    props,
+    'DateRangeFields',
+    DateRangeFieldsLlmPropsSchema,
+    diagnostics,
+  );
   const autoId = useId();
   const {
     start,

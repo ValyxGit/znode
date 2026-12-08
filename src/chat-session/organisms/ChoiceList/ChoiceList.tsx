@@ -2,11 +2,13 @@ import { useId, useState } from 'react';
 import { ChoiceOptionsList } from '@/chat-session/molecules/ChoiceOptionsList';
 import { BlockPrompt } from '@/chat-session/molecules/BlockPrompt';
 import { buildChoiceListItems, type SerializableChoiceItem } from '@/chat-session/molecules/buildChoiceListItems';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { ChoiceListLlmPropsSchema, type ChoiceListProps } from './ChoiceList.schema';
 
 export function ChoiceList({ title, options, other, onAnswer }: ChoiceListProps) {
-  validateChatProps(ChoiceListLlmPropsSchema, { title, options, other }, 'ChoiceList');
+  const diagnostics = useChatBlockDiagnostics();
+  validateChatProps(ChoiceListLlmPropsSchema, { title, options, other }, 'ChoiceList', undefined, diagnostics);
   const id = useId();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [dates, setDates] = useState({ start: '', end: '' });

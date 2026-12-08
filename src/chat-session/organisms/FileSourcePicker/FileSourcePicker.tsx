@@ -5,12 +5,20 @@ import { Button } from '@/primitives/button';
 import { CardIcon } from '@/primitives/card-icon';
 import { Input } from '@/primitives/input';
 import { FileDropTargetLabel } from '@/chat-session/atoms/FileDropTarget';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { cn } from '@/lib/utils';
 import { FileSourcePickerLlmPropsSchema, type FileSourcePickerProps } from './FileSourcePicker.schema';
 
 export function FileSourcePicker(props: FileSourcePickerProps) {
-  validateChatProps(FileSourcePickerLlmPropsSchema, props, 'FileSourcePicker', FileSourcePickerLlmPropsSchema);
+  const diagnostics = useChatBlockDiagnostics();
+  validateChatProps(
+    FileSourcePickerLlmPropsSchema,
+    props,
+    'FileSourcePicker',
+    FileSourcePickerLlmPropsSchema,
+    diagnostics,
+  );
   const {
     title,
     slots,

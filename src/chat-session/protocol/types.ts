@@ -1,3 +1,5 @@
+export type { ComponentErrorPayload } from './ChatPropsValidationError';
+
 export type BlockChange = {
   blockId: string;
   event: string;

@@ -11,6 +11,7 @@ import { ActivityDetails } from '@/chat-session/molecules/ActivityDetails';
 import { ChoiceOptionsList } from '@/chat-session/molecules/ChoiceOptionsList';
 import { cn } from '@/lib/utils';
 import { numberShortcutHint } from '@/chat-session/_internal/optionShortcuts';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { ConnectionFormLlmPropsSchema } from './ConnectionForm.schema';
 
@@ -90,6 +91,7 @@ export function ConnectionForm({
   preferredCredentialLabel?: string;
   onSaveAccount?: (account: SavedCredential) => void;
 }) {
+  const diagnostics = useChatBlockDiagnostics();
   validateChatProps(
     ConnectionFormLlmPropsSchema,
     {
@@ -102,6 +104,7 @@ export function ConnectionForm({
     },
     'ConnectionForm',
     ConnectionFormLlmPropsSchema,
+    diagnostics,
   );
   const descriptionId = useId();
   const trigger = useRef<HTMLButtonElement>(null);

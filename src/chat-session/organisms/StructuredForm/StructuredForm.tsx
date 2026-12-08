@@ -6,6 +6,7 @@ import { Input } from '@/primitives/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/primitives/select';
 import { Textarea } from '@/primitives/textarea';
 import { ChatCardSurface } from '@/chat-session/atoms/ChatCardSurface';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { StructuredFormLlmPropsSchema, type StructuredFormProps } from './StructuredForm.schema';
 
@@ -13,7 +14,8 @@ export type StructuredFormDraft = StructuredFormProps['draft'];
 export type StructuredFormRecipient = StructuredFormProps['recipients'][number];
 
 export function StructuredForm(props: StructuredFormProps) {
-  validateChatProps(StructuredFormLlmPropsSchema, props, 'StructuredForm', StructuredFormLlmPropsSchema);
+  const diagnostics = useChatBlockDiagnostics();
+  validateChatProps(StructuredFormLlmPropsSchema, props, 'StructuredForm', StructuredFormLlmPropsSchema, diagnostics);
   const {
     title = 'Structured form',
     heading,

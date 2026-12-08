@@ -1,12 +1,20 @@
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/chat-session/atoms/Checkbox';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { MultiSelectListLlmPropsSchema, type MultiSelectListProps } from './MultiSelectList.schema';
 
 export type { MultiSelectOption } from './MultiSelectList.schema';
 
 function MultiSelectList(props: MultiSelectListProps) {
-  validateChatProps(MultiSelectListLlmPropsSchema, props, 'MultiSelectList', MultiSelectListLlmPropsSchema);
+  const diagnostics = useChatBlockDiagnostics();
+  validateChatProps(
+    MultiSelectListLlmPropsSchema,
+    props,
+    'MultiSelectList',
+    MultiSelectListLlmPropsSchema,
+    diagnostics,
+  );
   const { options, selectedIds, onSelectedChange, className, optionClassName, 'aria-label': ariaLabel } = props;
   return (
     <fieldset aria-label={ariaLabel} className={cn('space-y-1', className)}>

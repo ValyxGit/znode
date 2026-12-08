@@ -1,9 +1,17 @@
 import { CardIcon } from '@/chat-session/atoms/CardIcon';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { ChatCardHeaderPropsSchema, type ChatCardHeaderProps } from './ChatCardHeader.schema';
 
 function ChatCardHeader({ title, icon, description, actions, id }: ChatCardHeaderProps) {
-  validateChatProps(ChatCardHeaderPropsSchema, { title, icon, description, actions, id }, 'ChatCardHeader');
+  const diagnostics = useChatBlockDiagnostics();
+  validateChatProps(
+    ChatCardHeaderPropsSchema,
+    { title, icon, description, actions, id },
+    'ChatCardHeader',
+    undefined,
+    diagnostics,
+  );
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 items-start gap-3">

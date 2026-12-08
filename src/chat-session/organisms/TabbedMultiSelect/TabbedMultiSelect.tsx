@@ -8,6 +8,7 @@ import { Button } from '@/primitives/button';
 import { Checkbox } from '@/primitives/checkbox';
 import { Input } from '@/primitives/input';
 import { PillTabs } from '@/primitives/pill-tabs';
+import { useChatBlockDiagnostics } from '@/chat-session/protocol/ChatBlockDiagnosticsContext';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { cn } from '@/lib/utils';
 import type { ItemGroupSchema, SelectableItemSchema } from '@/chat-session/protocol/schemas/common';
@@ -26,7 +27,14 @@ function resolveGroupMembers(group: ItemGroup, items: SelectableItem[]): Selecta
 }
 
 export function TabbedMultiSelect(props: TabbedMultiSelectProps) {
-  validateChatProps(TabbedMultiSelectLlmPropsSchema, props, 'TabbedMultiSelect', TabbedMultiSelectLlmPropsSchema);
+  const diagnostics = useChatBlockDiagnostics();
+  validateChatProps(
+    TabbedMultiSelectLlmPropsSchema,
+    props,
+    'TabbedMultiSelect',
+    TabbedMultiSelectLlmPropsSchema,
+    diagnostics,
+  );
 
   const {
     title,

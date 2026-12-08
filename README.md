@@ -83,7 +83,7 @@ When `@hugeicons-pro/*` is not licensed, Vite/TS alias those packages to small g
 | --------------------------- | ------------------------------------------------------------ |
 | Backend / agent             | [chat-interactive-ui.md](./docs/chat-interactive-ui.md) §1–2 |
 | FE contributor (znode)      | §3                                                           |
-| Host integrator (zoolander) | §4                                                           |
+| Host integrator (zoolander) | [zoolander-master-card-integration.md](./docs/zoolander-master-card-integration.md) |
 
 Storybook: [docs/STORYBOOK.md](./docs/STORYBOOK.md).
 
