@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { agentChatCard } from '@/chat-session/atoms/ChatCardSurface/ChatCardSurface';
 import { cn } from '@/lib/utils';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
-import { BlockPromptPropsSchema } from './BlockPrompt.schema';
+import { BlockPromptLlmPropsSchema, BlockPromptPropsSchema } from './BlockPrompt.schema';
 
 export type BlockPromptProps = {
   title: string;
@@ -12,7 +12,12 @@ export type BlockPromptProps = {
 };
 
 export function BlockPrompt({ title, titleId, children, className }: BlockPromptProps) {
-  validateChatProps(BlockPromptPropsSchema, { title, titleId, children, className }, 'BlockPrompt');
+  validateChatProps(
+    BlockPromptPropsSchema,
+    { title, titleId, children, className },
+    'BlockPrompt',
+    BlockPromptLlmPropsSchema,
+  );
   const autoId = useId();
   const headingId = titleId ?? autoId;
 

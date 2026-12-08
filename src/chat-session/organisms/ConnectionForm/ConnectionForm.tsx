@@ -12,7 +12,7 @@ import { ChoiceOptionsList } from '@/chat-session/molecules/ChoiceOptionsList';
 import { cn } from '@/lib/utils';
 import { numberShortcutHint } from '@/chat-session/_internal/optionShortcuts';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
-import { ConnectionFormPropsSchema } from './ConnectionForm.schema';
+import { ConnectionFormLlmPropsSchema } from './ConnectionForm.schema';
 
 type Step = 'sign-in' | 'verification' | 'expired' | 'access';
 const stepNames = ['Sign in', 'Verify', 'Review access'];
@@ -91,20 +91,17 @@ export function ConnectionForm({
   onSaveAccount?: (account: SavedCredential) => void;
 }) {
   validateChatProps(
-    ConnectionFormPropsSchema,
+    ConnectionFormLlmPropsSchema,
     {
       period,
-      onAnswer,
-      onUpload,
       embedded,
       portalSelected,
-      onSelectPortal,
       disabled,
       savedAccounts,
       preferredCredentialLabel,
-      onSaveAccount,
     },
     'ConnectionForm',
+    ConnectionFormLlmPropsSchema,
   );
   const descriptionId = useId();
   const trigger = useRef<HTMLButtonElement>(null);

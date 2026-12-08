@@ -2,10 +2,10 @@ import { useId } from 'react';
 import { DateField } from '@/primitives/date-field';
 import { Label } from '@/primitives/label';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
-import { DateRangeFieldsPropsSchema, type DateRangeFieldsProps } from './DateRangeFields.schema';
+import { DateRangeFieldsLlmPropsSchema, type DateRangeFieldsProps } from './DateRangeFields.schema';
 
 export function DateRangeFields(props: DateRangeFieldsProps) {
-  validateChatProps(DateRangeFieldsPropsSchema, props, 'DateRangeFields');
+  validateChatProps(DateRangeFieldsLlmPropsSchema, props, 'DateRangeFields', DateRangeFieldsLlmPropsSchema);
   const autoId = useId();
   const {
     start,

@@ -6,7 +6,7 @@ import { DateRangeFields } from '@/chat-session/molecules/DateRangeFields';
 import { selectOptionByNumber, numberShortcutHint } from '@/chat-session/_internal/optionShortcuts';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { validateDateRange } from '@/chat-session/protocol/dateRangeValidation';
-import { DateRangePickerPropsSchema, type DateRangePickerProps } from './DateRangePicker.schema';
+import { DateRangePickerLlmPropsSchema, type DateRangePickerProps } from './DateRangePicker.schema';
 
 export function DateRangePicker({
   title,
@@ -19,9 +19,10 @@ export function DateRangePicker({
   onOther,
 }: DateRangePickerProps) {
   validateChatProps(
-    DateRangePickerPropsSchema,
-    { title, presets, allowCustomRange, customRange, other, showShortcuts, onAnswer, onOther },
+    DateRangePickerLlmPropsSchema,
+    { title, presets, allowCustomRange, customRange, other, showShortcuts },
     'DateRangePicker',
+    DateRangePickerLlmPropsSchema,
   );
 
   const id = useId();

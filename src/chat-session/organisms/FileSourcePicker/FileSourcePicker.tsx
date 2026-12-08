@@ -7,10 +7,10 @@ import { Input } from '@/primitives/input';
 import { FileDropTargetLabel } from '@/chat-session/atoms/FileDropTarget';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { cn } from '@/lib/utils';
-import { FileSourcePickerPropsSchema, type FileSourcePickerProps } from './FileSourcePicker.schema';
+import { FileSourcePickerLlmPropsSchema, type FileSourcePickerProps } from './FileSourcePicker.schema';
 
 export function FileSourcePicker(props: FileSourcePickerProps) {
-  validateChatProps(FileSourcePickerPropsSchema, props, 'FileSourcePicker');
+  validateChatProps(FileSourcePickerLlmPropsSchema, props, 'FileSourcePicker', FileSourcePickerLlmPropsSchema);
   const {
     title,
     slots,

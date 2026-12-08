@@ -3,10 +3,10 @@ import { ChoiceOptionsList } from '@/chat-session/molecules/ChoiceOptionsList';
 import { BlockPrompt } from '@/chat-session/molecules/BlockPrompt';
 import { buildChoiceListItems, type SerializableChoiceItem } from '@/chat-session/molecules/buildChoiceListItems';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
-import { ChoiceListPropsSchema, type ChoiceListProps } from './ChoiceList.schema';
+import { ChoiceListLlmPropsSchema, type ChoiceListProps } from './ChoiceList.schema';
 
 export function ChoiceList({ title, options, other, onAnswer }: ChoiceListProps) {
-  validateChatProps(ChoiceListPropsSchema, { title, options, other, onAnswer }, 'ChoiceList');
+  validateChatProps(ChoiceListLlmPropsSchema, { title, options, other }, 'ChoiceList');
   const id = useId();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [dates, setDates] = useState({ start: '', end: '' });

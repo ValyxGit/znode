@@ -7,13 +7,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/primitives/textarea';
 import { ChatCardSurface } from '@/chat-session/atoms/ChatCardSurface';
 import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
-import { StructuredFormPropsSchema, type StructuredFormProps } from './StructuredForm.schema';
+import { StructuredFormLlmPropsSchema, type StructuredFormProps } from './StructuredForm.schema';
 
 export type StructuredFormDraft = StructuredFormProps['draft'];
 export type StructuredFormRecipient = StructuredFormProps['recipients'][number];
 
 export function StructuredForm(props: StructuredFormProps) {
-  validateChatProps(StructuredFormPropsSchema, props, 'StructuredForm');
+  validateChatProps(StructuredFormLlmPropsSchema, props, 'StructuredForm', StructuredFormLlmPropsSchema);
   const {
     title = 'Structured form',
     heading,

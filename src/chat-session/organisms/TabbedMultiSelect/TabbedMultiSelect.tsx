@@ -13,7 +13,7 @@ import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { cn } from '@/lib/utils';
 import type { ItemGroupSchema, SelectableItemSchema } from '@/chat-session/protocol/schemas/common';
 import {
-  TabbedMultiSelectPropsSchema,
+  TabbedMultiSelectLlmPropsSchema,
   type TabbedMultiSelectProps,
   type TabbedMultiSelectDirtyPayload,
 } from './TabbedMultiSelect.schema';
@@ -27,7 +27,7 @@ function resolveGroupMembers(group: ItemGroup, items: SelectableItem[]): Selecta
 }
 
 export function TabbedMultiSelect(props: TabbedMultiSelectProps) {
-  validateChatProps(TabbedMultiSelectPropsSchema, props, 'TabbedMultiSelect');
+  validateChatProps(TabbedMultiSelectLlmPropsSchema, props, 'TabbedMultiSelect', TabbedMultiSelectLlmPropsSchema);
 
   const {
     title,
