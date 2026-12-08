@@ -34,5 +34,6 @@ done
 node --experimental-strip-types scripts/verify-chat-samples.mjs
 node scripts/verify-registry-callbacks.mjs
 node scripts/verify-llm-registry-coverage.mjs
+node scripts/verify-llm-schema-parity.mjs
 
 echo "verify-generic-ui: OK"

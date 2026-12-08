@@ -1,30 +1,13 @@
-import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/chat-session/atoms/Checkbox';
+import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
+import { MultiSelectListLlmPropsSchema, type MultiSelectListProps } from './MultiSelectList.schema';
 
-export type MultiSelectOption = {
-  id: string;
-  label: ReactNode;
-  disabled?: boolean;
-};
+export type { MultiSelectOption } from './MultiSelectList.schema';
 
-export type MultiSelectListProps = {
-  options: MultiSelectOption[];
-  selectedIds: string[];
-  onSelectedChange: (ids: string[]) => void;
-  className?: string;
-  optionClassName?: string;
-  'aria-label'?: string;
-};
-
-function MultiSelectList({
-  options,
-  selectedIds,
-  onSelectedChange,
-  className,
-  optionClassName,
-  'aria-label': ariaLabel,
-}: MultiSelectListProps) {
+function MultiSelectList(props: MultiSelectListProps) {
+  validateChatProps(MultiSelectListLlmPropsSchema, props, 'MultiSelectList', MultiSelectListLlmPropsSchema);
+  const { options, selectedIds, onSelectedChange, className, optionClassName, 'aria-label': ariaLabel } = props;
   return (
     <fieldset aria-label={ariaLabel} className={cn('space-y-1', className)}>
       {options.map((option) => {

@@ -50,7 +50,7 @@ const config: StorybookConfig = {
   stories: [CHAT_SESSION_ATOM_STORIES, CHAT_SESSION_MOLECULE_STORIES, CHAT_SESSION_ORGANISM_STORIES],
   storySorts: [CHAT_SESSION_STORY_SORT],
   staticDirs: ['./public'],
-  addons: ['@storybook/addon-links', '@storybook/addon-mcp', '@storybook/addon-docs'],
+  addons: ['@storybook/addon-links', '@storybook/addon-mcp', '@storybook/addon-docs', '@storybook/addon-vitest'],
   framework: {
     name: '@storybook/react-vite',
     options: {},

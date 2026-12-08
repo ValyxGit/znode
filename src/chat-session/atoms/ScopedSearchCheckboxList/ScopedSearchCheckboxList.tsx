@@ -1,36 +1,34 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon } from '@hugeicons-pro/core-stroke-standard';
-import type { ReactNode } from 'react';
 import { Input } from '@/chat-session/atoms/Input';
+import { validateChatProps } from '@/chat-session/protocol/validateChatProps';
 import { cn } from '@/lib/utils';
-import { MultiSelectList, type MultiSelectOption } from '../MultiSelectList';
-
-export type ScopedSearchCheckboxListProps = {
-  searchValue: string;
-  onSearchChange: (value: string) => void;
-  searchPlaceholder?: string;
-  searchLabel?: string;
-  options: MultiSelectOption[];
-  selectedIds: string[];
-  onSelectedChange: (ids: string[]) => void;
-  allRow?: ReactNode;
-  emptyMessage?: string;
-  className?: string;
-};
+import { MultiSelectList } from '../MultiSelectList';
+import {
+  ScopedSearchCheckboxListLlmPropsSchema,
+  type ScopedSearchCheckboxListProps,
+} from './ScopedSearchCheckboxList.schema';
 
 /** Search field + scrollable checkbox list (dashboard customer scope pattern). */
-function ScopedSearchCheckboxList({
-  searchValue,
-  onSearchChange,
-  searchPlaceholder = 'Search…',
-  searchLabel = 'Search',
-  options,
-  selectedIds,
-  onSelectedChange,
-  allRow,
-  emptyMessage,
-  className,
-}: ScopedSearchCheckboxListProps) {
+function ScopedSearchCheckboxList(props: ScopedSearchCheckboxListProps) {
+  validateChatProps(
+    ScopedSearchCheckboxListLlmPropsSchema,
+    props,
+    'ScopedSearchCheckboxList',
+    ScopedSearchCheckboxListLlmPropsSchema,
+  );
+  const {
+    searchValue,
+    onSearchChange,
+    searchPlaceholder = 'Search…',
+    searchLabel = 'Search',
+    options,
+    selectedIds,
+    onSelectedChange,
+    allRow,
+    emptyMessage,
+    className,
+  } = props;
   return (
     <div className={cn('space-y-2', className)}>
       <div className="relative">

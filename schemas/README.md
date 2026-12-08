@@ -15,11 +15,13 @@
 
 `propsSchema.properties` lists every prop the model may set; `required` marks mandatory keys only (optional props remain in `properties` without being required).
 
-Regenerate all three JSON registries:
+Regenerate JSON registries (writes and runs Prettier on `schemas/*.json`):
 
 ```bash
 npm run chat-ui-registry
 ```
+
+CI also runs `scripts/verify-llm-schema-parity.mjs` (TypeBox `*LlmPropsSchema` vs `chat-blocks-llm-schemas.mjs` / `chat-molecules-llm-schemas.mjs`) via `scripts/verify-generic-ui.sh`.
 
 Sources:
 

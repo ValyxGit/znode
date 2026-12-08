@@ -5,7 +5,8 @@
  * Writes schemas/chat-llm-metadata.json (LLM master derived from metadata).
  * Run: npm run chat-ui-registry
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { enrichments, llmAtomsFallbackProtocol, llmMasterCardRules } from './chat-atoms-llm-enrichments.mjs';
@@ -1074,3 +1075,16 @@ console.log(
 );
 console.log(`Wrote ${outLlmMaster} (LLM master)`);
 console.log(`Wrote ${outLlmBlocks} (${llmBlocksBundle.blocks.length} pattern blocks)`);
+
+const schemaJsonFiles = readdirSync(schemasDir)
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => path.join(schemasDir, f));
+const prettier = spawnSync(
+  process.execPath,
+  [path.join(root, 'node_modules/prettier/bin/prettier.cjs'), '--write', ...schemaJsonFiles],
+  { cwd: root, stdio: 'inherit' },
+);
+if (prettier.status !== 0) {
+  console.error('chat-ui-registry: Prettier failed on schemas/*.json');
+  process.exit(prettier.status ?? 1);
+}
