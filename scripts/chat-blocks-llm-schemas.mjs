@@ -271,10 +271,4 @@ export const blockLlmPropsSchemas = {
 };
 
 /** Pattern ids that ship block organisms in the slim LLM bundle. */
-export const blockPatternIds = [
-  'singleSelectList',
-  'multiSelectScope',
-  'dateRange',
-  'fileAndSource',
-  'structuredEdit',
-];
+export const blockPatternIds = ['singleSelectList', 'multiSelectScope', 'dateRange', 'fileAndSource', 'structuredEdit'];

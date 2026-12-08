@@ -1017,7 +1017,7 @@ const llmBlocksBundle = {
   patterns: interaction.patterns,
   blocksByPattern,
   interactionCard: llmMaster.interactionCard,
-  rules: llmMasterCardRules.filter((r) => !r.includes('atoms-only') && !r.startsWith('Compose flows')),
+  rules: llmMasterCardRules,
   blocks: llmBlockEntries,
   samples: {
     singleSelectList: 'schemas/samples/agent-interaction-card-period-choice.json',

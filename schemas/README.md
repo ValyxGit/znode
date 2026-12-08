@@ -5,6 +5,7 @@
 | File                                    | Audience   | Contents                                                                        |
 | --------------------------------------- | ---------- | ------------------------------------------------------------------------------- |
 | **`chat-llm-metadata.json`**            | LLM        | Generated — read **`documentStructure`** in order; `propsSchema` per block/atom |
+| **`chat-llm-blocks-metadata.json`**     | LLM        | Slim bundle — five patterns + block organisms with full **`propsSchema`**       |
 | **`chat-atoms-metadata.json`**          | Host       | Generated — `hostProps`, `input`, `output`                                      |
 | **`chat-blocks-metadata.json`**         | Host       | Generated — blocks, patterns, `hostProps`                                       |
 | **`chat-interaction-card.schema.json`** | Validation | JSON Schema for `InteractionCardSpec`                                           |

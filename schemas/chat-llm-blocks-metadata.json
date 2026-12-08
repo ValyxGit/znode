@@ -1,0 +1,678 @@
+{
+  "schemaVersion": "1.3.0",
+  "audience": "llm",
+  "purpose": "Slim LLM bundle for the five interaction patterns (singleSelectList, multiSelectScope, dateRange, fileAndSource, structuredEdit). Full propsSchema per block; load with chat-llm-metadata.json for atoms fallback.",
+  "fullBundle": "chat-llm-metadata.json",
+  "hostRegistry": "chat-blocks-metadata.json",
+  "integrationGuide": "docs/chat-interactive-ui.md",
+  "humanCatalog": "docs/chat-interaction-catalog.md",
+  "documentStructure": [
+    "preface",
+    "documentStructure",
+    "propsSchemaGuide",
+    "decisionOrder",
+    "patterns",
+    "blocksByPattern",
+    "interactionCard",
+    "rules",
+    "blocks",
+    "samples"
+  ],
+  "preface": {
+    "summary": "Emit turn.interactionCard whose children[] use these block components by name. Set only keys listed in each block propsSchema.properties; required[] keys are mandatory.",
+    "paragraphs": [
+      "Match the user goal to a pattern id, then emit the listed preferOrganisms component with serializable props.",
+      "Card title and submit chrome live on InteractionCardSpec (header, submit) — not inside block props.",
+      "Callbacks (onAnswer, onDirtyChange, …) are host-owned; declare them on each child.outputs in the card spec."
+    ]
+  },
+  "propsSchemaGuide": {
+    "meaning": "Each component propsSchema lists every prop the LLM may set. required[] lists mandatory keys; other keys in properties are optional.",
+    "omit": "Props the host hydrates (customers, draft, upload handlers) are absent from LLM propsSchema — see chat-blocks-metadata.json / chat-atoms-metadata.json hostProps.",
+    "types": "Use enum, format, and description on each property; do not invent undeclared keys or callback props."
+  },
+  "decisionOrder": [
+    "Many items + search/tabs → TabbedMultiSelect or ScopedSearchCheckboxList",
+    "One of few options → ChoiceList or ChoiceOptionsList",
+    "Date range → DateRangePicker or DateRangeFields + DateField atoms",
+    "Files / connection → FileSourcePicker / ConnectionForm",
+    "Field edit → StructuredForm or atom compose"
+  ],
+  "patterns": [
+    {
+      "id": "singleSelectList",
+      "summary": "Pick one option from a short list.",
+      "preferOrganisms": ["ChoiceList"],
+      "preferMolecules": ["ChoiceOptionsList"],
+      "preferAtoms": ["RadioGroup", "Button"]
+    },
+    {
+      "id": "multiSelectScope",
+      "summary": "Pick many items with search and optional tabs.",
+      "preferOrganisms": ["TabbedMultiSelect"],
+      "preferMolecules": ["ScopedSearchCheckboxList"]
+    },
+    {
+      "id": "dateRange",
+      "summary": "Pick a date range via presets and/or custom fields.",
+      "preferOrganisms": ["DateRangePicker"],
+      "preferMolecules": ["DateRangeFields"],
+      "preferAtoms": ["DateField", "Label"]
+    },
+    {
+      "id": "fileAndSource",
+      "summary": "Upload files or connect an external account.",
+      "preferOrganisms": ["FileSourcePicker", "ConnectionForm"]
+    },
+    {
+      "id": "structuredEdit",
+      "summary": "Edit structured fields then submit.",
+      "preferOrganisms": ["StructuredForm"]
+    }
+  ],
+  "blocksByPattern": {
+    "singleSelectList": ["ChoiceList"],
+    "multiSelectScope": ["TabbedMultiSelect"],
+    "dateRange": ["DateRangePicker"],
+    "fileAndSource": ["FileSourcePicker", "ConnectionForm"],
+    "structuredEdit": ["StructuredForm"]
+  },
+  "interactionCard": {
+    "description": "InteractionCardSpec JSON on turn.interactionCard — rendered by zoolander ChatInteractionCard, not imported from @valyx/znode.",
+    "propsSchema": {
+      "type": "object",
+      "properties": {
+        "cardId": {
+          "type": "string"
+        },
+        "children": {
+          "type": "array",
+          "description": "InteractionBlockSpec[]"
+        }
+      },
+      "required": ["cardId", "children"]
+    }
+  },
+  "rules": [
+    "Read patterns and decisionOrder first; emit atoms, molecules, or organisms by component name with serializable props.",
+    "singleSelectList → ChoiceList, ChoiceOptionsList, or DateRangePicker. multiSelectScope → TabbedMultiSelect or ScopedSearchCheckboxList.",
+    "Emit InteractionCardSpec on turn.interactionCard; host owns transcript, layout, and workspace chrome.",
+    "TabbedMultiSelect in master card: submitVariant = masterCard; journal onDirtyChange, onAnswer, onOther.",
+    "Card title via spec.header only — never nest ChatCardHeader as a block.",
+    "Use spec.submit with disabledUntilDirty when the user must edit before sending.",
+    "Host-owned state (upload, draft, portal): only emit block ids and LLM-serializable props; see chat-blocks-metadata.json."
+  ],
+  "blocks": [
+    {
+      "componentName": "TabbedMultiSelect",
+      "aliases": ["MultiSelectScopeBlock", "CustomerScopeBlock", "CustomerQuestion"],
+      "sourceFolder": "src/chat-session/organisms/TabbedMultiSelect",
+      "pattern": "multiSelectScope",
+      "composition": ["PillTabs", "ScopedSearchCheckboxList", "Checkbox", "Input"],
+      "description": "Searchable multi-select with optional group tab.",
+      "whenToUse": "User picks zero or more items; optional tab for item groups.",
+      "propsSchema": {
+        "type": "object",
+        "required": ["tabs", "items"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "tabs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "label"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Tab bar (e.g. Items vs Groups)."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Searchable checkbox rows on the items tab."
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "itemIds"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "itemIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "description": "Optional group definitions when a Groups tab is used."
+          },
+          "submitVariant": {
+            "type": "string",
+            "enum": ["inline", "masterCard"],
+            "default": "masterCard",
+            "description": "Use masterCard inside InteractionCardSpec; inline only for Storybook."
+          },
+          "searchPlaceholder": {
+            "type": "string"
+          },
+          "allOptionLabel": {
+            "type": "string",
+            "description": "Label for select-all row."
+          },
+          "otherOptionLabel": {
+            "type": "string",
+            "description": "Label for free-text other row."
+          }
+        }
+      },
+      "outputs": [
+        {
+          "callback": "onDirtyChange",
+          "description": "Journal while editing (masterCard)."
+        },
+        {
+          "callback": "onAnswer",
+          "description": "Selected ids (and optional group label)."
+        },
+        {
+          "callback": "onOther",
+          "description": "Free-text other value."
+        }
+      ]
+    },
+    {
+      "componentName": "ChoiceList",
+      "aliases": ["SingleSelectListBlock", "ChoiceBlock", "ChoiceQuestion"],
+      "sourceFolder": "src/chat-session/organisms/ChoiceList",
+      "pattern": "singleSelectList",
+      "composition": ["ChoiceOptionsList", "BlockPrompt"],
+      "description": "Titled list of preset/expandable options.",
+      "whenToUse": "User picks exactly one value from LLM-provided options.",
+      "propsSchema": {
+        "type": "object",
+        "required": ["title", "options"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Prompt above the numbered options."
+          },
+          "options": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["kind", "id", "label", "value"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "preset"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string",
+                      "description": "Answer string emitted on onAnswer when this row is chosen."
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["kind", "id", "label", "panel"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "expandable"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "panel": {
+                      "type": "string",
+                      "enum": ["dateRange", "custom"]
+                    },
+                    "dateRange": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "startLabel": {
+                          "type": "string"
+                        },
+                        "endLabel": {
+                          "type": "string"
+                        },
+                        "initialStart": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "description": "ISO calendar date YYYY-MM-DD"
+                        },
+                        "initialEnd": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "description": "ISO calendar date YYYY-MM-DD"
+                        },
+                        "min": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "description": "ISO calendar date YYYY-MM-DD"
+                        },
+                        "max": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "description": "ISO calendar date YYYY-MM-DD"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "description": "Preset rows (one tap) or expandable rows (e.g. custom date range panel)."
+          },
+          "other": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "placeholder": {
+                "type": "string"
+              }
+            },
+            "description": "Optional numbered “Other” row with free-text input."
+          }
+        }
+      },
+      "outputs": [
+        {
+          "callback": "onAnswer",
+          "description": "Chosen value string."
+        }
+      ]
+    },
+    {
+      "componentName": "DateRangePicker",
+      "sourceFolder": "src/chat-session/organisms/DateRangePicker",
+      "pattern": "dateRange",
+      "composition": ["ChoiceOptionsList", "DateRangeFields", "BlockPrompt"],
+      "description": "Presets, custom range, optional other text.",
+      "whenToUse": "User picks start/end dates from provided presets.",
+      "propsSchema": {
+        "type": "object",
+        "required": ["title", "presets"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "presets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "start", "end"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "description": "ISO calendar date YYYY-MM-DD"
+                },
+                "end": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "description": "ISO calendar date YYYY-MM-DD"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Numbered preset periods."
+          },
+          "allowCustomRange": {
+            "type": "boolean",
+            "default": true
+          },
+          "customRange": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "startLabel": {
+                "type": "string"
+              },
+              "endLabel": {
+                "type": "string"
+              },
+              "initialStart": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "ISO calendar date YYYY-MM-DD"
+              },
+              "initialEnd": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "ISO calendar date YYYY-MM-DD"
+              },
+              "min": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "ISO calendar date YYYY-MM-DD"
+              },
+              "max": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "description": "ISO calendar date YYYY-MM-DD"
+              }
+            },
+            "description": "Labels and bounds for expandable custom range row."
+          },
+          "other": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "placeholder": {
+                "type": "string"
+              }
+            }
+          },
+          "showShortcuts": {
+            "type": "boolean",
+            "description": "Show 1–9 keyboard shortcuts on rows."
+          }
+        }
+      },
+      "outputs": [
+        {
+          "callback": "onAnswer",
+          "description": "start and end ISO dates."
+        },
+        {
+          "callback": "onOther",
+          "description": "Free-text answer."
+        }
+      ]
+    },
+    {
+      "componentName": "FileSourcePicker",
+      "aliases": ["FileUploadBlock"],
+      "sourceFolder": "src/chat-session/organisms/FileSourcePicker",
+      "pattern": "fileAndSource",
+      "composition": ["BlockPrompt", "FileDropTarget", "Input"],
+      "description": "Stage a file per slot then continue.",
+      "whenToUse": "User must attach a file for a named slot.",
+      "propsSchema": {
+        "type": "object",
+        "required": ["title", "slots"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "slots": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "label"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Named upload targets (one file per slot)."
+          },
+          "activeSlotId": {
+            "type": "string"
+          },
+          "accept": {
+            "type": "string",
+            "description": "HTML file input accept string (e.g. .pdf,.csv)."
+          },
+          "replaceMode": {
+            "type": "boolean",
+            "default": false
+          },
+          "uploading": {
+            "type": "boolean",
+            "default": false,
+            "description": "Host sets while upload runs."
+          },
+          "errorMessage": {
+            "type": "string"
+          },
+          "stagedName": {
+            "type": "string",
+            "description": "Host sets filename after user picks a file."
+          }
+        }
+      },
+      "outputs": [
+        {
+          "callback": "onSelectFiles",
+          "description": "FileList from input."
+        },
+        {
+          "callback": "onAnswer",
+          "description": "User confirmed staged file."
+        },
+        {
+          "callback": "onDirtyChange",
+          "description": "File staged (optional journal)."
+        }
+      ]
+    },
+    {
+      "componentName": "ConnectionForm",
+      "aliases": ["PortalConnectBlock"],
+      "sourceFolder": "src/chat-session/organisms/ConnectionForm",
+      "pattern": "fileAndSource",
+      "composition": ["ChoiceOptionsList", "Dialog", "Input", "Label"],
+      "description": "Saved credentials or sign-in flow.",
+      "whenToUse": "User connects an external account.",
+      "propsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "type": "string",
+            "description": "Context label shown near connect UI (e.g. reporting period)."
+          },
+          "embedded": {
+            "type": "boolean",
+            "default": false
+          },
+          "portalSelected": {
+            "type": "boolean",
+            "default": false
+          },
+          "disabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "savedAccounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "username", "password"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Usually host-hydrated; optional when LLM seeds demo accounts."
+          },
+          "preferredCredentialLabel": {
+            "type": "string"
+          }
+        }
+      },
+      "outputs": [
+        {
+          "callback": "onAnswer",
+          "description": "Connection succeeded."
+        },
+        {
+          "callback": "onUpload",
+          "description": "User chose upload instead."
+        }
+      ]
+    },
+    {
+      "componentName": "StructuredForm",
+      "aliases": ["EmailDraftBlock"],
+      "sourceFolder": "src/chat-session/organisms/StructuredForm",
+      "pattern": "structuredEdit",
+      "composition": ["Input", "Textarea", "Select", "ChatCardSurface"],
+      "description": "Recipient, subject, message fields.",
+      "whenToUse": "User edits a small field set then submits.",
+      "propsSchema": {
+        "type": "object",
+        "required": ["draft", "recipients"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "draft": {
+            "type": "object",
+            "required": ["contactId", "subject", "message"],
+            "additionalProperties": false,
+            "properties": {
+              "contactId": {
+                "type": "string",
+                "description": "Selected recipient id from recipients[]."
+              },
+              "subject": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "recipients": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "label"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "sendLabel": {
+            "type": "string",
+            "default": "Send"
+          },
+          "footerHint": {
+            "type": "string"
+          },
+          "canSend": {
+            "type": "boolean",
+            "description": "Host may gate send until valid."
+          }
+        }
+      },
+      "outputs": [
+        {
+          "callback": "onChange",
+          "description": "Draft patch."
+        },
+        {
+          "callback": "onAnswer",
+          "description": "Submit action (send)."
+        }
+      ]
+    }
+  ],
+  "samples": {
+    "singleSelectList": "schemas/samples/agent-interaction-card-period-choice.json",
+    "multiSelectScope": "schemas/samples/agent-interaction-card-customer-scope.json"
+  },
+  "cardSpecSchema": "chat-interaction-card.schema.json",
+  "lookupGuide": [
+    "1. Read patterns and decisionOrder; pick a pattern id.",
+    "2. Emit turn.interactionCard (InteractionCardSpec).",
+    "3. Children use atoms, molecules, or organisms by component name with generic props."
+  ]
+}
