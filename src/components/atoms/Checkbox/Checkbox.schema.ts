@@ -1,0 +1,17 @@
+import { Type, type Static } from '@sinclair/typebox';
+import { fieldProps, type ComponentMeta } from '@/contract';
+
+/** Whether the box is ticked. */
+export const CheckboxValueSchema = Type.Boolean();
+
+export const CheckboxPropsSchema = fieldProps(CheckboxValueSchema, {
+  label: Type.String({ description: 'Text beside the box.' }),
+});
+
+export type CheckboxProps = Static<typeof CheckboxPropsSchema>;
+
+export const checkboxMeta: ComponentMeta = {
+  description: 'One tick box with a label, for a yes/no answer or a confirmation.',
+  whenToUse: 'A single consent or yes/no ("Include archived invoices"). With `required`, the box must be ticked.',
+  llm: true,
+};

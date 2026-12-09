@@ -1,92 +1,78 @@
-# Znode
+# znode
 
-**Znode** interactive chat UI — Tailwind 4 styling ported from [design-ValyxApp](https://github.com/ValyxGit/design-ValyxApp), documented in Storybook, built as a Module Federation remote for the Valyx app host.
+Components for **interactive cards in a chat session**: the user answers the agent through these cards instead of a
+text box. znode ships the components only. The host, zoolander, renders them from JSON and owns the card, the submit,
+storing answers and the protocol with the agent.
 
-## Requirements
+Every component has the same contract: JSON props in (checked against a TypeBox schema), and two events out,
+`onChange` with the full current value and `onError`. See [docs/component-contract.md](./docs/component-contract.md).
 
-- Node **22.12+** (Storybook 11)
-- npm 10+
+## Components
 
-TypeScript **7** for `npm run build:types` / `npm run typecheck` (`@typescript/native`). ESLint uses TypeScript 6 API via `typescript` → `@typescript/typescript6` (see [TS 7 side-by-side](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60)).
+| Tier      | Components                                                                                                                                                              |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organisms | SingleSelect, MultiSelect, DateRange, ConnectionForm                                                                                                                    |
+| Molecules | CheckboxList, Combobox, SelectCombobox, DateRangeFields, FileUpload, EmailDraft, ChatCardHeader                                                                         |
+| Atoms     | Input, Textarea, Select, RadioGroup, Checkbox, DateField, PillTabs, Button, ActivityDetails, Label, Kbd, Separator, Skeleton, CardIcon, FileDropTarget, ChatCardSurface |
 
-## Scripts
+Each one carries `propsSchema`, `valueSchema` and `meta` as statics. The components the model may choose are described
+in [`schemas/chat-llm-metadata.json`](./schemas/chat-llm-metadata.json), which is generated from the code.
 
-```bash
-npm install          # runs prepare → emits dist/*.d.ts for consumers
-npm run check        # typecheck (TS7) + lint (zero warnings)
-npm run storybook    # master card, pattern molecules, blocks, atoms (no full threads)
-npm run build-storybook  # static output for Vercel (`storybook-static/`)
-npm run build        # declaration emit + Vite ESM + remoteEntry.js
-npm run preview      # serve federated remote locally
-npm run verify -- /path/to/design-ValyxApp
-```
-
-## Types for hosts (e.g. zoolander)
-
-Install from a git tag (or `file:` path). `prepare` runs `build:types`, so `dist/index.d.ts` is present after install.
-
-```json
-"dependencies": {
-  "@valyx/znode": "github:ValyxGit/znode#v0.1.0"
-}
-```
+## Use in a host
 
 ```ts
-import type { Button } from '@valyx/znode';
-// or MF: await import("znode/ChatUI")
+const { SingleSelect } = await import('znode/ChatUI'); // Module Federation
+
+<SingleSelect
+  fieldName="period"
+  label="Which period should I reconcile?"
+  options={[
+    { value: 'q1', label: 'Q1 FY27' },
+    { value: 'q2', label: 'Q2 FY27' },
+  ]}
+  onChange={(e) => answers.set(e.fieldName, e)} // { fieldName, component, value, trigger, valid, issues? }
+  onError={(e) => report(e)} //                     { fieldName?, component, componentChain, kind, path, message }
+/>;
 ```
 
-Package exports: `"."`, `"./ChatUI"` (types + ESM), `"./remote"` (federation entry types).
+Components never submit. Read `valid` from the last `onChange` of each field to decide whether the card can be sent.
 
-## Module Federation (host contract)
+### Module Federation
 
-Remote name: `znode`  
-Artifacts: `dist/remoteEntry.js` + JS/CSS chunks.
+Remote name `znode`; artifacts `dist/remoteEntry.js` plus chunks.
 
-Expose map:
+| Expose         | Contents                                   |
+| -------------- | ------------------------------------------ |
+| `znode/ChatUI` | Components and contract types, plus styles |
+| `znode/styles` | Styles only                                |
 
-| Import path    | Description                              |
-| -------------- | ---------------------------------------- |
-| `znode/ChatUI` | Full public API + global CSS side effect |
-| `znode/styles` | Styles entry only                        |
+Share `react` and `react-dom` as singletons in the host.
 
-Host Vite config (conceptual):
+### Package exports
 
-```ts
-federation({
-  name: 'znode_host',
-  remotes: {
-    znode: 'http://localhost:4173/remoteEntry.js',
-  },
-  shared: {
-    react: { singleton: true },
-    'react-dom': { singleton: true },
-  },
-});
+`.` and `./ChatUI` (components and contract types), `./styles.css`, `./schemas/chat-llm-metadata.json` and `./remote`.
+
+## Develop
+
+Requires Node 22.12+ and npm 10+.
+
+```sh
+npm run storybook     # dev server on :6006
+npm run check         # typecheck (TS 7) + lint + format check + unit, contract, conventions and metadata tests
+npm run test:stories  # story tests in the browser, with accessibility checks
+npm run metadata      # regenerate schemas/chat-llm-metadata.json after changing a schema or meta
+npm run build         # Vite ESM + remoteEntry.js, then type declarations
 ```
 
-Load components:
+Each component lives in `src/components/<tier>/<Name>/` with `<Name>.tsx`, `<Name>.schema.ts`, `<Name>.stories.tsx`,
+`<Name>.test.tsx` and `index.ts`. [`scripts/conventions.test.ts`](./scripts/conventions.test.ts) checks the layout, the
+tier rule and the prop names. Read [docs/component-contract.md](./docs/component-contract.md) before adding one.
 
-```ts
-const { TabbedMultiSelect, Button } = await import('znode/ChatUI');
-```
+TypeScript 7 (`@typescript/native`) runs `typecheck` and `build:types`. ESLint uses the TypeScript 6 API through the
+`typescript` → `@typescript/typescript6` alias.
 
-## Icons
+### Icons
 
-When `@hugeicons-pro/*` is not licensed, Vite/TS alias those packages to small generated shims ([`src/shims/hugeicons-pro-stroke.ts`](src/shims/hugeicons-pro-stroke.ts)) that export placeholder icon data for every Pro icon **this repo imports**. After adding a new Pro icon import, run `npm run hugeicons-shim:sync`. Install the real Pro packages and drop the aliases for production parity with design-ValyxApp.
-
-## Interactive chat (agents)
-
-**Blocks + registries** in znode; **master card** (`ChatInteractionCard`) in zoolander.
-
-| Role                        | Doc section                                                  |
-| --------------------------- | ------------------------------------------------------------ |
-| Backend / agent             | [chat-interactive-ui.md](./docs/chat-interactive-ui.md) §1–2 |
-| FE contributor (znode)      | §3                                                           |
-| Host integrator (zoolander) | [zoolander-master-card-integration.md](./docs/zoolander-master-card-integration.md) |
-
-Storybook: [docs/STORYBOOK.md](./docs/STORYBOOK.md).
-
-## Design parity
-
-CSS is copied from `design-ValyxApp/apps/web/src/styles`. Pin a source commit SHA in release notes when you upgrade. See [docs/inventory.md](./docs/inventory.md).
+Without a `@hugeicons-pro/*` licence, Vite and TypeScript alias those packages to generated shims in
+[`src/shims/`](./src/shims/). After importing a new Pro icon, run `npm run hugeicons-shim:sync`. Icons a card can name
+in JSON are listed in [`src/lib/icons.ts`](./src/lib/icons.ts).

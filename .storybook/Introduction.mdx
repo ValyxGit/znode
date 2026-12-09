@@ -1,0 +1,49 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# znode
+
+znode is the component library for **interactive cards in a chat session**. The agent asks a question; the user answers
+through a card instead of a text box.
+
+**znode ships components only.** zoolander renders them from JSON and owns everything around them: the card frame, the
+submit button, storing answers and the card/answer protocol. No component here submits anything.
+
+## How a component is used
+
+zoolander receives JSON for a card, picks each component by name and passes the JSON props. Every component then reports
+back through the same two callbacks, whatever its size:
+
+```tsx
+<SingleSelect
+  fieldName="period"
+  label="Which period should I reconcile?"
+  options={[
+    { value: 'q1', label: 'Q1 FY26' },
+    { value: 'q2', label: 'Q2 FY26' },
+  ]}
+  onChange={(e) => answers.set(e.fieldName, e)} // every change, full value
+  onError={(e) => diagnostics.report(e)} // invalid props or a crash, never thrown
+/>
+```
+
+The [Contract](?path=/docs/contract--docs) page describes both events in detail.
+
+## Tiers
+
+| Tier          | Built from               | Examples                                    |
+| ------------- | ------------------------ | ------------------------------------------- |
+| **Organisms** | molecules and atoms      | SingleSelect, MultiSelect, DateRange        |
+| **Molecules** | atoms only               | ChoiceOptionsList, CheckboxList, FileUpload |
+| **Atoms**     | no other znode component | Button, Input, Checkbox, Select, DateField  |
+
+A component sits in the tier its imports put it in.
+
+## Reading this Storybook
+
+- Each component has one entry under its tier. Its stories show the component **exactly as it renders in a card**:
+  no chat column, no stand-in card or submit button.
+- The **Actions** panel shows every `onChange` and `onError` event a story sends.
+- Every story's args are valid JSON props for the component, except the `InvalidProps` story, which shows the fallback
+  and the error event.

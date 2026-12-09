@@ -1,54 +1,34 @@
+import { withThemeByClassName } from '@storybook/addon-themes';
 import type { Preview } from '@storybook/react-vite';
-import { TooltipProvider } from '@/primitives/tooltip';
-import { Toaster } from 'sonner';
 import '../src/styles/index.css';
 
+/** Theme and global styles only. Components render as they are: no chat column, no card chrome. */
 const preview: Preview = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      expanded: true,
-      matchers: { color: /(background|color)$/i, date: /Date$/i },
-    },
+    controls: { expanded: true },
     docs: { toc: true },
-  },
-  decorators: [
-    (Story, context) => {
-      const isDark = context.globals.theme === 'dark';
-      const fullscreen = context.parameters.layout === 'fullscreen';
-      return (
-        <div className={isDark ? 'dark' : ''}>
-          <TooltipProvider delayDuration={200}>
-            <div
-              className={
-                fullscreen
-                  ? 'min-h-0 bg-background text-foreground antialiased'
-                  : 'min-h-[200px] bg-background p-6 text-foreground antialiased'
-              }
-            >
-              <Story />
-            </div>
-            <Toaster position="top-center" richColors />
-          </TooltipProvider>
-        </div>
-      );
-    },
-  ],
-  globalTypes: {
-    theme: {
-      name: 'Theme',
-      description: 'Light or dark',
-      toolbar: {
-        icon: 'circlehollow',
-        items: [
-          { value: 'light', title: 'Light' },
-          { value: 'dark', title: 'Dark' },
-        ],
+    // Accessibility violations fail the story tests.
+    a11y: { test: 'error' },
+    // Canvas follows the theme tokens, so dark mode darkens the whole canvas, not just the story.
+    backgrounds: {
+      options: {
+        page: { name: 'background', value: 'var(--background)' },
+        muted: { name: 'muted', value: 'var(--muted)' },
       },
     },
   },
-  initialGlobals: { theme: 'light' },
+  initialGlobals: { backgrounds: { value: 'page' } },
+  decorators: [
+    // The theme CSS keys off `html.dark`, and Popover/Select portal to <body>, so the class goes on <html>.
+    withThemeByClassName({ themes: { light: '', dark: 'dark' }, defaultTheme: 'light' }),
+    (Story) => (
+      <div className="text-foreground antialiased">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export default preview;
