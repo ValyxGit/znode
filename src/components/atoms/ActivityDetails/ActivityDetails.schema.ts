@@ -9,6 +9,12 @@ export const ActivityDetailsItemSchema = Type.Object(
 export const ActivityDetailsPropsSchema = displayProps({
   label: Type.Optional(Type.String({ description: 'Heading above the list.' })),
   items: Type.Array(ActivityDetailsItemSchema, { minItems: 1 }),
+  appearance: Type.Optional(
+    Type.Union([Type.Literal('grid'), Type.Literal('bordered')], {
+      description:
+        '"grid" (default): muted labels beside their values. "bordered": one row per item in a bordered box, value right-aligned, e.g. the recipients of an email before sending.',
+    }),
+  ),
 });
 
 export type ActivityDetailsProps = Static<typeof ActivityDetailsPropsSchema>;

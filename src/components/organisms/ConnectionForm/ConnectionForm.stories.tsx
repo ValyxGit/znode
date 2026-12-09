@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { ConnectionForm } from './ConnectionForm';
 
+const figma = (node: string) => ({
+  design: { type: 'figma', url: `https://www.figma.com/design/RWwPnhVDfE9scXJVjbida0/AI?node-id=${node}` },
+});
+
 const meta = {
   component: ConnectionForm,
   args: {
@@ -20,6 +24,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  parameters: figma('17021-512'),
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('radio', { name: /Pune GSTIN/ }));
     await expect(args.onChange).toHaveBeenCalledWith({
@@ -39,15 +44,31 @@ export const WithValue: Story = {
   },
 };
 
-/** New credentials are sent as the user types; the password is marked sensitive in the value schema. */
+/**
+ * "Enter new credentials" swaps the list for a sign-in form; its ✕ brings the list back.
+ * New credentials are sent as the user types; the password is marked sensitive in the value schema.
+ */
 export const NewCredentials: Story = {
-  args: { allowSave: true, description: 'Your password is used once and never shown to the assistant.' },
+  parameters: figma('17258-12224'),
+  args: {
+    allowSave: true,
+    providerName: 'the GST portal',
+    signInDescription: 'Your password is used once and never shown to the assistant.',
+  },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Enter new credentials/ }));
+    await expect(canvas.getByRole('heading', { name: 'Sign in to the GST portal' })).toBeVisible();
+    await expect(canvas.getByLabelText('Username')).toHaveFocus();
     await userEvent.type(canvas.getByLabelText('Username'), 'acme-tax');
     await userEvent.type(canvas.getByLabelText('Password'), 's3cret');
     await userEvent.click(canvas.getByRole('checkbox', { name: 'Save this credential' }));
-    await userEvent.type(canvas.getByLabelText('Save as'), 'Mumbai – filing');
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        valid: false,
+        issues: [{ path: '/saveAs', message: 'Name the credential to save it.' }],
+      }),
+    );
+    await userEvent.type(canvas.getByLabelText('Credential name'), 'Mumbai – filing');
     await expect(args.onChange).toHaveBeenLastCalledWith({
       fieldName: 'gstLogin',
       component: 'ConnectionForm',
@@ -55,14 +76,20 @@ export const NewCredentials: Story = {
       trigger: 'input',
       valid: true,
     });
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Back to saved credentials' }));
+    await expect(canvas.getByRole('button', { name: /Enter new credentials/ })).toHaveFocus();
+    await expect(canvas.queryByLabelText('Username')).toBeNull();
   },
 };
 
 /** Without saved credentials the new-credentials panel starts open. */
 export const NoSavedCredentials: Story = {
-  args: { credentialOptions: undefined },
+  parameters: figma('17064-7076'),
+  args: { credentialOptions: undefined, providerName: 'the GST portal', allowSave: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText('Username')).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Back to saved credentials' })).toBeNull();
   },
 };
 

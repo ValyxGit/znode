@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { FileUpload } from './FileUpload';
 
+const figma = (node: string) => ({
+  design: { type: 'figma', url: `https://www.figma.com/design/RWwPnhVDfE9scXJVjbida0/AI?node-id=${node}` },
+});
+
 const meta = {
   component: FileUpload,
   args: {
@@ -18,6 +22,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  parameters: figma('17021-1053'),
   play: async ({ args, canvas, userEvent }) => {
     const file = new File(['date,amount\n2026-01-02,1200'], 'hdfc-jan.csv', { type: 'text/csv' });
     await userEvent.upload(canvas.getByLabelText('Bank statement'), file);
@@ -29,6 +34,40 @@ export const Default: Story = {
       valid: true,
     });
     await expect(canvas.getByText('hdfc-jan.csv')).toBeVisible();
+    await expect(canvas.queryByText('CSV, PDF up to 10 MB')).toBeNull();
+  },
+};
+
+/** The host checked the file and returns the result as `validation`. */
+export const Validated: Story = {
+  parameters: figma('17021-1068'),
+  args: {
+    label: 'Add a data source',
+    accept: '.csv',
+    maxSize: 1024 * 1024,
+    dropLabel: 'Drop CSV here',
+    replaceLabel: 'Replace CSV',
+    value: [{ name: 'project-data.csv', size: 37, type: 'text/csv' }],
+    validation: { status: 'valid', message: 'CSV validated', details: '1 record' },
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getByText('1 record')).toBeVisible();
+    await expect(canvas.getByText('CSV validated')).toBeVisible();
+    const file = new File(['project,amount\nCedar,10'], 'project-data-v2.csv', { type: 'text/csv' });
+    await userEvent.upload(canvas.getByLabelText('Replace CSV'), file);
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ value: [{ name: 'project-data-v2.csv', size: file.size, type: 'text/csv', file }] }),
+    );
+  },
+};
+
+export const Invalid: Story = {
+  args: {
+    value: [{ name: 'hdfc-jan.csv', size: 2_048, type: 'text/csv' }],
+    validation: { status: 'invalid', message: 'Column "amount" is missing.' },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Column "amount" is missing.')).toBeVisible();
   },
 };
 
@@ -37,7 +76,8 @@ export const WithValue: Story = {
   args: { value: [{ name: 'icici-q4.pdf', size: 482_133, type: 'application/pdf' }] },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('icici-q4.pdf')).toBeVisible();
-    await expect(canvas.getByText('Replace file')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Replace file' })).toBeVisible();
+    await expect(canvas.getByText('471 KB')).toBeVisible();
   },
 };
 
@@ -64,6 +104,7 @@ export const Required: Story = {
   args: { required: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText(/Bank statement/)).toBeRequired();
+    await expect(canvas.getByText('CSV, PDF up to 10 MB')).toBeVisible();
   },
 };
 

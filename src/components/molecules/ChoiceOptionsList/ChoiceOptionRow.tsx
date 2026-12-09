@@ -19,10 +19,16 @@ export type ChoiceOptionRowProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>,
   /** Set for rows that open a panel underneath. */
   expanded?: boolean;
   ariaControls?: string;
-  variant?: 'surface' | 'ghost';
+  /** Trailing chevron on rows that are not selected. Default true. */
+  showChevron?: boolean;
+  /** neutral-700 labels instead of the foreground colour (Figma "Date range picker"). */
+  subdued?: boolean;
 };
 
-/** One row of a ChoiceOptionsList: shortcut key, label, and a tick (selectable) or chevron (expandable). */
+/**
+ * One row of a ChoiceOptionsList: number badge, label, and a chevron (or a tick once selected).
+ * Figma "Single-select list / Numbered": 36px rows (48px with a hint line) 4px apart, a 20px badge and 12px gaps.
+ */
 export function ChoiceOptionRow({
   label,
   description,
@@ -33,7 +39,8 @@ export function ChoiceOptionRow({
   selected,
   expanded,
   ariaControls,
-  variant = 'surface',
+  showChevron = true,
+  subdued = false,
   className,
   ...buttonProps
 }: ChoiceOptionRowProps) {
@@ -52,11 +59,10 @@ export function ChoiceOptionRow({
       aria-keyshortcuts={shortcut !== undefined ? String(shortcut) : undefined}
       data-selected={selected || undefined}
       className={cn(
-        'h-auto w-full justify-between whitespace-normal text-left text-p-sm font-normal',
-        variant === 'ghost'
-          ? 'min-h-9 gap-3 px-2 py-1 hover:bg-neutral-50 dark:hover:bg-muted'
-          : 'min-h-10 px-3 py-2 hover:bg-muted',
-        expandable && 'aria-expanded:bg-muted',
+        'h-auto min-h-9 w-full justify-between gap-3 whitespace-normal rounded-control px-2 py-1 text-left text-p-sm font-normal text-foreground',
+        'hover:bg-neutral-50 active:scale-100 dark:hover:bg-muted',
+        subdued && 'text-neutral-700 dark:text-foreground',
+        expandable && 'aria-expanded:bg-neutral-100 dark:aria-expanded:bg-muted',
         selected && 'bg-brand-50 text-brand-700 hover:bg-brand-50 dark:bg-muted dark:text-foreground',
         className,
       )}
@@ -65,41 +71,34 @@ export function ChoiceOptionRow({
     >
       <span className="flex min-w-0 items-start gap-3">
         {shortcut !== undefined && (
-          <KbdBase aria-hidden="true" className="mt-0.5 shrink-0">
+          <KbdBase aria-hidden="true" className="shrink-0">
             {shortcut}
           </KbdBase>
         )}
         {leading}
         <span className="min-w-0 whitespace-normal">
           {description ? (
-            <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+            <span className="flex min-w-0 flex-wrap items-baseline gap-x-7">
               <span className="min-w-0">{label}</span>
-              <span className="text-neutral-600 dark:text-muted-foreground">{description}</span>
+              <span className="text-muted-foreground">{description}</span>
             </span>
           ) : (
             label
           )}
-          {hint && (
-            <span className="mt-1 block text-p-xs font-normal text-neutral-600 dark:text-muted-foreground">{hint}</span>
-          )}
+          {hint && <span className="block text-p-xs font-normal text-muted-foreground">{hint}</span>}
         </span>
       </span>
-      {selectable ? (
-        selected && (
+      {selected ? (
+        <HugeiconsIcon icon={Tick01Icon} size={16} className="shrink-0 self-center text-brand-600" aria-hidden="true" />
+      ) : (
+        showChevron && (
           <HugeiconsIcon
-            icon={Tick01Icon}
+            icon={expandable && expanded ? ArrowDown01Icon : ArrowRight01Icon}
             size={16}
-            className="shrink-0 self-center text-brand-600"
+            className="shrink-0 self-center text-neutral-500"
             aria-hidden="true"
           />
         )
-      ) : (
-        <HugeiconsIcon
-          icon={expandable && expanded ? ArrowDown01Icon : ArrowRight01Icon}
-          size={16}
-          className="shrink-0 self-center"
-          aria-hidden="true"
-        />
       )}
     </ButtonBase>
   );

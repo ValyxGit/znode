@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { FileUpload, acceptsFile, formatBytes } from './FileUpload';
+import { acceptHint, acceptsFile, formatBytes } from '@/components/atoms/FileDropTarget';
+import { FileUpload } from './FileUpload';
 
 function drop(input: HTMLElement, files: File[]) {
   fireEvent.change(input, { target: { files } });
@@ -29,7 +30,27 @@ describe('FileUpload', () => {
     const onChange = vi.fn();
     render(<FileUpload fieldName="f" label="File" onChange={onChange} />);
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
-    drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['b'], 'b.csv')]);
+    drop(screen.getByLabelText('Replace file'), [new File(['b'], 'b.csv')]);
     expect(onChange.mock.lastCall?.[0].value.map((f: { name: string }) => f.name)).toEqual(['b.csv']);
+  });
+
+  it('describes accepted types and the size limit', () => {
+    expect(acceptHint('.csv, .xlsx', 1024 * 1024)).toBe('CSV, XLSX up to 1 MB');
+    expect(acceptHint('application/pdf', undefined)).toBe('application/pdf');
+    expect(acceptHint(undefined, undefined)).toBe('');
+  });
+
+  it('shows a single file with the host validation in place of the drop area', () => {
+    render(
+      <FileUpload
+        fieldName="f"
+        label="File"
+        value={[{ name: 'a.csv', size: 37, type: 'text/csv' }]}
+        validation={{ status: 'valid', message: 'CSV validated', details: '1 record' }}
+      />,
+    );
+    expect(screen.getByText('1 record')).toBeInTheDocument();
+    expect(screen.getByText('CSV validated')).toBeInTheDocument();
+    expect(screen.queryByText('Drop a file here or browse')).toBeNull();
   });
 });

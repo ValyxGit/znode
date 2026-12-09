@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { CheckboxList } from './CheckboxList';
 
+const figma = (node: string) => ({
+  design: { type: 'figma', url: `https://www.figma.com/design/RWwPnhVDfE9scXJVjbida0/AI?node-id=${node}` },
+});
+
 const meta = {
   component: CheckboxList,
   args: {
@@ -51,6 +55,25 @@ export const SearchAndSelectAll: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ value: ['hdfc-current', 'icici-od', 'petty-cash'] }),
     );
+  },
+};
+
+/** `meta` puts short muted text at the end of a row (Figma "Recipient checklist"). */
+export const WithMeta: Story = {
+  parameters: figma('17255-12203'),
+  args: {
+    fieldName: 'recipients',
+    label: 'Who should get this email?',
+    options: [
+      { value: 'cedar', label: 'Cedar Workspace', meta: 'Design' },
+      { value: 'juniper', label: 'Juniper Studio', meta: 'Research' },
+      { value: 'willow', label: 'Willow Launch', meta: 'Design' },
+    ],
+    value: ['cedar', 'juniper'],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText('Design')).toHaveLength(2);
+    await expect(canvas.getByRole('checkbox', { name: /Juniper Studio/ })).toBeChecked();
   },
 };
 

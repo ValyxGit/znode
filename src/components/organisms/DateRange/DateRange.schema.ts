@@ -16,9 +16,17 @@ export const DateRangeOptionSchema = Type.Object(
 
 const DateOrBlank = Type.Union([IsoDateString, Type.Literal('')]);
 
-/** The chosen period. `option` is the preset's `value`; it is absent for a custom range. */
+/**
+ * The chosen period. `option` is the preset's `value`; it is absent for a custom range.
+ * `other` is the free text from the "Other" row; `start` and `end` are blank then.
+ */
 export const DateRangeValueSchema = Type.Object(
-  { start: DateOrBlank, end: DateOrBlank, option: Type.Optional(Type.String({ minLength: 1 })) },
+  {
+    start: DateOrBlank,
+    end: DateOrBlank,
+    option: Type.Optional(Type.String({ minLength: 1 })),
+    other: Type.Optional(Type.String({ minLength: 1, description: 'Free text from the "Other" row.' })),
+  },
   { additionalProperties: false },
 );
 
@@ -30,6 +38,11 @@ export const DateRangePropsSchema = fieldProps(DateRangeValueSchema, {
   customLabel: Type.Optional(Type.String({ description: 'Default "Custom range".' })),
   startLabel: Type.Optional(Type.String({ description: 'Custom range start field. Default "Start date".' })),
   endLabel: Type.Optional(Type.String({ description: 'Custom range end field. Default "End date".' })),
+  allowOther: Type.Optional(
+    Type.Boolean({ description: 'Add an "Other" row for a period described in words, e.g. "since the last audit".' }),
+  ),
+  otherLabel: Type.Optional(Type.String({ description: 'Accessible name of the "Other" row. Default "Other".' })),
+  otherPlaceholder: Type.Optional(Type.String({ description: 'Placeholder of the "Other" row. Default "Other".' })),
   min: Type.Optional(IsoDateString),
   max: Type.Optional(IsoDateString),
   showShortcuts: Type.Optional(Type.Boolean({ description: 'Number keys pick a row. Default true.' })),
@@ -40,7 +53,7 @@ export type DateRangeValue = Static<typeof DateRangeValueSchema>;
 
 export const dateRangeMeta: ComponentMeta = {
   description:
-    'A list of preset periods (this quarter, last financial year, …) plus an optional custom start and end date.',
+    'A list of preset periods (this quarter, last financial year, …) plus an optional custom start and end date and an optional "Other" text row.',
   whenToUse: 'The question is "which period?", e.g. the period to reconcile or report on.',
   llm: true,
 };

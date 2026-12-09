@@ -77,8 +77,8 @@ export const DateFieldBase = React.forwardRef<HTMLInputElement, DateFieldBasePro
   ref,
 ) {
   const heightClass = size === 'sm' ? 'h-8' : 'h-10';
-  const paddingClass = size === 'sm' ? 'px-2' : 'px-3';
-  const gapClass = size === 'sm' ? 'gap-1.5' : 'gap-2';
+  const paddingClass = size === 'sm' ? 'px-2' : 'px-3.5';
+  const gapClass = size === 'sm' ? 'gap-1.5' : 'gap-2.5';
   const iconSize = size === 'sm' ? 14 : 16;
 
   return (

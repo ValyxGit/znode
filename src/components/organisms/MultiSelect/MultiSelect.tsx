@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Search01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useState } from 'react';
 import { InputBase } from '@/components/atoms/Input';
 import { PillTabsBase } from '@/components/atoms/PillTabs';
@@ -42,11 +44,13 @@ export const MultiSelect = defineComponent({
       optionsTabLabel = 'Items',
       groupsTabLabel = 'Groups',
       searchPlaceholder = 'Search…',
+      groupSearchPlaceholder,
       allowSelectAll = true,
       selectAllLabel = 'Select all',
       allowOther = false,
       otherLabel = 'Other',
       otherPlaceholder = 'Other',
+      showCount = true,
     } = props;
     const id = useId();
     const [tab, setTab] = useState<Tab>('options');
@@ -112,71 +116,92 @@ export const MultiSelect = defineComponent({
             onChange={setTab}
           />
         )}
-        <div hidden={tab !== 'options'}>
-          <CheckboxList
-            key={listKey}
-            {...list}
-            options={options}
-            value={selected}
-            searchable
-            searchPlaceholder={searchPlaceholder}
-            allowSelectAll={allowSelectAll}
-            selectAllLabel={selectAllLabel}
-            disabled={disabled}
-            readOnly={readOnly}
-          />
-        </div>
-        {tab === 'groups' && (
-          <div className="space-y-2">
-            <InputBase
-              type="search"
-              aria-label={`Search ${groupsTabLabel.toLowerCase()}`}
-              className="h-8"
-              value={groupQuery}
-              placeholder={searchPlaceholder}
-              onChange={(event) => setGroupQuery(event.currentTarget.value)}
-            />
-            {groupItems.length ? (
-              <div className="max-h-60 overflow-y-auto">
-                <ChoiceOptionsList
-                  selectable
-                  items={groupItems}
-                  labelledBy={label ? `${id}-label` : undefined}
-                  disabled={disabled}
-                  readOnly={readOnly}
-                />
+        {/* Both tabs share one fixed 251px region (search + list), so "Other" stays put (Figma "Multi-select list"). */}
+        <div className="space-y-2">
+          <div className="h-[251px]">
+            <div
+              hidden={tab !== 'options'}
+              className="[&_[data-slot=checkbox-list-options]]:h-[203px] [&_[data-slot=checkbox-list-options]]:max-h-none"
+            >
+              <CheckboxList
+                key={listKey}
+                {...list}
+                options={options}
+                value={selected}
+                searchable
+                searchPlaceholder={searchPlaceholder}
+                allowSelectAll={allowSelectAll}
+                selectAllLabel={selectAllLabel}
+                disabled={disabled}
+                readOnly={readOnly}
+              />
+            </div>
+            {tab === 'groups' && (
+              <div className="space-y-[11px]">
+                <div className="relative">
+                  <HugeiconsIcon
+                    icon={Search01Icon}
+                    size={16}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-neutral-400"
+                  />
+                  <InputBase
+                    type="search"
+                    aria-label={`Search ${groupsTabLabel.toLowerCase()}`}
+                    className="ps-9"
+                    value={groupQuery}
+                    placeholder={groupSearchPlaceholder ?? `Search ${groupsTabLabel.toLowerCase()}`}
+                    onChange={(event) => setGroupQuery(event.currentTarget.value)}
+                  />
+                </div>
+                {groupItems.length ? (
+                  <div className="h-[203px] overflow-y-auto">
+                    <ChoiceOptionsList
+                      selectable
+                      bleed={false}
+                      chevrons={false}
+                      items={groupItems}
+                      labelledBy={label ? `${id}-label` : undefined}
+                      disabled={disabled}
+                      readOnly={readOnly}
+                    />
+                  </div>
+                ) : (
+                  <p className="px-2 text-p-sm text-muted-foreground">No groups match your search.</p>
+                )}
               </div>
-            ) : (
-              <p className="px-2 text-p-sm text-muted-foreground">No groups match your search.</p>
             )}
           </div>
-        )}
-        {allowOther && (
-          <ChoiceOptionsList
-            composeFieldset={false}
-            disabled={disabled}
-            readOnly={readOnly}
-            items={[
-              {
-                kind: 'text',
-                id: 'other',
-                label: otherLabel,
-                placeholder: otherPlaceholder,
-                showDivider: true,
-                value: other,
-                selected: other.trim() !== '',
-                onChange: (text) => {
+          {allowOther && (
+            <>
+              <hr className="border-border" />
+              <InputBase
+                aria-label={otherLabel}
+                className="h-8 placeholder:text-neutral-500"
+                value={other}
+                placeholder={otherPlaceholder}
+                maxLength={1600}
+                disabled={disabled}
+                readOnly={readOnly}
+                onChange={(event) => {
+                  const text = event.currentTarget.value;
                   setOther(text);
                   emit({ other: text }, 'input');
-                },
-                onCommit: (text) => emit({ other: text }, 'commit'),
-              },
-            ]}
-          />
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' || event.nativeEvent.isComposing || !other.trim()) return;
+                  event.preventDefault();
+                  emit({ other }, 'commit');
+                }}
+              />
+            </>
+          )}
+        </div>
+        {showCount && (
+          <p role="status" className="text-end text-p-xs text-muted-foreground empty:hidden">
+            {selected.length > 0 ? `${selected.length} selected` : ''}
+          </p>
         )}
-        <p role="status" className="text-p-xs text-muted-foreground empty:hidden">
-          {selected.length > 0 ? `${selected.length} of ${options.length} selected` : ''}
-        </p>
       </FieldFrame>
     );
   },

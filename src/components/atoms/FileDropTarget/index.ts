@@ -1,3 +1,17 @@
 export { FileDropTarget } from './FileDropTarget';
-export { FileDropTargetBase, fileDropTargetClass } from './FileDropTargetBase';
-export { FileDropTargetPropsSchema, fileDropTargetMeta, type FileDropTargetProps } from './FileDropTarget.schema';
+export {
+  FileDropTargetBase,
+  acceptHint,
+  acceptsFile,
+  checkFiles,
+  formatBytes,
+  type FileDropTargetBaseProps,
+} from './FileDropTargetBase';
+export {
+  FileDropTargetPropsSchema,
+  FileDropTargetValueSchema,
+  FileItemSchema,
+  fileDropTargetMeta,
+  type FileDropTargetProps,
+  type FileItem,
+} from './FileDropTarget.schema';

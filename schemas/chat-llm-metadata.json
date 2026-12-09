@@ -1,7 +1,7 @@
 {
   "$comment": "Generated from the component code by scripts/llm-metadata.test.ts. Do not edit; run `npm run metadata`.",
   "package": "@valyx/znode",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "contract": {
     "summary": "Each entry is one component the host (zoolander) can render from JSON: `{ \"component\": name, \"props\": {...} }`. Props are plain JSON valid against `propsSchema`; unknown props are rejected. The host owns the card, the submit and storing answers.",
     "rules": [
@@ -126,8 +126,24 @@
       "whenToUse": "The question is \"which period?\", e.g. the period to reconcile or report on."
     },
     {
+      "component": "EmailDraft",
+      "whenToUse": "The agent has drafted an email (a payment reminder, a query to a vendor, one note to many clients) and the user should check and edit it before it goes out."
+    },
+    {
+      "component": "EvidencePanel",
+      "whenToUse": "The user opened a row of a result (e.g. in ResultsTable) and wants to see which records produced it. Shown in a side panel."
+    },
+    {
       "component": "MultiSelect",
       "whenToUse": "The question is \"which ones?\" over a long list, e.g. customers to remind or ledgers to include, especially when they fall into groups such as regions or segments. For a short list use CheckboxList."
+    },
+    {
+      "component": "RecipientReview",
+      "whenToUse": "Before sending to many people: the user checks the list and unticks anyone to leave out. For a short list without details, use CheckboxList."
+    },
+    {
+      "component": "ResultsTable",
+      "whenToUse": "Showing a structured result the user may want to narrow down or inspect row by row, e.g. a reconciliation by project. For a plain table, use DataTable."
     },
     {
       "component": "SingleSelect",
@@ -142,20 +158,36 @@
       "whenToUse": "Several answers from a long list (dozens of options) where space is tight. For a short visible list use CheckboxList."
     },
     {
-      "component": "DateRangeFields",
-      "whenToUse": "A custom period inside a form. When the user should pick from preset periods (this quarter, last FY) use DateRange."
+      "component": "DataTable",
+      "whenToUse": "Showing the records behind a result so the user can check them, e.g. the invoices a total was built from. For searching and filtering, use ResultsTable."
     },
     {
-      "component": "EmailDraft",
-      "whenToUse": "The agent has drafted an email (a payment reminder, a query to a vendor) and the user should check and edit it before it goes out."
+      "component": "DateRangeFields",
+      "whenToUse": "A custom period inside a form. When the user should pick from preset periods (this quarter, last FY) use DateRange."
     },
     {
       "component": "FileUpload",
       "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export."
     },
     {
+      "component": "FilterMenu",
+      "whenToUse": "Narrowing a list or table by one field, e.g. statuses or groups. Used by ResultsTable and RecipientReview."
+    },
+    {
+      "component": "RecipientInput",
+      "whenToUse": "The user should confirm or change who receives something: the To or Cc of an email, a share list."
+    },
+    {
+      "component": "RichTextEditor",
+      "whenToUse": "The user writes or edits formatted text: an email body, a note to a client. Use Input or Textarea for plain text."
+    },
+    {
       "component": "SelectCombobox",
       "whenToUse": "One answer from a long list (dozens of options), e.g. a customer or a ledger. For a short list use Select."
+    },
+    {
+      "component": "VerificationCode",
+      "whenToUse": "A portal or bank sent the user a code (SMS, email, authenticator) that the agent needs to finish signing in or to confirm an action."
     },
     {
       "component": "ActivityDetails",
@@ -174,6 +206,10 @@
       "whenToUse": "A single date such as a due date. For a start and end date use DateRangeFields or DateRange."
     },
     {
+      "component": "FileAttachment",
+      "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to download. To ask the user for a file, use FileUpload."
+    },
+    {
       "component": "Input",
       "whenToUse": "A short free-text answer: a name, an email address, an amount. Use Textarea for longer text."
     },
@@ -186,6 +222,14 @@
       "whenToUse": "One answer from a list inside a form with other fields. For the main question of a card use SingleSelect; for long lists use SelectCombobox."
     },
     {
+      "component": "StatusBadge",
+      "whenToUse": "Showing a status beside a heading or in a table, e.g. \"Matched\", \"Below target\", \"Failed\"."
+    },
+    {
+      "component": "SummaryMetrics",
+      "whenToUse": "Totals above a table or in a summary, e.g. Expected 18 · Received 12 · Difference 6."
+    },
+    {
       "component": "Textarea",
       "whenToUse": "A longer free-text answer, such as a note, a reason or instructions. Use Input for one line."
     }
@@ -195,7 +239,7 @@
       "name": "ConnectionForm",
       "tier": "organism",
       "category": "field",
-      "description": "Pick a saved login for a portal or bank, or enter a new username and password (shown/hidden), optionally saving it.",
+      "description": "Pick a saved login for a portal or bank, or open a sign-in form for a new username and password (shown/hidden), optionally saving it under a name.",
       "whenToUse": "The agent needs credentials to sign in somewhere on the user's behalf, e.g. the GST portal or a bank. The host fills the saved credentials.",
       "propsSchema": {
         "additionalProperties": false,
@@ -270,7 +314,7 @@
                     "type": "string"
                   },
                   "saveAs": {
-                    "description": "Name to save the credential under; absent when not saving.",
+                    "description": "Name to save the credential under. Present once the user ticks \"Save this credential\" (empty until they type one); absent when not saving.",
                     "type": "string"
                   }
                 }
@@ -282,7 +326,19 @@
             "type": "boolean"
           },
           "newLabel": {
-            "description": "Default \"Enter new credentials\".",
+            "description": "Row that opens the sign-in form. Default \"Enter new credentials\".",
+            "type": "string"
+          },
+          "providerName": {
+            "description": "Where the user signs in, e.g. \"GST portal\". Used in the sign-in heading.",
+            "type": "string"
+          },
+          "signInLabel": {
+            "description": "Heading of the sign-in form. Default \"Sign in to <providerName>\", or \"Sign in\".",
+            "type": "string"
+          },
+          "signInDescription": {
+            "description": "Muted line under the sign-in heading.",
             "type": "string"
           },
           "showShortcuts": {
@@ -333,7 +389,7 @@
                 "type": "string"
               },
               "saveAs": {
-                "description": "Name to save the credential under; absent when not saving.",
+                "description": "Name to save the credential under. Present once the user ticks \"Save this credential\" (empty until they type one); absent when not saving.",
                 "type": "string"
               }
             }
@@ -349,7 +405,7 @@
       "name": "DateRange",
       "tier": "organism",
       "category": "field",
-      "description": "A list of preset periods (this quarter, last financial year, …) plus an optional custom start and end date.",
+      "description": "A list of preset periods (this quarter, last financial year, …) plus an optional custom start and end date and an optional \"Other\" text row.",
       "whenToUse": "The question is \"which period?\", e.g. the period to reconcile or report on.",
       "propsSchema": {
         "additionalProperties": false,
@@ -420,6 +476,11 @@
               "option": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "other": {
+                "minLength": 1,
+                "description": "Free text from the \"Other\" row.",
+                "type": "string"
               }
             }
           },
@@ -482,6 +543,18 @@
             "description": "Custom range end field. Default \"End date\".",
             "type": "string"
           },
+          "allowOther": {
+            "description": "Add an \"Other\" row for a period described in words, e.g. \"since the last audit\".",
+            "type": "boolean"
+          },
+          "otherLabel": {
+            "description": "Accessible name of the \"Other\" row. Default \"Other\".",
+            "type": "string"
+          },
+          "otherPlaceholder": {
+            "description": "Placeholder of the \"Other\" row. Default \"Other\".",
+            "type": "string"
+          },
           "min": {
             "format": "date",
             "description": "YYYY-MM-DD",
@@ -535,6 +608,11 @@
           "option": {
             "minLength": 1,
             "type": "string"
+          },
+          "other": {
+            "minLength": 1,
+            "description": "Free text from the \"Other\" row.",
+            "type": "string"
           }
         }
       },
@@ -561,6 +639,769 @@
             "end": "2026-03-31"
           }
         ]
+      }
+    },
+    {
+      "name": "EmailDraft",
+      "tier": "organism",
+      "category": "field",
+      "description": "An editable email: To with Cc/Bcc, subject and a formatted body, with attachments, an Improve menu and, for a shared email, variables and a per-recipient preview. The host sends it.",
+      "whenToUse": "The agent has drafted an email (a payment reminder, a query to a vendor, one note to many clients) and the user should check and edit it before it goes out.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Initial value. After the first render the component keeps its own state.",
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "to",
+              "subject",
+              "message"
+            ],
+            "properties": {
+              "to": {
+                "uniqueItems": true,
+                "description": "Recipients. Left empty for a shared email: `recipients` says who gets it.",
+                "type": "array",
+                "items": {
+                  "format": "email",
+                  "type": "string"
+                }
+              },
+              "cc": {
+                "uniqueItems": true,
+                "description": "Copied recipients.",
+                "type": "array",
+                "items": {
+                  "format": "email",
+                  "type": "string"
+                }
+              },
+              "bcc": {
+                "uniqueItems": true,
+                "description": "Blind-copied recipients.",
+                "type": "array",
+                "items": {
+                  "format": "email",
+                  "type": "string"
+                }
+              },
+              "subject": {
+                "description": "May hold `{{variable}}` names in a shared email.",
+                "type": "string"
+              },
+              "message": {
+                "description": "The body as HTML: paragraphs, line breaks, bold, italic, underline, lists and links. Plain text with blank lines between paragraphs is accepted too. A variable is written `{{name}}`.",
+                "type": "string"
+              },
+              "attachments": {
+                "description": "`value`s of the attachments the user kept. Default: all of them.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "improve": {
+                "description": "Set when the user picks an Improve option (its `value`). The host rewrites the draft and sends it back as `revision`; the field is then cleared.",
+                "type": "string"
+              },
+              "overrides": {
+                "description": "Shared email only: recipients (by `value`) whose email the user edited on its own.",
+                "type": "object",
+                "patternProperties": {
+                  "^(.*)$": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "subject",
+                      "message"
+                    ],
+                    "properties": {
+                      "subject": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "description": "HTML, variables already filled in.",
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "contactOptions": {
+            "description": "Contacts suggested while typing an address: `value` is the email address, `label` the name.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Stored in the answer when this option is chosen.",
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "improveOptions": {
+            "minItems": 1,
+            "description": "Ways the host can rewrite the draft, offered under the sparkle button, e.g. Shorten, Rewrite.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Sent back as `improve`, e.g. \"shorten\".",
+                  "type": "string"
+                },
+                "label": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "icon": {
+                  "description": "Default \"magic\".",
+                  "anyOf": [
+                    {
+                      "const": "shorten",
+                      "type": "string"
+                    },
+                    {
+                      "const": "rewrite",
+                      "type": "string"
+                    },
+                    {
+                      "const": "professional",
+                      "type": "string"
+                    },
+                    {
+                      "const": "magic",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "attachments": {
+            "description": "Files the email carries. The user can remove them.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "name"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "name": {
+                  "minLength": 1,
+                  "description": "File name, e.g. \"Project brief.pdf\".",
+                  "type": "string"
+                },
+                "details": {
+                  "description": "Muted text after the name, e.g. \"240 KB\".",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "variables": {
+            "description": "Placeholders for a shared email, inserted by typing \"/\" in the body, e.g. Recipient name.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "pattern": "^[A-Za-z0-9_.-]+$",
+                  "description": "Name written into the text as `{{value}}`. Letters, digits, \"_\", \".\" and \"-\".",
+                  "type": "string"
+                },
+                "label": {
+                  "minLength": 1,
+                  "description": "Shown in the menu and on the chip, e.g. \"Recipient name\".",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "recipientsLabel": {
+            "description": "Shared email: who it goes to, shown in the To line. Default \"Each recipient\".",
+            "type": "string"
+          }
+        }
+      },
+      "valueSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "to",
+          "subject",
+          "message"
+        ],
+        "properties": {
+          "to": {
+            "uniqueItems": true,
+            "description": "Recipients. Left empty for a shared email: `recipients` says who gets it.",
+            "type": "array",
+            "items": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          "cc": {
+            "uniqueItems": true,
+            "description": "Copied recipients.",
+            "type": "array",
+            "items": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          "bcc": {
+            "uniqueItems": true,
+            "description": "Blind-copied recipients.",
+            "type": "array",
+            "items": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          "subject": {
+            "description": "May hold `{{variable}}` names in a shared email.",
+            "type": "string"
+          },
+          "message": {
+            "description": "The body as HTML: paragraphs, line breaks, bold, italic, underline, lists and links. Plain text with blank lines between paragraphs is accepted too. A variable is written `{{name}}`.",
+            "type": "string"
+          },
+          "attachments": {
+            "description": "`value`s of the attachments the user kept. Default: all of them.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "improve": {
+            "description": "Set when the user picks an Improve option (its `value`). The host rewrites the draft and sends it back as `revision`; the field is then cleared.",
+            "type": "string"
+          },
+          "overrides": {
+            "description": "Shared email only: recipients (by `value`) whose email the user edited on its own.",
+            "type": "object",
+            "patternProperties": {
+              "^(.*)$": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "subject",
+                  "message"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "description": "HTML, variables already filled in.",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "fieldName": "email",
+        "label": "Email to Juniper Studio",
+        "improveOptions": [
+          {
+            "value": "shorten",
+            "label": "Shorten",
+            "icon": "shorten"
+          },
+          {
+            "value": "rewrite",
+            "label": "Rewrite",
+            "icon": "rewrite"
+          },
+          {
+            "value": "professional",
+            "label": "Make more professional",
+            "icon": "professional"
+          }
+        ],
+        "value": {
+          "to": [
+            "hello@juniper.example"
+          ],
+          "subject": "Project brief for November",
+          "message": "Hello,\n\nThe project brief is ready. Please review the current draft by Friday and share any changes.\nYou can find the updated brief in the project folder.\n\nCould you confirm whether the brief is ready for review?\n\nThank you,\nProject team"
+        }
+      }
+    },
+    {
+      "name": "EvidencePanel",
+      "tier": "organism",
+      "category": "display",
+      "description": "The evidence behind one result: a summary with status and figures, then tables of the source records.",
+      "whenToUse": "The user opened a row of a result (e.g. in ResultsTable) and wants to see which records produced it. Shown in a side panel.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "summary"
+        ],
+        "properties": {
+          "summary": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "minLength": 1,
+                "description": "What the evidence is for, e.g. \"Project summary\".",
+                "type": "string"
+              },
+              "description": {
+                "description": "Muted line, e.g. the period.",
+                "type": "string"
+              },
+              "status": {
+                "additionalProperties": false,
+                "description": "Badge at the top right, e.g. \"Below target\".",
+                "type": "object",
+                "required": [
+                  "label"
+                ],
+                "properties": {
+                  "label": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "tone": {
+                    "description": "Colour of the badge. Default \"neutral\" (grey).",
+                    "anyOf": [
+                      {
+                        "const": "neutral",
+                        "type": "string"
+                      },
+                      {
+                        "const": "success",
+                        "type": "string"
+                      },
+                      {
+                        "const": "warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "danger",
+                        "type": "string"
+                      },
+                      {
+                        "const": "brand",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              },
+              "details": {
+                "description": "Identifiers, e.g. Reference ID PR-001.",
+                "type": "array",
+                "items": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "label": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "metrics": {
+                "minItems": 1,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "label": {
+                      "minLength": 1,
+                      "description": "What the number is, e.g. \"Expected\".",
+                      "type": "string"
+                    },
+                    "value": {
+                      "description": "The figure, already formatted, e.g. \"18\" or \"₹2,40,000\".",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "sections": {
+            "description": "Tables of the records behind the result.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "label",
+                "columns",
+                "rows"
+              ],
+              "properties": {
+                "label": {
+                  "minLength": 1,
+                  "description": "Section heading, e.g. \"Expected records\".",
+                  "type": "string"
+                },
+                "description": {
+                  "description": "Where the records come from, e.g. a file name.",
+                  "type": "string"
+                },
+                "columns": {
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "key",
+                      "label"
+                    ],
+                    "properties": {
+                      "key": {
+                        "minLength": 1,
+                        "description": "Key of this column in each row's `cells`.",
+                        "type": "string"
+                      },
+                      "label": {
+                        "description": "Column heading.",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "description": "\"text\" (default). \"number\": right-aligned, tabular figures. \"badge\": the cell text in a StatusBadge coloured by the cell's `tone`.",
+                        "anyOf": [
+                          {
+                            "const": "text",
+                            "type": "string"
+                          },
+                          {
+                            "const": "number",
+                            "type": "string"
+                          },
+                          {
+                            "const": "badge",
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "align": {
+                        "description": "Text alignment. Default \"start\", or \"end\" for numbers.",
+                        "anyOf": [
+                          {
+                            "const": "start",
+                            "type": "string"
+                          },
+                          {
+                            "const": "end",
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "emphasis": {
+                        "description": "Show this column's values in the brand colour, e.g. a difference.",
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "value",
+                      "cells"
+                    ],
+                    "properties": {
+                      "value": {
+                        "minLength": 1,
+                        "description": "Identifies the row in answers, e.g. a record ID.",
+                        "type": "string"
+                      },
+                      "cells": {
+                        "description": "Cell per column `key`. Missing cells are blank.",
+                        "type": "object",
+                        "patternProperties": {
+                          "^(.*)$": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "text"
+                                ],
+                                "properties": {
+                                  "text": {
+                                    "description": "Main text. A line break (\"\\n\") starts a new line.",
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "description": "Muted line under the text, e.g. an ID.",
+                                    "type": "string"
+                                  },
+                                  "tone": {
+                                    "description": "Colour of the badge. Default \"neutral\" (grey).",
+                                    "anyOf": [
+                                      {
+                                        "const": "neutral",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "success",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "warning",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "danger",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "brand",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "emptyMessage": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "footnote": {
+            "description": "Muted note under the last table, e.g. how records are matched.",
+            "type": "string"
+          },
+          "detailsLabel": {
+            "description": "Text of the details link. Default \"Open details\".",
+            "type": "string"
+          }
+        }
+      },
+      "example": {
+        "summary": {
+          "label": "Project summary",
+          "description": "01 Nov 2026 – 30 Nov 2026",
+          "status": {
+            "label": "Below target"
+          },
+          "details": [
+            {
+              "label": "Reference ID",
+              "value": "PR-001"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "Expected",
+              "value": "18"
+            },
+            {
+              "label": "Received",
+              "value": "12"
+            },
+            {
+              "label": "Difference",
+              "value": "6"
+            }
+          ]
+        },
+        "sections": [
+          {
+            "label": "Expected records",
+            "description": "Project source records",
+            "columns": [
+              {
+                "key": "date",
+                "label": "Date"
+              },
+              {
+                "key": "document",
+                "label": "Document"
+              },
+              {
+                "key": "reference",
+                "label": "Reference"
+              },
+              {
+                "key": "source",
+                "label": "Source record"
+              },
+              {
+                "key": "amount",
+                "label": "Amount",
+                "kind": "number"
+              }
+            ],
+            "rows": [
+              {
+                "value": "r5",
+                "cells": {
+                  "date": "09 Nov 2026",
+                  "document": "DOC-05",
+                  "reference": "REF-05",
+                  "source": {
+                    "text": "SOURCE-05",
+                    "description": "Row 2"
+                  },
+                  "amount": "12"
+                }
+              },
+              {
+                "value": "r6",
+                "cells": {
+                  "date": "23 Nov 2026",
+                  "document": "DOC-06",
+                  "reference": "REF-06",
+                  "source": {
+                    "text": "SOURCE-06",
+                    "description": "Row 3"
+                  },
+                  "amount": "6"
+                }
+              }
+            ]
+          },
+          {
+            "label": "Imported records",
+            "description": "project-data.csv",
+            "columns": [
+              {
+                "key": "date",
+                "label": "Date"
+              },
+              {
+                "key": "source",
+                "label": "Source record"
+              },
+              {
+                "key": "received",
+                "label": "Received",
+                "kind": "number"
+              }
+            ],
+            "rows": [
+              {
+                "value": "i5",
+                "cells": {
+                  "date": "09 Nov 2026",
+                  "source": {
+                    "text": "ROW-05",
+                    "description": "Row 2"
+                  },
+                  "received": "12"
+                }
+              }
+            ]
+          }
+        ],
+        "footnote": "Records are matched by project and reference."
       }
     },
     {
@@ -643,6 +1484,10 @@
                 "description": {
                   "type": "string"
                 },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
                 "disabled": {
                   "type": "boolean"
                 }
@@ -695,6 +1540,10 @@
             "description": "Default \"Search…\".",
             "type": "string"
           },
+          "groupSearchPlaceholder": {
+            "description": "Search box on the groups tab. Default \"Search groups\".",
+            "type": "string"
+          },
           "allowSelectAll": {
             "description": "Show a \"Select all\" row. Default true.",
             "type": "boolean"
@@ -713,6 +1562,10 @@
           },
           "otherPlaceholder": {
             "type": "string"
+          },
+          "showCount": {
+            "description": "Show \"N selected\" under the list. Default true; turn off when the card footer shows it.",
+            "type": "boolean"
           }
         }
       },
@@ -787,6 +1640,567 @@
       }
     },
     {
+      "name": "RecipientReview",
+      "tier": "organism",
+      "category": "field",
+      "description": "A table of recipients with checkboxes, search and a status filter, to confirm who an action will reach.",
+      "whenToUse": "Before sending to many people: the user checks the list and unticks anyone to leave out. For a short list without details, use CheckboxList.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName",
+          "options"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "The recipients kept.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Stored in the answer when this recipient is kept.",
+                  "type": "string"
+                },
+                "label": {
+                  "description": "Name, e.g. \"Juniper Studio\".",
+                  "type": "string"
+                },
+                "email": {
+                  "description": "Address the message goes to, shown under the name.",
+                  "type": "string"
+                },
+                "group": {
+                  "description": "e.g. \"Design\".",
+                  "type": "string"
+                },
+                "status": {
+                  "description": "e.g. \"Ready\" or \"Missing email\". Filterable.",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "allowSearch": {
+            "description": "Search by name, address or group. Default true.",
+            "type": "boolean"
+          },
+          "searchPlaceholder": {
+            "description": "Default \"Search recipients\".",
+            "type": "string"
+          },
+          "allStatusesLabel": {
+            "description": "Status filter when nothing is filtered out. Default \"All statuses\".",
+            "type": "string"
+          },
+          "countLabel": {
+            "description": "Count beside the heading; \"{count}\" is replaced. Default \"{count} selected\".",
+            "type": "string"
+          },
+          "columnLabels": {
+            "additionalProperties": false,
+            "description": "Column headings. Default Recipient, Group, Status.",
+            "type": "object",
+            "properties": {
+              "recipient": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "valueSchema": {
+        "description": "The recipients kept.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "example": {
+        "fieldName": "recipients",
+        "label": "Recipients",
+        "countLabel": "{count} ready",
+        "options": [
+          {
+            "value": "juniper",
+            "label": "Juniper Studio",
+            "email": "hello@juniper.example",
+            "group": "Design",
+            "status": "Ready"
+          },
+          {
+            "value": "cedar",
+            "label": "Cedar Workspace",
+            "email": "hello@cedar.example",
+            "group": "Research",
+            "status": "Ready"
+          },
+          {
+            "value": "willow",
+            "label": "Willow Launch",
+            "group": "Design",
+            "status": "Missing email"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ResultsTable",
+      "tier": "organism",
+      "category": "field",
+      "description": "A report: heading, optional totals, a search box, column filters and a table. Search narrows at once; filters apply on Apply.",
+      "whenToUse": "Showing a structured result the user may want to narrow down or inspect row by row, e.g. a reconciliation by project. For a plain table, use DataTable.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName",
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Initial value. After the first render the component keeps its own state.",
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "search",
+              "filters"
+            ],
+            "properties": {
+              "search": {
+                "description": "Text in the search box.",
+                "type": "string"
+              },
+              "filters": {
+                "description": "Applied filters: column key → the values kept.",
+                "type": "object",
+                "patternProperties": {
+                  "^(.*)$": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "row": {
+                "description": "The row the user last opened (its `value`).",
+                "type": "string"
+              },
+              "action": {
+                "description": "The user asked to edit the report.",
+                "const": "edit",
+                "type": "string"
+              }
+            }
+          },
+          "metrics": {
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "Totals above the table.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "minLength": 1,
+                  "description": "What the number is, e.g. \"Expected\".",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The figure, already formatted, e.g. \"18\" or \"₹2,40,000\".",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "columns": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "key",
+                "label"
+              ],
+              "properties": {
+                "key": {
+                  "minLength": 1,
+                  "description": "Key of this column in each row's `cells`.",
+                  "type": "string"
+                },
+                "label": {
+                  "description": "Column heading.",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "\"text\" (default). \"number\": right-aligned, tabular figures. \"badge\": the cell text in a StatusBadge coloured by the cell's `tone`.",
+                  "anyOf": [
+                    {
+                      "const": "text",
+                      "type": "string"
+                    },
+                    {
+                      "const": "number",
+                      "type": "string"
+                    },
+                    {
+                      "const": "badge",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "align": {
+                  "description": "Text alignment. Default \"start\", or \"end\" for numbers.",
+                  "anyOf": [
+                    {
+                      "const": "start",
+                      "type": "string"
+                    },
+                    {
+                      "const": "end",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "emphasis": {
+                  "description": "Show this column's values in the brand colour, e.g. a difference.",
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "cells"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Identifies the row in answers, e.g. a record ID.",
+                  "type": "string"
+                },
+                "cells": {
+                  "description": "Cell per column `key`. Missing cells are blank.",
+                  "type": "object",
+                  "patternProperties": {
+                    "^(.*)$": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "text"
+                          ],
+                          "properties": {
+                            "text": {
+                              "description": "Main text. A line break (\"\\n\") starts a new line.",
+                              "type": "string"
+                            },
+                            "description": {
+                              "description": "Muted line under the text, e.g. an ID.",
+                              "type": "string"
+                            },
+                            "tone": {
+                              "description": "Colour of the badge. Default \"neutral\" (grey).",
+                              "anyOf": [
+                                {
+                                  "const": "neutral",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "success",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "warning",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "danger",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "brand",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "allowSearch": {
+            "description": "Search box that narrows the rows as the user types. Default true.",
+            "type": "boolean"
+          },
+          "searchPlaceholder": {
+            "description": "Default \"Search\".",
+            "type": "string"
+          },
+          "filters": {
+            "description": "Columns with a filter beside their heading. None by default.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "column"
+              ],
+              "properties": {
+                "column": {
+                  "minLength": 1,
+                  "description": "Key of the column to filter. Its distinct values are the choices.",
+                  "type": "string"
+                },
+                "allLabel": {
+                  "description": "Select-all row, e.g. \"All statuses\". Default \"All\".",
+                  "type": "string"
+                },
+                "searchPlaceholder": {
+                  "description": "e.g. \"Search statuses\". Default \"Search\".",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "allowOpenRow": {
+            "description": "Clicking a row sends its `value` as `row`, so the host can open the records behind it.",
+            "type": "boolean"
+          },
+          "allowEdit": {
+            "description": "An edit button in the header; sends `action: \"edit\"`.",
+            "type": "boolean"
+          },
+          "emptyMessage": {
+            "description": "Shown when nothing matches. Default \"No matching results\".",
+            "type": "string"
+          },
+          "maxHeight": {
+            "minimum": 120,
+            "description": "Table height in pixels after which rows scroll under a fixed heading.",
+            "type": "integer"
+          }
+        }
+      },
+      "valueSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "search",
+          "filters"
+        ],
+        "properties": {
+          "search": {
+            "description": "Text in the search box.",
+            "type": "string"
+          },
+          "filters": {
+            "description": "Applied filters: column key → the values kept.",
+            "type": "object",
+            "patternProperties": {
+              "^(.*)$": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "row": {
+            "description": "The row the user last opened (its `value`).",
+            "type": "string"
+          },
+          "action": {
+            "description": "The user asked to edit the report.",
+            "const": "edit",
+            "type": "string"
+          }
+        }
+      },
+      "example": {
+        "fieldName": "report",
+        "label": "Project data report",
+        "description": "01 Oct 2026 – 31 Oct 2026",
+        "metrics": [
+          {
+            "label": "Expected",
+            "value": "18"
+          },
+          {
+            "label": "Received",
+            "value": "12"
+          },
+          {
+            "label": "Total difference",
+            "value": "6"
+          }
+        ],
+        "searchPlaceholder": "Search by project name or reference",
+        "columns": [
+          {
+            "key": "project",
+            "label": "Project"
+          },
+          {
+            "key": "expected",
+            "label": "Expected",
+            "kind": "number"
+          },
+          {
+            "key": "received",
+            "label": "Received",
+            "kind": "number"
+          },
+          {
+            "key": "difference",
+            "label": "Difference",
+            "kind": "number",
+            "emphasis": true
+          },
+          {
+            "key": "status",
+            "label": "Status"
+          }
+        ],
+        "rows": [
+          {
+            "value": "juniper",
+            "cells": {
+              "project": {
+                "text": "Juniper Studio",
+                "description": "PR0001"
+              },
+              "expected": "18",
+              "received": "12",
+              "difference": "6",
+              "status": "Below target"
+            }
+          },
+          {
+            "value": "cedar",
+            "cells": {
+              "project": {
+                "text": "Cedar Workspace",
+                "description": "PR0002"
+              },
+              "expected": "9",
+              "received": "9",
+              "difference": "0",
+              "status": "Matched"
+            }
+          },
+          {
+            "value": "willow",
+            "cells": {
+              "project": {
+                "text": "Willow Launch",
+                "description": "PR0003"
+              },
+              "expected": "4",
+              "received": "6",
+              "difference": "-2",
+              "status": "Above target"
+            }
+          }
+        ],
+        "filters": [
+          {
+            "column": "status",
+            "allLabel": "All statuses",
+            "searchPlaceholder": "Search statuses"
+          }
+        ]
+      }
+    },
+    {
       "name": "SingleSelect",
       "tier": "organism",
       "category": "field",
@@ -851,11 +2265,77 @@
                 "description": {
                   "type": "string"
                 },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
                 "disabled": {
                   "type": "boolean"
+                },
+                "icon": {
+                  "description": "Icon on the left of a card (appearance \"cards\").",
+                  "anyOf": [
+                    {
+                      "const": "alert",
+                      "type": "string"
+                    },
+                    {
+                      "const": "calculator",
+                      "type": "string"
+                    },
+                    {
+                      "const": "calendar",
+                      "type": "string"
+                    },
+                    {
+                      "const": "check",
+                      "type": "string"
+                    },
+                    {
+                      "const": "file",
+                      "type": "string"
+                    },
+                    {
+                      "const": "lock",
+                      "type": "string"
+                    },
+                    {
+                      "const": "mail",
+                      "type": "string"
+                    },
+                    {
+                      "const": "search",
+                      "type": "string"
+                    },
+                    {
+                      "const": "task",
+                      "type": "string"
+                    },
+                    {
+                      "const": "upload",
+                      "type": "string"
+                    },
+                    {
+                      "const": "workflow",
+                      "type": "string"
+                    }
+                  ]
                 }
               }
             }
+          },
+          "appearance": {
+            "description": "\"list\" (default): numbered rows. \"cards\": bordered cards with an icon, label and description, e.g. choosing a data source. Cards have no number keys and no \"Other\" row (allowOther is ignored).",
+            "anyOf": [
+              {
+                "const": "list",
+                "type": "string"
+              },
+              {
+                "const": "cards",
+                "type": "string"
+              }
+            ]
           },
           "allowOther": {
             "description": "Adds a free-text row after the options.",
@@ -961,6 +2441,10 @@
                   "type": "string"
                 },
                 "description": {
+                  "type": "string"
+                },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
                   "type": "string"
                 },
                 "disabled": {
@@ -1088,6 +2572,10 @@
                 "description": {
                   "type": "string"
                 },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
                 "disabled": {
                   "type": "boolean"
                 }
@@ -1134,6 +2622,226 @@
             "value": "umbrella",
             "label": "Umbrella Pharma",
             "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "DataTable",
+      "tier": "molecule",
+      "category": "display",
+      "description": "A read-only table of records with a heading, optional muted second lines and status badges.",
+      "whenToUse": "Showing the records behind a result so the user can check them, e.g. the invoices a total was built from. For searching and filtering, use ResultsTable.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "label": {
+            "description": "Heading above the table.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Muted line under the heading, e.g. the source.",
+            "type": "string"
+          },
+          "columns": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "key",
+                "label"
+              ],
+              "properties": {
+                "key": {
+                  "minLength": 1,
+                  "description": "Key of this column in each row's `cells`.",
+                  "type": "string"
+                },
+                "label": {
+                  "description": "Column heading.",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "\"text\" (default). \"number\": right-aligned, tabular figures. \"badge\": the cell text in a StatusBadge coloured by the cell's `tone`.",
+                  "anyOf": [
+                    {
+                      "const": "text",
+                      "type": "string"
+                    },
+                    {
+                      "const": "number",
+                      "type": "string"
+                    },
+                    {
+                      "const": "badge",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "align": {
+                  "description": "Text alignment. Default \"start\", or \"end\" for numbers.",
+                  "anyOf": [
+                    {
+                      "const": "start",
+                      "type": "string"
+                    },
+                    {
+                      "const": "end",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "emphasis": {
+                  "description": "Show this column's values in the brand colour, e.g. a difference.",
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "cells"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Identifies the row in answers, e.g. a record ID.",
+                  "type": "string"
+                },
+                "cells": {
+                  "description": "Cell per column `key`. Missing cells are blank.",
+                  "type": "object",
+                  "patternProperties": {
+                    "^(.*)$": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "text"
+                          ],
+                          "properties": {
+                            "text": {
+                              "description": "Main text. A line break (\"\\n\") starts a new line.",
+                              "type": "string"
+                            },
+                            "description": {
+                              "description": "Muted line under the text, e.g. an ID.",
+                              "type": "string"
+                            },
+                            "tone": {
+                              "description": "Colour of the badge. Default \"neutral\" (grey).",
+                              "anyOf": [
+                                {
+                                  "const": "neutral",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "success",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "warning",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "danger",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "brand",
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "emptyMessage": {
+            "description": "Shown when there are no rows. Default \"No records\".",
+            "type": "string"
+          },
+          "maxHeight": {
+            "minimum": 120,
+            "description": "Height in pixels after which the rows scroll under a fixed heading.",
+            "type": "integer"
+          }
+        }
+      },
+      "example": {
+        "label": "Expected records",
+        "description": "Project source records",
+        "columns": [
+          {
+            "key": "date",
+            "label": "Date"
+          },
+          {
+            "key": "document",
+            "label": "Document"
+          },
+          {
+            "key": "reference",
+            "label": "Reference"
+          },
+          {
+            "key": "source",
+            "label": "Source record"
+          },
+          {
+            "key": "amount",
+            "label": "Amount",
+            "kind": "number"
+          }
+        ],
+        "rows": [
+          {
+            "value": "r5",
+            "cells": {
+              "date": "09 Nov 2026",
+              "document": "DOC-05\nDOC-05",
+              "reference": "REF-05",
+              "source": {
+                "text": "SOURCE-05\nSOURCE-05",
+                "description": "Row 2"
+              },
+              "amount": "12"
+            }
+          },
+          {
+            "value": "r6",
+            "cells": {
+              "date": "23 Nov 2026",
+              "document": "DOC-06\nDOC-06",
+              "reference": "REF-06",
+              "source": {
+                "text": "SOURCE-06\nSOURCE-06",
+                "description": "Row 3"
+              },
+              "amount": "6"
+            }
           }
         ]
       }
@@ -1273,138 +2981,6 @@
       }
     },
     {
-      "name": "EmailDraft",
-      "tier": "molecule",
-      "category": "field",
-      "description": "An editable email in one bordered box: a \"To\" contact picker and a subject line above the message. The host sends it.",
-      "whenToUse": "The agent has drafted an email (a payment reminder, a query to a vendor) and the user should check and edit it before it goes out.",
-      "propsSchema": {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "fieldName",
-          "recipientOptions"
-        ],
-        "properties": {
-          "fieldName": {
-            "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
-            "type": "string"
-          },
-          "label": {
-            "description": "The question or heading shown to the user.",
-            "type": "string"
-          },
-          "description": {
-            "description": "Helper text under the label.",
-            "type": "string"
-          },
-          "required": {
-            "description": "An empty value is reported as invalid.",
-            "type": "boolean"
-          },
-          "disabled": {
-            "type": "boolean"
-          },
-          "readOnly": {
-            "type": "boolean"
-          },
-          "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
-            "additionalProperties": false,
-            "type": "object",
-            "required": [
-              "recipient",
-              "subject",
-              "message"
-            ],
-            "properties": {
-              "recipient": {
-                "type": "string"
-              },
-              "subject": {
-                "type": "string"
-              },
-              "message": {
-                "type": "string"
-              }
-            }
-          },
-          "recipientOptions": {
-            "minItems": 1,
-            "description": "Contacts the email can go to.",
-            "type": "array",
-            "items": {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "value",
-                "label"
-              ],
-              "properties": {
-                "value": {
-                  "minLength": 1,
-                  "description": "Stored in the answer when this option is chosen.",
-                  "type": "string"
-                },
-                "label": {
-                  "type": "string"
-                },
-                "description": {
-                  "type": "string"
-                },
-                "disabled": {
-                  "type": "boolean"
-                }
-              }
-            }
-          },
-          "tags": {
-            "description": "Short chips above the draft, e.g. the invoice numbers the email covers.",
-            "type": "array",
-            "items": {
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        }
-      },
-      "valueSchema": {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "recipient",
-          "subject",
-          "message"
-        ],
-        "properties": {
-          "recipient": {
-            "type": "string"
-          },
-          "subject": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          }
-        }
-      },
-      "example": {
-        "fieldName": "reminder",
-        "label": "Reminder to Acme Traders",
-        "recipientOptions": [
-          {
-            "value": "ravi",
-            "label": "Ravi Kumar (Accounts)"
-          },
-          {
-            "value": "meera",
-            "label": "Meera Iyer (CFO)"
-          }
-        ]
-      }
-    },
-    {
       "name": "FileUpload",
       "tier": "molecule",
       "category": "field",
@@ -1487,6 +3063,14 @@
           "dropLabel": {
             "description": "Text in the drop area. Default \"Drop a file here or browse\".",
             "type": "string"
+          },
+          "dropDescription": {
+            "description": "Muted line under it. Default: the accepted types and size limit, e.g. \"CSV up to 1 MB\".",
+            "type": "string"
+          },
+          "replaceLabel": {
+            "description": "Replace button of a single file. Default \"Replace file\".",
+            "type": "string"
           }
         }
       },
@@ -1525,6 +3109,355 @@
         "label": "Bank statement",
         "accept": ".csv,.pdf",
         "maxSize": 10485760
+      }
+    },
+    {
+      "name": "FilterMenu",
+      "tier": "molecule",
+      "category": "field",
+      "description": "A filter in a popover: tick the values to keep, then Apply. Ticking only stages the choice; Apply sends it.",
+      "whenToUse": "Narrowing a list or table by one field, e.g. statuses or groups. Used by ResultsTable and RecipientReview.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName",
+          "label",
+          "options"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "description": "What is filtered, e.g. \"Status\". Names the trigger.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "The applied choices. Starts with every option.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Stored in the answer when this option is chosen.",
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "trigger": {
+            "description": "\"button\" (default): a bordered button showing the current choice, e.g. \"All statuses\". \"icon\": a small funnel, e.g. beside a column heading.",
+            "anyOf": [
+              {
+                "const": "button",
+                "type": "string"
+              },
+              {
+                "const": "icon",
+                "type": "string"
+              }
+            ]
+          },
+          "allLabel": {
+            "description": "Select-all row, and the button text when everything is chosen. Default \"All\".",
+            "type": "string"
+          },
+          "searchPlaceholder": {
+            "description": "Default \"Search\".",
+            "type": "string"
+          },
+          "allowSearch": {
+            "description": "Search box above the options. Default true.",
+            "type": "boolean"
+          },
+          "applyLabel": {
+            "description": "Default \"Apply\".",
+            "type": "string"
+          }
+        }
+      },
+      "valueSchema": {
+        "description": "The applied choices. Starts with every option.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "example": {
+        "fieldName": "status",
+        "label": "Status",
+        "allLabel": "All statuses",
+        "searchPlaceholder": "Search statuses",
+        "options": [
+          {
+            "value": "matched",
+            "label": "Matched"
+          },
+          {
+            "value": "below",
+            "label": "Below target"
+          },
+          {
+            "value": "none",
+            "label": "No data found"
+          },
+          {
+            "value": "above",
+            "label": "Above target"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RecipientInput",
+      "tier": "molecule",
+      "category": "field",
+      "description": "Email addresses as removable chips, with a field to type more. Enter, comma or leaving the field turns the text into a chip.",
+      "whenToUse": "The user should confirm or change who receives something: the To or Cc of an email, a share list.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Email addresses, in the order they were added.",
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          "placeholder": {
+            "description": "Text in the empty field. Default \"Add email address\".",
+            "type": "string"
+          },
+          "options": {
+            "description": "Suggested contacts offered while typing: `value` is the email address, `label` the name.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Stored in the answer when this option is chosen.",
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "maxItems": {
+            "minimum": 1,
+            "description": "Most addresses allowed.",
+            "type": "integer"
+          },
+          "appearance": {
+            "description": "`boxed` (default): the label above a bordered field. `row`: the label beside the addresses, with no border, for one line of a larger form such as EmailDraft.",
+            "anyOf": [
+              {
+                "const": "boxed",
+                "type": "string"
+              },
+              {
+                "const": "row",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "valueSchema": {
+        "uniqueItems": true,
+        "description": "Email addresses, in the order they were added.",
+        "type": "array",
+        "items": {
+          "format": "email",
+          "type": "string"
+        }
+      },
+      "example": {
+        "fieldName": "to",
+        "label": "Send to"
+      }
+    },
+    {
+      "name": "RichTextEditor",
+      "tier": "molecule",
+      "category": "field",
+      "description": "A text editor with a formatting toolbar (bold, italic, underline, lists, link). Typing \"/\" inserts a variable when variables are given.",
+      "whenToUse": "The user writes or edits formatted text: an email body, a note to a client. Use Input or Textarea for plain text.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "The text as HTML: paragraphs, line breaks, bold, italic, underline, lists and links only. A variable is written `{{name}}`.",
+            "type": "string"
+          },
+          "placeholder": {
+            "description": "Text shown while the editor is empty.",
+            "type": "string"
+          },
+          "variables": {
+            "description": "Placeholders the user can insert by typing \"/\". They show as chips such as {{Recipient name}}.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "pattern": "^[A-Za-z0-9_.-]+$",
+                  "description": "Name written into the text as `{{value}}`. Letters, digits, \"_\", \".\" and \"-\".",
+                  "type": "string"
+                },
+                "label": {
+                  "minLength": 1,
+                  "description": "Shown in the menu and on the chip, e.g. \"Recipient name\".",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "appearance": {
+            "description": "`boxed` (default): the label above a bordered editor. `plain`: no border and no visible label, for the body of a larger form such as EmailDraft.",
+            "anyOf": [
+              {
+                "const": "boxed",
+                "type": "string"
+              },
+              {
+                "const": "plain",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "valueSchema": {
+        "description": "The text as HTML: paragraphs, line breaks, bold, italic, underline, lists and links only. A variable is written `{{name}}`.",
+        "type": "string"
+      },
+      "example": {
+        "fieldName": "message",
+        "label": "Message",
+        "placeholder": "Write your message"
       }
     },
     {
@@ -1590,6 +3523,10 @@
                 "description": {
                   "type": "string"
                 },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
                 "disabled": {
                   "type": "boolean"
                 }
@@ -1638,6 +3575,73 @@
       }
     },
     {
+      "name": "VerificationCode",
+      "tier": "molecule",
+      "category": "field",
+      "description": "One field for a one-time or verification code, optionally beside the reference the portal shows.",
+      "whenToUse": "A portal or bank sent the user a code (SMS, email, authenticator) that the agent needs to finish signing in or to confirm an action.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "The code the user typed.",
+            "x-sensitive": true,
+            "type": "string"
+          },
+          "placeholder": {
+            "description": "Default \"Enter code\".",
+            "type": "string"
+          },
+          "length": {
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Exact number of characters, when the code has a fixed length.",
+            "type": "integer"
+          },
+          "numeric": {
+            "description": "Digits only: shows the number keypad on phones.",
+            "type": "boolean"
+          }
+        }
+      },
+      "valueSchema": {
+        "x-sensitive": true,
+        "description": "The code the user typed.",
+        "type": "string"
+      },
+      "example": {
+        "fieldName": "otp",
+        "label": "Verification code"
+      }
+    },
+    {
       "name": "ActivityDetails",
       "tier": "atom",
       "category": "display",
@@ -1674,6 +3678,19 @@
                 }
               }
             }
+          },
+          "appearance": {
+            "description": "\"grid\" (default): muted labels beside their values. \"bordered\": one row per item in a bordered box, value right-aligned, e.g. the recipients of an email before sending.",
+            "anyOf": [
+              {
+                "const": "grid",
+                "type": "string"
+              },
+              {
+                "const": "bordered",
+                "type": "string"
+              }
+            ]
           }
         }
       },
@@ -1909,6 +3926,48 @@
       }
     },
     {
+      "name": "FileAttachment",
+      "tier": "atom",
+      "category": "display",
+      "description": "A file the agent prepared or the user attached: icon, name and a short detail such as a record count.",
+      "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to download. To ask the user for a file, use FileUpload.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "description": "File name, e.g. \"project-data.csv\".",
+            "type": "string"
+          },
+          "details": {
+            "description": "Muted text beside the name, e.g. \"12 records\" or \"37 B\".",
+            "type": "string"
+          },
+          "appearance": {
+            "description": "\"tile\" (default): a card with an icon and the details under the name. \"chip\": one compact line.",
+            "anyOf": [
+              {
+                "const": "tile",
+                "type": "string"
+              },
+              {
+                "const": "chip",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "example": {
+        "name": "project-data.csv",
+        "details": "1 record"
+      }
+    },
+    {
       "name": "Input",
       "tier": "atom",
       "category": "field",
@@ -2054,6 +4113,10 @@
                 "description": {
                   "type": "string"
                 },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
                 "disabled": {
                   "type": "boolean"
                 }
@@ -2149,6 +4212,10 @@
                 "description": {
                   "type": "string"
                 },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
                 "disabled": {
                   "type": "boolean"
                 }
@@ -2179,6 +4246,130 @@
           {
             "value": "EUR",
             "label": "Euro (EUR)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StatusBadge",
+      "tier": "atom",
+      "category": "display",
+      "description": "A small coloured label for the state of a record or result.",
+      "whenToUse": "Showing a status beside a heading or in a table, e.g. \"Matched\", \"Below target\", \"Failed\".",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "minLength": 1,
+            "description": "Short status text, e.g. \"Below target\" or \"Matched\".",
+            "type": "string"
+          },
+          "tone": {
+            "description": "Colour of the badge. Default \"neutral\" (grey).",
+            "anyOf": [
+              {
+                "const": "neutral",
+                "type": "string"
+              },
+              {
+                "const": "success",
+                "type": "string"
+              },
+              {
+                "const": "warning",
+                "type": "string"
+              },
+              {
+                "const": "danger",
+                "type": "string"
+              },
+              {
+                "const": "brand",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "example": {
+        "label": "Below target"
+      }
+    },
+    {
+      "name": "SummaryMetrics",
+      "tier": "atom",
+      "category": "display",
+      "description": "Up to four headline figures side by side, each with a small label above it.",
+      "whenToUse": "Totals above a table or in a summary, e.g. Expected 18 · Received 12 · Difference 6.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metrics"
+        ],
+        "properties": {
+          "label": {
+            "description": "Accessible name of the group, e.g. \"Totals\".",
+            "type": "string"
+          },
+          "metrics": {
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "One to four figures, side by side.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "minLength": 1,
+                  "description": "What the number is, e.g. \"Expected\".",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The figure, already formatted, e.g. \"18\" or \"₹2,40,000\".",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "appearance": {
+            "description": "\"boxed\" (default): a grey panel with large figures. \"plain\": smaller figures with no panel, for use inside a section.",
+            "anyOf": [
+              {
+                "const": "boxed",
+                "type": "string"
+              },
+              {
+                "const": "plain",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "example": {
+        "label": "Totals",
+        "metrics": [
+          {
+            "label": "Expected",
+            "value": "18"
+          },
+          {
+            "label": "Received",
+            "value": "12"
+          },
+          {
+            "label": "Total difference",
+            "value": "6"
           }
         ]
       }

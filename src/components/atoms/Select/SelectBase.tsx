@@ -24,7 +24,7 @@ const SelectTrigger = React.forwardRef<
       ref={ref}
       data-slot="select-trigger"
       className={cn(
-        'flex h-7 min-w-20 items-center justify-between gap-1 rounded-chip border border-neutral-200 bg-white px-2 text-l-md text-neutral-700 outline-none transition-[border-color,box-shadow] focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50',
+        'flex h-7 min-w-20 items-center justify-between gap-1 rounded-control border border-neutral-200 bg-white px-3 text-p-sm text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50',
         className,
       )}
       {...props}

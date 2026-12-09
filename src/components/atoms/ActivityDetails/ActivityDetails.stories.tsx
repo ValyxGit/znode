@@ -26,6 +26,25 @@ export const Default: Story = {
 };
 
 /** At least one item is needed. */
+/** One bordered row per item, e.g. who an email goes to before it is sent (Figma "Send confirmation"). */
+export const Bordered: Story = {
+  parameters: {
+    design: { type: 'figma', url: 'https://www.figma.com/design/RWwPnhVDfE9scXJVjbida0/AI?node-id=17255-12312' },
+  },
+  args: {
+    label: undefined,
+    appearance: 'bordered',
+    items: [
+      { label: 'Juniper Studio', value: 'hello@juniper.example' },
+      { label: 'Cedar Workspace', value: 'hello@cedar.example' },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('definition')).toHaveLength(2);
+    await expect(canvas.getByText('hello@juniper.example')).toBeVisible();
+  },
+};
+
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { items: [] },

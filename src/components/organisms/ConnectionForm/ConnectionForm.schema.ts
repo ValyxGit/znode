@@ -14,7 +14,12 @@ export const ConnectionFormValueSchema = Type.Union([
       method: Type.Literal('new'),
       username: Type.String(),
       password: Type.String({ ...sensitive, description: 'Never forwarded to the model.' }),
-      saveAs: Type.Optional(Type.String({ description: 'Name to save the credential under; absent when not saving.' })),
+      saveAs: Type.Optional(
+        Type.String({
+          description:
+            'Name to save the credential under. Present once the user ticks "Save this credential" (empty until they type one); absent when not saving.',
+        }),
+      ),
     },
     { additionalProperties: false },
   ),
@@ -28,7 +33,19 @@ export const ConnectionFormPropsSchema = fieldProps(ConnectionFormValueSchema, {
     }),
   ),
   allowSave: Type.Optional(Type.Boolean({ description: 'Offer to save newly entered credentials.' })),
-  newLabel: Type.Optional(Type.String({ description: 'Default "Enter new credentials".' })),
+  newLabel: Type.Optional(
+    Type.String({ description: 'Row that opens the sign-in form. Default "Enter new credentials".' }),
+  ),
+  providerName: Type.Optional(
+    Type.String({ description: 'Where the user signs in, e.g. "GST portal". Used in the sign-in heading.' }),
+  ),
+  providerLogoUrl: Type.Optional(
+    Type.String({ ...hostSupplied, description: "The provider's mark, shown in a tile beside the sign-in heading." }),
+  ),
+  signInLabel: Type.Optional(
+    Type.String({ description: 'Heading of the sign-in form. Default "Sign in to <providerName>", or "Sign in".' }),
+  ),
+  signInDescription: Type.Optional(Type.String({ description: 'Muted line under the sign-in heading.' })),
   showShortcuts: Type.Optional(Type.Boolean({ description: 'Number keys pick a row. Default true.' })),
 });
 
@@ -37,7 +54,7 @@ export type ConnectionFormValue = Static<typeof ConnectionFormValueSchema>;
 
 export const connectionFormMeta: ComponentMeta = {
   description:
-    'Pick a saved login for a portal or bank, or enter a new username and password (shown/hidden), optionally saving it.',
+    'Pick a saved login for a portal or bank, or open a sign-in form for a new username and password (shown/hidden), optionally saving it under a name.',
   whenToUse:
     "The agent needs credentials to sign in somewhere on the user's behalf, e.g. the GST portal or a bank. The host fills the saved credentials.",
   llm: true,

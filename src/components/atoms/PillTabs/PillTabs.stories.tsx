@@ -31,6 +31,8 @@ export const Default: Story = {
       trigger: 'commit',
       valid: true,
     });
+    // The white pill slides under the new tab (250ms); let it settle before the a11y check samples colours.
+    await new Promise((resolve) => setTimeout(resolve, 400));
   },
 };
 

@@ -32,11 +32,19 @@ export const MultiSelectPropsSchema = fieldProps(MultiSelectValueSchema, {
   optionsTabLabel: Type.Optional(Type.String({ description: 'Default "Items".' })),
   groupsTabLabel: Type.Optional(Type.String({ description: 'Default "Groups".' })),
   searchPlaceholder: Type.Optional(Type.String({ description: 'Default "Search…".' })),
+  groupSearchPlaceholder: Type.Optional(
+    Type.String({ description: 'Search box on the groups tab. Default "Search groups".' }),
+  ),
   allowSelectAll: Type.Optional(Type.Boolean({ description: 'Show a "Select all" row. Default true.' })),
   selectAllLabel: Type.Optional(Type.String({ description: 'Default "Select all".' })),
   allowOther: Type.Optional(Type.Boolean({ description: 'Add an "Other" row for free text.' })),
   otherLabel: Type.Optional(Type.String({ description: 'Default "Other".' })),
   otherPlaceholder: Type.Optional(Type.String()),
+  showCount: Type.Optional(
+    Type.Boolean({
+      description: 'Show "N selected" under the list. Default true; turn off when the card footer shows it.',
+    }),
+  ),
 });
 
 export type MultiSelectProps = Static<typeof MultiSelectPropsSchema>;
