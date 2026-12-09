@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Contract" />
+
+# The component contract
+
+Every component, atom to organism, has the same inputs and outputs. zoolander never needs to know what happens inside a
+component: data comes in as JSON props, and two events come out.
+
+## Props in
+
+Props are JSON data, described by one TypeBox schema per component (`Component.propsSchema`). Unknown props are
+rejected, so a typo is reported instead of being ignored.
+
+Components that hold a value (**fields**) share these props:
+
+| Prop          | Type      | Meaning                                                                  |
+| ------------- | --------- | ------------------------------------------------------------------------ |
+| `fieldName`   | string    | **Required.** The key zoolander stores the answer under.                 |
+| `label`       | string    | The question or heading.                                                 |
+| `description` | string    | Helper text under the label.                                             |
+| `required`    | boolean   | An empty value is reported as `valid: false`.                            |
+| `disabled`    | boolean   | The user can't interact.                                                 |
+| `readOnly`    | boolean   | The value is shown but can't change.                                     |
+| `value`       | per field | **Initial** value. After the first render the component keeps its state. |
+
+Choices always use `options: { value, label, description?, disabled? }[]`. A free-text alternative is always
+`allowOther` with `otherLabel`.
+
+## Events out
+
+```ts
+onChange?(e: {
+  fieldName: string;          // from props
+  component: string;          // e.g. "SingleSelect"
+  value: Value;               // the FULL current value, never a patch
+  trigger: 'input' | 'commit';
+  valid: boolean;
+  issues?: { path: string; message: string }[];
+}): void;
+
+onError?(e: {
+  fieldName?: string;
+  component: string;          // the component that failed (innermost)
+  componentChain: string[];   // outermost → innermost, e.g. ["MultiSelect", "CheckboxList"]
+  kind: 'props' | 'runtime';
+  path: string;               // JSON pointer into the props, e.g. "/options/2/label"
+  message: string;
+}): void;
+```
+
+- `trigger: 'input'` means the value is still being edited (typing, toggling). `'commit'` means a deliberate choice,
+  such as picking an option.
+- Internal steps (tabs, search, "Other", expanding a row) all end in the same `onChange` with the full value.
+- **Invalid props** never throw. The component calls `onError` once and shows a small "couldn't be shown" state in
+  its place, so the rest of the card keeps working. Render crashes are caught the same way (`kind: 'runtime'`).
+- When a component is built from others, it takes in their changes and sends **its own** full value. Errors from the
+  inner components bubble up with the full `componentChain` and the outer `fieldName`.
+
+## Categories
+
+| Category    | `onChange`                                  | Examples                  |
+| ----------- | ------------------------------------------- | ------------------------- |
+| **field**   | every change, full value                    | SingleSelect, Input       |
+| **action**  | its `value` with `trigger: 'commit'` on use | Button                    |
+| **display** | none: reports errors only                   | ActivityDetails, CardIcon |
+
+## Schema markers
+
+- `x-host: true` on a prop: zoolander supplies it (for example saved credentials). It is left out of the LLM metadata, so
+  the model never sees or invents it.
+- `x-sensitive: true` on part of a value (for example a password): zoolander must not forward it to the model. The
+  component still sends it up like any other data.

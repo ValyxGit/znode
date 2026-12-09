@@ -1,0 +1,144 @@
+# The component contract
+
+Every znode component, from atom to organism, has the same inputs and outputs, so zoolander can render any of them from
+JSON without knowing what happens inside. This page is for people writing components in znode and for people
+integrating them into zoolander. The design and its reasons are in [restructure-plan.md](./restructure-plan.md).
+
+## Props in
+
+- Props are JSON data, described by one TypeBox schema per component in `<Name>.schema.ts`. TypeBox only, never zod.
+- Schemas are strict (`additionalProperties: false`): an unknown prop, such as `title` instead of `label`, is reported
+  through `onError`.
+- Build every schema from one of the bases in [`src/contract/props.ts`](../src/contract/props.ts):
+
+| Base                              | For                      | Adds                                                                                        |
+| --------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------- |
+| `fieldProps(valueSchema, props)`  | **fields**: hold a value | `fieldName` (required), `label`, `description`, `required`, `disabled`, `readOnly`, `value` |
+| `actionProps(valueSchema, props)` | **actions**: Button      | `fieldName`, `label` (required), `disabled`, `value`                                        |
+| `displayProps(props)`             | **display**: show data   | nothing                                                                                     |
+
+- `value` is the **initial** value only. After the first render the component keeps its own state; changing the prop
+  later has no effect.
+- Choices are always `options: OptionSchema[]`, that is `{ value, label, description?, disabled? }`.
+
+### Naming
+
+| Concept               | Use                                      | Not                                       |
+| --------------------- | ---------------------------------------- | ----------------------------------------- |
+| Storage key           | `fieldName`                              | `blockId`                                 |
+| Question or heading   | `label`                                  | `title`, `heading`, `legend`              |
+| Helper text           | `description`                            | `footerHint`, `subLabel`                  |
+| Choices               | `options`                                | `items`, `presets`, `slots`               |
+| Answer                | `value`                                  | `selectedIds`, `draft`, `checked`         |
+| Free-text alternative | `allowOther`, `otherLabel`               | `other: {…}`, `otherOptionLabel`          |
+| Text of a sub-part    | `<part><Prop>`, e.g. `searchPlaceholder` |                                           |
+| Capability or toggle  | `allow<X>`, `show<X>`                    |                                           |
+| Callbacks             | `onChange`, `onError` only               | `onAnswer`, `onOther`, `onDirtyChange`, … |
+
+`scripts/conventions.test.ts` fails on the names in the "Not" column. ActivityDetails is the one exception: its
+`items` are label–value pairs, not choices.
+
+### Schema markers
+
+- `x-host: true` (`hostSupplied`) on a prop: zoolander fills it, for example ConnectionForm's saved credentials. It is
+  left out of the LLM metadata, so the model never sees or invents it.
+- `x-sensitive: true` (`sensitive`) on part of a value, for example a password: zoolander must not forward it to the
+  model. The component still sends it up like any other data.
+
+## Events out
+
+```ts
+onChange?(e: {
+  fieldName: string;
+  component: string;            // e.g. "SingleSelect"
+  value: Value;                 // the FULL current value, never a patch
+  trigger: 'input' | 'commit';  // still editing, or a deliberate choice
+  valid: boolean;
+  issues?: { path: string; message: string }[];
+}): void;
+
+onError?(e: {
+  fieldName?: string;           // the outermost field's name
+  component: string;            // the component that failed (innermost)
+  componentChain: string[];     // outermost → innermost, e.g. ["DateRange", "DateRangeFields"]
+  kind: 'props' | 'runtime';
+  path: string;                 // JSON pointer into the props, e.g. "/options/2/label"
+  message: string;
+}): void;
+```
+
+- There is no event on mount: zoolander already has the initial `value` and `required` from its JSON.
+- Internal steps (tabs, search, "Other", opening a row) all end in the same `onChange` carrying the full value.
+- Components never submit. zoolander reads `valid` from each field's last event.
+- Invalid props never throw. The component reports `onError` once and renders a small fallback in its place, so the rest
+  of the card keeps working. Render errors are caught the same way, as `kind: 'runtime'`.
+
+## Writing a component
+
+```tsx
+export const SingleSelect = defineComponent({
+  name: 'SingleSelect',
+  tier: 'organism',
+  category: 'field',
+  propsSchema: SingleSelectPropsSchema,
+  valueSchema: SingleSelectValueSchema,
+  meta: singleSelectMeta,               // { description, whenToUse, llm }
+  isEmpty: (value) => …,                // optional: what counts as "no answer" for `required`
+  validateValue: (value, props) => […], // optional: checks a schema can't express
+  render: function SingleSelectView({ props, ctx }) {
+    const [value, setValue] = useState(props.value ?? '');
+    …
+    ctx.emit(next, 'commit');           // adds fieldName, component, valid and issues
+  },
+});
+```
+
+`defineComponent` validates the props, catches render errors, computes `valid` and `issues` from `valueSchema`,
+`required`, `isEmpty` and `validateValue`, and attaches `propsSchema`, `valueSchema` and `meta` as statics. `render` is a
+React component, so hooks work; give it a name.
+
+### Composing
+
+**Tier rule.** An atom uses no other library component. A molecule is built from atoms. An organism is built from
+molecules and atoms. The conventions test checks this from the imports.
+
+**Contract children.** Give a composed contract component the props from `ctx.child(part, onValue)`. Its changes reach
+`onValue`, where the parent updates its state and emits **its own** full value. Its errors go up with the parent added
+to `componentChain`.
+
+```tsx
+const customFields = ctx.child<DateRangeFieldsValue>('custom', (dates, event) => {
+  setCustom(dates);
+  ctx.emit(dates, event.trigger);
+});
+
+<DateRangeFields {...customFields} value={custom} startLabel={startLabel} />;
+```
+
+**Bases.** A parent that needs DOM-level control of an atom (a `ref`, a key handler, a `Kbd` inside a button) uses its
+styled primitive, `<Name>Base` (`ButtonBase`, `InputBase`, `KbdBase`, …), from the atom's folder. Bases are not rendered
+from JSON and are not exported from the package.
+
+**Layout parts.** ChoiceOptionsList, Popover, Command and ChatCardSurface take React nodes (a panel, a trigger), so they
+have no JSON contract. The component that uses them turns their events into its one `onChange`.
+
+**Labels.** Fields put their label, required marker and description in `FieldFrame`. Organisms that ask the main
+question of a card use `<FieldFrame variant="question">`.
+
+### Stories and tests
+
+- One story file per component, next to it, using `args` only (`render` only for overlays that need a trigger). No
+  `title`: the sidebar group comes from the folder.
+- Required stories: fields have Default, WithValue, Required, Disabled, ReadOnly and InvalidProps; actions have Default,
+  Disabled and InvalidProps; display components have Default and InvalidProps.
+- `Default` asserts the exact `onChange` event; `InvalidProps` is tagged `invalid-props` and asserts the `onError`
+  event. `onChange` and `onError` are `fn()`.
+- `scripts/story-args.test.ts` checks that every story's args are valid props (and that `invalid-props` stories are
+  not). `Default` args become the component's example in the LLM metadata.
+- Each component also has a `<Name>.test.tsx` for behaviour the stories don't show.
+
+### LLM metadata
+
+Set `meta.llm: true` for components the model may choose. `npm run metadata` writes
+`schemas/chat-llm-metadata.json` from the code; `npm test` fails if the committed file is out of date. Never edit the
+file by hand.

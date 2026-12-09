@@ -14,6 +14,7 @@ import tseslint from 'typescript-eslint';
 const lintFiles = [
   'src/**/*.ts',
   'src/**/*.tsx',
+  'scripts/**/*.ts',
   '**/*.stories.tsx',
   '.storybook/**/*.ts',
   '.storybook/**/*.tsx',
@@ -24,7 +25,7 @@ const lintFiles = [
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'storybook-static/**', 'node_modules/**', 'scripts/**', 'schemas/**'],
+    ignores: ['dist/**', 'storybook-static/**', 'node_modules/**', 'scripts/**/*.mjs', 'schemas/**'],
   },
   {
     files: lintFiles,
@@ -91,7 +92,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/primitives/**/*', 'src/storybook/**/*', '.storybook/**/*', '**/*.stories.tsx'],
+    files: ['.storybook/**/*', '**/*.stories.tsx'],
     rules: {
       'react-hooks/exhaustive-deps': 'off',
     },

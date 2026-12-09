@@ -1,0 +1,301 @@
+# znode revamp plan
+
+**Status:** approved 2026-12-09 · Phases 0–9 done (Phase 5 reviewed and approved 2026-12-09) · **Baseline:** [architecture-analysis.md](./architecture-analysis.md)
+
+## Context
+
+znode is the component library for **interactive cards in a chat session**: the user answers the agent through these cards instead of a text box. zoolander renders the components dynamically from JSON and owns **all** orchestration: the card, the submit, storing answers and the card/answer protocol. znode ships **components only**.
+
+The analysis in `docs/architecture-analysis.md` found:
+
+- Every component has its own I/O shape (`onAnswer` with different arguments, `onOther`, `onDirtyChange`, `registerCommit`, …).
+- Orchestration code (card spec, event log, submission types) lives in a component library.
+- Many components have nothing to do with chat cards.
+- Components sit in the wrong tier.
+- Storybook stories are hand-built layouts that don't show the real components.
+- LLM metadata is copied by hand from the code.
+
+Decisions confirmed by you:
+
+1. **No orchestration in znode.** The card spec, event log, submit, answer protocol and renderer all live in zoolander.
+2. **Remove** deprecated components and files, and anything not needed for interactive chat cards.
+3. Components hold **no card or answer-protocol logic**. The block-registry vs field-centric question is zoolander's.
+4. **Tier rule, applied strictly:**
+   - An atom uses no other library component.
+   - A molecule is built from atoms.
+   - An organism is built from molecules (and atoms).
+5. **Rename** ChoiceList→SingleSelect, TabbedMultiSelect→MultiSelect, DateRangePicker→DateRange, FileSourcePicker→FileUpload.
+6. **Value:** the initial `value` comes from JSON (it may be absent). After that the component keeps its own state, and every change sends the full data up.
+7. **Files:** FileUpload just sends the selected file data up. zoolander handles the upload.
+8. **Storybook:** clean it up completely. No chat-column frame (that belongs to zoolander). Show components as they are.
+9. TypeBox only, never zod. Consistent prop names. `schemas/chat-llm-metadata.json` is generated from the code.
+10. **Rule for removing a component:**
+    - Remove it if it's useless for interactive cards.
+    - If it's removed on the grounds that "it can be built from other components", building it from JSON must be **trivial**: a flat list of existing fields with no special layout. Otherwise **keep it** as a component, so the layout stays right.
+
+## The single component contract
+
+**Props in**
+
+- JSON data described by one TypeBox `PropsSchema` per component.
+- Fields share a base: `fieldName` (required), `label`, `description`, `required`, `disabled`, `readOnly`, `value` (initial value).
+
+**Events out: exactly two callbacks on every component**
+
+```ts
+onChange?(e: { fieldName; component; value /* full current value */; trigger: 'input' | 'commit'; valid; issues? })
+onError?(e: { fieldName?; component; componentChain: string[]; kind: 'props' | 'runtime'; path; message })
+```
+
+**Rules**
+
+- Components never submit the card.
+- Internal cases (tabs, search, "Other", expanding rows) all end up as the same `onChange` carrying the full value.
+- When a parent composes a child, the parent consumes the child's `onChange` and emits its own full value.
+- Child errors are passed up unchanged, with the child added to `componentChain`.
+
+**Enforced by `defineComponent({ name, tier, category, propsSchema, valueSchema, meta, render })`**
+
+1. **Checks props** with a compiled TypeBox validator. On failure it calls `onError` once (in an effect, not during render) and renders a `FieldErrorState`. It never throws.
+2. **Catches runtime errors** with an error boundary and reports them as `kind: 'runtime'`.
+3. **Gives the inner render `emit(value, trigger)`.** This adds `fieldName` and `component`, and computes `valid`/`issues` from `valueSchema` and `required`.
+4. **Gives composed children a `child(name)` helper**, which wires the nested `onChange` and `onError` as described above.
+5. **Attaches `propsSchema`, `valueSchema` and `meta`** as statics, used by the metadata generator and the story tests.
+
+Categories:
+
+- **field:** holds a value.
+- **action:** Button; emits its `value` with trigger `commit`.
+- **display:** `onError` only.
+
+**Naming table** (enforced by a check)
+
+| Concept                     | Use                                         | Instead of                                      |
+| --------------------------- | ------------------------------------------- | ----------------------------------------------- |
+| Storage key                 | `fieldName`                                 | `blockId`                                       |
+| Question or heading         | `label`                                     | `title`, `heading`, `legend`                    |
+| Helper text                 | `description`                               | `footerHint`, `subLabel`                        |
+| Choices                     | `options`                                   | `items`, `presets`, `slots`                     |
+| One choice                  | `{ value, label, description?, disabled? }` | mixed `id` / `value`                            |
+| Answer                      | `value`                                     | `selectedIds`, `draft`, `checked`, `stagedName` |
+| Free-text alternative       | `allowOther` / `otherLabel`                 | `other: {…}`, `otherOptionLabel`                |
+| Sub-part text               | `<part><Prop>` (e.g. `searchPlaceholder`)   | —                                               |
+| Capability / display toggle | `allow<X>` / `show<X>`                      | —                                               |
+| Callbacks                   | `onChange`, `onError` only                  | `onAnswer`, `onOther`, `onDirtyChange`, …       |
+
+**Reuse from the current code** (adapt rather than rewrite):
+
+| Existing                                                                                                                                         | Reuse for                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `formatFirstValidationDetail` and `propsWithoutFunctions` in `src/chat-session/protocol/validateChatProps.ts`                                    | The props check                                                                      |
+| `componentChain` handling in `protocol/ChatPropsValidationError.ts` and `NestChatBlockDiagnostics` in `protocol/ChatBlockDiagnosticsContext.tsx` | The `child()` helper and error bubbling                                              |
+| `IsoDateString` and `OptionalString` in `protocol/typebox-helpers.ts`                                                                            | Schema helpers                                                                       |
+| `protocol/dateRangeValidation.ts`                                                                                                                | DateRange value issues                                                               |
+| `_internal/optionShortcuts.ts`                                                                                                                   | Number shortcuts. Scope the listener to the component's own subtree, not `document`. |
+
+## Component inventory (target)
+
+### Atoms: use no other library component
+
+| Component       | Category | Notes                                                                                                                                                                                   |
+| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button          | action   |                                                                                                                                                                                         |
+| Checkbox        | field    |                                                                                                                                                                                         |
+| Input           | field    |                                                                                                                                                                                         |
+| Textarea        | field    |                                                                                                                                                                                         |
+| Select          | field    | Radix                                                                                                                                                                                   |
+| RadioGroup      | field    |                                                                                                                                                                                         |
+| PillTabs        | field    | value = active tab                                                                                                                                                                      |
+| DateField       | field    | Drop the optional `calendarButtonLabel` Button so it stays an atom                                                                                                                      |
+| Command         | field    | Moved from `src/primitives/command.tsx` (cmdk)                                                                                                                                          |
+| Popover         | display  |                                                                                                                                                                                         |
+| Label           | display  |                                                                                                                                                                                         |
+| Kbd             | display  |                                                                                                                                                                                         |
+| Separator       | display  |                                                                                                                                                                                         |
+| Skeleton        | display  |                                                                                                                                                                                         |
+| CardIcon        | display  |                                                                                                                                                                                         |
+| ChatCardSurface | display  |                                                                                                                                                                                         |
+| FileDropTarget  | display  | Drop the deprecated `ReconciliationFileTargetLabel` alias                                                                                                                               |
+| ActivityDetails | display  | Label–value summary grid, for confirm and review cards. A grid can't be built from Label atoms in JSON, so it's kept. Props become `items: { label, value }[]` instead of tuple `rows`. |
+
+### Molecules: built from atoms
+
+| Component                                                           | Built from                              | Category | Notes                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ChatCardHeader**                                                  | CardIcon                                | display  | Moved from atoms                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **ChoiceOptionsList**                                               | Button, Kbd, Input                      | field    | ChoiceOptionRow and ChoiceOptionTextRow become internal parts in its folder, not separate exports                                                                                                                                                                                                                                                                                                                               |
+| **DateRangeFields**                                                 | DateField, Label                        | field    |                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **CheckboxList**                                                    | Checkbox, Input                         | field    | Merges MultiSelectList and ScopedSearchCheckboxList into one component with an optional `searchable` prop. This fixes the molecule→molecule chain.                                                                                                                                                                                                                                                                              |
+| **Combobox**                                                        | Popover, Command                        | field    | Moved from atoms; searchable multi-select                                                                                                                                                                                                                                                                                                                                                                                       |
+| **SelectCombobox**                                                  | Popover, Command                        | field    | Moved from atoms; searchable single-select, split into its own folder                                                                                                                                                                                                                                                                                                                                                           |
+| **FileUpload** (was FileSourcePicker)                               | FileDropTarget, Input, Button, CardIcon | field    | value = the selected file data, sent up as-is                                                                                                                                                                                                                                                                                                                                                                                   |
+| **EmailDraft** (was StructuredForm; EmailDraftCard was a duplicate) | Select, Input, Textarea, CardIcon       | field    | **Kept:** the single bordered box with inline "To" and "Subject" rows above the message can't be built from flat JSON fields. <br>value = `{ recipient, subject, message }`. <br>Props: `recipientOptions`, `value`, `label`, `description` (replaces `footerHint`), `tags: string[]` (replaces the ReactNode `coveredItems`). <br>Its own Send button, `canSend` and `sendLabel` are removed, because the master card submits. |
+
+### Organisms: built from molecules (and atoms)
+
+| Component          | Was                      | Built from                                        | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------ | ------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SingleSelect**   | ChoiceList               | ChoiceOptionsList                                 | Drop the `expandable/dateRange` option kind (DateRange covers it). `buildChoiceListItems.tsx` folds in.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **MultiSelect**    | TabbedMultiSelect        | PillTabs, CheckboxList, ChoiceOptionsList         | Group rows and "Other" use ChoiceOptionsList. Remove `submitVariant`, `registerCommit` and the inline submit.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **DateRange**      | DateRangePicker          | ChoiceOptionsList, DateRangeFields                | Remove its own submit button.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **ConnectionForm** | ConnectionForm (reduced) | ChoiceOptionsList, Input, Label, Checkbox, Button | **Kept:** pick a saved credential, or expand "Enter new credentials" (username, password with show/hide, optional "save as" name). The conditional rows and expanding panel can't be built from JSON. <br>value = `{ method: 'saved', credential } \| { method: 'new', username, password, saveAs? } \| { method: 'upload' }`. <br>**Removed parts:** <br>• The simulated sign-in dialog, with hardcoded "Connection simulation" copy, fake PAN and fake steps. It's demo-only and useless in the product. <br>• The "Connect securely / Upload instead" choice, which a SingleSelect with 2 options reproduces trivially. <br>• `savedAccounts[].password`: the credential options become `{ value, label }` only. |
+
+Organisms render **no outer card surface**; the card frame is zoolander's (it can use ChatCardSurface and ChatCardHeader). `BlockPrompt` is removed; each component shows its own `label`.
+
+### Removed
+
+Each removal is tagged by the rule in Context, item 10: **useless** (not needed for interactive cards), **trivial** (rebuilding it from JSON is trivial) or **duplicate**.
+
+| What                                                                                                                                                                                                                                        | Tag                 | Why                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **EmailDraftCard**                                                                                                                                                                                                                          | duplicate           | Same component as StructuredForm, which becomes EmailDraft                                                                                                                                      |
+| ConnectionForm's demo dialog and its portal/upload chooser                                                                                                                                                                                  | useless / trivial   | See the ConnectionForm row above                                                                                                                                                                |
+| `buildChoiceListItems.tsx`                                                                                                                                                                                                                  | —                   | Folded into SingleSelect                                                                                                                                                                        |
+| SingleSelect's `expandable/dateRange` option kind                                                                                                                                                                                           | trivial             | DateRange already provides presets plus a custom range                                                                                                                                          |
+| **QuestionFrame** (molecule and organism)                                                                                                                                                                                                   | useless             | Focus and scroll belong to the host card                                                                                                                                                        |
+| **BlockPrompt**                                                                                                                                                                                                                             | trivial             | Each component renders its own `label`                                                                                                                                                          |
+| Transcript and app chrome: **UserMessage, AssistantText, ChatRailEntry, ChatTitle, NeedsAttention** (+ `_internal/agentChats.ts`), **DiscardChangesDialog**, **ShimmerText**                                                                | useless             | They render the conversation, not cards that collect answers; zoolander owns them                                                                                                               |
+| Atoms **Card, Dialog, AlertDialog, DropdownMenu, Tooltip, ScrollArea, ButtonGroup, InputGroup, Disclosure** (with FormGroup / StatusMessage)                                                                                                | useless             | Not used by any kept component (Dialog and ButtonGroup were used only by ConnectionForm's demo dialog)                                                                                          |
+| `src/primitives/` (everything)                                                                                                                                                                                                              | useless / duplicate | Deprecated re-exports plus app-shell components: data-grid, side-panel, sheet, context-menu, json-cell, calendar, switch, toggle, logo-avatar, panel-presence-context, overlay and dropdown CSS |
+| `src/hooks/`, and `lib/` files `dateTime.ts`, `listingRefresh.ts`, `panelPresence.ts`                                                                                                                                                       | useless             | Used only by the shell                                                                                                                                                                          |
+| `src/types/dateTime.ts`, if unused afterwards                                                                                                                                                                                               | useless             | —                                                                                                                                                                                               |
+| `src/assets/`, `src/chat-session/domain/`, `src/storybook/*Fixtures.ts`                                                                                                                                                                     | useless             | Shell or fixture-only                                                                                                                                                                           |
+| Orchestration in `protocol/`: `types.ts` (InteractionCardSpec, BlockChange, InteractionSubmission), `schemas/interaction-card.ts`, `ChatBlockDiagnosticsContext`, `withValidatedProps`                                                      | useless             | Card logic belongs to zoolander                                                                                                                                                                 |
+| CSS no longer referenced (likely `tables.css`, `search-skeleton.css`, `dev-tools-motion.css`)                                                                                                                                               | useless             | Verify by grep before deleting                                                                                                                                                                  |
+| `scripts/`: every registry, LLM-schema and verify `.mjs`/`.sh`                                                                                                                                                                              | useless             | Keep only `sync-hugeicons-shims.mjs`, then re-run it                                                                                                                                            |
+| `schemas/`: all files except `chat-llm-metadata.json` (regenerated), plus `samples/` and `tmp/`                                                                                                                                             | useless             | These are card, session and user-event samples, which are orchestration                                                                                                                         |
+| `docs/`: all current docs except `architecture-analysis.md` (baseline)                                                                                                                                                                      | useless             | Replaced by a new README and contract doc                                                                                                                                                       |
+| Root: `debug-storybook.log`, `verify-results.tsv`                                                                                                                                                                                           | useless             | —                                                                                                                                                                                               |
+| **Dependencies:** `xlsx`, `pdfjs-dist`, `voice-glow`, `date-fns`, `react-day-picker`, `@tanstack/react-table`, `sonner`, `@radix-ui/react-{checkbox,radio-group,context-menu,toggle,dropdown-menu,dialog,alert-dialog,tooltip,scroll-area}` | useless             | Confirm each is unused at removal time                                                                                                                                                          |
+
+## Target structure
+
+```
+src/
+  contract/        defineComponent, field-base + event schemas/types, ErrorBoundary,
+                   FieldErrorState, child(), typebox helpers
+  components/
+    atoms/<Name>/  molecules/<Name>/  organisms/<Name>/
+      <Name>.tsx  <Name>.schema.ts (Props, Value, meta)  <Name>.stories.tsx  <Name>.test.tsx  index.ts
+  lib/  styles/  shims/  test-utils/
+  index.ts  federation.ts
+.storybook/  main.ts  preview.tsx  Introduction.mdx  Contract.mdx  Foundations.mdx
+scripts/  sync-hugeicons-shims.mjs  llm-metadata.test.ts  conventions.test.ts
+schemas/  chat-llm-metadata.json   (generated)
+```
+
+**Package exports:**
+
+- `.` and `./ChatUI` (the Module Federation expose): components + contract types
+- `./styles.css`
+- `./schemas/chat-llm-metadata.json`
+- `./remote`
+
+Drop the `./protocol` export and the card schema exports.
+
+## Storybook
+
+- **Sidebar:** Introduction → Contract → Foundations → Organisms/`<Name>` → Molecules/`<Name>` → Atoms/`<Name>`.
+- **One story file per component**, kept next to it. No pattern groups, no `id` overrides, no story files outside component folders except the 3 MDX pages.
+- **`preview.tsx`:** theme toggle and global styles only. No chat column, no fake card, no TooltipProvider or Toaster.
+- **Stories use `args` only.** `render` is allowed only for overlays that need a trigger.
+- **Delete:** `src/storybook/StoryCardDecorator.tsx`, `molecules/stories/*` (8 files), `organisms/Registry.stories.tsx`, and today's 26 custom-`render` atom stories (rewritten).
+- **Required stories:**
+
+  | Story        | Fields | Actions | Display |
+  | ------------ | ------ | ------- | ------- |
+  | Default      | ✓      | ✓       | ✓       |
+  | WithValue    | ✓      |         |         |
+  | Required     | ✓      |         |         |
+  | Disabled     | ✓      | ✓       |         |
+  | ReadOnly     | ✓      |         |         |
+  | InvalidProps | ✓      | ✓       | ✓       |
+
+  Plus component-specific states where needed.
+
+- **Play functions:** `Default` asserts the exact `onChange` event; `InvalidProps` asserts the `onError` event.
+- **Shared test:** every story's `args` must pass `Value.Check` against the component's attached `propsSchema`.
+
+## LLM metadata
+
+- **`scripts/llm-metadata.test.ts`** (runs in Vitest, so the `@/` alias works and no new tools are needed):
+  - Reads the statics of every component whose `meta.llm` is true.
+  - Builds the metadata: a short contract preface, a component decision guide, and per component the name, tier, category, description, whenToUse, `propsSchema` (no callbacks), `valueSchema` and an example (taken from the `Default` story args).
+  - `npm run metadata` writes it (with `UPDATE_METADATA=1`). `npm test` fails if the committed file differs.
+- **LLM-facing components:**
+  - SingleSelect, MultiSelect, DateRange, ConnectionForm
+  - FileUpload, EmailDraft, CheckboxList, Combobox, SelectCombobox, DateRangeFields
+  - Input, Textarea, Select, RadioGroup, Checkbox, DateField, Button, ActivityDetails
+- **Not LLM-facing:** display and internal pieces (Popover, Command, Kbd, Label, Separator, Skeleton, CardIcon, ChatCardSurface, ChatCardHeader, FileDropTarget, PillTabs, ChoiceOptionsList).
+- **Host-supplied props** are marked `{ 'x-host': true }` in the TypeBox schema and left out of the LLM metadata. zoolander fills them; the model never sees or invents them. Example: ConnectionForm's saved-credential options.
+- **Sensitive value parts** are marked `{ 'x-sensitive': true }` in the `ValueSchema`, so zoolander knows not to forward them to the model. Example: ConnectionForm's `password`. The component still sends them up like any other data.
+- **No card envelope.** It's zoolander's.
+- **`scripts/conventions.test.ts`** fails on:
+  - banned prop names, or callbacks other than `onChange` / `onError`
+  - any zod import
+  - imports from `@/primitives`
+  - tier-rule violations, checked from the import graph
+
+## Execution phases
+
+Each phase ends green on `npm run check` and `npm run test:stories`.
+
+| Phase                          | Work                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0. Docs**                    | Rewrite `docs/restructure-plan.md` to this plan. Update `.claude/CLAUDE.md` to match (no orchestration, tier rule, no chat column).                                                                                                                                                                                                                                                                                                                 |
+| **1. Purge**                   | Delete everything in the Removed table. Repoint the remaining imports from `@/primitives/*` to the atoms. Remove the dependencies and run `npm install`. Re-run `hugeicons-shim:sync`. Update `package.json` scripts and exports.                                                                                                                                                                                                                   |
+| **2. Re-tier**                 | Move `src/chat-session/*` to `src/components/{atoms,molecules,organisms}`. Do the moves and merges: ChatCardHeader, Combobox and SelectCombobox, CheckboxList, the ChoiceOptionsList parts, Command, DateField without Button, FileUpload and StructuredForm→EmailDraft to molecules, and ActivityDetails to atoms. Cut ConnectionForm down to the credential picker. Apply the renames. `protocol/` becomes `contract/` (validation helpers only). |
+| **3. Contract**                | Build `defineComponent`, the event schemas, the error boundary, `FieldErrorState` and `child()`. Unit tests: props error → `onError` + fallback; runtime error; error chain across 3 levels; emitted value, `valid` and `issues`.                                                                                                                                                                                                                   |
+| **4. Storybook foundation**    | New `main.ts`/`preview.tsx` and the 3 MDX pages, plus the shared args-vs-schema test.                                                                                                                                                                                                                                                                                                                                                               |
+| **5. Reference: SingleSelect** | Migrate it end to end: contract, naming, stories, tests. **Stop for your review.**                                                                                                                                                                                                                                                                                                                                                                  |
+| **6–8. Migrate**               | Atoms, then molecules, then MultiSelect and DateRange, each against the definition of done.                                                                                                                                                                                                                                                                                                                                                         |
+| **9. Metadata + release**      | Metadata and conventions tests; regenerate `chat-llm-metadata.json`; new README and `docs/component-contract.md`; version 0.2.0 (breaking).                                                                                                                                                                                                                                                                                                         |
+
+**Definition of done (each component):**
+
+- Built with `defineComponent`.
+- Only `onChange` and `onError` as callbacks.
+- TypeBox `PropsSchema`, `ValueSchema` (fields) and `meta`.
+- Passes the conventions test.
+- Has the required stories with play functions.
+- Unit test for the props error and nested error chain.
+- In the metadata if LLM-facing.
+
+## Verification
+
+- **`npm run check`:** typecheck, lint (zod ban stays), Prettier and unit tests, including the contract, conventions and metadata-drift tests.
+- **`npm run test:stories`** / `npx storybook tools test run`: every story renders, play functions assert the events, and a11y checks pass.
+- **`npm run build`:** the Module Federation remote and type declarations build, and `dist/index.d.ts` exports only the target components and contract types.
+- **Greps return nothing:**
+  - `@/primitives`
+  - `onAnswer|onOther|onDirtyChange|registerCommit|InteractionCardSpec`
+  - `from 'zod'`
+- **`npm run storybook`:** the sidebar shows only Introduction, Contract, Foundations, Organisms, Molecules and Atoms. Review the changed components with `/ui-review`.
+
+## Implementation notes
+
+Decisions taken while implementing that refine the plan above. Notes 1–11 were approved at the Phase 5 review.
+
+1. **Atoms have a styled `<Name>Base` beside the contract component.** Molecules need DOM-level control of atoms (a `Kbd` inside a `Button`, `ref`, `onKeyDown`), which JSON props can't carry. So each composed atom keeps its styled primitive as `ButtonBase`, `InputBase`, `KbdBase` and so on, in `<Name>Base.tsx`. The plain name (`Button`) is left for the JSON contract component, added in Phase 6. Base primitives are used for composition only: they are not rendered from JSON and not in the metadata.
+2. **Layout parts have no JSON contract: ChoiceOptionsList, Popover, Command.** Their rows or content are React nodes (an expanding panel, a trigger), not JSON. A JSON version of ChoiceOptionsList would duplicate SingleSelect. They are composed in code; the organism that uses them turns their events into its one `onChange`.
+3. **`render` is a component**, `render: function SingleSelectView({ props, ctx }) { … }`, so hooks are lint-clean.
+4. **Props are strict** (`additionalProperties: false`): an unknown prop is an `onError`, not silently ignored.
+5. **Nested errors** carry the **outermost** `fieldName` (the key zoolander stores) and `componentChain` from outermost to innermost.
+6. **Validation is interpreted (`Value.Check`), not `TypeCompiler`.** The compiler uses `new Function`, which a host Content Security Policy can block inside a federated remote.
+7. **No event on mount.** zoolander already has the initial `value` and `required` from the JSON.
+8. **SingleSelect `value` is a string:** the chosen option's `value`, or the typed text for "Other". Options select rather than answer: rows are a radio group with a tick, one tab stop, arrow keys, and 1–9 shortcuts scoped to the component.
+9. **ConnectionForm value has no `{ method: 'upload' }`.** The upload choice was removed with the portal/upload chooser, so nothing could produce it.
+10. **`src/contract/legacy/`** held the old `validateChatProps` path while components migrated. It was deleted in Phase 8.
+11. **Tooling fixes:** `npm run build` now runs `vite build` before `build:types` (it used to delete the declarations); the Module Federation plugin's own type generation is off (it could not find `tsc` and always failed); `@storybook/addon-a11y` is added so story tests fail on accessibility violations.
+12. **ChatCardSurface is a layout part** like ChoiceOptionsList: zoolander wraps a card in it, so it takes children and has no JSON contract. It is exported from the package; the other parts are not.
+13. **Values chosen in Phases 6–8:**
+    - DateField and DateRangeFields use `""` for a date not yet chosen. DateRangeFields reports a half-filled or reversed range in `issues` and shows the order error inline.
+    - DateRange's value is `{ start, end, option? }`; `option` is the preset's `value` and is absent for a custom range. Opening the custom row makes it the answer. The "Other" text row is dropped: a custom range covers it.
+    - MultiSelect's value is `{ selected, other? }`. "Other" text sits beside the ticked options instead of clearing them. Picking a group replaces the selection with the group's members and returns to the list.
+    - FileUpload's value is `{ name, size, type, file? }[]`; `file` is the browser `File` and is absent in an initial value from JSON. `accept` and `maxSize` are checked for dropped files too.
+    - EmailDraft's value is `{ recipient, subject, message }`. When `required`, each missing part is its own issue.
+    - ConnectionForm's value has no `upload` method (note 9); a new credential with an empty username or password is `valid: false`.
+14. **Combobox chips** sit beside the trigger in one box instead of inside the trigger button, so the remove buttons are not nested in another button.
+15. **Prop renames beyond the naming table:** `emptyText` → `emptyMessage`; ConnectionForm's new-credentials row text is `newLabel`; DateRange's is `customLabel`; FileUpload's drop text is `dropLabel`.
+16. **Public API** (`src/components/index.ts`): the contract components, ChatCardSurface, and their `Props`/`Value` types. Bases, parts and schema constants stay internal; the schemas are reachable as statics (`SingleSelect.propsSchema`).
+17. **Checks added in Phase 9:** `scripts/llm-metadata.test.ts` generates the metadata and fails on drift; `scripts/conventions.test.ts` checks the folder layout, `defineComponent`, the tier rule (from imports), banned prop names and leftover legacy callbacks.

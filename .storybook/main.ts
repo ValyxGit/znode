@@ -1,56 +1,30 @@
-// This file has been automatically migrated to valid ESM format by Storybook.
 import { fileURLToPath } from 'node:url';
-import type { StorybookConfig } from '@storybook/react-vite';
 import path, { dirname } from 'node:path';
+import type { StorybookConfig } from '@storybook/react-vite';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const CHAT_SESSION_ATOM_STORIES = '../src/chat-session/atoms/**/*.stories.tsx';
-const CHAT_SESSION_MOLECULE_STORIES = '../src/chat-session/molecules/**/*.stories.tsx';
-const CHAT_SESSION_ORGANISM_STORIES = '../src/chat-session/organisms/**/*.stories.tsx';
-
-/** Storybook 11 reads `storySorts` here (not `preview.parameters.options.storySort`). */
-const CHAT_SESSION_STORY_SORT = {
-  order: [
-    'Chat session',
-    [
-      'Organisms',
-      [
-        'Registry',
-        'TabbedMultiSelect',
-        'ChoiceList',
-        'DateRangePicker',
-        'FileSourcePicker',
-        'ConnectionForm',
-        'StructuredForm',
-        'QuestionFrame',
-        '*',
-      ],
-      'Molecules',
-      [
-        'Single-select list',
-        'Multi-select scope',
-        'Date range',
-        'File and portal',
-        'Structured edit',
-        'Display and details',
-        'Transcript chrome',
-        'Multi-select list',
-        '*',
-      ],
-      'Atoms',
-      ['*'],
-    ],
-    '*',
-  ],
-};
-
+/**
+ * Sidebar: Introduction → Contract → Foundations → Organisms → Molecules → Atoms.
+ * Titles come from the folder (`<tier>/<Name>/<Name>.stories.tsx` → `<Tier>/<Name>`), never from `title` or `id`.
+ */
 const config: StorybookConfig = {
-  stories: [CHAT_SESSION_ATOM_STORIES, CHAT_SESSION_MOLECULE_STORIES, CHAT_SESSION_ORGANISM_STORIES],
-  storySorts: [CHAT_SESSION_STORY_SORT],
+  stories: [
+    './*.mdx',
+    { directory: '../src/components/organisms', files: '**/*.stories.tsx', titlePrefix: 'Organisms' },
+    { directory: '../src/components/molecules', files: '**/*.stories.tsx', titlePrefix: 'Molecules' },
+    { directory: '../src/components/atoms', files: '**/*.stories.tsx', titlePrefix: 'Atoms' },
+  ],
+  storySorts: [{ order: ['Introduction', 'Contract', 'Foundations', 'Organisms', 'Molecules', 'Atoms'] }],
   staticDirs: ['./public'],
-  addons: ['@storybook/addon-links', '@storybook/addon-mcp', '@storybook/addon-docs', '@storybook/addon-vitest'],
+  addons: [
+    '@storybook/addon-links',
+    '@storybook/addon-mcp',
+    '@storybook/addon-docs',
+    '@storybook/addon-a11y',
+    '@storybook/addon-vitest',
+    '@storybook/addon-themes',
+  ],
   framework: {
     name: '@storybook/react-vite',
     options: {},

@@ -1,0 +1,46 @@
+import { Type, type Static } from '@sinclair/typebox';
+import { IsoDateString, fieldProps, type ComponentMeta } from '@/contract';
+
+/** A preset period the user can pick in one click. */
+export const DateRangeOptionSchema = Type.Object(
+  {
+    value: Type.String({ minLength: 1, description: 'Sent back as `option` when this period is picked.' }),
+    label: Type.String({ description: 'e.g. "Q1 FY26" or "Last 30 days".' }),
+    start: IsoDateString,
+    end: IsoDateString,
+    description: Type.Optional(Type.String({ description: 'Default: the dates, e.g. "1 Apr 2026 – 30 Jun 2026".' })),
+    disabled: Type.Optional(Type.Boolean()),
+  },
+  { additionalProperties: false },
+);
+
+const DateOrBlank = Type.Union([IsoDateString, Type.Literal('')]);
+
+/** The chosen period. `option` is the preset's `value`; it is absent for a custom range. */
+export const DateRangeValueSchema = Type.Object(
+  { start: DateOrBlank, end: DateOrBlank, option: Type.Optional(Type.String({ minLength: 1 })) },
+  { additionalProperties: false },
+);
+
+export const DateRangePropsSchema = fieldProps(DateRangeValueSchema, {
+  options: Type.Array(DateRangeOptionSchema, { minItems: 1, maxItems: 8 }),
+  allowCustomRange: Type.Optional(
+    Type.Boolean({ description: 'Offer a "Custom range" row with two date fields. Default true.' }),
+  ),
+  customLabel: Type.Optional(Type.String({ description: 'Default "Custom range".' })),
+  startLabel: Type.Optional(Type.String({ description: 'Custom range start field. Default "Start date".' })),
+  endLabel: Type.Optional(Type.String({ description: 'Custom range end field. Default "End date".' })),
+  min: Type.Optional(IsoDateString),
+  max: Type.Optional(IsoDateString),
+  showShortcuts: Type.Optional(Type.Boolean({ description: 'Number keys pick a row. Default true.' })),
+});
+
+export type DateRangeProps = Static<typeof DateRangePropsSchema>;
+export type DateRangeValue = Static<typeof DateRangeValueSchema>;
+
+export const dateRangeMeta: ComponentMeta = {
+  description:
+    'A list of preset periods (this quarter, last financial year, …) plus an optional custom start and end date.',
+  whenToUse: 'The question is "which period?", e.g. the period to reconcile or report on.',
+  llm: true,
+};

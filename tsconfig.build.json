@@ -8,26 +8,6 @@
     "outDir": "dist",
     "rootDir": "src"
   },
-  "include": [
-    "src/index.ts",
-    "src/federation.ts",
-    "src/vite-env.d.ts",
-    "src/lib/**/*.ts",
-    "src/types/**/*.ts",
-    "src/primitives/**/*.ts",
-    "src/primitives/**/*.tsx",
-    "src/chat-session/**/*.ts",
-    "src/chat-session/**/*.tsx",
-    "src/hooks/useDataRefreshMotion.ts",
-    "src/hooks/usePanelMotion.ts"
-  ],
-  "exclude": [
-    "src/**/*.stories.tsx",
-    "src/primitives/**/*.test.tsx",
-    "src/primitives/logo-avatar.tsx",
-    "src/primitives/side-panel.tsx",
-    "src/primitives/json-cell.tsx",
-    "**/*.test.ts",
-    "**/*.test.tsx"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["src/**/*.stories.tsx", "src/test-utils/**", "**/*.test.ts", "**/*.test.tsx"]
 }

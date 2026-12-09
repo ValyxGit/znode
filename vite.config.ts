@@ -15,6 +15,8 @@ export default defineConfig(({ command }) => ({
           federation({
             name: 'znode',
             filename: 'remoteEntry.js',
+            // Declarations come from `npm run build:types` (TS 7); the plugin's own tsc run is not needed.
+            dts: false,
             exposes: {
               './ChatUI': './src/federation.ts',
               './styles': './src/styles/index.css',
@@ -54,7 +56,7 @@ export default defineConfig(({ command }) => ({
           environment: 'jsdom',
           globals: true,
           setupFiles: ['./vitest.setup.ts'],
-          include: ['src/**/__tests__/**/*.test.{ts,tsx}'],
+          include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
         },
       },
       {

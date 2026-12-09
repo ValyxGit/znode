@@ -17,30 +17,6 @@
       "@hugeicons-pro/core-solid-standard": ["./src/shims/hugeicons-pro-solid.ts"]
     }
   },
-  "include": [
-    "src/index.ts",
-    "src/federation.ts",
-    "src/vite-env.d.ts",
-    "src/lib/**/*.ts",
-    "src/types/**/*.ts",
-    "src/primitives/**/*.ts",
-    "src/primitives/**/*.tsx",
-    "src/chat-session/**/*.ts",
-    "src/chat-session/**/*.tsx",
-    "src/chat-session/domain/**/*.ts",
-    "src/hooks/**/*.ts",
-    "src/**/*.stories.tsx",
-    "src/storybook/**/*",
-    ".storybook/**/*"
-  ],
-  "exclude": [
-    "dist",
-    "node_modules",
-    "src/primitives/**/*.test.tsx",
-    "src/primitives/logo-avatar.tsx",
-    "src/primitives/side-panel.tsx",
-    "src/primitives/json-cell.tsx",
-    "**/*.test.ts",
-    "**/*.test.tsx"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.tsx", ".storybook/**/*.ts", ".storybook/**/*.tsx", "scripts/**/*.ts"],
+  "exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.test.tsx"]
 }
