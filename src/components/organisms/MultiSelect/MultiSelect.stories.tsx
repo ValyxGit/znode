@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { MultiSelect } from './MultiSelect';
 
+const figma = (node: string) => ({
+  design: { type: 'figma', url: `https://www.figma.com/design/RWwPnhVDfE9scXJVjbida0/AI?node-id=${node}` },
+});
+
 const meta = {
   component: MultiSelect,
   args: {
@@ -27,6 +31,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  parameters: figma('17021-431'),
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('checkbox', { name: /Globex Exports/ }));
     await userEvent.click(canvas.getByRole('checkbox', { name: /Acme Traders/ }));
@@ -37,7 +42,7 @@ export const Default: Story = {
       trigger: 'commit',
       valid: true,
     });
-    await expect(canvas.getByRole('status')).toHaveTextContent('2 of 5 selected');
+    await expect(canvas.getByRole('status')).toHaveTextContent('2 selected');
   },
 };
 
@@ -50,6 +55,7 @@ export const WithValue: Story = {
 
 /** Picking a group replaces the selection with its members and returns to the list. */
 export const PickGroup: Story = {
+  parameters: figma('17254-12256'),
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('tab', { name: 'Groups' }));
     await userEvent.click(canvas.getByRole('radio', { name: /Export customers/ }));
@@ -68,6 +74,14 @@ export const WithOther: Story = {
     await expect(args.onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ value: { selected: [], other: 'Stark' }, trigger: 'input', valid: true }),
     );
+  },
+};
+
+/** The host shows its own count, e.g. beside the submit button. */
+export const WithoutCount: Story = {
+  args: { showCount: false, value: { selected: ['acme'] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('status')).toBeNull();
   },
 };
 

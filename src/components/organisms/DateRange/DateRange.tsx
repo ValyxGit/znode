@@ -4,16 +4,28 @@ import { DateRangeFields, dateRangeIssues, type DateRangeFieldsValue } from '@/c
 import { FieldFrame, defineComponent, type ValueIssue } from '@/contract';
 import { formatIsoRange } from '@/lib/dateRange';
 import { numberShortcutHint } from '@/lib/optionShortcuts';
-import { DateRangePropsSchema, DateRangeValueSchema, dateRangeMeta, type DateRangeProps } from './DateRange.schema';
+import {
+  DateRangePropsSchema,
+  DateRangeValueSchema,
+  dateRangeMeta,
+  type DateRangeProps,
+  type DateRangeValue,
+} from './DateRange.schema';
 
-function initialState({ value, options, allowCustomRange = true }: DateRangeProps) {
+/** Which row holds the answer. */
+type Answer = { kind: 'option'; value: string } | { kind: 'custom' } | { kind: 'other' } | null;
+
+function initialState({ value, options, allowCustomRange = true, allowOther = false }: DateRangeProps) {
+  const blank = { start: '', end: '' };
   const preset = value?.option ? options.find((option) => option.value === value.option) : undefined;
-  if (preset) return { option: preset.value, custom: { start: '', end: '' }, customOpen: false };
+  if (preset) return { answer: { kind: 'option', value: preset.value } as Answer, custom: blank, other: '' };
+  if (allowOther && value?.other) return { answer: { kind: 'other' } as Answer, custom: blank, other: value.other };
   const custom = { start: value?.start ?? '', end: value?.end ?? '' };
-  return { option: undefined, custom, customOpen: allowCustomRange && Boolean(custom.start || custom.end) };
+  const hasCustom = allowCustomRange && Boolean(custom.start || custom.end);
+  return { answer: hasCustom ? ({ kind: 'custom' } as Answer) : null, custom, other: '' };
 }
 
-/** Pick a period: one of the presets, or a custom start and end date. */
+/** Pick a period: one of the presets, a custom start and end date, or a period described in words. */
 export const DateRange = defineComponent({
   name: 'DateRange',
   tier: 'organism',
@@ -21,8 +33,9 @@ export const DateRange = defineComponent({
   propsSchema: DateRangePropsSchema,
   valueSchema: DateRangeValueSchema,
   meta: dateRangeMeta,
-  isEmpty: (value) => !value.start || !value.end,
+  isEmpty: (value) => !value.other?.trim() && (!value.start || !value.end),
   validateValue: (value, props): ValueIssue[] => {
+    if (value.other !== undefined) return [];
     if (value.option !== undefined) {
       return props.options.some((option) => option.value === value.option)
         ? []
@@ -42,19 +55,23 @@ export const DateRange = defineComponent({
       customLabel = 'Custom range',
       startLabel,
       endLabel,
+      allowOther = false,
+      otherLabel = 'Other',
+      otherPlaceholder = 'Other',
       min,
       max,
       showShortcuts = true,
     } = props;
     const id = useId();
     const [initial] = useState(() => initialState(props));
-    const [option, setOption] = useState<string | undefined>(initial.option);
+    const [answer, setAnswer] = useState<Answer>(initial.answer);
     const [custom, setCustom] = useState<DateRangeFieldsValue>(initial.custom);
-    const [customOpen, setCustomOpen] = useState(initial.customOpen);
+    const [customOpen, setCustomOpen] = useState(initial.answer?.kind === 'custom');
+    const [other, setOther] = useState(initial.other);
 
     const customFields = ctx.child<DateRangeFieldsValue>('custom', (dates, event) => {
       setCustom(dates);
-      setOption(undefined);
+      setAnswer({ kind: 'custom' });
       ctx.emit(dates, event.trigger);
     });
 
@@ -62,49 +79,60 @@ export const DateRange = defineComponent({
       kind: 'preset',
       id: preset.value,
       label: preset.label,
-      hint: preset.description ?? formatIsoRange(preset.start, preset.end),
+      description: preset.description ?? formatIsoRange(preset.start, preset.end),
       disabled: preset.disabled,
       shortcut: showShortcuts ? index + 1 : undefined,
-      selected: option === preset.value,
+      selected: answer?.kind === 'option' && answer.value === preset.value,
       onSelect: () => {
-        setOption(preset.value);
+        setAnswer({ kind: 'option', value: preset.value });
         setCustomOpen(false);
         ctx.emit({ start: preset.start, end: preset.end, option: preset.value }, 'commit');
       },
     }));
 
+    const panelId = `${id}-custom`;
     if (allowCustomRange) {
       items.push({
         kind: 'expandable',
         id: 'custom',
         label: customLabel,
-        hint: option === undefined && custom.start && custom.end ? formatIsoRange(custom.start, custom.end) : undefined,
+        hint:
+          answer?.kind === 'custom' && !customOpen && custom.start && custom.end
+            ? formatIsoRange(custom.start, custom.end)
+            : undefined,
         shortcut: showShortcuts ? options.length + 1 : undefined,
         expanded: customOpen,
-        panelId: `${id}-custom`,
+        panelId,
         onToggle: () => {
           if (readOnly) return;
           const opening = !customOpen;
           setCustomOpen(opening);
           // Opening the custom row makes it the answer, even before both dates are filled.
-          if (opening && option !== undefined) {
-            setOption(undefined);
+          if (opening && answer?.kind !== 'custom') {
+            setAnswer({ kind: 'custom' });
             ctx.emit(custom, 'input');
           }
         },
-        panel: (
-          <DateRangeFields
-            {...customFields}
-            value={custom}
-            startLabel={startLabel}
-            endLabel={endLabel}
-            min={min}
-            max={max}
-            required={required}
-            disabled={disabled}
-            readOnly={readOnly}
-          />
-        ),
+      });
+    }
+
+    if (allowOther) {
+      items.push({
+        kind: 'text',
+        id: 'other',
+        label: otherLabel,
+        placeholder: otherPlaceholder,
+        shortcut: showShortcuts ? options.length + (allowCustomRange ? 2 : 1) : undefined,
+        value: other,
+        selected: answer?.kind === 'other' && other.trim() !== '',
+        onChange: (text) => {
+          setOther(text);
+          setAnswer({ kind: 'other' });
+          const value: DateRangeValue = { start: '', end: '' };
+          if (text.trim()) value.other = text;
+          ctx.emit(value, 'input');
+        },
+        onCommit: (text) => ctx.emit({ start: '', end: '', other: text }, 'commit'),
       });
     }
 
@@ -127,6 +155,7 @@ export const DateRange = defineComponent({
         )}
         <ChoiceOptionsList
           selectable
+          subdued
           numberShortcuts={showShortcuts}
           items={items}
           labelledBy={label ? `${id}-label` : undefined}
@@ -135,6 +164,22 @@ export const DateRange = defineComponent({
           disabled={disabled}
           readOnly={readOnly}
         />
+        {allowCustomRange && customOpen && (
+          // Below the whole list (after "Other"), 16px under the last row, as in the Figma custom-range state.
+          <div id={panelId} className="pt-1">
+            <DateRangeFields
+              {...customFields}
+              value={custom}
+              startLabel={startLabel}
+              endLabel={endLabel}
+              min={min}
+              max={max}
+              required={required}
+              disabled={disabled}
+              readOnly={readOnly}
+            />
+          </div>
+        )}
       </FieldFrame>
     );
   },

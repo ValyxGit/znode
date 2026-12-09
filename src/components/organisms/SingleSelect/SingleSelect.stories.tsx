@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { SingleSelect } from './SingleSelect';
 
+const figma = (node: string) => ({
+  design: { type: 'figma', url: `https://www.figma.com/design/RWwPnhVDfE9scXJVjbida0/AI?node-id=${node}` },
+});
+
 const meta = {
   component: SingleSelect,
   args: {
@@ -21,6 +25,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  parameters: figma('17021-512'),
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('radio', { name: /Q2 FY26/ }));
 
@@ -71,6 +76,34 @@ export const WithOther: Story = {
       trigger: 'input',
       valid: true,
     });
+  },
+};
+
+/** Bordered cards with an icon, for a few options that each lead somewhere (Figma "Source picker"). */
+export const Cards: Story = {
+  parameters: figma('17021-489'),
+  args: {
+    fieldName: 'source',
+    label: 'Add a data source',
+    appearance: 'cards',
+    options: [
+      {
+        value: 'connect',
+        label: 'Connect securely',
+        description: 'Use a connected workspace as the source.',
+        icon: 'lock',
+      },
+      { value: 'upload', label: 'Upload instead', description: 'Choose a CSV file from your device.', icon: 'upload' },
+    ],
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.queryByText('1')).toBeNull();
+    await userEvent.click(canvas.getByRole('radio', { name: /Upload instead/ }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ value: 'upload', trigger: 'commit', valid: true }),
+    );
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(canvas.getByRole('radio', { name: /Connect securely/ })).toHaveAttribute('aria-checked', 'true');
   },
 };
 

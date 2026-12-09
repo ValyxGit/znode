@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { selectOptionByNumber } from '@/lib/optionShortcuts';
 import { moveRadioSelection } from '@/lib/radioKeys';
 import { cn } from '@/lib/utils';
-import { ChoiceOptionRow, type ChoiceOptionRowProps } from './ChoiceOptionRow';
+import { ChoiceOptionRow } from './ChoiceOptionRow';
 import { ChoiceOptionTextRow } from './ChoiceOptionTextRow';
 
 export type ChoiceListPresetItem = {
@@ -14,7 +14,6 @@ export type ChoiceListPresetItem = {
   hint?: ReactNode;
   leading?: ReactNode;
   shortcut?: number | string;
-  variant?: ChoiceOptionRowProps['variant'];
   disabled?: boolean;
   /** In a `selectable` list: whether this option is the current answer. */
   selected?: boolean;
@@ -28,11 +27,11 @@ export type ChoiceListExpandableItem = {
   hint?: ReactNode;
   leading?: ReactNode;
   shortcut?: number | string;
-  variant?: ChoiceOptionRowProps['variant'];
   expanded: boolean;
   panelId: string;
   onToggle: () => void;
-  panel: ReactNode;
+  /** Rendered under the row. Leave out when the parent renders the panel (with `panelId`) elsewhere. */
+  panel?: ReactNode;
 };
 
 export type ChoiceListTextItem = {
@@ -67,6 +66,15 @@ export type ChoiceOptionsListProps = {
   required?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
+  /**
+   * Rows reach 8px past the content edge on both sides, so badges line up with the heading
+   * (Figma: the expanded row's fill starts 8px left of the text column). Default true.
+   */
+  bleed?: boolean;
+  /** Show a chevron on rows that are not selected. Default true. */
+  chevrons?: boolean;
+  /** neutral-700 row labels instead of the foreground colour. */
+  subdued?: boolean;
   className?: string;
   error?: ReactNode;
 };
@@ -87,6 +95,9 @@ export function ChoiceOptionsList({
   required,
   disabled,
   readOnly,
+  bleed = true,
+  chevrons = true,
+  subdued = false,
   className,
   error,
 }: ChoiceOptionsListProps) {
@@ -103,7 +114,8 @@ export function ChoiceOptionsList({
           description={item.description}
           hint={item.hint}
           leading={item.leading}
-          variant={item.variant}
+          showChevron={chevrons}
+          subdued={subdued}
           disabled={disabled || item.disabled}
           selected={selectable ? Boolean(item.selected) : undefined}
           tabIndex={selectable ? (item === focusable ? 0 : -1) : undefined}
@@ -119,15 +131,17 @@ export function ChoiceOptionsList({
             label={item.label}
             hint={item.hint}
             leading={item.leading}
-            variant={item.variant}
+            subdued={subdued}
             disabled={disabled}
             expanded={item.expanded}
             ariaControls={item.panelId}
             onSelect={item.onToggle}
           />
-          <div id={item.panelId} hidden={!item.expanded} className="space-y-4 px-1 pb-1 pt-2">
-            {item.panel}
-          </div>
+          {item.panel !== undefined && (
+            <div id={item.panelId} hidden={!item.expanded} className="space-y-4 px-2 pb-1 pt-2">
+              {item.panel}
+            </div>
+          )}
         </Fragment>
       );
     }
@@ -169,7 +183,7 @@ export function ChoiceOptionsList({
 
   return (
     <div
-      className={cn('min-w-0 space-y-1', className)}
+      className={cn('min-w-0 space-y-1', bleed && '-mx-2', className)}
       onKeyDown={(event) => {
         if (selectable) moveRadioSelection(event);
         if (numberShortcuts) selectOptionByNumber(event.nativeEvent, event.currentTarget);

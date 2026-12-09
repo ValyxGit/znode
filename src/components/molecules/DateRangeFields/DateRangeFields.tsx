@@ -63,13 +63,12 @@ export const DateRangeFields = defineComponent({
     }
 
     const part = (key: 'start' | 'end', text: string) => (
-      <div className="min-w-0 space-y-1.5">
-        <LabelBase htmlFor={`${id}-${key}`} className="text-p-xs text-muted-foreground">
+      <div className="min-w-0 space-y-0.5">
+        <LabelBase htmlFor={`${id}-${key}`} className="leading-5 dark:text-foreground">
           {text}
         </LabelBase>
         <DateFieldBase
           id={`${id}-${key}`}
-          size="sm"
           value={value[key]}
           min={key === 'end' ? value.start || min : min}
           max={key === 'start' ? value.end || max : max}
@@ -92,18 +91,20 @@ export const DateRangeFields = defineComponent({
         labelId={`${id}-label`}
         descriptionId={`${id}-description`}
       >
-        <div
-          role="group"
-          aria-labelledby={label ? `${id}-label` : undefined}
-          aria-describedby={description ? `${id}-description` : undefined}
-          className="grid gap-3 sm:grid-cols-2"
-        >
-          {part('start', startLabel)}
-          {part('end', endLabel)}
+        <div>
+          <div
+            role="group"
+            aria-labelledby={label ? `${id}-label` : undefined}
+            aria-describedby={description ? `${id}-description` : undefined}
+            className="grid gap-3 sm:grid-cols-2"
+          >
+            {part('start', startLabel)}
+            {part('end', endLabel)}
+          </div>
+          <p id={`${id}-error`} aria-live="polite" className="mt-1.5 text-p-xs text-danger-600 empty:hidden">
+            {orderError}
+          </p>
         </div>
-        <p id={`${id}-error`} aria-live="polite" className="text-p-xs text-danger-600 empty:hidden">
-          {orderError}
-        </p>
       </FieldFrame>
     );
   },

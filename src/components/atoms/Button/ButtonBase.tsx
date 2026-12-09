@@ -18,8 +18,9 @@ import { cn } from '@/lib/utils';
  *   - `link` for inline text actions.
  *
  * Sizes:
- *   - `sm` (28px, 13px text) — table row actions, compact toolbars and secondary controls.
- *   - `default` (32px, 13px text) — forms, filters, modals, search actions and most interactions.
+ *   - `sm` (28px, 13px text, 3px radius) — compact actions, table row actions and toolbars.
+ *   - `default` (32px, 13px text, 4px radius) — forms, filters, modals, search actions and most interactions.
+ *   Sizes and weights follow the Figma Foundations: primary text is bold, secondary semibold.
  *   - `lg` (40px) — prominent creation actions, major submissions and high-emphasis CTAs.
  *   - `icon-sm` (28×28), `icon` (32×32), `icon-lg` (40×40) — icon-only buttons.
  *
@@ -38,16 +39,19 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'dashboard-button-primary bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-700/40',
-        secondary: 'dashboard-button-secondary bg-white border hover:bg-neutral-50 focus-visible:ring-brand-500/40',
+        // The 1px transparent border keeps primary and secondary the same size; the ring is drawn by buttons.css.
+        primary:
+          'dashboard-button-primary border border-transparent bg-brand-600 font-bold text-white hover:bg-brand-700 focus-visible:ring-brand-700/40',
+        secondary:
+          'dashboard-button-secondary bg-white border font-semibold hover:bg-neutral-50 focus-visible:ring-brand-500/40',
         ghost: 'text-neutral-700 hover:bg-neutral-100 focus-visible:ring-brand-500/40',
         destructive:
           'bg-danger-50 border border-danger-200 text-danger-700 hover:bg-danger-100 focus-visible:ring-danger-500/40',
         link: 'text-brand-500 underline-offset-4 hover:underline focus-visible:ring-brand-500/40',
       },
       size: {
-        default: 'h-8 px-3 text-l-compact rounded-control',
-        sm: 'h-7 px-2.5 text-l-compact rounded-chip',
+        default: 'h-8 px-3 text-l-compact rounded-chip',
+        sm: 'h-7 px-2 text-l-compact rounded-[3px]',
         lg: 'h-10 px-4 text-l-md rounded-control',
         icon: 'size-8 rounded-control',
         'icon-sm': 'size-7 rounded-chip',

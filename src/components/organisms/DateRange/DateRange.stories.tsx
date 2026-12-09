@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
 import { DateRange } from './DateRange';
 
+const figma = (node: string) => ({
+  design: { type: 'figma', url: `https://www.figma.com/design/RWwPnhVDfE9scXJVjbida0/AI?node-id=${node}` },
+});
+
 const meta = {
   component: DateRange,
   args: {
@@ -21,6 +25,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  parameters: figma('17021-343'),
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('radio', { name: /Q2 FY27/ }));
     await expect(args.onChange).toHaveBeenCalledWith({
@@ -42,6 +47,7 @@ export const WithValue: Story = {
 
 /** The custom row expands two date fields; their dates become the answer, without `option`. */
 export const CustomRange: Story = {
+  parameters: figma('17021-381'),
   args: { min: '2024-04-01', description: 'Statements before April 2024 are archived.' },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Custom range/ }));
@@ -62,6 +68,21 @@ export const WithCustomValue: Story = {
   args: { value: { start: '2026-01-01', end: '2026-01-31' } },
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText('End date')).toHaveValue('2026-01-31');
+  },
+};
+
+/** A period that is neither a preset nor a pair of dates, in the user's words. */
+export const WithOther: Story = {
+  args: { allowOther: true, otherPlaceholder: 'Describe the period' },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Other' }), 'Diwali week');
+    await expect(args.onChange).toHaveBeenLastCalledWith({
+      fieldName: 'period',
+      component: 'DateRange',
+      value: { start: '', end: '', other: 'Diwali week' },
+      trigger: 'input',
+      valid: true,
+    });
   },
 };
 

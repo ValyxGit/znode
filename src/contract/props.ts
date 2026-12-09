@@ -61,6 +61,9 @@ export const OptionSchema = Type.Object(
     value: Type.String({ minLength: 1, description: 'Stored in the answer when this option is chosen.' }),
     label: Type.String(),
     description: Type.Optional(Type.String()),
+    meta: Type.Optional(
+      Type.String({ description: 'Short muted text at the end of the row, e.g. a group or status. Lists only.' }),
+    ),
     disabled: Type.Optional(Type.Boolean()),
   },
   { additionalProperties: false },

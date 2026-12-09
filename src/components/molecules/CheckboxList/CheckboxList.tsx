@@ -7,7 +7,9 @@ import { FieldFrame, defineComponent } from '@/contract';
 import { cn } from '@/lib/utils';
 import { CheckboxListPropsSchema, CheckboxListValueSchema, checkboxListMeta } from './CheckboxList.schema';
 
-const rowClass = 'flex min-h-8 cursor-pointer items-center gap-2 rounded-control px-2 text-p-sm hover:bg-muted';
+/** Figma "Multi-select list": 36px rows (48px with a description) 4px apart, the box 12px from the label. */
+const rowClass =
+  'flex min-h-9 cursor-pointer items-center gap-3 rounded-control px-2 py-1 text-p-sm font-normal text-foreground hover:bg-neutral-50 dark:hover:bg-muted';
 
 export const CheckboxList = defineComponent({
   name: 'CheckboxList',
@@ -76,6 +78,7 @@ export const CheckboxList = defineComponent({
 
     return (
       <FieldFrame
+        variant="question"
         label={label}
         description={description}
         required={required}
@@ -88,12 +91,12 @@ export const CheckboxList = defineComponent({
               icon={Search01Icon}
               size={16}
               aria-hidden="true"
-              className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-neutral-400"
             />
             <InputBase
               type="search"
               aria-label={label ? `Search ${label}` : 'Search options'}
-              className="h-8 ps-9"
+              className="ps-9"
               value={query}
               placeholder={searchPlaceholder}
               disabled={disabled}
@@ -103,12 +106,17 @@ export const CheckboxList = defineComponent({
         )}
         <div
           role="group"
+          data-slot="checkbox-list-options"
+          // Disabled checkboxes can't take focus, so the list itself must, to stay scrollable by keyboard
+          // (axe scrollable-region-focusable).
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={disabled ? 0 : undefined}
           aria-labelledby={label ? `${id}-label` : undefined}
           aria-describedby={description ? `${id}-description` : undefined}
-          className="max-h-60 space-y-0.5 overflow-y-auto"
+          className="max-h-60 space-y-1 overflow-y-auto"
         >
           {allowSelectAll && selectable.length > 1 && (
-            <label className={cn(rowClass, 'font-medium', disabled && 'cursor-not-allowed opacity-50')}>
+            <label className={cn(rowClass, disabled && 'cursor-not-allowed opacity-50')}>
               <CheckboxBase
                 ref={selectAllRef}
                 checked={allSelected}
@@ -129,11 +137,12 @@ export const CheckboxList = defineComponent({
                 onChange={(event) => toggle(option.value, event.currentTarget.checked)}
               />
               <span className="min-w-0">
-                <span className="block text-foreground">{option.label}</span>
+                <span className="block">{option.label}</span>
                 {option.description && (
                   <span className="block text-p-xs text-muted-foreground">{option.description}</span>
                 )}
               </span>
+              {option.meta && <span className="ms-auto shrink-0 font-medium text-muted-foreground">{option.meta}</span>}
             </label>
           ))}
           {visible.length === 0 && <p className="px-2 py-1.5 text-p-sm text-muted-foreground">{emptyMessage}</p>}

@@ -124,7 +124,7 @@ function PillTabsBase<T extends string = string>({
       role="tablist"
       aria-labelledby={labelledBy}
       aria-orientation="horizontal"
-      className={`relative bg-neutral-100 flex gap-[4px] items-center p-[4px] ${variant === 'control' ? 'rounded-card' : 'rounded-segment'} ${stretch ? 'w-full' : 'w-fit'} ${compact ? 'rounded-segment' : ''} ${className}`}
+      className={`relative bg-neutral-100 flex h-9 gap-[4px] items-center p-[4px] rounded-segment ${stretch ? 'w-full' : 'w-fit'} ${className}`}
     >
       <div
         ref={pillRef}
@@ -147,7 +147,7 @@ function PillTabsBase<T extends string = string>({
             onClick={() => !disabled && onChange(id)}
             className={`
               relative z-[1] flex items-center justify-center ${compact ? 'gap-[4px]' : 'gap-[8px]'}
-              ${compact ? 'px-[8px]' : 'px-[12px]'} py-[4px] rounded-control ${stretch ? 'flex-1' : 'shrink-0'}
+              ${compact ? 'px-[8px]' : 'px-[12px]'} h-7 py-[4px] rounded-control ${stretch ? 'flex-1' : 'shrink-0'}
               transition-colors duration-150 ease-out
               ${variant === 'control' ? 'text-p-sm leading-[20px]' : 'text-p-sm leading-[20px]'} text-center whitespace-nowrap
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1
@@ -158,7 +158,7 @@ function PillTabsBase<T extends string = string>({
                     ? variant === 'control'
                       ? 'text-neutral-700 cursor-pointer'
                       : 'text-brand-500 cursor-pointer'
-                    : 'text-neutral-600 hover:text-neutral-700 cursor-pointer'
+                    : 'text-subtle-foreground hover:text-neutral-700 cursor-pointer'
               }
             `}
             style={{ fontWeight: 500 }}

@@ -1,17 +1,64 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FileDropTarget } from './FileDropTarget';
+import { acceptHint, acceptsFile, checkFiles, formatBytes } from './FileDropTargetBase';
 
-describe('FileDropTarget', () => {
-  it('shows the label and description', () => {
-    render(<FileDropTarget label="Drop files" description="PDF only" />);
-    expect(screen.getByText('Drop files')).toBeInTheDocument();
-    expect(screen.getByText('PDF only')).toBeInTheDocument();
+function dropOn(element: Element, files: File[]) {
+  fireEvent.drop(element, { dataTransfer: { files, types: ['Files'] } });
+}
+
+describe('file helpers', () => {
+  it('matches accept rules like the browser', () => {
+    expect(acceptsFile({ name: 'a.CSV', type: '' }, '.csv')).toBe(true);
+    expect(acceptsFile({ name: 'a.png', type: 'image/png' }, 'image/*')).toBe(true);
+    expect(acceptsFile({ name: 'a.pdf', type: 'application/pdf' }, '.csv,text/csv')).toBe(false);
   });
 
-  it('reports an empty label', () => {
+  it('formats sizes and hints', () => {
+    expect([formatBytes(900), formatBytes(2048), formatBytes(5 * 1024 * 1024)]).toEqual(['900 B', '2 KB', '5 MB']);
+    expect(acceptHint('.csv, .xlsx', 1024 * 1024)).toBe('CSV, XLSX up to 1 MB');
+    expect(acceptHint(undefined, undefined)).toBe('');
+  });
+
+  it('splits files into accepted and a message', () => {
+    const { ok, problem } = checkFiles([new File(['a'], 'a.csv'), new File(['12345'], 'b.csv')], {
+      accept: '.csv',
+      maxSize: 2,
+    });
+    expect(ok.map((file) => file.name)).toEqual(['a.csv']);
+    expect(problem).toBe('b.csv is larger than 2 B.');
+  });
+});
+
+describe('FileDropTarget', () => {
+  it('takes a dropped file and keeps only the first without allowMultiple', () => {
+    const onChange = vi.fn();
+    const { container } = render(<FileDropTarget fieldName="f" onChange={onChange} />);
+    dropOn(container.querySelector('[data-slot="file-drop-target"]')!, [
+      new File(['a'], 'a.csv'),
+      new File(['b'], 'b.csv'),
+    ]);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.lastCall?.[0].value.map((item: { name: string }) => item.name)).toEqual(['a.csv']);
+  });
+
+  it('ignores drops while disabled', () => {
+    const onChange = vi.fn();
+    const { container } = render(<FileDropTarget fieldName="f" disabled onChange={onChange} />);
+    dropOn(container.querySelector('[data-slot="file-drop-target"]')!, [new File(['a'], 'a.csv')]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('opens the picker from the whole box: the file input covers it', () => {
+    render(<FileDropTarget fieldName="f" label="Drop CSV here" />);
+    const input = screen.getByLabelText('Drop CSV here');
+    expect(input).toHaveAttribute('type', 'file');
+    expect(input).toHaveClass('absolute', 'inset-0');
+  });
+
+  it('reports invalid props', () => {
     const onError = vi.fn();
-    render(<FileDropTarget label="" onError={onError} />);
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ component: 'FileDropTarget', path: '/label' }));
+    render(<FileDropTarget fieldName="f" maxSize={0} onError={onError} />);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ component: 'FileDropTarget', path: '/maxSize' }));
   });
 });

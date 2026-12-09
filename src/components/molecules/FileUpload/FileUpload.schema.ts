@@ -1,17 +1,9 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { fieldProps, type ComponentMeta } from '@/contract';
+import { FileItemSchema } from '@/components/atoms/FileDropTarget';
+import { fieldProps, hostSupplied, type ComponentMeta } from '@/contract';
 
-export const FileUploadItemSchema = Type.Object(
-  {
-    name: Type.String({ minLength: 1 }),
-    size: Type.Integer({ minimum: 0, description: 'Bytes.' }),
-    type: Type.String({ description: 'MIME type; "" when the browser does not know it.' }),
-    file: Type.Optional(
-      Type.Any({ description: 'The browser File object, set for files picked in this card. The host uploads it.' }),
-    ),
-  },
-  { additionalProperties: false },
-);
+/** One chosen file; the same shape FileDropTarget sends. */
+export const FileUploadItemSchema = FileItemSchema;
 
 /** The chosen files. A single-file upload holds at most one. */
 export const FileUploadValueSchema = Type.Array(FileUploadItemSchema);
@@ -24,6 +16,26 @@ export const FileUploadPropsSchema = fieldProps(FileUploadValueSchema, {
   maxSize: Type.Optional(Type.Integer({ minimum: 1, description: 'Largest file in bytes.' })),
   dropLabel: Type.Optional(
     Type.String({ description: 'Text in the drop area. Default "Drop a file here or browse".' }),
+  ),
+  dropDescription: Type.Optional(
+    Type.String({
+      description: 'Muted line under it. Default: the accepted types and size limit, e.g. "CSV up to 1 MB".',
+    }),
+  ),
+  replaceLabel: Type.Optional(Type.String({ description: 'Replace button of a single file. Default "Replace file".' })),
+  validation: Type.Optional(
+    Type.Object(
+      {
+        status: Type.Union([Type.Literal('valid'), Type.Literal('invalid')]),
+        message: Type.String({ description: 'e.g. "CSV validated" or "Row 4 has no amount".' }),
+        details: Type.Optional(Type.String({ description: 'Shown under the file name, e.g. "12 records".' })),
+      },
+      {
+        ...hostSupplied,
+        additionalProperties: false,
+        description: 'Result of the host checking the chosen file. znode only shows it.',
+      },
+    ),
   ),
 });
 

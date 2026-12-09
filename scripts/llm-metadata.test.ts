@@ -44,13 +44,35 @@ function plain<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-/** Remove props marked `x-host`: the host fills them and the model must not set or see them. */
+/** Remove props marked `x-host`, at any depth: the host fills them and the model must not set or see them. */
 function withoutHostProps(schema: TSchema): TSchema {
-  const copy = plain(schema) as TSchema & { properties?: Record<string, TSchema>; required?: string[] };
-  if (!copy.properties) return copy;
-  const hidden = Object.keys(copy.properties).filter((key) => copy.properties![key]['x-host'] === true);
-  for (const key of hidden) delete copy.properties[key];
-  if (copy.required) copy.required = copy.required.filter((key) => !hidden.includes(key));
+  return strip(plain(schema)) as TSchema;
+}
+
+function strip(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(strip);
+  if (!node || typeof node !== 'object') return node;
+  const copy = { ...(node as Record<string, unknown>) };
+  const properties = copy.properties as Record<string, Record<string, unknown>> | undefined;
+  if (properties) {
+    const hidden = Object.keys(properties).filter((key) => properties[key]?.['x-host'] === true);
+    copy.properties = Object.fromEntries(
+      Object.entries(properties)
+        .filter(([key]) => !hidden.includes(key))
+        .map(([key, value]) => [key, strip(value)]),
+    );
+    if (Array.isArray(copy.required))
+      copy.required = (copy.required as string[]).filter((key) => !hidden.includes(key));
+  }
+  for (const key of ['items', 'anyOf', 'oneOf', 'allOf', 'additionalProperties', 'patternProperties']) {
+    if (key in copy && key !== 'properties') {
+      const value = copy[key];
+      copy[key] =
+        key === 'patternProperties' && value && typeof value === 'object'
+          ? Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, strip(v)]))
+          : strip(value);
+    }
+  }
   return copy;
 }
 

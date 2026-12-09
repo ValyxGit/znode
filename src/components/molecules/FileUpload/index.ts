@@ -1,4 +1,5 @@
-export { FileUpload, acceptsFile, formatBytes } from './FileUpload';
+export { FileUpload } from './FileUpload';
+export { acceptsFile, formatBytes } from '@/components/atoms/FileDropTarget';
 export {
   FileUploadItemSchema,
   FileUploadPropsSchema,
