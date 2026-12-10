@@ -20,15 +20,23 @@ export const InputPropsSchema = fieldProps(InputValueSchema, {
       },
     ),
   ),
-  placeholder: Type.Optional(Type.String()),
-  maxLength: Type.Optional(Type.Integer({ minimum: 1 })),
+  placeholder: Type.Optional(
+    Type.String({
+      description: 'Example shown while the field is empty, e.g. "e.g. Priya Sharma". It is not an answer.',
+    }),
+  ),
+  maxLength: Type.Optional(
+    Type.Integer({ minimum: 1, description: 'Most characters allowed. The field stops there.' }),
+  ),
 });
 
 export type InputProps = Static<typeof InputPropsSchema>;
 
 export const inputMeta: ComponentMeta = {
   description: 'A one-line text box.',
-  whenToUse:
-    'A short free-text answer: a name, an email address, an amount, a time of day. Use Textarea for longer text.',
+  whenToUse: 'A short free-text answer: a name, an email address, an amount, a time of day.',
+  whenNotToUse:
+    'Not for dates (DateField, DateRangeFields). Not for files (FileUpload). Not for a choice from known options (Select, SingleSelect). Not for passwords (ConnectionForm) or codes (VerificationCode). Not for longer text (Textarea).',
+  answer: 'The text the user typed.',
   llm: true,
 };

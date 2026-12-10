@@ -10,7 +10,13 @@ export const SummaryCardSchema = Type.Object(
     label: Type.String({ minLength: 1, description: 'The card heading, e.g. the ledger’s owner.' }),
     description: Type.Optional(Type.String({ description: 'Muted text under the heading, e.g. the file name.' })),
     lines: Type.Array(
-      Type.Object({ label: Type.String({ minLength: 1 }), value: Type.String() }, { additionalProperties: false }),
+      Type.Object(
+        {
+          label: Type.String({ minLength: 1, description: 'e.g. "Rows".' }),
+          value: Type.String({ description: 'Shown as written, e.g. "1,817".' }),
+        },
+        { additionalProperties: false },
+      ),
       { minItems: 1, maxItems: 12, description: 'Label and value lines, e.g. Rows, Duration, Opening balance.' },
     ),
     actionLabel: Type.Optional(
@@ -38,6 +44,10 @@ export const summaryCardsMeta: ComponentMeta = {
   description:
     'Side-by-side summary cards, each with a heading, label and value lines and an optional button. Pressing a button sends that card’s value.',
   whenToUse:
-    'Readings to compare before confirming, e.g. the totals read from each ledger. The button opens the full reading, so it still works when the card is read-only. For one list of details use ActivityDetails.',
+    'Readings to compare before the user confirms, e.g. the rows, period and balances read from each ledger. Each card can have a button that opens the full reading, even when the card is read-only.',
+  whenNotToUse:
+    'Not for one list of details (ActivityDetails). Not for a finished reconciliation (ReconciliationSummary).',
+  answer:
+    "Nothing, unless the user presses a card's button: then that card's `value`. That is a request to see the full reading behind it.",
   llm: true,
 };

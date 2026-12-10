@@ -22,7 +22,11 @@ export const BalanceLineSchema = Type.Object(
 
 export const BalanceBreakdownPropsSchema = fieldProps(BalanceBreakdownValueSchema, {
   label: Type.String({ minLength: 1, description: 'The card heading, e.g. "Your ledger".' }),
-  lines: Type.Array(BalanceLineSchema, { minItems: 1, maxItems: 20 }),
+  lines: Type.Array(BalanceLineSchema, {
+    minItems: 1,
+    maxItems: 20,
+    description: 'The amount lines from opening to closing, in order, e.g. Opening balance, Invoice, Payment.',
+  }),
   totalLabel: Type.Optional(Type.String({ minLength: 1, description: 'The closing line, e.g. "Closing balance".' })),
   total: Type.Optional(Type.String({ description: 'The closing amount. The closing line shows when both are set.' })),
 });
@@ -34,6 +38,10 @@ export const balanceBreakdownMeta: ComponentMeta = {
   description:
     'A card that breaks a balance into amount lines, each with an optional row count, and a closing total. Pressing a count sends that line’s value.',
   whenToUse:
-    'How one ledger gets from its opening to its closing balance, so the user can open the rows behind a line. The count still opens rows when the card is read-only. To compare two ledgers use ReconciliationSummary.',
+    'How one ledger gets from its opening to its closing balance, line by line. The user can press a row count to see the rows behind a line, even when the card is read-only.',
+  whenNotToUse:
+    'Not for comparing two ledgers (ReconciliationSummary). Not for plain label and value pairs (ActivityDetails).',
+  answer:
+    "Nothing, unless the user presses a row count: then that line's `value`. That is a request to see the rows behind it.",
   llm: true,
 };

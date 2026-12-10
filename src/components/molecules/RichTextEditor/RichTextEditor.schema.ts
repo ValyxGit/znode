@@ -55,5 +55,8 @@ export const richTextEditorMeta: ComponentMeta = {
     'A text editor with a formatting toolbar (bold, italic, underline, lists, link). Typing "/" inserts a variable when variables are given.',
   whenToUse:
     'The user writes or edits formatted text: an email body, a note to a client. Use Input or Textarea for plain text.',
+  whenNotToUse: 'Not for plain text (Textarea, Input). Not for a whole email with recipients (EmailDraft).',
+  answer:
+    'The text as HTML: paragraphs, line breaks, bold, italic, underline, lists and links. A variable is written `{{name}}`.',
   llm: true,
 };

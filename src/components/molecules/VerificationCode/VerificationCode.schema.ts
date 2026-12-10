@@ -29,5 +29,7 @@ export const verificationCodeMeta: ComponentMeta = {
   description: 'One field for a one-time or verification code, optionally beside the reference the portal shows.',
   whenToUse:
     'A portal or bank sent the user a code (SMS, email, authenticator) that the agent needs to finish signing in or to confirm an action.',
+  whenNotToUse: 'Not for a password (ConnectionForm). Not for any other text (Input).',
+  answer: 'The code the user typed. It is sensitive, so the host keeps it from you.',
   llm: true,
 };

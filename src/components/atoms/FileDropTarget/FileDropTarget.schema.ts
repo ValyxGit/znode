@@ -4,7 +4,7 @@ import { fieldProps, type ComponentMeta } from '@/contract';
 /** One chosen file, as data. Shared with FileUpload. */
 export const FileItemSchema = Type.Object(
   {
-    name: Type.String({ minLength: 1 }),
+    name: Type.String({ minLength: 1, description: 'File name with its extension, e.g. "seller-ledger.xlsx".' }),
     size: Type.Integer({ minimum: 0, description: 'Bytes.' }),
     type: Type.String({ description: 'MIME type; "" when the browser does not know it.' }),
     file: Type.Optional(

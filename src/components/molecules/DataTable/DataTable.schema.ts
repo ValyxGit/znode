@@ -49,8 +49,12 @@ export const DataTableRowSchema = Type.Object(
 export const DataTablePropsSchema = displayProps({
   label: Type.Optional(Type.String({ description: 'Heading above the table.' })),
   description: Type.Optional(Type.String({ description: 'Muted line under the heading, e.g. the source.' })),
-  columns: Type.Array(DataTableColumnSchema, { minItems: 1, maxItems: 12 }),
-  rows: Type.Array(DataTableRowSchema),
+  columns: Type.Array(DataTableColumnSchema, {
+    minItems: 1,
+    maxItems: 12,
+    description: "The columns, in order. Each row's `cells` are keyed by their `key`.",
+  }),
+  rows: Type.Array(DataTableRowSchema, { description: 'One row per record, in the order shown.' }),
   emptyMessage: Type.Optional(Type.String({ description: 'Shown when there are no rows. Default "No records".' })),
   maxHeight: Type.Optional(
     Type.Integer({ minimum: 120, description: 'Height in pixels after which the rows scroll under a fixed heading.' }),
@@ -66,5 +70,7 @@ export const dataTableMeta: ComponentMeta = {
   description: 'A read-only table of records with a heading, optional muted second lines and status badges.',
   whenToUse:
     'Showing the records behind a result so the user can check them, e.g. the invoices a total was built from. For searching and filtering, use ResultsTable.',
+  whenNotToUse:
+    'Not when the user needs to search, filter or open rows (ResultsTable). Not for cells the user should edit (Spreadsheet).',
   llm: true,
 };

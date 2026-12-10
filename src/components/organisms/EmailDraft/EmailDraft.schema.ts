@@ -45,7 +45,7 @@ export const EmailDraftValueSchema = Type.Object(
 export const ImproveOptionSchema = Type.Object(
   {
     value: Type.String({ minLength: 1, description: 'Sent back as `improve`, e.g. "shorten".' }),
-    label: Type.String({ minLength: 1 }),
+    label: Type.String({ minLength: 1, description: 'Menu text, e.g. "Shorten".' }),
     icon: Type.Optional(
       Type.Union(
         [Type.Literal('shorten'), Type.Literal('rewrite'), Type.Literal('professional'), Type.Literal('magic')],
@@ -60,7 +60,7 @@ export const ImproveOptionSchema = Type.Object(
 
 export const AttachmentSchema = Type.Object(
   {
-    value: Type.String({ minLength: 1 }),
+    value: Type.String({ minLength: 1, description: 'Identifies the attachment, e.g. a document id.' }),
     name: Type.String({ minLength: 1, description: 'File name, e.g. "Project brief.pdf".' }),
     details: Type.Optional(Type.String({ description: 'Muted text after the name, e.g. "240 KB".' })),
     downloadUrl: Type.Optional(Type.String({ ...hostSupplied, description: 'Filled by the host.' })),
@@ -143,5 +143,9 @@ export const emailDraftMeta: ComponentMeta = {
     'An editable email: To with Cc/Bcc, subject and a formatted body, with attachments, an Improve menu and, for a shared email, variables and a per-recipient preview. The host sends it.',
   whenToUse:
     'The agent has drafted an email (a payment reminder, a query to a vendor, one note to many clients) and the user should check and edit it before it goes out.',
+  whenNotToUse:
+    'Not for quoting an email the user received (EmailMessage). Not for formatted text that is not an email (RichTextEditor).',
+  answer:
+    'The whole email as edited: `to`, `cc`, `bcc`, `subject`, `message` (HTML) and the kept `attachments`. When `improve` is set, the user asked the host to rewrite the draft with that option; nothing is sent yet.',
   llm: true,
 };

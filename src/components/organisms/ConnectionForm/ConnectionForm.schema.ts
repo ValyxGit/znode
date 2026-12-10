@@ -4,15 +4,15 @@ import { OptionSchema, fieldProps, hostSupplied, sensitive, type ComponentMeta }
 export const ConnectionFormValueSchema = Type.Union([
   Type.Object(
     {
-      method: Type.Literal('saved'),
+      method: Type.Literal('saved', { description: 'The user picked a saved login.' }),
       credential: Type.String({ description: 'The chosen `credentialOptions` value.' }),
     },
     { additionalProperties: false },
   ),
   Type.Object(
     {
-      method: Type.Literal('new'),
-      username: Type.String(),
+      method: Type.Literal('new', { description: 'The user typed a new login.' }),
+      username: Type.String({ description: 'The username the user typed.' }),
       password: Type.String({ ...sensitive, description: 'Never forwarded to the model.' }),
       saveAs: Type.Optional(
         Type.String({
@@ -57,5 +57,9 @@ export const connectionFormMeta: ComponentMeta = {
     'Pick a saved login for a portal or bank, or open a sign-in form for a new username and password (shown/hidden), optionally saving it under a name.',
   whenToUse:
     "The agent needs credentials to sign in somewhere on the user's behalf, e.g. the GST portal or a bank. The host fills the saved credentials.",
+  whenNotToUse:
+    'Not for a one-time code a portal sends (VerificationCode). Never ask for a password with Input or Textarea.',
+  answer:
+    '`{ "method": "saved", "credential" }` when the user picks a saved login, or `{ "method": "new", "username", "password", "saveAs"? }` for a new one. The password never reaches you.',
   llm: true,
 };

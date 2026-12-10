@@ -5,7 +5,7 @@ import { OptionSchema, fieldProps, type ComponentMeta } from '@/contract';
 export const CheckboxListValueSchema = Type.Array(Type.String());
 
 export const CheckboxListPropsSchema = fieldProps(CheckboxListValueSchema, {
-  options: Type.Array(OptionSchema, { minItems: 1 }),
+  options: Type.Array(OptionSchema, { minItems: 1, description: 'The choices, in the order shown.' }),
   searchable: Type.Optional(Type.Boolean({ description: 'Show a search box that filters the options by label.' })),
   searchPlaceholder: Type.Optional(Type.String({ description: 'Default "Search…".' })),
   emptyMessage: Type.Optional(Type.String({ description: 'Shown when the search matches nothing.' })),
@@ -19,5 +19,8 @@ export const checkboxListMeta: ComponentMeta = {
   description: 'A list of checkboxes; the user ticks any number. Optional search and "Select all".',
   whenToUse:
     'Several answers from a known list, e.g. which customers or ledgers to include. For named groups of items as well, use MultiSelect.',
+  whenNotToUse:
+    'Not for one answer (SingleSelect). Not for a long or grouped list (MultiSelect). Not for dozens of options in a tight space (Combobox).',
+  answer: 'The `value`s of the ticked options.',
   llm: true,
 };

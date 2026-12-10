@@ -14,6 +14,13 @@ export type ComponentMeta = {
   description: string;
   /** When the model should pick this component over the others. */
   whenToUse?: string;
+  /** When the model should not pick it, each case naming what to use instead. Required when `llm` is true. */
+  whenNotToUse?: string;
+  /**
+   * What the component sends back and what it means for the model, e.g. "The chosen option's `value`". Required for
+   * LLM-facing fields and actions; display components send nothing.
+   */
+  answer?: string;
   /** Included in schemas/chat-llm-metadata.json. */
   llm: boolean;
 };

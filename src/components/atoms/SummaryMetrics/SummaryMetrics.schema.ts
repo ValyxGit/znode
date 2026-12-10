@@ -26,5 +26,6 @@ export type Metric = Static<typeof MetricSchema>;
 export const summaryMetricsMeta: ComponentMeta = {
   description: 'Up to four headline figures side by side, each with a small label above it.',
   whenToUse: 'Totals above a table or in a summary, e.g. Expected 18 · Received 12 · Difference 6.',
+  whenNotToUse: 'Not for more than four figures, or for labels with text values (ActivityDetails).',
   llm: true,
 };
