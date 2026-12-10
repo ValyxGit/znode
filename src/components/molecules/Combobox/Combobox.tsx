@@ -1,6 +1,4 @@
 /* eslint-disable jsx-a11y/role-has-required-aria-props -- Radix adds aria-controls to the trigger */
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, Cancel01Icon, Tick01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useState } from 'react';
 import {
   Command,
@@ -14,6 +12,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/compon
 import { FieldFrame, defineComponent } from '@/contract';
 import { cn } from '@/lib/utils';
 import { ComboboxPropsSchema, ComboboxValueSchema, comboboxMeta } from './Combobox.schema';
+import { CancelIcon, ChevronDownIcon, Icon, TickIcon } from '@/icons';
 
 export const Combobox = defineComponent({
   name: 'Combobox',
@@ -78,7 +77,7 @@ export const Combobox = defineComponent({
                         className="rounded-chip p-0.5 text-neutral-600 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-brand-500"
                         onClick={() => update(value.filter((x) => x !== v))}
                       >
-                        <HugeiconsIcon icon={Cancel01Icon} size={12} aria-hidden="true" />
+                        <Icon icon={CancelIcon} size={12} aria-hidden="true" />
                       </button>
                     )}
                   </span>
@@ -98,8 +97,8 @@ export const Combobox = defineComponent({
                   <span className={cn('truncate', value.length ? 'text-muted-foreground' : 'text-neutral-500')}>
                     {value.length ? (readOnly ? '' : 'Add…') : placeholder}
                   </span>
-                  <HugeiconsIcon
-                    icon={ArrowDown01Icon}
+                  <Icon
+                    icon={ChevronDownIcon}
                     size={16}
                     aria-hidden="true"
                     className={cn('shrink-0 text-neutral-600 transition-transform', open && 'rotate-180')}
@@ -140,7 +139,7 @@ export const Combobox = defineComponent({
                             selected ? 'border-brand-500 bg-brand-500' : 'border-neutral-300 bg-white',
                           )}
                         >
-                          {selected && <HugeiconsIcon icon={Tick01Icon} size={12} color="white" strokeWidth={3} />}
+                          {selected && <Icon icon={TickIcon} size={12} color="white" />}
                         </span>
                         {option.label}
                       </CommandItem>

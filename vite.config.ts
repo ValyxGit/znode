@@ -32,8 +32,6 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
-      '@hugeicons-pro/core-stroke-standard': path.resolve(__dirname, './src/shims/hugeicons-pro-stroke.ts'),
-      '@hugeicons-pro/core-solid-standard': path.resolve(__dirname, './src/shims/hugeicons-pro-solid.ts'),
     },
   },
   build: {

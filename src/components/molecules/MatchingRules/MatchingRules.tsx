@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Delete02Icon, DragDropVerticalIcon, InformationCircleIcon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useRef, useState, type PointerEvent } from 'react';
 import { ButtonBase } from '@/components/atoms/Button/ButtonBase';
 import { CheckboxBase } from '@/components/atoms/Checkbox';
@@ -13,6 +11,7 @@ import {
   type MatchingRule,
   type MatchingRulesProps,
 } from './MatchingRules.schema';
+import { DeleteIcon, DragVerticalIcon, Icon, InformationCircleIcon } from '@/icons';
 
 const DEFAULT_MAX = 10;
 
@@ -252,7 +251,7 @@ export const MatchingRules = defineComponent({
                           onLostPointerCapture={endDrag}
                           onPointerCancel={endDrag}
                         >
-                          <HugeiconsIcon icon={DragDropVerticalIcon} size={16} aria-hidden="true" />
+                          <Icon icon={DragVerticalIcon} size={16} aria-hidden="true" />
                         </ButtonBase>
                         <CheckboxBase
                           id={`${ruleId}-enabled`}
@@ -273,7 +272,7 @@ export const MatchingRules = defineComponent({
                           title={`Delete ${name}`}
                           onClick={() => remove(index)}
                         >
-                          <HugeiconsIcon icon={Delete02Icon} size={16} aria-hidden="true" />
+                          <Icon icon={DeleteIcon} size={16} aria-hidden="true" />
                         </ButtonBase>
                       </>
                     )}
@@ -326,7 +325,7 @@ export const MatchingRules = defineComponent({
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
               {summary && (
                 <p className="flex min-w-0 flex-1 items-start gap-1 text-[13px] leading-[18px] text-muted-foreground">
-                  <HugeiconsIcon icon={InformationCircleIcon} size={16} aria-hidden="true" className="mt-px shrink-0" />
+                  <Icon icon={InformationCircleIcon} size={16} aria-hidden="true" className="mt-px shrink-0" />
                   <span className="min-w-0">{summary}</span>
                 </p>
               )}

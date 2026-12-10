@@ -1,7 +1,7 @@
 /**
  * DateFieldBase — styled date input used to build date components.
  *
- * Wraps `<input type="date">` with a hugeicons calendar glyph on the left so
+ * Wraps `<input type="date">` with a calendar icon on the left so
  * the appearance is consistent across browsers (the native
  * `::-webkit-calendar-picker-indicator` differs per OS/browser). The native
  * indicator spans the input, so a click anywhere opens the picker.
@@ -15,11 +15,10 @@
  *   - sm      (32px) — dense table rows / filter bars / inline editors
  */
 
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Calendar03Icon } from '@hugeicons-pro/core-stroke-standard';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { CalendarIcon, Icon } from '@/icons';
 
 export interface DateFieldBaseProps {
   value: string;
@@ -93,7 +92,7 @@ export const DateFieldBase = React.forwardRef<HTMLInputElement, DateFieldBasePro
         className,
       )}
     >
-      {!hideIcon && <HugeiconsIcon icon={Calendar03Icon} size={iconSize} className="text-neutral-500 shrink-0" />}
+      {!hideIcon && <Icon icon={CalendarIcon} size={iconSize} className="text-neutral-500 shrink-0" />}
       <input
         ref={ref}
         id={id}

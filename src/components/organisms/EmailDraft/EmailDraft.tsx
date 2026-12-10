@@ -1,13 +1,3 @@
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import {
-  Briefcase01Icon,
-  Cancel01Icon,
-  MagicWand01Icon,
-  Mail01Icon,
-  ParagraphSpacingIcon,
-  PencilEdit02Icon,
-  SparklesIcon,
-} from '@hugeicons-pro/core-stroke-standard';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { CardIconBase } from '@/components/atoms/CardIcon';
@@ -25,16 +15,27 @@ import {
   type EmailDraftProps,
   type EmailDraftValue,
 } from './EmailDraft.schema';
+import {
+  BriefcaseIcon,
+  CancelIcon,
+  Icon,
+  type IconData,
+  MagicWandIcon,
+  MailIcon,
+  ParagraphSpacingIcon,
+  PencilIcon,
+  SparklesIcon,
+} from '@/icons';
 
 type Full = EmailDraftValue & { cc: string[]; bcc: string[]; attachments: string[] };
 type Mode = { kind: 'template' } | { kind: 'preview' | 'edit'; recipient: string };
 type ImproveIcon = NonNullable<NonNullable<EmailDraftProps['improveOptions']>[number]['icon']>;
 
-const improveIcons: Record<ImproveIcon, IconSvgElement> = {
+const improveIcons: Record<ImproveIcon, IconData> = {
   shorten: ParagraphSpacingIcon,
-  rewrite: PencilEdit02Icon,
-  professional: Briefcase01Icon,
-  magic: MagicWand01Icon,
+  rewrite: PencilIcon,
+  professional: BriefcaseIcon,
+  magic: MagicWandIcon,
 };
 
 /** Figma "Email builder": the 13px "Cc/Bcc"-style text buttons at the end of the To line. */
@@ -346,7 +347,7 @@ export const EmailDraft = defineComponent({
             disabled={disabled}
             className="absolute end-3 top-2.5 text-brand-500"
           >
-            <HugeiconsIcon icon={SparklesIcon} size={16} aria-hidden="true" />
+            <Icon icon={SparklesIcon} size={16} aria-hidden="true" />
           </ButtonBase>
         </PopoverTrigger>
         <PopoverContent
@@ -367,7 +368,7 @@ export const EmailDraft = defineComponent({
                 setImproveOpen(false);
               }}
             >
-              <HugeiconsIcon
+              <Icon
                 icon={improveIcons[option.icon ?? 'magic']}
                 size={16}
                 aria-hidden="true"
@@ -446,7 +447,7 @@ export const EmailDraft = defineComponent({
                       )
                     }
                   >
-                    <HugeiconsIcon icon={Cancel01Icon} size={16} aria-hidden="true" />
+                    <Icon icon={CancelIcon} size={16} aria-hidden="true" />
                   </ButtonBase>
                 )
               }
@@ -473,7 +474,7 @@ export const EmailDraft = defineComponent({
         label={label}
         description={description}
         required={required}
-        leading={<CardIconBase icon={Mail01Icon} className="text-neutral-700 dark:text-foreground" />}
+        leading={<CardIconBase icon={MailIcon} className="text-neutral-700 dark:text-foreground" />}
         labelId={`${id}-label`}
         descriptionId={`${id}-description`}
       >

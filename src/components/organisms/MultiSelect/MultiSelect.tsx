@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Search01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useState } from 'react';
 import { InputBase } from '@/components/atoms/Input';
 import { PillTabsBase } from '@/components/atoms/PillTabs';
@@ -12,6 +10,7 @@ import {
   multiSelectMeta,
   type MultiSelectValue,
 } from './MultiSelect.schema';
+import { Icon, SearchIcon } from '@/icons';
 
 type Tab = 'options' | 'groups';
 
@@ -139,8 +138,8 @@ export const MultiSelect = defineComponent({
             {tab === 'groups' && (
               <div className="space-y-[11px]">
                 <div className="relative">
-                  <HugeiconsIcon
-                    icon={Search01Icon}
+                  <Icon
+                    icon={SearchIcon}
                     size={16}
                     aria-hidden="true"
                     className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-neutral-400"

@@ -1,11 +1,10 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, ArrowUp01Icon, Tick01Icon } from '@hugeicons-pro/core-stroke-standard';
 import * as RadixSelect from '@radix-ui/react-select';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 import '@/styles/overlay-motion.css';
 import '@/styles/dropdown-sizing.css';
+import { ChevronDownIcon, ChevronUpIcon, Icon, TickIcon } from '@/icons';
 
 function SelectBase(props: React.ComponentProps<typeof RadixSelect.Root>) {
   return <RadixSelect.Root data-slot="select" {...props} />;
@@ -31,7 +30,7 @@ const SelectTrigger = React.forwardRef<
     >
       {children}
       <RadixSelect.Icon asChild>
-        <HugeiconsIcon icon={ArrowDown01Icon} size={12} className="text-neutral-500" />
+        <Icon icon={ChevronDownIcon} size={12} className="text-neutral-500" />
       </RadixSelect.Icon>
     </RadixSelect.Trigger>
   );
@@ -79,7 +78,7 @@ const SelectItem = React.forwardRef<
       <RadixSelect.ItemText>{children}</RadixSelect.ItemText>
       <span className="absolute end-2 flex size-3.5 items-center justify-center">
         <RadixSelect.ItemIndicator>
-          <HugeiconsIcon icon={Tick01Icon} size={14} className="text-brand-600" />
+          <Icon icon={TickIcon} size={14} className="text-brand-600" />
         </RadixSelect.ItemIndicator>
       </span>
     </RadixSelect.Item>
@@ -92,7 +91,7 @@ function SelectScrollUpButton({ className, ...props }: React.ComponentProps<type
       className={cn('flex h-7 cursor-default items-center justify-center bg-white', className)}
       {...props}
     >
-      <HugeiconsIcon icon={ArrowUp01Icon} size={14} />
+      <Icon icon={ChevronUpIcon} size={14} />
     </RadixSelect.ScrollUpButton>
   );
 }
@@ -103,7 +102,7 @@ function SelectScrollDownButton({ className, ...props }: React.ComponentProps<ty
       className={cn('flex h-7 cursor-default items-center justify-center bg-white', className)}
       {...props}
     >
-      <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
+      <Icon icon={ChevronDownIcon} size={14} />
     </RadixSelect.ScrollDownButton>
   );
 }

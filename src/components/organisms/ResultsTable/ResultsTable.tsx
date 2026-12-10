@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Download01Icon, PencilEdit02Icon, Search01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useState } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { InputBase } from '@/components/atoms/Input';
@@ -13,6 +11,7 @@ import {
   resultsTableMeta,
   type ResultsTableValue,
 } from './ResultsTable.schema';
+import { DownloadIcon, Icon, PencilIcon, SearchIcon } from '@/icons';
 
 function distinct(rows: DataTableRow[], column: string): string[] {
   return [...new Set(rows.map((row) => cellText(row.cells[column])).filter(Boolean))];
@@ -85,13 +84,13 @@ export const ResultsTable = defineComponent({
             disabled={disabled || readOnly}
             onClick={() => update({ action: 'edit' }, 'commit')}
           >
-            <HugeiconsIcon icon={PencilEdit02Icon} size={16} aria-hidden="true" />
+            <Icon icon={PencilIcon} size={16} aria-hidden="true" />
           </ButtonBase>
         )}
         {downloadUrl && (
           <ButtonBase asChild variant="secondary" size="icon-sm">
             <a href={downloadUrl} download aria-label="Download report">
-              <HugeiconsIcon icon={Download01Icon} size={16} aria-hidden="true" />
+              <Icon icon={DownloadIcon} size={16} aria-hidden="true" />
             </a>
           </ButtonBase>
         )}
@@ -111,8 +110,8 @@ export const ResultsTable = defineComponent({
         {metrics && <SummaryMetricsBase metrics={metrics} label="Totals" />}
         {allowSearch && (
           <div className="relative">
-            <HugeiconsIcon
-              icon={Search01Icon}
+            <Icon
+              icon={SearchIcon}
               size={16}
               aria-hidden="true"
               className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-neutral-400"

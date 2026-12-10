@@ -1,11 +1,10 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Search01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CheckboxBase } from '@/components/atoms/Checkbox';
 import { InputBase } from '@/components/atoms/Input';
 import { FieldFrame, defineComponent } from '@/contract';
 import { cn } from '@/lib/utils';
 import { CheckboxListPropsSchema, CheckboxListValueSchema, checkboxListMeta } from './CheckboxList.schema';
+import { Icon, SearchIcon } from '@/icons';
 
 /** Figma "Multi-select list": 36px rows (48px with a description) 4px apart, the box 12px from the label. */
 const rowClass =
@@ -87,8 +86,8 @@ export const CheckboxList = defineComponent({
       >
         {searchable && (
           <div className="relative">
-            <HugeiconsIcon
-              icon={Search01Icon}
+            <Icon
+              icon={SearchIcon}
               size={16}
               aria-hidden="true"
               className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-neutral-400"

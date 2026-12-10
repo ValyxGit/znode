@@ -34,8 +34,6 @@ const config: StorybookConfig = {
     config.resolve.alias = {
       ...config.resolve.alias,
       '@': path.resolve(__dirname, '../src'),
-      '@hugeicons-pro/core-stroke-standard': path.resolve(__dirname, '../src/shims/hugeicons-pro-stroke.ts'),
-      '@hugeicons-pro/core-solid-standard': path.resolve(__dirname, '../src/shims/hugeicons-pro-solid.ts'),
     };
     config.plugins = (config.plugins ?? []).filter((p) => (p as { name?: string }).name !== 'module-federation');
     return config;

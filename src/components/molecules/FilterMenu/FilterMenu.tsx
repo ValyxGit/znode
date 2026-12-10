@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, FilterIcon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useState } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { CheckboxBase } from '@/components/atoms/Checkbox';
@@ -8,6 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/atoms/Popo
 import { defineComponent } from '@/contract';
 import { cn } from '@/lib/utils';
 import { FilterMenuPropsSchema, FilterMenuValueSchema, filterMenuMeta } from './FilterMenu.schema';
+import { ChevronDownIcon, FilterIcon, Icon } from '@/icons';
 
 const rowClass =
   'flex h-9 cursor-pointer items-center gap-2 rounded-control px-2 text-p-sm font-normal text-foreground hover:bg-neutral-50 dark:hover:bg-muted';
@@ -80,7 +79,7 @@ export const FilterMenu = defineComponent({
                 isAll ? 'text-muted-foreground' : 'text-brand-500',
               )}
             >
-              <HugeiconsIcon icon={FilterIcon} size={14} aria-hidden="true" />
+              <Icon icon={FilterIcon} size={14} aria-hidden="true" />
             </button>
           ) : (
             <button
@@ -90,7 +89,7 @@ export const FilterMenu = defineComponent({
               className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-chip border border-border bg-background ps-3 pe-2 text-l-compact font-medium text-neutral-700 outline-none hover:bg-neutral-50 focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50 dark:text-foreground dark:hover:bg-muted"
             >
               <span className="truncate">{summary}</span>
-              <HugeiconsIcon icon={ArrowDown01Icon} size={12} aria-hidden="true" className="shrink-0" />
+              <Icon icon={ChevronDownIcon} size={12} aria-hidden="true" className="shrink-0" />
             </button>
           )}
         </PopoverTrigger>

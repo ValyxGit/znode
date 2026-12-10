@@ -1,6 +1,4 @@
 /* eslint-disable jsx-a11y/role-has-required-aria-props -- Radix adds aria-controls to the trigger */
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, Tick01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useState } from 'react';
 import {
   Command,
@@ -14,6 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/atoms/Popo
 import { FieldFrame, defineComponent } from '@/contract';
 import { cn } from '@/lib/utils';
 import { SelectComboboxPropsSchema, SelectComboboxValueSchema, selectComboboxMeta } from './SelectCombobox.schema';
+import { ChevronDownIcon, Icon, TickIcon } from '@/icons';
 
 export const SelectCombobox = defineComponent({
   name: 'SelectCombobox',
@@ -69,8 +68,8 @@ export const SelectCombobox = defineComponent({
               <span className={cn('truncate', selected ? 'text-neutral-900 dark:text-foreground' : 'text-neutral-500')}>
                 {selected?.label ?? placeholder}
               </span>
-              <HugeiconsIcon
-                icon={ArrowDown01Icon}
+              <Icon
+                icon={ChevronDownIcon}
                 size={16}
                 aria-hidden="true"
                 className={cn('shrink-0 text-neutral-600 transition-transform', open && 'rotate-180')}
@@ -108,7 +107,7 @@ export const SelectCombobox = defineComponent({
                         )}
                       >
                         {option.label}
-                        {isSelected && <HugeiconsIcon icon={Tick01Icon} size={14} aria-hidden="true" />}
+                        {isSelected && <Icon icon={TickIcon} size={14} aria-hidden="true" />}
                       </CommandItem>
                     );
                   })}

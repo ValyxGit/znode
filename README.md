@@ -73,6 +73,7 @@ TypeScript 7 (`@typescript/native`) runs `typecheck` and `build:types`. ESLint u
 
 ### Icons
 
-Without a `@hugeicons-pro/*` licence, Vite and TypeScript alias those packages to generated shims in
-[`src/shims/`](./src/shims/). After importing a new Pro icon, run `npm run hugeicons-shim:sync`. Icons a card can name
+Icons are SVGs exported from the Figma design file into [`src/icons/svg/`](./src/icons/svg/), drawn on a 16px grid in
+`currentColor`. To add one, export it from Figma, save it there with a kebab-case name, and run `npm run icons` to
+regenerate `src/icons/icons.generated.ts`. Render it with `<Icon icon={NameIcon} />` from `@/icons`. Icons a card can name
 in JSON are listed in [`src/lib/icons.ts`](./src/lib/icons.ts).

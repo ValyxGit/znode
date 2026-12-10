@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRight01Icon, Search01Icon, Tick01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useState } from 'react';
 import { InputBase } from '@/components/atoms/Input';
 import { ChoiceOptionsList, type ChoiceListItem } from '@/components/molecules/ChoiceOptionsList';
@@ -14,6 +12,7 @@ import {
   singleSelectMeta,
   type SingleSelectProps,
 } from './SingleSelect.schema';
+import { ChevronRightIcon, Icon, SearchIcon, TickIcon } from '@/icons';
 
 type CardOption = SingleSelectProps['options'][number];
 
@@ -51,7 +50,7 @@ function OptionCard({
       )}
     >
       {option.icon && (
-        <HugeiconsIcon
+        <Icon
           icon={cardIcons[option.icon]}
           size={16}
           aria-hidden="true"
@@ -64,8 +63,8 @@ function OptionCard({
         </span>
         {option.description && <span className="mt-1 block text-p-xs text-muted-foreground">{option.description}</span>}
       </span>
-      <HugeiconsIcon
-        icon={selected ? Tick01Icon : ArrowRight01Icon}
+      <Icon
+        icon={selected ? TickIcon : ChevronRightIcon}
         size={16}
         aria-hidden="true"
         className={cn('shrink-0', selected ? 'text-brand-600' : 'text-neutral-500')}
@@ -259,8 +258,8 @@ export const SingleSelect = defineComponent({
         ) : allowSearch ? (
           <div className="flex flex-col gap-[11px]">
             <div className="relative">
-              <HugeiconsIcon
-                icon={Search01Icon}
+              <Icon
+                icon={SearchIcon}
                 size={16}
                 aria-hidden="true"
                 className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-neutral-400"
