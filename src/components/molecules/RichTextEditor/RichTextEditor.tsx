@@ -1,12 +1,3 @@
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import {
-  LeftToRightListBulletIcon,
-  LeftToRightListNumberIcon,
-  Link01Icon,
-  TextBoldIcon,
-  TextItalicIcon,
-  TextUnderlineIcon,
-} from '@hugeicons-pro/core-stroke-standard';
 import Mention from '@tiptap/extension-mention';
 import { Placeholder } from '@tiptap/extensions';
 import { PluginKey } from '@tiptap/pm/state';
@@ -28,6 +19,16 @@ import {
   type Variable,
 } from './RichTextEditor.schema';
 import { fromEditorHtml, isBlankHtml, toEditorHtml } from './richTextHtml';
+import {
+  Icon,
+  type IconData,
+  LinkIcon,
+  ListBulletIcon,
+  ListNumberIcon,
+  TextBoldIcon,
+  TextItalicIcon,
+  TextUnderlineIcon,
+} from '@/icons';
 
 const variableKey = new PluginKey('variable');
 
@@ -58,7 +59,7 @@ function Tool({
   ...rest
 }: {
   label: string;
-  icon: IconSvgElement;
+  icon: IconData;
   active?: boolean;
   disabled?: boolean;
   onClick?: () => void;
@@ -77,7 +78,7 @@ function Tool({
       onClick={onClick}
       {...rest}
     >
-      <HugeiconsIcon icon={icon} size={16} aria-hidden="true" />
+      <Icon icon={icon} size={16} aria-hidden="true" />
     </ButtonBase>
   );
 }
@@ -117,7 +118,7 @@ function LinkTool({ editor, active, disabled }: { editor: Editor; active: boolea
       }}
     >
       <PopoverTrigger asChild>
-        <Tool label="Link" icon={Link01Icon} active={active} disabled={disabled} />
+        <Tool label="Link" icon={LinkIcon} active={active} disabled={disabled} />
       </PopoverTrigger>
       <PopoverContent
         align="start"
@@ -406,14 +407,14 @@ export const RichTextEditor = defineComponent({
         />
         <Tool
           label="Bulleted list"
-          icon={LeftToRightListBulletIcon}
+          icon={ListBulletIcon}
           active={state?.bulletList}
           disabled={locked}
           onClick={() => editor.chain().focus().toggleBulletList().run()}
         />
         <Tool
           label="Numbered list"
-          icon={LeftToRightListNumberIcon}
+          icon={ListNumberIcon}
           active={state?.orderedList}
           disabled={locked}
           onClick={() => editor.chain().focus().toggleOrderedList().run()}

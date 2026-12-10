@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Download01Icon } from '@hugeicons-pro/core-stroke-standard';
 import {
   Fragment,
   useCallback,
@@ -35,6 +33,7 @@ import {
   tidyRows,
   type LoadedSheet,
 } from './spreadsheetFile';
+import { DownloadIcon, Icon } from '@/icons';
 
 // Figma "Spreadsheet editor / Imported data": a 28px letter row, a 32px pinned first row, then 33px rows
 // (each counting its 1px bottom border), and a 46px row-number column.
@@ -437,7 +436,7 @@ export const Spreadsheet = defineComponent({
     };
 
     // The original file downloads as it is; edited sheets, or sheets given as `value`, are saved as .xlsx.
-    const icon = <HugeiconsIcon icon={Download01Icon} size={16} aria-hidden="true" />;
+    const icon = <Icon icon={DownloadIcon} size={16} aria-hidden="true" />;
     let downloadButton: ReactNode = null;
     if (allowDownload && src && !dirty && !value) {
       downloadButton = disabled ? null : (

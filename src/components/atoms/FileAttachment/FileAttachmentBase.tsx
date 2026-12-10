@@ -1,7 +1,6 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Download01Icon, File01Icon } from '@hugeicons-pro/core-stroke-standard';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { DownloadIcon, FileIcon, Icon } from '@/icons';
 
 export type FileAttachmentBaseProps = {
   name: string;
@@ -34,7 +33,7 @@ export function FileAttachmentBase({
       aria-label={`Download ${name}`}
       className="flex size-7 shrink-0 items-center justify-center rounded-chip text-neutral-700 outline-none hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:text-foreground dark:hover:bg-muted"
     >
-      <HugeiconsIcon icon={Download01Icon} size={16} aria-hidden="true" />
+      <Icon icon={DownloadIcon} size={16} aria-hidden="true" />
     </a>
   );
 
@@ -49,7 +48,7 @@ export function FileAttachmentBase({
             controls ? 'rounded-s-control' : 'rounded-control',
           )}
         >
-          <HugeiconsIcon icon={File01Icon} size={16} aria-hidden="true" className="shrink-0 text-neutral-700" />
+          <Icon icon={FileIcon} size={16} aria-hidden="true" className="shrink-0 text-neutral-700" />
           <span className="truncate text-neutral-700 dark:text-foreground">{name}</span>
           {details && <span className="shrink-0 text-muted-foreground">{details}</span>}
         </span>
@@ -73,7 +72,7 @@ export function FileAttachmentBase({
       )}
     >
       <span className="flex size-8 shrink-0 items-center justify-center rounded-control border border-neutral-100 bg-neutral-50 text-neutral-700 dark:border-border dark:bg-muted dark:text-foreground">
-        <HugeiconsIcon icon={File01Icon} size={16} aria-hidden="true" />
+        <Icon icon={FileIcon} size={16} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-p-sm text-foreground">{name}</span>

@@ -1,10 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import {
-  AlertCircleIcon,
-  Cancel01Icon,
-  CheckmarkCircle02Icon,
-  Upload01Icon,
-} from '@hugeicons-pro/core-stroke-standard';
 import { useId, useRef, useState } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { FileAttachmentBase } from '@/components/atoms/FileAttachment';
@@ -12,6 +5,7 @@ import { FileDropTargetBase, acceptHint, checkFiles, formatBytes } from '@/compo
 import { FieldFrame, defineComponent } from '@/contract';
 import { cn } from '@/lib/utils';
 import { FileUploadPropsSchema, FileUploadValueSchema, fileUploadMeta, type FileUploadItem } from './FileUpload.schema';
+import { AlertCircleIcon, CancelIcon, CheckCircleIcon, Icon, UploadIcon } from '@/icons';
 
 export const FileUpload = defineComponent({
   name: 'FileUpload',
@@ -78,7 +72,7 @@ export const FileUpload = defineComponent({
                               className="px-2 text-p-sm font-normal text-neutral-700"
                               onClick={() => replaceInput.current?.click()}
                             >
-                              <HugeiconsIcon icon={Upload01Icon} size={16} aria-hidden="true" />
+                              <Icon icon={UploadIcon} size={16} aria-hidden="true" />
                               {replaceLabel}
                             </ButtonBase>
                           )}
@@ -90,7 +84,7 @@ export const FileUpload = defineComponent({
                             aria-label={`Remove ${file.name}`}
                             onClick={() => update(files.filter((f) => f !== file))}
                           >
-                            <HugeiconsIcon icon={Cancel01Icon} size={16} aria-hidden="true" />
+                            <Icon icon={CancelIcon} size={16} aria-hidden="true" />
                           </ButtonBase>
                         </>
                       )
@@ -140,8 +134,8 @@ export const FileUpload = defineComponent({
                 validation.status === 'valid' ? 'text-muted-foreground' : 'text-danger-600',
               )}
             >
-              <HugeiconsIcon
-                icon={validation.status === 'valid' ? CheckmarkCircle02Icon : AlertCircleIcon}
+              <Icon
+                icon={validation.status === 'valid' ? CheckCircleIcon : AlertCircleIcon}
                 size={16}
                 aria-hidden="true"
                 className="shrink-0"

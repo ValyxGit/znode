@@ -1,11 +1,10 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Cancel01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { InputBase } from '@/components/atoms/Input';
 import { FieldFrame, defineComponent, type ValueIssue } from '@/contract';
 import { cn } from '@/lib/utils';
 import { RecipientInputPropsSchema, RecipientInputValueSchema, recipientInputMeta } from './RecipientInput.schema';
+import { CancelIcon, Icon } from '@/icons';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -162,7 +161,7 @@ export const RecipientInput = defineComponent({
                     className="size-4 rounded-[2px] p-0 text-neutral-500 hover:bg-transparent hover:text-foreground active:scale-100"
                     onClick={() => remove(address)}
                   >
-                    <HugeiconsIcon icon={Cancel01Icon} size={16} aria-hidden="true" />
+                    <Icon icon={CancelIcon} size={16} aria-hidden="true" />
                   </ButtonBase>
                 )}
               </li>

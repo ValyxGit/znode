@@ -12,9 +12,7 @@
     "isolatedModules": true,
     "types": ["vitest/globals"],
     "paths": {
-      "@/*": ["./src/*"],
-      "@hugeicons-pro/core-stroke-standard": ["./src/shims/hugeicons-pro-stroke.ts"],
-      "@hugeicons-pro/core-solid-standard": ["./src/shims/hugeicons-pro-solid.ts"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", ".storybook/**/*.ts", ".storybook/**/*.tsx", "scripts/**/*.ts"],

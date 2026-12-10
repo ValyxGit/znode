@@ -1,8 +1,7 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, Task01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId } from 'react';
 import { defineComponent } from '@/contract';
 import { StepListPropsSchema, stepListMeta, type Step } from './StepList.schema';
+import { ChevronDownIcon, Icon, TaskIcon } from '@/icons';
 
 /** Design repo "TDS workflow draft": a 24px numbered circle per step, joined by a line down its centre. */
 function Steps({ steps, label, labelledBy }: { steps: Step[]; label?: string; labelledBy?: string }) {
@@ -43,12 +42,12 @@ export const StepList = defineComponent({
       return (
         <details open className="group rounded-control border border-border text-p-sm">
           <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2.5 rounded-control px-3 py-2 font-medium text-foreground outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:hover:bg-muted [&::-webkit-details-marker]:hidden">
-            <HugeiconsIcon icon={Task01Icon} size={16} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+            <Icon icon={TaskIcon} size={16} aria-hidden="true" className="shrink-0 text-muted-foreground" />
             <span id={`${id}-label`} className="min-w-0 flex-1">
               {label ?? `${steps.length} steps`}
             </span>
-            <HugeiconsIcon
-              icon={ArrowDown01Icon}
+            <Icon
+              icon={ChevronDownIcon}
               size={16}
               aria-hidden="true"
               className="shrink-0 text-muted-foreground group-open:rotate-180"

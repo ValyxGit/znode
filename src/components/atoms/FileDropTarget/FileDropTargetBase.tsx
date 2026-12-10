@@ -1,7 +1,6 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Upload01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useState, type DragEvent, type ReactNode, type Ref } from 'react';
 import { cn } from '@/lib/utils';
+import { Icon, UploadIcon } from '@/icons';
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -138,7 +137,7 @@ export function FileDropTargetBase({
         if (files.length) onFiles(multiple ? files : files.slice(0, 1));
       }}
     >
-      <HugeiconsIcon icon={Upload01Icon} size={16} className="shrink-0" aria-hidden="true" />
+      <Icon icon={UploadIcon} size={16} className="shrink-0" aria-hidden="true" />
       <span className="min-w-0">
         <span id={`${uid}-label`} className="block truncate">
           {label}

@@ -1,30 +1,30 @@
 import {
   AlertCircleIcon,
-  Calculator01Icon,
-  Calendar03Icon,
-  CheckmarkCircle02Icon,
-  File01Icon,
+  CalculatorIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  FileIcon,
   LockKeyIcon,
-  Mail01Icon,
-  Search01Icon,
-  Task01Icon,
-  Upload01Icon,
-  WorkflowCircle01Icon,
-} from '@hugeicons-pro/core-stroke-standard';
+  MailIcon,
+  SearchIcon,
+  TaskIcon,
+  UploadIcon,
+  WorkflowCircleIcon,
+} from '@/icons';
 
-/** Icons a card can name in JSON. Add a Pro icon here, then run `npm run hugeicons-shim:sync`. */
+/** Icons a card can name in JSON. Add the SVG to src/icons/svg/ and run `npm run icons` first. */
 export const cardIcons = {
   alert: AlertCircleIcon,
-  calculator: Calculator01Icon,
-  calendar: Calendar03Icon,
-  check: CheckmarkCircle02Icon,
-  file: File01Icon,
+  calculator: CalculatorIcon,
+  calendar: CalendarIcon,
+  check: CheckCircleIcon,
+  file: FileIcon,
   lock: LockKeyIcon,
-  mail: Mail01Icon,
-  search: Search01Icon,
-  task: Task01Icon,
-  upload: Upload01Icon,
-  workflow: WorkflowCircle01Icon,
+  mail: MailIcon,
+  search: SearchIcon,
+  task: TaskIcon,
+  upload: UploadIcon,
+  workflow: WorkflowCircleIcon,
 } as const;
 
 export type CardIconName = keyof typeof cardIcons;

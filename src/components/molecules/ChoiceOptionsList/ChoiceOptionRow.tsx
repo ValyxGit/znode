@@ -1,9 +1,8 @@
-import { ArrowDown01Icon, ArrowRight01Icon, Tick01Icon } from '@hugeicons-pro/core-stroke-standard';
-import { HugeiconsIcon } from '@hugeicons/react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { KbdBase } from '@/components/atoms/Kbd';
 import { cn } from '@/lib/utils';
+import { ChevronDownIcon, ChevronRightIcon, Icon, TickIcon } from '@/icons';
 
 export type ChoiceOptionRowProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect'> & {
   label: ReactNode;
@@ -89,11 +88,11 @@ export function ChoiceOptionRow({
         </span>
       </span>
       {selected ? (
-        <HugeiconsIcon icon={Tick01Icon} size={16} className="shrink-0 self-center text-brand-600" aria-hidden="true" />
+        <Icon icon={TickIcon} size={16} className="shrink-0 self-center text-brand-600" aria-hidden="true" />
       ) : (
         showChevron && (
-          <HugeiconsIcon
-            icon={expandable && expanded ? ArrowDown01Icon : ArrowRight01Icon}
+          <Icon
+            icon={expandable && expanded ? ChevronDownIcon : ChevronRightIcon}
             size={16}
             className="shrink-0 self-center text-neutral-500"
             aria-hidden="true"

@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Download01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId } from 'react';
 import { ButtonBase } from '@/components/atoms/Button/ButtonBase';
 import { BalanceBreakdown } from '@/components/molecules/BalanceBreakdown';
@@ -10,6 +8,7 @@ import {
   ReconciliationSummaryValueSchema,
   reconciliationSummaryMeta,
 } from './ReconciliationSummary.schema';
+import { DownloadIcon, Icon } from '@/icons';
 
 /**
  * Figma "Ledger reconciliation / Summary" (17336:11553): the ledger cards two to a row 12px apart, the differences
@@ -43,7 +42,7 @@ export const ReconciliationSummary = defineComponent({
     const download = downloadUrl && !disabled && (
       <ButtonBase asChild variant="secondary" size="icon-sm">
         <a href={downloadUrl} download="" aria-label={downloadLabel} title={downloadLabel}>
-          <HugeiconsIcon icon={Download01Icon} size={16} aria-hidden="true" />
+          <Icon icon={DownloadIcon} size={16} aria-hidden="true" />
         </a>
       </ButtonBase>
     );

@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Delete02Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useRef, useState } from 'react';
 import { ButtonBase } from '@/components/atoms/Button/ButtonBase';
 import { InputBase } from '@/components/atoms/Input';
@@ -10,6 +8,7 @@ import {
   listEditorMeta,
   type ListEditorProps,
 } from './ListEditor.schema';
+import { DeleteIcon, Icon } from '@/icons';
 
 const DEFAULT_MAX = 20;
 
@@ -163,7 +162,7 @@ export const ListEditor = defineComponent({
                         title={`Delete ${itemLabel} ${index + 1}`}
                         onClick={() => remove(index)}
                       >
-                        <HugeiconsIcon icon={Delete02Icon} size={16} aria-hidden="true" />
+                        <Icon icon={DeleteIcon} size={16} aria-hidden="true" />
                       </ButtonBase>
                     )}
                   </li>

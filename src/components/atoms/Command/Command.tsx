@@ -1,11 +1,10 @@
 'use client';
 
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Search01Icon } from '@hugeicons-pro/core-stroke-standard';
 import * as React from 'react';
 import { Command as CommandPrimitive } from 'cmdk';
 
 import { cn } from '@/lib/utils';
+import { Icon, SearchIcon } from '@/icons';
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
@@ -23,7 +22,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div data-slot="command-input-wrapper" className="flex h-9 items-center gap-2 border-b px-3">
-      <HugeiconsIcon icon={Search01Icon} className="size-4 shrink-0 opacity-50" />
+      <Icon icon={SearchIcon} className="size-4 shrink-0 opacity-50" />
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(

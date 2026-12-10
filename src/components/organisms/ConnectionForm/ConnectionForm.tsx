@@ -1,5 +1,3 @@
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Cancel01Icon, LockKeyIcon, ViewIcon, ViewOffIcon } from '@hugeicons-pro/core-stroke-standard';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { CheckboxBase } from '@/components/atoms/Checkbox';
@@ -15,6 +13,7 @@ import {
   type ConnectionFormProps,
   type ConnectionFormValue,
 } from './ConnectionForm.schema';
+import { CancelIcon, Icon, LockKeyIcon, ViewIcon, ViewOffIcon } from '@/icons';
 
 type Draft = { username: string; password: string; save: boolean; saveAs: string };
 
@@ -137,7 +136,7 @@ export const ConnectionForm = defineComponent({
                 {providerLogoUrl ? (
                   <img src={providerLogoUrl} alt="" className="size-5 object-contain" />
                 ) : (
-                  <HugeiconsIcon icon={LockKeyIcon} size={16} aria-hidden="true" />
+                  <Icon icon={LockKeyIcon} size={16} aria-hidden="true" />
                 )}
               </span>
             }
@@ -152,7 +151,7 @@ export const ConnectionForm = defineComponent({
                   disabled={disabled}
                   onClick={() => show(false)}
                 >
-                  <HugeiconsIcon icon={Cancel01Icon} size={16} aria-hidden="true" />
+                  <Icon icon={CancelIcon} size={16} aria-hidden="true" />
                 </ButtonBase>
               )
             }
@@ -204,7 +203,7 @@ export const ConnectionForm = defineComponent({
                       disabled={disabled}
                       onClick={() => setPasswordVisible(!passwordVisible)}
                     >
-                      <HugeiconsIcon icon={passwordVisible ? ViewOffIcon : ViewIcon} size={16} aria-hidden="true" />
+                      <Icon icon={passwordVisible ? ViewOffIcon : ViewIcon} size={16} aria-hidden="true" />
                     </ButtonBase>
                   </div>,
                 )}
