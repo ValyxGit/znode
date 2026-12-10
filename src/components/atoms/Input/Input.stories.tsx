@@ -50,6 +50,18 @@ export const Email: Story = {
   },
 };
 
+/** Design repo "Collections schedule": a 24-hour time, sent as "HH:mm". */
+export const Time: Story = {
+  args: { fieldName: 'sendAt', label: 'Time (IST)', inputType: 'time', value: '09:30' },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByLabelText('Time (IST)');
+    await expect(input).toHaveAttribute('type', 'time');
+    await userEvent.clear(input);
+    await userEvent.type(input, '17:45');
+    await expect(args.onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: '17:45', valid: true }));
+  },
+};
+
 export const Required: Story = {
   args: { required: true, value: 'P' },
   play: async ({ args, canvas, userEvent }) => {

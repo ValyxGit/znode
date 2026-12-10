@@ -1,0 +1,43 @@
+import { Type, type Static } from '@sinclair/typebox';
+import { fieldProps, type ComponentMeta } from '@/contract';
+
+/** The `value` of the card whose button was pressed last. */
+export const SummaryCardsValueSchema = Type.String({ minLength: 1 });
+
+export const SummaryCardSchema = Type.Object(
+  {
+    value: Type.String({ minLength: 1, description: 'Sent when this card’s button is pressed.' }),
+    label: Type.String({ minLength: 1, description: 'The card heading, e.g. the ledger’s owner.' }),
+    description: Type.Optional(Type.String({ description: 'Muted text under the heading, e.g. the file name.' })),
+    lines: Type.Array(
+      Type.Object({ label: Type.String({ minLength: 1 }), value: Type.String() }, { additionalProperties: false }),
+      { minItems: 1, maxItems: 12, description: 'Label and value lines, e.g. Rows, Duration, Opening balance.' },
+    ),
+    actionLabel: Type.Optional(
+      Type.String({
+        minLength: 1,
+        description: 'A button under the lines, e.g. "Review your ledger". None if left out.',
+      }),
+    ),
+  },
+  { additionalProperties: false },
+);
+
+export const SummaryCardsPropsSchema = fieldProps(SummaryCardsValueSchema, {
+  cards: Type.Array(SummaryCardSchema, {
+    minItems: 1,
+    maxItems: 4,
+    description: 'Shown side by side, two to a row; they stack in a narrow card.',
+  }),
+});
+
+export type SummaryCard = Static<typeof SummaryCardSchema>;
+export type SummaryCardsProps = Static<typeof SummaryCardsPropsSchema>;
+
+export const summaryCardsMeta: ComponentMeta = {
+  description:
+    'Side-by-side summary cards, each with a heading, label and value lines and an optional button. Pressing a button sends that card’s value.',
+  whenToUse:
+    'Readings to compare before confirming, e.g. the totals read from each ledger. The button opens the full reading, so it still works when the card is read-only. For one list of details use ActivityDetails.',
+  llm: true,
+};

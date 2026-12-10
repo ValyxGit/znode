@@ -58,4 +58,59 @@ describe('SingleSelect', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Q2/ }));
     expect(onChange.mock.calls.map(([event]) => event.value)).toEqual(['q1', 'H', 'H1', 'q2']);
   });
+
+  it('shows the chosen radio option’s details and drops them when another option is picked', async () => {
+    const onChange = vi.fn();
+    render(
+      <SingleSelect
+        fieldName="list"
+        appearance="radio"
+        options={[
+          { value: 'standard', label: 'Standard list', details: ['Amount mismatch'] },
+          { value: 'retail', label: 'Retail' },
+        ]}
+        value="standard"
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByRole('list', { name: 'Standard list: details' })).toHaveTextContent('Amount mismatch');
+    await userEvent.click(screen.getByRole('radio', { name: 'Retail' }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'retail', trigger: 'commit' }));
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('does not pick a disabled radio option', async () => {
+    const onChange = vi.fn();
+    render(
+      <SingleSelect
+        fieldName="s"
+        appearance="radio"
+        options={[...options, { value: 'q3', label: 'Q3 FY26', disabled: true }]}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('radio', { name: 'Q3 FY26' }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('narrows the options by label, description or value as the search box is typed in', async () => {
+    render(
+      <SingleSelect
+        fieldName="customer"
+        allowSearch
+        options={[
+          { value: 'adidas', label: 'Adidas India', description: 'BUY-1042' },
+          { value: 'apex', label: 'Apex Retail', description: 'BUY-2210' },
+        ]}
+      />,
+    );
+    const search = screen.getByRole('searchbox', { name: 'Search' });
+    await userEvent.type(search, '2210');
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
+    await userEvent.clear(search);
+    await userEvent.type(search, 'adid');
+    expect(screen.getByRole('radio', { name: /Adidas India/ })).toBeInTheDocument();
+    await userEvent.type(search, 'xyz');
+    expect(screen.getByRole('status')).toHaveTextContent('No options match your search.');
+  });
 });

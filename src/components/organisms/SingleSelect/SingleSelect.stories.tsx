@@ -107,6 +107,110 @@ export const Cards: Story = {
   },
 };
 
+const strategies = [
+  {
+    value: 'documents',
+    label: 'Document numbers only',
+    description: 'Match rows in the period using the reference rules you confirmed.',
+  },
+  {
+    value: 'open-first',
+    label: 'Open items first, document numbers as fallback',
+    description: 'Match open items first, then apply the reference rules to remaining rows.',
+  },
+  {
+    value: 'documents-first',
+    label: 'Document numbers first, open items as fallback',
+    description: 'Apply reference rules first, then match remaining open items.',
+  },
+  { value: 'open', label: 'Open items only', description: 'Compare rows still open at the end of the period.' },
+];
+
+/**
+ * Figma "Reconciliation options / Matching strategy": radio cards. The question sits in the host's card
+ * header there, so `label` is left out; the step pager and Continue are the host's too.
+ */
+export const Radio: Story = {
+  parameters: figma('17336-11474'),
+  args: { fieldName: 'strategy', label: undefined, appearance: 'radio', options: strategies, value: 'documents' },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getByRole('radio', { name: /Document numbers only/ })).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(canvas.getByRole('radio', { name: /Open items only/ }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'open', trigger: 'commit' }));
+  },
+};
+
+/** Figma "Reconciliation options / Difference categories": the chosen list shows its categories under the options. */
+export const RadioWithDetails: Story = {
+  parameters: figma('17336-11516'),
+  args: {
+    fieldName: 'categories',
+    label: undefined,
+    appearance: 'radio',
+    value: 'standard',
+    options: [
+      {
+        value: 'standard',
+        label: 'Standard list',
+        details: [
+          'Document missing from customer’s ledger',
+          'Document missing from your ledger',
+          'Document amount mismatch',
+          'Buyer debit note missing from your ledger',
+          'Other differences to review',
+        ],
+      },
+      { value: 'retail', label: 'Vendor to a retail chain', details: ['Short shipments', 'Promotional deductions'] },
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole('list', { name: 'Standard list: details' })).toHaveTextContent(
+      'Document amount mismatch',
+    );
+    await userEvent.click(canvas.getByRole('radio', { name: 'Vendor to a retail chain' }));
+    await expect(canvas.getByRole('list', { name: 'Vendor to a retail chain: details' })).toHaveTextContent(
+      'Promotional deductions',
+    );
+  },
+};
+
+/** Figma "Single-select list / Searchable": a long list narrowed by a search box, with the description under each label. */
+export const Searchable: Story = {
+  parameters: figma('17254-12256'),
+  args: {
+    fieldName: 'customer',
+    label: 'Select a customer',
+    allowSearch: true,
+    allowOther: true,
+    searchPlaceholder: 'Search by customer name or buyer ID',
+    options: [
+      { value: 'adidas', label: 'Adidas India Marketing Pvt Ltd', description: 'BUY-1042' },
+      { value: 'apex', label: 'Apex Retail', description: 'BUY-2210' },
+      { value: 'cedar', label: 'Cedar Workspace', description: 'BUY-3307' },
+      { value: 'juniper', label: 'Juniper Studio', description: 'BUY-4415' },
+      { value: 'northstar', label: 'Northstar Foods', description: 'BUY-5521' },
+      { value: 'orbit', label: 'Orbit Logistics', description: 'BUY-6634' },
+      { value: 'pine', label: 'Pine & Co', description: 'BUY-7745' },
+      { value: 'quartz', label: 'Quartz Labs', description: 'BUY-8856' },
+      { value: 'river', label: 'River Textiles', description: 'BUY-9967' },
+      { value: 'summit', label: 'Summit Traders', description: 'BUY-1078' },
+      { value: 'willow', label: 'Willow Launch', description: 'BUY-1189' },
+    ],
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getAllByRole('radio')).toHaveLength(11);
+    await userEvent.type(canvas.getByRole('searchbox'), 'BUY-33');
+    await expect(canvas.getAllByRole('radio')).toHaveLength(1);
+    await userEvent.click(canvas.getByRole('radio', { name: /Cedar Workspace/ }));
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ value: 'cedar', trigger: 'commit' }),
+    );
+    await userEvent.clear(canvas.getByRole('searchbox'));
+    await userEvent.type(canvas.getByRole('searchbox'), 'zzz');
+    await expect(canvas.getByRole('status')).toHaveTextContent('No options match your search.');
+  },
+};
+
 export const Required: Story = {
   args: { required: true, allowOther: true },
   play: async ({ args, canvas, userEvent }) => {

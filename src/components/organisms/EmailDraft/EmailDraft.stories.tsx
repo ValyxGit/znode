@@ -118,6 +118,27 @@ export const CcAndBcc: Story = {
   },
 };
 
+/** Design repo "TDS batch follow-up": To holds a contact role; the host finds the address when it sends. */
+export const RecipientRoles: Story = {
+  args: {
+    value: { ...draft, to: ['primary-billing'] },
+    recipientRoles: [
+      { value: 'primary-billing', label: 'Primary billing contact' },
+      { value: 'accounts-payable', label: 'Accounts payable' },
+    ],
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getByRole('button', { name: 'Remove Primary billing contact' })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Cc/Bcc' }));
+    await userEvent.type(canvas.getByRole('combobox', { name: 'Cc' }), 'Accounts payable{Enter}');
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        value: expect.objectContaining({ to: ['primary-billing'], cc: ['accounts-payable'] }),
+      }),
+    );
+  },
+};
+
 export const Attachment: Story = {
   parameters: figma('17022-687'),
   args: { value: draft, attachments: [{ value: 'brief', name: 'brief.txt', details: '37 B' }] },
@@ -225,7 +246,7 @@ export const ReadOnly: Story = {
 /** A recipient that is not an email address. */
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
-  args: { value: { to: ['juniper'], subject: '', message: '' } },
+  args: { value: { to: ['juniper@'], subject: '', message: '' } },
   play: async ({ args, canvas }) => {
     await expect(canvas.getByRole('alert')).toBeVisible();
     await expect(args.onError).toHaveBeenCalledWith(

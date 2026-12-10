@@ -6,9 +6,17 @@ export const InputValueSchema = Type.String();
 export const InputPropsSchema = fieldProps(InputValueSchema, {
   inputType: Type.Optional(
     Type.Union(
-      [Type.Literal('text'), Type.Literal('email'), Type.Literal('number'), Type.Literal('tel'), Type.Literal('url')],
+      [
+        Type.Literal('text'),
+        Type.Literal('email'),
+        Type.Literal('number'),
+        Type.Literal('tel'),
+        Type.Literal('url'),
+        Type.Literal('time'),
+      ],
       {
-        description: 'Default "text". "email" and "number" also check the value.',
+        description:
+          'Default "text". "email" and "number" also check the value. "time" is a 24-hour time picker; its value is "HH:mm", e.g. "09:30".',
       },
     ),
   ),
@@ -20,6 +28,7 @@ export type InputProps = Static<typeof InputPropsSchema>;
 
 export const inputMeta: ComponentMeta = {
   description: 'A one-line text box.',
-  whenToUse: 'A short free-text answer: a name, an email address, an amount. Use Textarea for longer text.',
+  whenToUse:
+    'A short free-text answer: a name, an email address, an amount, a time of day. Use Textarea for longer text.',
   llm: true,
 };

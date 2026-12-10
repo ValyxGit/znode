@@ -4,6 +4,7 @@ import { InputBase } from './InputBase';
 import { InputPropsSchema, InputValueSchema, inputMeta } from './Input.schema';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const Input = defineComponent({
   name: 'Input',
@@ -17,6 +18,7 @@ export const Input = defineComponent({
     if (inputType === 'email' && !EMAIL.test(value.trim()))
       return [{ path: '/', message: 'Enter a valid email address.' }];
     if (inputType === 'number' && Number.isNaN(Number(value))) return [{ path: '/', message: 'Enter a number.' }];
+    if (inputType === 'time' && !TIME.test(value)) return [{ path: '/', message: 'Enter a time as HH:mm.' }];
     return [];
   },
   render: function InputView({ props, ctx }) {

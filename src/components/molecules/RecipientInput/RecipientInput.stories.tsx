@@ -80,6 +80,26 @@ export const WithSuggestions: Story = {
   },
 };
 
+/** Design repo "TDS batch follow-up": a role instead of an address. The chip shows the role's name; the value keeps its key. */
+export const Roles: Story = {
+  args: {
+    roles: [
+      { value: 'primary-billing', label: 'Primary billing contact' },
+      { value: 'accounts-payable', label: 'Accounts payable' },
+    ],
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole('combobox', { name: 'Send to' });
+    await expect(field).toHaveAttribute('placeholder', 'Add role or email address');
+    await userEvent.type(field, 'Primary billing contact{Enter}');
+    await expect(canvas.getByRole('button', { name: 'Remove Primary billing contact' })).toBeInTheDocument();
+    await userEvent.type(field, 'ap@juniper.example{Enter}');
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ value: ['primary-billing', 'ap@juniper.example'], valid: true }),
+    );
+  },
+};
+
 export const Required: Story = {
   args: { required: true },
   play: async ({ canvas }) => {
@@ -106,7 +126,7 @@ export const ReadOnly: Story = {
 /** `value` holds something that is not an email address. */
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
-  args: { value: ['juniper'] },
+  args: { value: ['juniper@'] },
   play: async ({ args, canvas }) => {
     await expect(canvas.getByRole('alert')).toBeVisible();
     await expect(args.onError).toHaveBeenCalledWith(

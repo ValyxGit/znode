@@ -1,9 +1,10 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { OptionSchema, fieldProps, hostSupplied, type ComponentMeta } from '@/contract';
+import { RecipientSchema } from '@/components/molecules/RecipientInput';
 import { VariableSchema } from '@/components/molecules/RichTextEditor';
 
-const Emails = (description: string) =>
-  Type.Array(Type.String({ format: 'email' }), { uniqueItems: true, description });
+/** Email addresses, or `recipientRoles` values. */
+const Emails = (description: string) => Type.Array(RecipientSchema, { uniqueItems: true, description });
 
 const Html = (description: string) => Type.String({ description });
 
@@ -120,6 +121,13 @@ export const EmailDraftPropsSchema = fieldProps(EmailDraftValueSchema, {
       minItems: 1,
       description:
         'Filled by the host. Makes this a shared email: one draft, sent to each recipient with the variables filled in.',
+    }),
+  ),
+  recipientRoles: Type.Optional(
+    Type.Array(OptionSchema, {
+      maxItems: 20,
+      description:
+        'Contact roles offered in To, Cc and Bcc, e.g. "Primary billing contact". The value then holds the role `value`; the host resolves it when it sends.',
     }),
   ),
   recipientsLabel: Type.Optional(

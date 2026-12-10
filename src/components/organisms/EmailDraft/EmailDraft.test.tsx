@@ -67,4 +67,20 @@ describe('EmailDraft', () => {
     expect(JSON.stringify(EmailDraft.propsSchema.properties.recipients)).toContain('"x-host":true');
     expect(JSON.stringify(EmailDraft.propsSchema.properties.revision)).toContain('"x-host":true');
   });
+
+  it('reports a recipient that is neither an email address nor one of the recipient roles', () => {
+    const onChange = vi.fn();
+    render(
+      <EmailDraft
+        fieldName="email"
+        value={{ to: ['primary-billing', 'ops'], subject: 'Hi', message: 'Hello' }}
+        recipientRoles={[{ value: 'primary-billing', label: 'Primary billing contact' }]}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: 'Subject' }), { target: { value: 'Hi!' } });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ valid: false, issues: [{ path: '/to/1', message: '"ops" is not one of the roles.' }] }),
+    );
+  });
 });

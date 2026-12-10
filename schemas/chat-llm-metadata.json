@@ -142,12 +142,20 @@
       "whenToUse": "Before sending to many people: the user checks the list and unticks anyone to leave out. For a short list without details, use CheckboxList."
     },
     {
+      "component": "ReconciliationSummary",
+      "whenToUse": "Showing how two ledgers differ once they are reconciled, so the user can open the rows behind any line. For one balance on its own use BalanceBreakdown."
+    },
+    {
       "component": "ResultsTable",
       "whenToUse": "Showing a structured result the user may want to narrow down or inspect row by row, e.g. a reconciliation by project. For a plain table, use DataTable."
     },
     {
       "component": "SingleSelect",
-      "whenToUse": "One answer from 2–9 known choices (a period, an account, yes/no with nuance). Use MultiSelect for several answers and DateRange for date periods."
+      "whenToUse": "One answer from known choices (a period, an account, a matching strategy). Up to 9 as a numbered list; a longer list such as customers needs allowSearch. Use MultiSelect for several answers and DateRange for date periods."
+    },
+    {
+      "component": "BalanceBreakdown",
+      "whenToUse": "How one ledger gets from its opening to its closing balance, so the user can open the rows behind a line. The count still opens rows when the card is read-only. To compare two ledgers use ReconciliationSummary."
     },
     {
       "component": "CheckboxList",
@@ -174,8 +182,16 @@
       "whenToUse": "Narrowing a list or table by one field, e.g. statuses or groups. Used by ResultsTable and RecipientReview."
     },
     {
+      "component": "ListEditor",
+      "whenToUse": "The user edits a list you propose, e.g. the categories a report groups differences by. For picking from a fixed list use CheckboxList."
+    },
+    {
+      "component": "MatchingRules",
+      "whenToUse": "Choosing how rows of two ledgers or files are linked, e.g. your document number against the customer’s reference, tried in order. For one pair of columns use two Selects."
+    },
+    {
       "component": "RecipientInput",
-      "whenToUse": "The user should confirm or change who receives something: the To or Cc of an email, a share list."
+      "whenToUse": "The user should confirm or change who receives something: the To or Cc of an email, a share list. With `roles`, a recipient can be a role such as \"Primary billing contact\"."
     },
     {
       "component": "RichTextEditor",
@@ -184,6 +200,14 @@
     {
       "component": "SelectCombobox",
       "whenToUse": "One answer from a long list (dozens of options), e.g. a customer or a ledger. For a short list use Select."
+    },
+    {
+      "component": "Spreadsheet",
+      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable."
+    },
+    {
+      "component": "SummaryCards",
+      "whenToUse": "Readings to compare before confirming, e.g. the totals read from each ledger. The button opens the full reading, so it still works when the card is read-only. For one list of details use ActivityDetails."
     },
     {
       "component": "VerificationCode",
@@ -206,12 +230,16 @@
       "whenToUse": "A single date such as a due date. For a start and end date use DateRangeFields or DateRange."
     },
     {
+      "component": "EmailMessage",
+      "whenToUse": "Quoting a reply the user should act on, e.g. a customer promising a payment date. To write an email use EmailDraft."
+    },
+    {
       "component": "FileAttachment",
       "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to download. To ask the user for a file, use FileUpload."
     },
     {
       "component": "Input",
-      "whenToUse": "A short free-text answer: a name, an email address, an amount. Use Textarea for longer text."
+      "whenToUse": "A short free-text answer: a name, an email address, an amount, a time of day. Use Textarea for longer text."
     },
     {
       "component": "RadioGroup",
@@ -224,6 +252,10 @@
     {
       "component": "StatusBadge",
       "whenToUse": "Showing a status beside a heading or in a table, e.g. \"Matched\", \"Below target\", \"Failed\"."
+    },
+    {
+      "component": "StepList",
+      "whenToUse": "Showing what a workflow will do, in order, before the user approves it. For label and value pairs use ActivityDetails."
     },
     {
       "component": "SummaryMetrics",
@@ -692,8 +724,17 @@
                 "description": "Recipients. Left empty for a shared email: `recipients` says who gets it.",
                 "type": "array",
                 "items": {
-                  "format": "email",
-                  "type": "string"
+                  "anyOf": [
+                    {
+                      "format": "email",
+                      "type": "string"
+                    },
+                    {
+                      "pattern": "^[^@\\s]+$",
+                      "description": "The `value` of one of `roles`.",
+                      "type": "string"
+                    }
+                  ]
                 }
               },
               "cc": {
@@ -701,8 +742,17 @@
                 "description": "Copied recipients.",
                 "type": "array",
                 "items": {
-                  "format": "email",
-                  "type": "string"
+                  "anyOf": [
+                    {
+                      "format": "email",
+                      "type": "string"
+                    },
+                    {
+                      "pattern": "^[^@\\s]+$",
+                      "description": "The `value` of one of `roles`.",
+                      "type": "string"
+                    }
+                  ]
                 }
               },
               "bcc": {
@@ -710,8 +760,17 @@
                 "description": "Blind-copied recipients.",
                 "type": "array",
                 "items": {
-                  "format": "email",
-                  "type": "string"
+                  "anyOf": [
+                    {
+                      "format": "email",
+                      "type": "string"
+                    },
+                    {
+                      "pattern": "^[^@\\s]+$",
+                      "description": "The `value` of one of `roles`.",
+                      "type": "string"
+                    }
+                  ]
                 }
               },
               "subject": {
@@ -886,6 +945,39 @@
               }
             }
           },
+          "recipientRoles": {
+            "maxItems": 20,
+            "description": "Contact roles offered in To, Cc and Bcc, e.g. \"Primary billing contact\". The value then holds the role `value`; the host resolves it when it sends.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Stored in the answer when this option is chosen.",
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
           "recipientsLabel": {
             "description": "Shared email: who it goes to, shown in the To line. Default \"Each recipient\".",
             "type": "string"
@@ -906,8 +998,17 @@
             "description": "Recipients. Left empty for a shared email: `recipients` says who gets it.",
             "type": "array",
             "items": {
-              "format": "email",
-              "type": "string"
+              "anyOf": [
+                {
+                  "format": "email",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[^@\\s]+$",
+                  "description": "The `value` of one of `roles`.",
+                  "type": "string"
+                }
+              ]
             }
           },
           "cc": {
@@ -915,8 +1016,17 @@
             "description": "Copied recipients.",
             "type": "array",
             "items": {
-              "format": "email",
-              "type": "string"
+              "anyOf": [
+                {
+                  "format": "email",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[^@\\s]+$",
+                  "description": "The `value` of one of `roles`.",
+                  "type": "string"
+                }
+              ]
             }
           },
           "bcc": {
@@ -924,8 +1034,17 @@
             "description": "Blind-copied recipients.",
             "type": "array",
             "items": {
-              "format": "email",
-              "type": "string"
+              "anyOf": [
+                {
+                  "format": "email",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[^@\\s]+$",
+                  "description": "The `value` of one of `roles`.",
+                  "type": "string"
+                }
+              ]
             }
           },
           "subject": {
@@ -1788,6 +1907,454 @@
       }
     },
     {
+      "name": "ReconciliationSummary",
+      "tier": "organism",
+      "category": "field",
+      "description": "The result of a ledger reconciliation: a balance card per ledger, a table of differences and the closing difference. Pressing a row count sends \"<ledger>:<line>\".",
+      "whenToUse": "Showing how two ledgers differ once they are reconciled, so the user can open the rows behind any line. For one balance on its own use BalanceBreakdown.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName",
+          "ledgers"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Initial value. After the first render the component keeps its own state.",
+            "pattern": "^[^:]+:.+$",
+            "type": "string"
+          },
+          "ledgers": {
+            "minItems": 1,
+            "maxItems": 2,
+            "description": "One balance card per ledger, side by side.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label",
+                "lines"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "pattern": "^[^:]+$",
+                  "description": "Identifies the ledger, e.g. \"yours\".",
+                  "type": "string"
+                },
+                "label": {
+                  "minLength": 1,
+                  "description": "The card heading, e.g. \"Your ledger\".",
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "lines": {
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "value",
+                      "label",
+                      "amount"
+                    ],
+                    "properties": {
+                      "value": {
+                        "minLength": 1,
+                        "description": "Sent when this line’s count is pressed.",
+                        "type": "string"
+                      },
+                      "label": {
+                        "minLength": 1,
+                        "description": "e.g. \"Opening balance\" or a document type such as \"Invoice\".",
+                        "type": "string"
+                      },
+                      "count": {
+                        "minLength": 1,
+                        "description": "Link text after the label, e.g. \"137 rows\". Pressing it sends the line’s value. None if left out.",
+                        "type": "string"
+                      },
+                      "amount": {
+                        "description": "Formatted amount, shown at the end of the line, e.g. \"−₹5,27,144.31\".",
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "totalLabel": {
+                  "minLength": 1,
+                  "description": "e.g. \"Closing balance\".",
+                  "type": "string"
+                },
+                "total": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "differences": {
+            "description": "The table of differences under the ledgers, e.g. \"Balance differences\" by category.",
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "columns",
+              "rows"
+            ],
+            "properties": {
+              "label": {
+                "description": "Heading above the table.",
+                "type": "string"
+              },
+              "description": {
+                "description": "Muted line under the heading, e.g. the source.",
+                "type": "string"
+              },
+              "columns": {
+                "minItems": 1,
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "label"
+                  ],
+                  "properties": {
+                    "key": {
+                      "minLength": 1,
+                      "description": "Key of this column in each row's `cells`.",
+                      "type": "string"
+                    },
+                    "label": {
+                      "description": "Column heading.",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "\"text\" (default). \"number\": right-aligned, tabular figures. \"badge\": the cell text in a StatusBadge coloured by the cell's `tone`.",
+                      "anyOf": [
+                        {
+                          "const": "text",
+                          "type": "string"
+                        },
+                        {
+                          "const": "number",
+                          "type": "string"
+                        },
+                        {
+                          "const": "badge",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "align": {
+                      "description": "Text alignment. Default \"start\", or \"end\" for numbers.",
+                      "anyOf": [
+                        {
+                          "const": "start",
+                          "type": "string"
+                        },
+                        {
+                          "const": "end",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "emphasis": {
+                      "description": "Show this column's values in the brand colour, e.g. a difference.",
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "cells"
+                  ],
+                  "properties": {
+                    "value": {
+                      "minLength": 1,
+                      "description": "Identifies the row in answers, e.g. a record ID.",
+                      "type": "string"
+                    },
+                    "cells": {
+                      "description": "Cell per column `key`. Missing cells are blank.",
+                      "type": "object",
+                      "patternProperties": {
+                        "^(.*)$": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "text"
+                              ],
+                              "properties": {
+                                "text": {
+                                  "description": "Main text. A line break (\"\\n\") starts a new line.",
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "description": "Muted line under the text, e.g. an ID.",
+                                  "type": "string"
+                                },
+                                "tone": {
+                                  "description": "Colour of the badge. Default \"neutral\" (grey).",
+                                  "anyOf": [
+                                    {
+                                      "const": "neutral",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "success",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "warning",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "danger",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "const": "brand",
+                                      "type": "string"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "emptyMessage": {
+                "description": "Shown when there are no rows. Default \"No records\".",
+                "type": "string"
+              },
+              "maxHeight": {
+                "minimum": 120,
+                "description": "Height in pixels after which the rows scroll under a fixed heading.",
+                "type": "integer"
+              }
+            }
+          },
+          "differenceLabel": {
+            "minLength": 1,
+            "description": "e.g. \"Closing balance difference\".",
+            "type": "string"
+          },
+          "difference": {
+            "description": "The amount in the closing box. The box shows when both difference props are set.",
+            "type": "string"
+          },
+          "downloadLabel": {
+            "description": "Name of the download button. Default \"Download report\".",
+            "type": "string"
+          }
+        }
+      },
+      "valueSchema": {
+        "pattern": "^[^:]+:.+$",
+        "type": "string"
+      },
+      "example": {
+        "fieldName": "summary",
+        "label": "Reconciliation summary",
+        "description": "Adidas India Marketing Pvt Ltd · 01 Aug 2026 – 31 Aug 2026",
+        "ledgers": [
+          {
+            "value": "yours",
+            "label": "Your ledger",
+            "lines": [
+              {
+                "value": "opening",
+                "label": "Opening balance",
+                "amount": "₹5,11,97,919.28"
+              },
+              {
+                "value": "invoice",
+                "label": "Invoice",
+                "count": "137 rows",
+                "amount": "₹2,96,98,037.00"
+              },
+              {
+                "value": "payment",
+                "label": "Payment",
+                "count": "17 rows",
+                "amount": "−₹3,23,20,205.10"
+              },
+              {
+                "value": "journal",
+                "label": "Journal entry",
+                "count": "158 rows",
+                "amount": "−₹5,27,144.31"
+              },
+              {
+                "value": "credit-note",
+                "label": "Credit note",
+                "count": "6 rows",
+                "amount": "−₹1,49,499.97"
+              }
+            ],
+            "totalLabel": "Closing balance",
+            "total": "₹4,78,99,106.90"
+          },
+          {
+            "value": "customer",
+            "label": "Customer’s ledger",
+            "lines": [
+              {
+                "value": "opening",
+                "label": "Opening balance",
+                "amount": "₹4,95,60,566.44"
+              },
+              {
+                "value": "credit-note",
+                "label": "Credit note",
+                "count": "226 rows",
+                "amount": "₹0.00"
+              },
+              {
+                "value": "invoice",
+                "label": "Invoice",
+                "count": "115 rows",
+                "amount": "₹2,57,14,394.21"
+              },
+              {
+                "value": "payment",
+                "label": "Payment",
+                "count": "121 rows",
+                "amount": "−₹3,23,20,205.10"
+              },
+              {
+                "value": "other",
+                "label": "Other",
+                "count": "4 rows",
+                "amount": "−₹1,47,660.04"
+              }
+            ],
+            "totalLabel": "Closing balance",
+            "total": "₹4,28,07,095.51"
+          }
+        ],
+        "differences": {
+          "label": "Balance differences",
+          "description": "Net difference is your ledger amount minus the customer’s ledger amount.",
+          "columns": [
+            {
+              "key": "category",
+              "label": "Difference category"
+            },
+            {
+              "key": "groups",
+              "label": "Groups",
+              "kind": "number"
+            },
+            {
+              "key": "yours",
+              "label": "Your ledger",
+              "kind": "number"
+            },
+            {
+              "key": "customer",
+              "label": "Customer’s ledger",
+              "kind": "number"
+            },
+            {
+              "key": "net",
+              "label": "Net difference",
+              "kind": "number",
+              "emphasis": true
+            },
+            {
+              "key": "reviewer",
+              "label": "Reviewer"
+            }
+          ],
+          "rows": [
+            {
+              "value": "missing-customer",
+              "cells": {
+                "category": "Document missing from customer’s ledger",
+                "groups": "318",
+                "yours": "−₹32,98,812.38",
+                "customer": "₹0.00",
+                "net": "−₹32,98,812.38",
+                "reviewer": "Customer"
+              }
+            },
+            {
+              "value": "missing-yours",
+              "cells": {
+                "category": "Document missing from your ledger",
+                "groups": "466",
+                "yours": "₹0.00",
+                "customer": "−₹67,53,470.93",
+                "net": "₹67,53,470.93",
+                "reviewer": "Your team"
+              }
+            },
+            {
+              "value": "opening",
+              "cells": {
+                "category": "Opening balance difference",
+                "groups": "—",
+                "yours": "₹5,11,97,919.28",
+                "customer": "₹4,95,60,566.44",
+                "net": "₹16,37,352.84",
+                "reviewer": "Both teams"
+              }
+            }
+          ]
+        },
+        "differenceLabel": "Closing balance difference",
+        "difference": "₹50,92,011.39"
+      }
+    },
+    {
       "name": "ResultsTable",
       "tier": "organism",
       "category": "field",
@@ -2205,7 +2772,7 @@
       "tier": "organism",
       "category": "field",
       "description": "A question with a short list of answers; the user picks exactly one, or types their own with \"Other\".",
-      "whenToUse": "One answer from 2–9 known choices (a period, an account, yes/no with nuance). Use MultiSelect for several answers and DateRange for date periods.",
+      "whenToUse": "One answer from known choices (a period, an account, a matching strategy). Up to 9 as a numbered list; a longer list such as customers needs allowSearch. Use MultiSelect for several answers and DateRange for date periods.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -2243,8 +2810,8 @@
           },
           "options": {
             "minItems": 1,
-            "maxItems": 9,
-            "description": "Up to 9, one per number key.",
+            "maxItems": 50,
+            "description": "Up to 9 for a plain list (one per number key); up to 50 with `allowSearch`.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -2320,12 +2887,21 @@
                       "type": "string"
                     }
                   ]
+                },
+                "details": {
+                  "maxItems": 12,
+                  "description": "Bullet points shown under the options while this one is chosen, e.g. the categories in a list.",
+                  "type": "array",
+                  "items": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
                 }
               }
             }
           },
           "appearance": {
-            "description": "\"list\" (default): numbered rows. \"cards\": bordered cards with an icon, label and description, e.g. choosing a data source. Cards have no number keys and no \"Other\" row (allowOther is ignored).",
+            "description": "\"list\" (default): numbered rows. \"cards\": bordered cards with an icon, label and description, e.g. choosing a data source. \"radio\": bordered cards with a radio button, label and description, e.g. a reconciliation option. Cards and radio cards have no number keys and no \"Other\" row (allowOther is ignored).",
             "anyOf": [
               {
                 "const": "list",
@@ -2334,8 +2910,20 @@
               {
                 "const": "cards",
                 "type": "string"
+              },
+              {
+                "const": "radio",
+                "type": "string"
               }
             ]
+          },
+          "allowSearch": {
+            "description": "A search box above a list that narrows the options by label, description or value, for long lists such as customers. Turns off number keys.",
+            "type": "boolean"
+          },
+          "searchPlaceholder": {
+            "description": "Placeholder of the search box. Default \"Search\".",
+            "type": "string"
           },
           "allowOther": {
             "description": "Adds a free-text row after the options.",
@@ -2375,6 +2963,138 @@
             "label": "Q3 FY26"
           }
         ]
+      }
+    },
+    {
+      "name": "BalanceBreakdown",
+      "tier": "molecule",
+      "category": "field",
+      "description": "A card that breaks a balance into amount lines, each with an optional row count, and a closing total. Pressing a count sends that line’s value.",
+      "whenToUse": "How one ledger gets from its opening to its closing balance, so the user can open the rows behind a line. The count still opens rows when the card is read-only. To compare two ledgers use ReconciliationSummary.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName",
+          "label",
+          "lines"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "minLength": 1,
+            "description": "The card heading, e.g. \"Your ledger\".",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Initial value. After the first render the component keeps its own state.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label",
+                "amount"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Sent when this line’s count is pressed.",
+                  "type": "string"
+                },
+                "label": {
+                  "minLength": 1,
+                  "description": "e.g. \"Opening balance\" or a document type such as \"Invoice\".",
+                  "type": "string"
+                },
+                "count": {
+                  "minLength": 1,
+                  "description": "Link text after the label, e.g. \"137 rows\". Pressing it sends the line’s value. None if left out.",
+                  "type": "string"
+                },
+                "amount": {
+                  "description": "Formatted amount, shown at the end of the line, e.g. \"−₹5,27,144.31\".",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "totalLabel": {
+            "minLength": 1,
+            "description": "The closing line, e.g. \"Closing balance\".",
+            "type": "string"
+          },
+          "total": {
+            "description": "The closing amount. The closing line shows when both are set.",
+            "type": "string"
+          }
+        }
+      },
+      "valueSchema": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "example": {
+        "fieldName": "yourLedger",
+        "label": "Your ledger",
+        "lines": [
+          {
+            "value": "opening",
+            "label": "Opening balance",
+            "amount": "₹5,11,97,919.28"
+          },
+          {
+            "value": "invoice",
+            "label": "Invoice",
+            "count": "137 rows",
+            "amount": "₹2,96,98,037.00"
+          },
+          {
+            "value": "payment",
+            "label": "Payment",
+            "count": "17 rows",
+            "amount": "−₹3,23,20,205.10"
+          },
+          {
+            "value": "journal",
+            "label": "Journal entry",
+            "count": "158 rows",
+            "amount": "−₹5,27,144.31"
+          },
+          {
+            "value": "credit-note",
+            "label": "Credit note",
+            "count": "6 rows",
+            "amount": "−₹1,49,499.97"
+          }
+        ],
+        "totalLabel": "Closing balance",
+        "total": "₹4,78,99,106.90"
       }
     },
     {
@@ -3253,11 +3973,11 @@
       }
     },
     {
-      "name": "RecipientInput",
+      "name": "ListEditor",
       "tier": "molecule",
       "category": "field",
-      "description": "Email addresses as removable chips, with a field to type more. Enter, comma or leaving the field turns the text into a chip.",
-      "whenToUse": "The user should confirm or change who receives something: the To or Cc of an email, a share list.",
+      "description": "An editable list of short texts: one field per item, each with a delete button, and an add button. Blank and repeated items are reported.",
+      "whenToUse": "The user edits a list you propose, e.g. the categories a report groups differences by. For picking from a fixed list use CheckboxList.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -3289,20 +4009,411 @@
             "type": "boolean"
           },
           "value": {
-            "description": "Email addresses, in the order they were added.",
-            "uniqueItems": true,
+            "description": "Initial value. After the first render the component keeps its own state.",
+            "maxItems": 50,
             "type": "array",
             "items": {
-              "format": "email",
               "type": "string"
             }
           },
+          "itemLabel": {
+            "minLength": 1,
+            "description": "Numbered label of each item. Default \"Item\" (\"Item 1\").",
+            "type": "string"
+          },
+          "addLabel": {
+            "minLength": 1,
+            "description": "Default \"Add item\".",
+            "type": "string"
+          },
           "placeholder": {
-            "description": "Text in the empty field. Default \"Add email address\".",
+            "description": "Text in an empty item.",
+            "type": "string"
+          },
+          "minItems": {
+            "minimum": 0,
+            "maximum": 50,
+            "description": "Fewest items. Delete is off at this count. Default 0.",
+            "type": "integer"
+          },
+          "maxItems": {
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Most items. Add is off at this count. Default 20.",
+            "type": "integer"
+          }
+        }
+      },
+      "valueSchema": {
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "example": {
+        "fieldName": "categories",
+        "label": "Categories",
+        "itemLabel": "Category",
+        "addLabel": "Add category"
+      }
+    },
+    {
+      "name": "MatchingRules",
+      "tier": "molecule",
+      "category": "field",
+      "description": "An ordered list of matching rules, each pairing a column from one source with a column from another. The user adds, deletes, switches off and reorders rules.",
+      "whenToUse": "Choosing how rows of two ledgers or files are linked, e.g. your document number against the customer’s reference, tried in order. For one pair of columns use two Selects.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName",
+          "leftLabel",
+          "rightLabel",
+          "leftOptions",
+          "rightOptions"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Initial value. After the first render the component keeps its own state.",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "enabled",
+                "left",
+                "right"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Identifies the rule, e.g. \"rule-1\". Keys `coverage`.",
+                  "type": "string"
+                },
+                "enabled": {
+                  "description": "Whether the rule is used. Rules are tried in order, from the top.",
+                  "type": "boolean"
+                },
+                "left": {
+                  "description": "The `value` of the chosen `leftOptions` column. Empty until one is chosen.",
+                  "type": "string"
+                },
+                "right": {
+                  "description": "The `value` of the chosen `rightOptions` column. Empty until one is chosen.",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "leftLabel": {
+            "minLength": 1,
+            "description": "Heading of the first column picker, e.g. \"Your reference column\".",
+            "type": "string"
+          },
+          "rightLabel": {
+            "minLength": 1,
+            "description": "Heading of the second column picker, e.g. \"Customer’s reference column\".",
+            "type": "string"
+          },
+          "leftOptions": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Stored in the answer when this option is chosen.",
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "rightOptions": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Stored in the answer when this option is chosen.",
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "placeholder": {
+            "description": "Shown in a picker with no column. Default \"Select a column\".",
+            "type": "string"
+          },
+          "ruleLabel": {
+            "minLength": 1,
+            "description": "Numbered rule heading. Default \"Rule\" (\"Rule 1\").",
+            "type": "string"
+          },
+          "addLabel": {
+            "minLength": 1,
+            "description": "Default \"Add rule\".",
+            "type": "string"
+          },
+          "maxItems": {
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Most rules allowed. Default 10.",
+            "type": "integer"
+          },
+          "activeLabel": {
+            "description": "Read-only status of an enabled rule. Default \"Active\".",
+            "type": "string"
+          },
+          "inactiveLabel": {
+            "description": "Read-only status of a disabled rule. Default \"Inactive\".",
+            "type": "string"
+          }
+        }
+      },
+      "valueSchema": {
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "value",
+            "enabled",
+            "left",
+            "right"
+          ],
+          "properties": {
+            "value": {
+              "minLength": 1,
+              "description": "Identifies the rule, e.g. \"rule-1\". Keys `coverage`.",
+              "type": "string"
+            },
+            "enabled": {
+              "description": "Whether the rule is used. Rules are tried in order, from the top.",
+              "type": "boolean"
+            },
+            "left": {
+              "description": "The `value` of the chosen `leftOptions` column. Empty until one is chosen.",
+              "type": "string"
+            },
+            "right": {
+              "description": "The `value` of the chosen `rightOptions` column. Empty until one is chosen.",
+              "type": "string"
+            }
+          }
+        }
+      },
+      "example": {
+        "fieldName": "matchingRules",
+        "leftLabel": "Your reference column",
+        "rightLabel": "Customer’s reference column",
+        "leftOptions": [
+          {
+            "value": "document-number",
+            "label": "Document Number"
+          },
+          {
+            "value": "reference",
+            "label": "Reference"
+          },
+          {
+            "value": "invoice-number",
+            "label": "Invoice Number"
+          },
+          {
+            "value": "narration",
+            "label": "Narration"
+          }
+        ],
+        "rightOptions": [
+          {
+            "value": "document-number",
+            "label": "Document Number"
+          },
+          {
+            "value": "reference",
+            "label": "Reference"
+          },
+          {
+            "value": "invoice-number",
+            "label": "Invoice Number"
+          },
+          {
+            "value": "narration",
+            "label": "Narration"
+          }
+        ],
+        "value": [
+          {
+            "value": "rule-1",
+            "enabled": true,
+            "left": "document-number",
+            "right": "reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RecipientInput",
+      "tier": "molecule",
+      "category": "field",
+      "description": "Email addresses as removable chips, with a field to type more. Enter, comma or leaving the field turns the text into a chip.",
+      "whenToUse": "The user should confirm or change who receives something: the To or Cc of an email, a share list. With `roles`, a recipient can be a role such as \"Primary billing contact\".",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Email addresses and role values, in the order they were added.",
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "format": "email",
+                  "type": "string"
+                },
+                {
+                  "pattern": "^[^@\\s]+$",
+                  "description": "The `value` of one of `roles`.",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "placeholder": {
+            "description": "Text in the empty field. Default \"Add email address\", or \"Add role or email address\" with `roles`.",
             "type": "string"
           },
           "options": {
             "description": "Suggested contacts offered while typing: `value` is the email address, `label` the name.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Stored in the answer when this option is chosen.",
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "meta": {
+                  "description": "Short muted text at the end of the row, e.g. a group or status. Lists only.",
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "roles": {
+            "maxItems": 20,
+            "description": "Contact roles the user can add instead of an address, e.g. \"Primary billing contact\"; the host resolves them when it sends. A role `value` has no \"@\" or spaces; its chip shows the `label`.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -3355,11 +4466,20 @@
       },
       "valueSchema": {
         "uniqueItems": true,
-        "description": "Email addresses, in the order they were added.",
+        "description": "Email addresses and role values, in the order they were added.",
         "type": "array",
         "items": {
-          "format": "email",
-          "type": "string"
+          "anyOf": [
+            {
+              "format": "email",
+              "type": "string"
+            },
+            {
+              "pattern": "^[^@\\s]+$",
+              "description": "The `value` of one of `roles`.",
+              "type": "string"
+            }
+          ]
         }
       },
       "example": {
@@ -3570,6 +4690,342 @@
             "value": "umbrella",
             "label": "Umbrella Pharma",
             "disabled": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Spreadsheet",
+      "tier": "molecule",
+      "category": "field",
+      "description": "An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Read-only unless editing is allowed.",
+      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Every worksheet, with the user’s edits.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "name",
+                "rows"
+              ],
+              "properties": {
+                "name": {
+                  "minLength": 1,
+                  "maxLength": 31,
+                  "description": "Worksheet name, shown on its tab.",
+                  "type": "string"
+                },
+                "rows": {
+                  "description": "Cell text by row, starting at A1. The first row is pinned, like a header.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "fileName": {
+            "minLength": 1,
+            "description": "Names the download and, with no `format`, tells the file type from its extension.",
+            "type": "string"
+          },
+          "format": {
+            "description": "Type of `src`, when neither `fileName` nor the response says it.",
+            "anyOf": [
+              {
+                "const": "xlsx",
+                "type": "string"
+              },
+              {
+                "const": "xls",
+                "type": "string"
+              },
+              {
+                "const": "csv",
+                "type": "string"
+              }
+            ]
+          },
+          "allowEdit": {
+            "description": "Cells can be typed in, pasted into and cleared. Off by default: a read-only preview. Large files that were cut short stay read-only.",
+            "type": "boolean"
+          },
+          "activeSheet": {
+            "minLength": 1,
+            "description": "Worksheet to open on. Default the first.",
+            "type": "string"
+          },
+          "activeCell": {
+            "pattern": "^[A-Z]{1,3}[1-9][0-9]*$",
+            "description": "Cell to select at first, e.g. \"B4\" to point at evidence. Default A2, or A1 for a one-row sheet.",
+            "type": "string"
+          },
+          "visibleRows": {
+            "minimum": 3,
+            "maximum": 40,
+            "description": "Rows shown before the grid scrolls, counting the pinned first row. Default 9.",
+            "type": "integer"
+          },
+          "allowDownload": {
+            "description": "Download button above the grid. Default true when there is something to download.",
+            "type": "boolean"
+          },
+          "downloadLabel": {
+            "description": "Name of the download button. Default \"Download Excel\".",
+            "type": "string"
+          }
+        }
+      },
+      "valueSchema": {
+        "minItems": 1,
+        "description": "Every worksheet, with the user’s edits.",
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "name",
+            "rows"
+          ],
+          "properties": {
+            "name": {
+              "minLength": 1,
+              "maxLength": 31,
+              "description": "Worksheet name, shown on its tab.",
+              "type": "string"
+            },
+            "rows": {
+              "description": "Cell text by row, starting at A1. The first row is pinned, like a header.",
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "example": {
+        "fieldName": "statement",
+        "fileName": "project-data.csv",
+        "value": [
+          {
+            "name": "Imported data",
+            "rows": [
+              [
+                "id",
+                "reference",
+                "date",
+                "quantity"
+              ],
+              [
+                "ROW-07",
+                "PR-002",
+                "2026-11-14",
+                "12"
+              ]
+            ]
+          }
+        ],
+        "allowEdit": true
+      }
+    },
+    {
+      "name": "SummaryCards",
+      "tier": "molecule",
+      "category": "field",
+      "description": "Side-by-side summary cards, each with a heading, label and value lines and an optional button. Pressing a button sends that card’s value.",
+      "whenToUse": "Readings to compare before confirming, e.g. the totals read from each ledger. The button opens the full reading, so it still works when the card is read-only. For one list of details use ActivityDetails.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fieldName",
+          "cards"
+        ],
+        "properties": {
+          "fieldName": {
+            "minLength": 1,
+            "description": "Key the host stores this answer under. Unique within the card.",
+            "type": "string"
+          },
+          "label": {
+            "description": "The question or heading shown to the user.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Helper text under the label.",
+            "type": "string"
+          },
+          "required": {
+            "description": "An empty value is reported as invalid.",
+            "type": "boolean"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Initial value. After the first render the component keeps its own state.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "cards": {
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "Shown side by side, two to a row; they stack in a narrow card.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "label",
+                "lines"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Sent when this card’s button is pressed.",
+                  "type": "string"
+                },
+                "label": {
+                  "minLength": 1,
+                  "description": "The card heading, e.g. the ledger’s owner.",
+                  "type": "string"
+                },
+                "description": {
+                  "description": "Muted text under the heading, e.g. the file name.",
+                  "type": "string"
+                },
+                "lines": {
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "description": "Label and value lines, e.g. Rows, Duration, Opening balance.",
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "properties": {
+                      "label": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "actionLabel": {
+                  "minLength": 1,
+                  "description": "A button under the lines, e.g. \"Review your ledger\". None if left out.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "valueSchema": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "example": {
+        "fieldName": "ledgerReview",
+        "cards": [
+          {
+            "value": "yours",
+            "label": "Fynd (your ledger)",
+            "description": "Seller Ledger.xlsx",
+            "lines": [
+              {
+                "label": "Rows",
+                "value": "1,817"
+              },
+              {
+                "label": "Duration",
+                "value": "01 Apr 2026 – 30 Sept 2026"
+              },
+              {
+                "label": "Opening balance",
+                "value": "₹1,35,61,309.56"
+              },
+              {
+                "label": "Closing balance",
+                "value": "₹4,75,74,345.55"
+              }
+            ],
+            "actionLabel": "Review your ledger"
+          },
+          {
+            "value": "customer",
+            "label": "Adidas India Marketing Pvt Ltd",
+            "description": "Buyer Ledger.xlsx",
+            "lines": [
+              {
+                "label": "Rows",
+                "value": "2,145"
+              },
+              {
+                "label": "Duration",
+                "value": "24 Feb 2026 – 28 Sept 2026"
+              },
+              {
+                "label": "Opening balance",
+                "value": "₹1,19,79,580.75"
+              },
+              {
+                "label": "Closing balance",
+                "value": "₹3,67,98,461.28"
+              }
+            ],
+            "actionLabel": "Review customer’s ledger"
           }
         ]
       }
@@ -3926,6 +5382,50 @@
       }
     },
     {
+      "name": "EmailMessage",
+      "tier": "atom",
+      "category": "display",
+      "description": "A received email shown as it arrived: the subject, a muted sender and time line, and the body.",
+      "whenToUse": "Quoting a reply the user should act on, e.g. a customer promising a payment date. To write an email use EmailDraft.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "subject",
+          "message"
+        ],
+        "properties": {
+          "subject": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "senderName": {
+            "description": "Who sent it, e.g. \"Priya Sharma\".",
+            "type": "string"
+          },
+          "senderEmail": {
+            "description": "Their address.",
+            "type": "string"
+          },
+          "received": {
+            "description": "When it arrived, as shown, e.g. \"12 Aug 2026, 10:42\".",
+            "type": "string"
+          },
+          "message": {
+            "description": "The plain-text body. Line breaks are kept.",
+            "type": "string"
+          }
+        }
+      },
+      "example": {
+        "subject": "Re: Payment follow-up for INV-2041",
+        "senderName": "Priya Sharma",
+        "senderEmail": "priya@juniper.example",
+        "received": "12 Aug 2026, 10:42",
+        "message": "Hi,\n\nThanks for the reminder. We will clear INV-2041 by 20 August.\nThe remittance advice will follow the payment.\n\nRegards,\nPriya"
+      }
+    },
+    {
       "name": "FileAttachment",
       "tier": "atom",
       "category": "display",
@@ -3972,7 +5472,7 @@
       "tier": "atom",
       "category": "field",
       "description": "A one-line text box.",
-      "whenToUse": "A short free-text answer: a name, an email address, an amount. Use Textarea for longer text.",
+      "whenToUse": "A short free-text answer: a name, an email address, an amount, a time of day. Use Textarea for longer text.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -4008,7 +5508,7 @@
             "type": "string"
           },
           "inputType": {
-            "description": "Default \"text\". \"email\" and \"number\" also check the value.",
+            "description": "Default \"text\". \"email\" and \"number\" also check the value. \"time\" is a 24-hour time picker; its value is \"HH:mm\", e.g. \"09:30\".",
             "anyOf": [
               {
                 "const": "text",
@@ -4028,6 +5528,10 @@
               },
               {
                 "const": "url",
+                "type": "string"
+              },
+              {
+                "const": "time",
                 "type": "string"
               }
             ]
@@ -4297,6 +5801,72 @@
       },
       "example": {
         "label": "Below target"
+      }
+    },
+    {
+      "name": "StepList",
+      "tier": "atom",
+      "category": "display",
+      "description": "Numbered steps joined by a line, each with an optional muted description. Can fold away under a heading.",
+      "whenToUse": "Showing what a workflow will do, in order, before the user approves it. For label and value pairs use ActivityDetails.",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "steps"
+        ],
+        "properties": {
+          "label": {
+            "description": "Heading of the list, e.g. \"Workflow steps\".",
+            "type": "string"
+          },
+          "steps": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "minLength": 1,
+                  "description": "What happens in this step.",
+                  "type": "string"
+                },
+                "description": {
+                  "description": "Muted line under the step, e.g. when or how.",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "collapsible": {
+            "description": "Show the list in a bordered box the user can fold away under `label`. Opens unfolded.",
+            "type": "boolean"
+          }
+        }
+      },
+      "example": {
+        "label": "Workflow steps",
+        "steps": [
+          {
+            "label": "Download Form 26AS from TRACES",
+            "description": "Every quarter, on the 15th"
+          },
+          {
+            "label": "Match TDS credits against your ledger"
+          },
+          {
+            "label": "Draft a follow-up for each mismatch",
+            "description": "Sent only after you approve it"
+          },
+          {
+            "label": "Record replies and update the ledger"
+          }
+        ]
       }
     },
     {

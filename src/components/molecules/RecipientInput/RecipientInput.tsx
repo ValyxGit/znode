@@ -9,6 +9,24 @@ import { RecipientInputPropsSchema, RecipientInputValueSchema, recipientInputMet
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Each recipient must be an email address or the `value` of one of `roles`. Paths are under `basePath`. */
+export function recipientIssues(
+  recipients: readonly string[],
+  roles: readonly { value: string }[] | undefined,
+  basePath = '',
+): ValueIssue[] {
+  return recipients.flatMap((item, index) =>
+    EMAIL.test(item) || roles?.some((role) => role.value === item)
+      ? []
+      : [
+          {
+            path: `${basePath}/${index}`,
+            message: roles?.length ? `"${item}" is not one of the roles.` : `"${item}" is not an email address.`,
+          },
+        ],
+  );
+}
+
 /** Split typed or pasted text into candidate addresses: commas, semicolons and whitespace separate them. */
 export function splitAddresses(text: string): string[] {
   return text
@@ -29,10 +47,12 @@ export const RecipientInput = defineComponent({
   propsSchema: RecipientInputPropsSchema,
   valueSchema: RecipientInputValueSchema,
   meta: recipientInputMeta,
-  validateValue: (value, { maxItems }): ValueIssue[] =>
-    maxItems !== undefined && value.length > maxItems
-      ? [{ path: '/', message: `Add up to ${maxItems} addresses.` }]
-      : [],
+  validateValue: (value, { maxItems, roles }): ValueIssue[] => {
+    const issues = recipientIssues(value, roles);
+    if (maxItems !== undefined && value.length > maxItems)
+      issues.push({ path: '/', message: `Add up to ${maxItems} addresses.` });
+    return issues;
+  },
   render: function RecipientInputView({ props, ctx }) {
     const {
       label,
@@ -40,7 +60,8 @@ export const RecipientInput = defineComponent({
       required,
       disabled,
       readOnly,
-      placeholder = 'Add email address',
+      roles,
+      placeholder = roles?.length ? 'Add role or email address' : 'Add email address',
       options,
       maxItems,
       appearance = 'boxed',
@@ -60,19 +81,36 @@ export const RecipientInput = defineComponent({
       ctx.emit(next, 'commit');
     }
 
+    /** A role typed by its value or its label (labels may have spaces, so the whole text is tried first). */
+    function findRole(text: string) {
+      const wanted = text.trim().toLowerCase();
+      return roles?.find(
+        (role) => !role.disabled && (role.value.toLowerCase() === wanted || role.label.toLowerCase() === wanted),
+      );
+    }
+
+    function roleLabel(item: string) {
+      return roles?.find((role) => role.value === item)?.label ?? item;
+    }
+
     function add(raw: string) {
-      const parts = splitAddresses(raw);
-      const bad = parts.filter((part) => !EMAIL.test(part));
+      const whole = findRole(raw.replace(/[,;\n]+$/, ''));
+      const parts = whole ? [whole.value] : splitAddresses(raw);
+      const recipient = (part: string) => (EMAIL.test(part) ? part : findRole(part)?.value);
+      const bad = parts.filter((part) => !recipient(part));
       const next = [...value];
       for (const part of parts) {
-        if (EMAIL.test(part) && !next.some((address) => address.toLowerCase() === part.toLowerCase())) next.push(part);
+        const item = recipient(part);
+        if (item && !next.some((existing) => existing.toLowerCase() === item.toLowerCase())) next.push(item);
       }
       const over = maxItems !== undefined && next.length > maxItems;
       const kept = over ? next.slice(0, maxItems) : next;
       if (kept.length !== value.length) update(kept);
       setText(bad.join(', '));
-      if (bad.length === 1) setError(`"${bad[0]}" is not an email address.`);
-      else if (bad.length > 1) setError('Some entries are not email addresses.');
+      const kind = roles?.length ? 'an email address or a role' : 'an email address';
+      if (bad.length === 1) setError(`"${bad[0]}" is not ${kind}.`);
+      else if (bad.length > 1)
+        setError(`Some entries are not ${roles?.length ? 'email addresses or roles' : 'email addresses'}.`);
       else setError(over ? `Add up to ${maxItems} addresses.` : null);
     }
 
@@ -91,7 +129,7 @@ export const RecipientInput = defineComponent({
     }
 
     const row = appearance === 'row';
-    const listId = options?.length ? `${id}-options` : undefined;
+    const listId = options?.length || roles?.length ? `${id}-options` : undefined;
     const describedBy = [description ? `${id}-description` : '', error ? errorId : ''].filter(Boolean);
 
     const field = (
@@ -109,17 +147,18 @@ export const RecipientInput = defineComponent({
             {value.map((address) => (
               <li
                 key={address}
+                title={roleLabel(address) === address ? undefined : address}
                 className={cn(
                   'inline-flex h-6 max-w-full items-center gap-1 rounded-chip bg-neutral-100 ps-2 text-p-xs text-foreground dark:bg-muted',
                   locked ? 'pe-2' : 'pe-1',
                 )}
               >
-                <span className="truncate">{address}</span>
+                <span className="truncate">{roleLabel(address)}</span>
                 {!locked && (
                   <ButtonBase
                     type="button"
                     variant="ghost"
-                    aria-label={`Remove ${address}`}
+                    aria-label={`Remove ${roleLabel(address)}`}
                     className="size-4 rounded-[2px] p-0 text-neutral-500 hover:bg-transparent hover:text-foreground active:scale-100"
                     onClick={() => remove(address)}
                   >
@@ -133,7 +172,7 @@ export const RecipientInput = defineComponent({
         <InputBase
           ref={input}
           id={inputId}
-          inputMode="email"
+          inputMode={roles?.length ? 'text' : 'email'}
           autoComplete="off"
           list={listId}
           placeholder={full ? undefined : placeholder}
@@ -149,7 +188,8 @@ export const RecipientInput = defineComponent({
           )}
           onChange={(event) => {
             const next = event.currentTarget.value;
-            if (/[,;\n]/.test(next)) add(next);
+            // Picking a role from the list fills in its exact value: make it a chip straight away.
+            if (/[,;\n]/.test(next) || roles?.some((role) => !role.disabled && role.value === next)) add(next);
             else {
               setText(next);
               if (error) setError(null);
@@ -162,6 +202,9 @@ export const RecipientInput = defineComponent({
         />
         {listId && (
           <datalist id={listId}>
+            {roles?.map((role) => (
+              <option key={`role-${role.value}`} value={role.value} label={role.label} />
+            ))}
             {options?.map((option) => (
               <option key={option.value} value={option.value} label={option.label} />
             ))}

@@ -1,6 +1,7 @@
-export { RecipientInput, splitAddresses } from './RecipientInput';
+export { RecipientInput, recipientIssues, splitAddresses } from './RecipientInput';
 export {
   RecipientInputPropsSchema,
+  RecipientSchema,
   RecipientInputValueSchema,
   recipientInputMeta,
   type RecipientInputProps,

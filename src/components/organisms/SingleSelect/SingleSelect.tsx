@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRight01Icon, Tick01Icon } from '@hugeicons-pro/core-stroke-standard';
+import { ArrowRight01Icon, Search01Icon, Tick01Icon } from '@hugeicons-pro/core-stroke-standard';
 import { useId, useState } from 'react';
+import { InputBase } from '@/components/atoms/Input';
 import { ChoiceOptionsList, type ChoiceListItem } from '@/components/molecules/ChoiceOptionsList';
 import { FieldFrame, defineComponent } from '@/contract';
 import { cardIcons } from '@/lib/icons';
@@ -73,6 +74,59 @@ function OptionCard({
   );
 }
 
+/**
+ * One option as a radio card (Figma "Reconciliation options"): 12px radius and padding, a 16px radio 12px
+ * before a 14/20 label with a 13/18 description 4px under it. Chosen: brand border on brand-50.
+ */
+function RadioCard({
+  option,
+  selected,
+  focusable,
+  disabled,
+  onSelect,
+}: {
+  option: CardOption;
+  selected: boolean;
+  focusable: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      tabIndex={focusable ? 0 : -1}
+      disabled={disabled || option.disabled}
+      data-selected={selected || undefined}
+      onClick={onSelect}
+      onKeyDown={moveRadioSelection}
+      className={cn(
+        'flex w-full cursor-pointer items-start gap-3 rounded-tile border border-border bg-background p-3 text-left outline-none transition-colors',
+        'hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-brand-500/30 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-muted',
+        selected && 'border-brand-500 bg-brand-50 hover:bg-brand-50 dark:bg-muted',
+      )}
+    >
+      {/* Chosen: a brand ring, a 2px white ring, then an 8px brand dot. */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'mt-0.5 flex size-4 shrink-0 rounded-full border',
+          selected ? 'border-brand-500 bg-brand-500 p-px' : 'border-border bg-background',
+        )}
+      >
+        {selected && <span className="size-full rounded-full border-2 border-white bg-brand-500" />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-p-sm text-foreground">{option.label}</span>
+        {option.description && (
+          <span className="text-[13px] leading-[18px] text-muted-foreground">{option.description}</span>
+        )}
+      </span>
+    </button>
+  );
+}
+
 /** What the user has picked: one of the options, or their own text. */
 type Choice = { kind: 'option'; value: string } | { kind: 'other'; text: string } | null;
 
@@ -103,24 +157,36 @@ export const SingleSelect = defineComponent({
       otherPlaceholder = 'Other',
       showShortcuts: showShortcutsProp = true,
       appearance = 'list',
+      allowSearch = false,
+      searchPlaceholder = 'Search',
     } = props;
-    // Cards carry an icon instead of a number, so they have no number keys.
-    const showShortcuts = appearance === 'list' && showShortcutsProp;
+    // Cards carry an icon or a radio instead of a number, and a search box takes the digits, so neither has number keys.
+    const showShortcuts = appearance === 'list' && showShortcutsProp && !allowSearch;
     const id = useId();
     const [choice, setChoice] = useState<Choice>(() => initialChoice(props));
     const [otherText, setOtherText] = useState(choice?.kind === 'other' ? choice.text : '');
+    const [query, setQuery] = useState('');
+    const search = allowSearch && appearance === 'list' ? query.trim().toLowerCase() : '';
+    const visibleOptions = search
+      ? options.filter((option) =>
+          `${option.label} ${option.description ?? ''} ${option.value}`.toLowerCase().includes(search),
+        )
+      : options;
+    const chosen = choice?.kind === 'option' ? options.find((option) => option.value === choice.value) : undefined;
 
     const labelId = label ? `${id}-label` : undefined;
     const descriptionIds =
       [description && `${id}-description`, showShortcuts && `${id}-shortcuts`].filter(Boolean).join(' ') || undefined;
 
-    const items: ChoiceListItem[] = options.map((option, index) => ({
+    const items: ChoiceListItem[] = visibleOptions.map((option, index) => ({
       kind: 'preset',
       id: option.value,
       label: option.label,
-      description: option.description,
+      // A searchable list puts the description under the label (Figma "Single-select list / Searchable").
+      description: allowSearch ? undefined : option.description,
+      hint: allowSearch ? option.description : undefined,
       disabled: option.disabled,
-      shortcut: showShortcuts ? index + 1 : undefined,
+      shortcut: showShortcuts && index < 9 ? index + 1 : undefined,
       selected: choice?.kind === 'option' && choice.value === option.value,
       onSelect: () => {
         setChoice({ kind: 'option', value: option.value });
@@ -160,7 +226,7 @@ export const SingleSelect = defineComponent({
             {numberShortcutHint}
           </p>
         )}
-        {appearance === 'cards' ? (
+        {appearance !== 'list' ? (
           <div
             role="radiogroup"
             aria-labelledby={labelId}
@@ -173,8 +239,9 @@ export const SingleSelect = defineComponent({
               const isSelected = choice?.kind === 'option' && choice.value === option.value;
               const firstEnabled = options.find((o) => !o.disabled);
               const anySelected = options.some((o) => choice?.kind === 'option' && choice.value === o.value);
+              const Card = appearance === 'radio' ? RadioCard : OptionCard;
               return (
-                <OptionCard
+                <Card
                   key={option.value}
                   option={option}
                   selected={isSelected}
@@ -189,6 +256,56 @@ export const SingleSelect = defineComponent({
               );
             })}
           </div>
+        ) : allowSearch ? (
+          <div className="flex flex-col gap-[11px]">
+            <div className="relative">
+              <HugeiconsIcon
+                icon={Search01Icon}
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-neutral-400"
+              />
+              <InputBase
+                type="search"
+                aria-label={searchPlaceholder}
+                className="ps-9"
+                value={query}
+                placeholder={searchPlaceholder}
+                disabled={disabled}
+                onChange={(event) => setQuery(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.preventDefault();
+                }}
+              />
+            </div>
+            {visibleOptions.length ? (
+              <div className="max-h-60 overflow-y-auto">
+                <ChoiceOptionsList
+                  selectable
+                  bleed={false}
+                  chevrons={false}
+                  items={items.filter((item) => item.kind !== 'text')}
+                  labelledBy={labelId}
+                  describedBy={descriptionIds}
+                  required={required}
+                  disabled={disabled}
+                  readOnly={readOnly}
+                />
+              </div>
+            ) : (
+              <p role="status" className="px-2 text-p-sm text-muted-foreground">
+                No options match your search.
+              </p>
+            )}
+            {allowOther && (
+              <ChoiceOptionsList
+                bleed={false}
+                items={items.flatMap((item) => (item.kind === 'text' ? [{ ...item, showDivider: true }] : []))}
+                disabled={disabled}
+                readOnly={readOnly}
+              />
+            )}
+          </div>
         ) : (
           <ChoiceOptionsList
             selectable
@@ -200,6 +317,18 @@ export const SingleSelect = defineComponent({
             disabled={disabled}
             readOnly={readOnly}
           />
+        )}
+        {chosen?.details && chosen.details.length > 0 && (
+          <ul aria-label={`${chosen.label}: details`} className="-mt-1 flex flex-col gap-2">
+            {chosen.details.map((detail, index) => (
+              <li
+                key={index}
+                className="text-[13px] leading-[18px] text-muted-foreground before:me-2 before:content-['•']"
+              >
+                {detail}
+              </li>
+            ))}
+          </ul>
         )}
       </FieldFrame>
     );

@@ -15,7 +15,7 @@ import { FileAttachmentBase } from '@/components/atoms/FileAttachment';
 import { InputBase } from '@/components/atoms/Input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/atoms/Popover';
 import { SelectBase, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/atoms/Select';
-import { RecipientInput } from '@/components/molecules/RecipientInput';
+import { RecipientInput, recipientIssues } from '@/components/molecules/RecipientInput';
 import { RichTextEditor, isBlankHtml, resolveVariables, textToHtml } from '@/components/molecules/RichTextEditor';
 import { FieldFrame, defineComponent, type ValueIssue } from '@/contract';
 import {
@@ -101,9 +101,13 @@ export const EmailDraft = defineComponent({
     !value.bcc?.length &&
     !value.subject.trim() &&
     isBlankHtml(value.message),
-  validateValue: (value, { required, recipients }): ValueIssue[] => {
-    if (!required) return [];
-    const issues: ValueIssue[] = [];
+  validateValue: (value, { required, recipients, recipientRoles }): ValueIssue[] => {
+    const issues: ValueIssue[] = [
+      ...recipientIssues(value.to, recipientRoles, '/to'),
+      ...recipientIssues(value.cc ?? [], recipientRoles, '/cc'),
+      ...recipientIssues(value.bcc ?? [], recipientRoles, '/bcc'),
+    ];
+    if (!required) return issues;
     if (!recipients?.length && value.to.length === 0) issues.push({ path: '/to', message: 'Add a recipient.' });
     if (!value.subject.trim()) issues.push({ path: '/subject', message: 'Enter a subject.' });
     if (isBlankHtml(value.message)) issues.push({ path: '/message', message: 'Enter a message.' });
@@ -117,6 +121,7 @@ export const EmailDraft = defineComponent({
       disabled,
       readOnly,
       contactOptions,
+      recipientRoles,
       improveOptions,
       revision,
       attachments,
@@ -208,6 +213,7 @@ export const EmailDraft = defineComponent({
             appearance="row"
             value={value.to}
             options={contactOptions}
+            roles={recipientRoles}
             required={required}
             disabled={disabled}
             readOnly={readOnly}
@@ -290,6 +296,7 @@ export const EmailDraft = defineComponent({
               placeholder=""
               value={value[key]}
               options={contactOptions}
+              roles={recipientRoles}
               disabled={disabled}
               readOnly={readOnly}
             />
