@@ -1,0 +1,17 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22.12 && nvm use 22.12
+        - npm ci
+    build:
+      commands:
+        - npm run build-storybook
+  artifacts:
+    baseDirectory: storybook-static
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
