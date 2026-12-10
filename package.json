@@ -62,10 +62,6 @@
       "optional": true
     }
   },
-  "optionalDependencies": {
-    "@hugeicons-pro/core-solid-standard": "npm:null@^4.3.4",
-    "@hugeicons-pro/core-stroke-standard": "npm:null@^4.3.4"
-  },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
     "@module-federation/vite": "^1.2.7",
