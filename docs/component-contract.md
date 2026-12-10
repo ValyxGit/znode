@@ -82,7 +82,7 @@ export const SingleSelect = defineComponent({
   category: 'field',
   propsSchema: SingleSelectPropsSchema,
   valueSchema: SingleSelectValueSchema,
-  meta: singleSelectMeta,               // { description, whenToUse, llm }
+  meta: singleSelectMeta,               // { description, whenToUse, whenNotToUse, answer, llm }
   isEmpty: (value) => …,                // optional: what counts as "no answer" for `required`
   validateValue: (value, props) => […], // optional: checks a schema can't express
   render: function SingleSelectView({ props, ctx }) {
@@ -142,3 +142,16 @@ question of a card use `<FieldFrame variant="question">`.
 Set `meta.llm: true` for components the model may choose. `npm run metadata` writes
 `schemas/chat-llm-metadata.json` from the code; `npm test` fails if the committed file is out of date. Never edit the
 file by hand.
+
+For an LLM-facing component (the metadata test enforces each point):
+
+- `meta.whenToUse` says when to pick it.
+- `meta.whenNotToUse` gives each case where it is the wrong choice, and names the component to use instead.
+- `meta.answer` says what a field or action sends back and what that means for the model. This matters most when a
+  value is a request, not an answer, e.g. "show the rows behind this line". Display components have no `answer`.
+- Every prop in the `PropsSchema` has a `description` with a concrete example, and units for numbers (bytes, days).
+  This includes nested props and array items. Name the props that carry limits (`accept`, `maxSize`, `min`, `max`), so
+  the model sets them instead of writing them in the label.
+- Add the component to `CHOOSE_COMPONENT` in `scripts/llm-metadata.test.ts`, under what the model needs it for.
+
+[llm-metadata.md](llm-metadata.md) explains what the model needs from the metadata and why.

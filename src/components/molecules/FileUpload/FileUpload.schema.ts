@@ -10,10 +10,18 @@ export const FileUploadValueSchema = Type.Array(FileUploadItemSchema);
 
 export const FileUploadPropsSchema = fieldProps(FileUploadValueSchema, {
   accept: Type.Optional(
-    Type.String({ description: 'Comma-separated extensions or MIME types, e.g. ".csv,.xlsx" or "application/pdf".' }),
+    Type.String({
+      description:
+        'Comma-separated extensions or MIME types the user may pick, e.g. ".csv,.xlsx,.xls" or "application/pdf". Set it whenever you know the allowed types.',
+    }),
   ),
   allowMultiple: Type.Optional(Type.Boolean({ description: 'Allow more than one file.' })),
-  maxSize: Type.Optional(Type.Integer({ minimum: 1, description: 'Largest file in bytes.' })),
+  maxSize: Type.Optional(
+    Type.Integer({
+      minimum: 1,
+      description: 'Largest file in bytes (1 MB = 1048576, so 15 MB = 15728640). Set it whenever you know the limit.',
+    }),
+  ),
   dropLabel: Type.Optional(
     Type.String({ description: 'Text in the drop area. Default "Drop a file here or browse".' }),
   ),
@@ -45,6 +53,11 @@ export type FileUploadItem = Static<typeof FileUploadItemSchema>;
 export const fileUploadMeta: ComponentMeta = {
   description:
     'A drop area for files. The chosen files are sent up as data (name, size, type and the File); the host uploads them.',
-  whenToUse: 'Asking the user for a document: a bank statement, an invoice, a ledger export.',
+  whenToUse:
+    'Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller\'s and a buyer\'s ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. "XLSX, XLS, CSV up to 15 MB") and rejects other files, so do not repeat them in `label` or your message.',
+  whenNotToUse:
+    'Not for showing a file you produced (FileAttachment). Not for two documents in one field: use one FileUpload each.',
+  answer:
+    'The chosen files as `[{ "name", "size", "type" }]`. The host uploads them and passes them on; you never handle their contents.',
   llm: true,
 };

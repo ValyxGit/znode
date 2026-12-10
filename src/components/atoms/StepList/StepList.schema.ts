@@ -11,7 +11,7 @@ export const StepSchema = Type.Object(
 
 export const StepListPropsSchema = displayProps({
   label: Type.Optional(Type.String({ description: 'Heading of the list, e.g. "Workflow steps".' })),
-  steps: Type.Array(StepSchema, { minItems: 1, maxItems: 30 }),
+  steps: Type.Array(StepSchema, { minItems: 1, maxItems: 30, description: 'The steps, in the order they happen.' }),
   collapsible: Type.Optional(
     Type.Boolean({
       description: 'Show the list in a bordered box the user can fold away under `label`. Opens unfolded.',
@@ -27,5 +27,6 @@ export const stepListMeta: ComponentMeta = {
     'Numbered steps joined by a line, each with an optional muted description. Can fold away under a heading.',
   whenToUse:
     'Showing what a workflow will do, in order, before the user approves it. For label and value pairs use ActivityDetails.',
+  whenNotToUse: 'Not for label and value pairs (ActivityDetails).',
   llm: true,
 };

@@ -61,5 +61,8 @@ export const singleSelectMeta: ComponentMeta = {
   description: 'A question with a short list of answers; the user picks exactly one, or types their own with "Other".',
   whenToUse:
     'One answer from known choices (a period, an account, a matching strategy). Up to 9 as a numbered list; a longer list such as customers needs allowSearch. Use MultiSelect for several answers and DateRange for date periods.',
+  whenNotToUse:
+    'Not for several answers (MultiSelect, CheckboxList). Not for a period (DateRange). Not for a choice beside other fields in the same card (Select, RadioGroup).',
+  answer: 'The chosen option\'s `value`, or the user\'s own words when they answer with "Other".',
   llm: true,
 };

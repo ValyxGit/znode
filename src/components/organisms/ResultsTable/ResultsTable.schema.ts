@@ -31,8 +31,12 @@ export const ResultsTablePropsSchema = fieldProps(ResultsTableValueSchema, {
   metrics: Type.Optional(
     Type.Array(MetricSchema, { minItems: 1, maxItems: 4, description: 'Totals above the table.' }),
   ),
-  columns: Type.Array(DataTableColumnSchema, { minItems: 1, maxItems: 12 }),
-  rows: Type.Array(DataTableRowSchema),
+  columns: Type.Array(DataTableColumnSchema, {
+    minItems: 1,
+    maxItems: 12,
+    description: "The columns, in order. Each row's `cells` are keyed by their `key`.",
+  }),
+  rows: Type.Array(DataTableRowSchema, { description: 'One row per record, in the order shown.' }),
   allowSearch: Type.Optional(
     Type.Boolean({ description: 'Search box that narrows the rows as the user types. Default true.' }),
   ),
@@ -70,5 +74,9 @@ export const resultsTableMeta: ComponentMeta = {
     'A report: heading, optional totals, a search box, column filters and a table. Search narrows at once; filters apply on Apply.',
   whenToUse:
     'Showing a structured result the user may want to narrow down or inspect row by row, e.g. a reconciliation by project. For a plain table, use DataTable.',
+  whenNotToUse:
+    'Not for a few records the user only needs to read (DataTable). Not for cells the user should edit (Spreadsheet).',
+  answer:
+    '`{ "search", "filters" }` as the user narrows the table; `row` (a row `value`) when they open a row; `action: "edit"` when they ask to change the report. These are requests to act on, not answers to a question.',
   llm: true,
 };

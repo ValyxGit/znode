@@ -7,7 +7,7 @@ export const FilterMenuValueSchema = Type.Array(Type.String(), {
 
 export const FilterMenuPropsSchema = fieldProps(FilterMenuValueSchema, {
   label: Type.String({ minLength: 1, description: 'What is filtered, e.g. "Status". Names the trigger.' }),
-  options: Type.Array(OptionSchema, { minItems: 1 }),
+  options: Type.Array(OptionSchema, { minItems: 1, description: 'The values the user can keep, e.g. each status.' }),
   trigger: Type.Optional(
     Type.Union([Type.Literal('button'), Type.Literal('icon')], {
       description:
@@ -27,7 +27,9 @@ export type FilterMenuProps = Static<typeof FilterMenuPropsSchema>;
 export const filterMenuMeta: ComponentMeta = {
   description:
     'A filter in a popover: tick the values to keep, then Apply. Ticking only stages the choice; Apply sends it.',
-  whenToUse:
-    'Narrowing a list or table by one field, e.g. statuses or groups. Used by ResultsTable and RecipientReview.',
+  whenToUse: 'A filter on its own, above something you show, e.g. narrowing a list of invoices by status.',
+  whenNotToUse:
+    'Not next to a ResultsTable or RecipientReview: they have their own filters. Not for asking which items to include (CheckboxList).',
+  answer: 'The `value`s the user kept, sent when they press Apply. It starts with every option.',
   llm: true,
 };

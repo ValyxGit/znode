@@ -10,10 +10,18 @@ export const LedgerBalanceSchema = Type.Object(
   {
     value: Type.String({ minLength: 1, pattern: '^[^:]+$', description: 'Identifies the ledger, e.g. "yours".' }),
     label: Type.String({ minLength: 1, description: 'The card heading, e.g. "Your ledger".' }),
-    description: Type.Optional(Type.String()),
-    lines: Type.Array(BalanceLineSchema, { minItems: 1, maxItems: 20 }),
+    description: Type.Optional(Type.String({ description: 'Muted line under the heading, e.g. the file name.' })),
+    lines: Type.Array(BalanceLineSchema, {
+      minItems: 1,
+      maxItems: 20,
+      description: 'The amount lines from opening to closing, in order, e.g. Opening balance, Invoice, Payment.',
+    }),
     totalLabel: Type.Optional(Type.String({ minLength: 1, description: 'e.g. "Closing balance".' })),
-    total: Type.Optional(Type.String()),
+    total: Type.Optional(
+      Type.String({
+        description: 'The closing amount, e.g. "₹1,37,000.00". The closing line shows when both total props are set.',
+      }),
+    ),
   },
   { additionalProperties: false },
 );
@@ -50,6 +58,10 @@ export const reconciliationSummaryMeta: ComponentMeta = {
   description:
     'The result of a ledger reconciliation: a balance card per ledger, a table of differences and the closing difference. Pressing a row count sends "<ledger>:<line>".',
   whenToUse:
-    'Showing how two ledgers differ once they are reconciled, so the user can open the rows behind any line. For one balance on its own use BalanceBreakdown.',
+    "Showing the result of reconciling two ledgers: each ledger's balance and the differences between them. The user can press a row count to see the rows behind a line.",
+  whenNotToUse:
+    'Not for one ledger on its own (BalanceBreakdown). Not for the readings checked before a reconciliation runs (SummaryCards).',
+  answer:
+    'Nothing, unless the user presses a row count: then `"<ledger value>:<line value>"`, e.g. "yours:invoice". That is a request to see the rows behind that line, not an answer to a question.',
   llm: true,
 };

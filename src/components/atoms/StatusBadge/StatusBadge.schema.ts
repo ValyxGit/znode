@@ -23,5 +23,6 @@ export type StatusTone = Static<typeof StatusToneSchema>;
 export const statusBadgeMeta: ComponentMeta = {
   description: 'A small coloured label for the state of a record or result.',
   whenToUse: 'Showing a status beside a heading or in a table, e.g. "Matched", "Below target", "Failed".',
+  whenNotToUse: 'Not for a status inside a table: a DataTable column with `kind: "badge"` shows it.',
   llm: true,
 };

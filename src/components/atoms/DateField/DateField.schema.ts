@@ -13,6 +13,9 @@ export type DateFieldProps = Static<typeof DateFieldPropsSchema>;
 
 export const dateFieldMeta: ComponentMeta = {
   description: 'One calendar date.',
-  whenToUse: 'A single date such as a due date. For a start and end date use DateRangeFields or DateRange.',
+  whenToUse:
+    'A single date such as a due date or an "as on" date. For a start and an end date use one DateRangeFields (or DateRange with presets), not two DateFields.',
+  whenNotToUse: 'Not for a start and an end date (DateRangeFields, or DateRange with presets).',
+  answer: 'The date as YYYY-MM-DD, or "" when none is picked.',
   llm: true,
 };

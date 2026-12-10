@@ -12,7 +12,8 @@ if (!FormatRegistry.Has('email')) FormatRegistry.Set('email', (value) => /^[^\s@
 
 const fieldName = Type.String({
   minLength: 1,
-  description: 'Key the host stores this answer under. Unique within the card.',
+  description:
+    'Key the host stores this answer under, in camelCase, unique within the card, e.g. "sellerLedger". When the answer feeds a workflow input, use that input\'s name.',
 });
 
 /** Props shared by every field: a component that holds a value. */
@@ -20,14 +21,35 @@ export function fieldProps<V extends TSchema, P extends TProperties>(valueSchema
   return Type.Object(
     {
       fieldName,
-      label: Type.Optional(Type.String({ description: 'The question or heading shown to the user.' })),
-      description: Type.Optional(Type.String({ description: 'Helper text under the label.' })),
-      required: Type.Optional(Type.Boolean({ description: 'An empty value is reported as invalid.' })),
-      disabled: Type.Optional(Type.Boolean()),
-      readOnly: Type.Optional(Type.Boolean()),
+      label: Type.Optional(
+        Type.String({
+          description:
+            'The question only, in plain words, e.g. "Seller\'s ledger". No formats, limits or "(optional)": limits go in this component\'s own props, explanations in `description`.',
+        }),
+      ),
+      description: Type.Optional(
+        Type.String({
+          description: 'Helper text under the label: what to give and why, e.g. "The ledger as exported from Tally".',
+        }),
+      ),
+      required: Type.Optional(
+        Type.Boolean({
+          description: 'True when the card cannot be submitted without this answer. An empty value is then invalid.',
+        }),
+      ),
+      disabled: Type.Optional(
+        Type.Boolean({ description: 'Greys the field out so it cannot be used. Rarely needed; leave it out.' }),
+      ),
+      readOnly: Type.Optional(
+        Type.Boolean({
+          description:
+            'Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.',
+        }),
+      ),
       value: Type.Optional(
         CloneType(valueSchema, {
-          description: 'Initial value. After the first render the component keeps its own state.',
+          description:
+            'The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.',
         }),
       ),
       ...properties,
@@ -42,8 +64,14 @@ export function actionProps<V extends TSchema, P extends TProperties>(valueSchem
     {
       fieldName,
       label: Type.String({ description: 'Visible text.' }),
-      disabled: Type.Optional(Type.Boolean()),
-      value: Type.Optional(CloneType(valueSchema, { description: 'Value sent with `onChange` when activated.' })),
+      disabled: Type.Optional(
+        Type.Boolean({ description: 'Greys it out so it cannot be pressed. Rarely needed; leave it out.' }),
+      ),
+      value: Type.Optional(
+        CloneType(valueSchema, {
+          description: 'The answer sent when it is pressed, e.g. "approve". Default: the label.',
+        }),
+      ),
       ...properties,
     },
     { additionalProperties: false },
@@ -59,12 +87,14 @@ export function displayProps<P extends TProperties>(properties: P): TObject<P> {
 export const OptionSchema = Type.Object(
   {
     value: Type.String({ minLength: 1, description: 'Stored in the answer when this option is chosen.' }),
-    label: Type.String(),
-    description: Type.Optional(Type.String()),
+    label: Type.String({ description: 'What the user reads, e.g. "Q1 FY27" or "Acme Traders".' }),
+    description: Type.Optional(
+      Type.String({ description: 'Muted line under the label that helps the user choose, e.g. "₹2,40,000 overdue".' }),
+    ),
     meta: Type.Optional(
       Type.String({ description: 'Short muted text at the end of the row, e.g. a group or status. Lists only.' }),
     ),
-    disabled: Type.Optional(Type.Boolean()),
+    disabled: Type.Optional(Type.Boolean({ description: 'Shown but cannot be chosen, e.g. a period not yet closed.' })),
   },
   { additionalProperties: false },
 );

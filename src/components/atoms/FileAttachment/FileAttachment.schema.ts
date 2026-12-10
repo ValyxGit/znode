@@ -20,5 +20,6 @@ export const fileAttachmentMeta: ComponentMeta = {
   description: 'A file the agent prepared or the user attached: icon, name and a short detail such as a record count.',
   whenToUse:
     'Showing a file as an output, e.g. "project-data.csv · 12 records" ready to download. To ask the user for a file, use FileUpload.',
+  whenNotToUse: 'Not for asking the user for a file (FileUpload).',
   llm: true,
 };

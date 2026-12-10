@@ -23,8 +23,16 @@ export const MatchingRulesPropsSchema = fieldProps(MatchingRulesValueSchema, {
     minLength: 1,
     description: 'Heading of the second column picker, e.g. "Customer’s reference column".',
   }),
-  leftOptions: Type.Array(OptionSchema, { minItems: 1, maxItems: 100 }),
-  rightOptions: Type.Array(OptionSchema, { minItems: 1, maxItems: 100 }),
+  leftOptions: Type.Array(OptionSchema, {
+    minItems: 1,
+    maxItems: 100,
+    description: 'Columns of the first source the user can pick, e.g. "Document Number".',
+  }),
+  rightOptions: Type.Array(OptionSchema, {
+    minItems: 1,
+    maxItems: 100,
+    description: 'Columns of the second source the user can pick, e.g. "Reference".',
+  }),
   placeholder: Type.Optional(
     Type.String({ description: 'Shown in a picker with no column. Default "Select a column".' }),
   ),
@@ -61,5 +69,8 @@ export const matchingRulesMeta: ComponentMeta = {
     'An ordered list of matching rules, each pairing a column from one source with a column from another. The user adds, deletes, switches off and reorders rules.',
   whenToUse:
     'Choosing how rows of two ledgers or files are linked, e.g. your document number against the customer’s reference, tried in order. For one pair of columns use two Selects.',
+  whenNotToUse: 'Not for one pair of columns (two Selects).',
+  answer:
+    'The rules in order, each `{ "value", "enabled", "left", "right" }`, where `left` and `right` are the chosen column `value`s. Rules are tried from the top.',
   llm: true,
 };

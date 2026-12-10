@@ -26,5 +26,7 @@ export const listEditorMeta: ComponentMeta = {
     'An editable list of short texts: one field per item, each with a delete button, and an add button. Blank and repeated items are reported.',
   whenToUse:
     'The user edits a list you propose, e.g. the categories a report groups differences by. For picking from a fixed list use CheckboxList.',
+  whenNotToUse: 'Not for picking from a fixed list (CheckboxList). Not for ordered matching rules (MatchingRules).',
+  answer: 'The edited list: its texts, in order.',
   llm: true,
 };

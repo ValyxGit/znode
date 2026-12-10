@@ -47,5 +47,8 @@ export const recipientInputMeta: ComponentMeta = {
     'Email addresses as removable chips, with a field to type more. Enter, comma or leaving the field turns the text into a chip.',
   whenToUse:
     'The user should confirm or change who receives something: the To or Cc of an email, a share list. With `roles`, a recipient can be a role such as "Primary billing contact".',
+  whenNotToUse:
+    'Not for ticking people off a known list (RecipientReview, CheckboxList). Not inside an email: EmailDraft has its own To and Cc.',
+  answer: 'The email addresses, and role `value`s when `roles` are given, in the order added.',
   llm: true,
 };

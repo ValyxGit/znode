@@ -71,5 +71,8 @@ export const spreadsheetMeta: ComponentMeta = {
     'An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Read-only unless editing is allowed.',
   whenToUse:
     'Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable.',
+  whenNotToUse: 'Not for a short formatted result (DataTable). Not for a result to search and filter (ResultsTable).',
+  answer:
+    'When editing is allowed, every worksheet with the user\'s edits: `[{ "name", "rows" }]`, rows of cell text starting at A1.',
   llm: true,
 };

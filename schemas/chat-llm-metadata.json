@@ -3,14 +3,336 @@
   "package": "@valyx/znode",
   "version": "0.3.0",
   "contract": {
-    "summary": "Each entry is one component the host (zoolander) can render from JSON: `{ \"component\": name, \"props\": {...} }`. Props are plain JSON valid against `propsSchema`; unknown props are rejected. The host owns the card, the submit and storing answers.",
+    "readMe": {
+      "purpose": "You talk to the user through cards made of these components instead of plain text whenever you need an answer from them or want to show them a result. This file is everything you need: pick components here, fill their props exactly as their schemas say, and emit them in the `output` shape.",
+      "readInThisOrder": [
+        "`glossary`: the words used everywhere in this file.",
+        "`output`: what you emit.",
+        "`rules`: how to fill props.",
+        "`chooseComponent`: which component answers which need.",
+        "`examples`: complete cards to copy the pattern from.",
+        "`components`: one entry per component, with its full props schema.",
+        "`guide` (top level): a one-line index of `components` for a quick scan."
+      ],
+      "componentKeys": {
+        "name": "The value for `component` in your output.",
+        "tier": "organism (a whole question or result, the main thing in a card), molecule (a richer field) or atom (a basic field or display piece).",
+        "category": "\"field\" sends an answer, \"action\" sends its value when pressed, \"display\" only shows data.",
+        "description": "What the user sees and can do.",
+        "whenToUse": "When to pick it.",
+        "whenNotToUse": "When not to pick it, and what to use instead.",
+        "answer": "What it sends back and what that means. Absent for display components, which send nothing.",
+        "propsSchema": "JSON Schema of `props`. It is strict: only the listed props are allowed, those in `required` must be set, and every prop has a `description` saying what goes in it.",
+        "valueSchema": "JSON Schema of the answer, and of `props.value` when you fill an answer in.",
+        "example": "Valid props for a typical use. Copy the pattern, not the data."
+      },
+      "ignore": "`contract.changeEvent` and `contract.errorEvent` describe events between components and the host. You never emit or receive them."
+    },
+    "glossary": {
+      "host": "The app that shows the chat (zoolander). It checks every entry you emit, renders it, draws the card around the entries, adds the submit button, uploads files and stores the answers.",
+      "card": "One message to the user made of one or more entries. When it asks for answers, the host adds one submit button under them.",
+      "entry": "One component in a card: `{ \"component\": <name>, \"props\": {...} }`.",
+      "answer": "What a field sends back, shaped like its `valueSchema`. The host stores it under the field's `fieldName` and passes it to you.",
+      "option": "One choice in a list: `{ \"value\", \"label\", \"description\"?, \"disabled\"? }`. `value` is what you get back."
+    },
+    "output": {
+      "entry": "{ \"component\": <a `name` from `components`>, \"props\": { ... } }",
+      "card": "The entries for one card, in the order the user should see them: `[entry, entry, ...]`. The host wraps them in its card format and, when the card asks for answers, adds the submit button.",
+      "never": [
+        "Any other form format, e.g. `{ \"inputs\": [{ \"name\": \"periodFrom\", \"type\": \"TEXT\" }] }`.",
+        "A submit, send or continue button: the host adds it.",
+        "Props that are not in the component's `propsSchema`."
+      ]
+    },
     "rules": [
-      "Every field takes a `fieldName` (unique within the card): the key the answer is stored under.",
-      "Use `label` for the question, `description` for helper text, `options` for choices ({ value, label, description?, disabled? }).",
-      "`value` is only the initial value; leave it out unless the user answered before.",
-      "Set `required: true` when the card cannot be submitted without this answer.",
-      "Pick the smallest component that asks the question: an organism for the main question of a card, atoms and molecules for supporting fields.",
-      "Never invent host-supplied data (saved credentials, contacts the host has not given you)."
+      "Use only the component names in `components`. `props` must be valid against that component's `propsSchema`, which is strict: a misspelt or made-up prop (`title` for `label`, `items` for `options`, `name` for `fieldName`) makes the host reject the entry.",
+      "Ask for each answer you need with one entry, and send all the entries for one step together as one card.",
+      "Choose the component by what you need, using `chooseComponent`, then check its `whenNotToUse`. A date or a period is never an Input, a document is always a FileUpload, a choice from known options is never free text.",
+      "Every field and action needs a `fieldName`: camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
+      "`label` is only the question, in plain words, e.g. \"Seller's ledger\". Never put formats, limits or \"(optional)\" in it. Helper text goes in `description`.",
+      "Put every limit you know in the component's own props, never only in your message or the label: allowed file types in `accept` (\".xlsx,.xls,.csv\"), file size in `maxSize` (bytes: 15 MB = 15728640), date bounds in `min` and `max`, text length in `maxLength`. The component shows these limits and enforces them.",
+      "Dates are \"YYYY-MM-DD\" strings everywhere, in props and in answers.",
+      "In `options`, `value` is a short stable key, e.g. \"q1-fy27\"; `label` is what the user reads, e.g. \"Q1 FY27\". You get the `value` back.",
+      "Leave `value` out unless the user already answered or you know the answer for certain. Leave `disabled` out unless the schema description says otherwise. Use `readOnly` with `value` only to show an earlier answer again.",
+      "Set `required: true` when the card cannot be submitted without this answer. Leave it out for optional answers instead of writing \"(optional)\".",
+      "Use an organism for the main question or result of a card, and atoms and molecules for supporting fields. Prefer the smallest component that does the job.",
+      "Read a component's `answer` before you use it. Some fields send a request rather than an answer, e.g. ReconciliationSummary sends the line whose rows the user wants to see.",
+      "Never invent data the host supplies, such as saved credentials or download links: those props are left out of this file, and the host fills them.",
+      "Write every text the user reads (labels, descriptions, options) in plain words, in the language of the conversation."
+    ],
+    "chooseComponent": [
+      {
+        "need": "Ask for a document or file",
+        "use": [
+          "FileUpload"
+        ],
+        "how": "One FileUpload per document. Set `accept` and `maxSize`."
+      },
+      {
+        "need": "Ask for one date",
+        "use": [
+          "DateField"
+        ]
+      },
+      {
+        "need": "Ask for a period: a start and an end date",
+        "use": [
+          "DateRangeFields",
+          "DateRange"
+        ],
+        "how": "DateRangeFields for a plain from/to: one field, even when the workflow takes two inputs. DateRange when you can offer preset periods."
+      },
+      {
+        "need": "Ask for a short text, number, email address or time of day",
+        "use": [
+          "Input"
+        ]
+      },
+      {
+        "need": "Ask for a longer plain text: a note, a reason, instructions",
+        "use": [
+          "Textarea"
+        ]
+      },
+      {
+        "need": "Ask for formatted text",
+        "use": [
+          "RichTextEditor"
+        ]
+      },
+      {
+        "need": "Let the user check and edit an email before it is sent",
+        "use": [
+          "EmailDraft"
+        ]
+      },
+      {
+        "need": "Ask for one answer from known options",
+        "use": [
+          "SingleSelect",
+          "Select",
+          "RadioGroup",
+          "SelectCombobox"
+        ],
+        "how": "SingleSelect for the main question of a card. Select or RadioGroup beside other fields. SelectCombobox for dozens of options."
+      },
+      {
+        "need": "Ask for several answers from known options",
+        "use": [
+          "CheckboxList",
+          "MultiSelect",
+          "Combobox"
+        ],
+        "how": "CheckboxList for a short list. MultiSelect for a long or grouped list. Combobox when space is tight."
+      },
+      {
+        "need": "Ask yes or no, or for a consent",
+        "use": [
+          "Checkbox"
+        ]
+      },
+      {
+        "need": "Offer a one-click answer such as \"Approve\" or \"Skip this step\"",
+        "use": [
+          "Button"
+        ]
+      },
+      {
+        "need": "Let the user edit a list you propose",
+        "use": [
+          "ListEditor"
+        ]
+      },
+      {
+        "need": "Ask how rows of two files or ledgers are linked",
+        "use": [
+          "MatchingRules"
+        ]
+      },
+      {
+        "need": "Ask who receives something",
+        "use": [
+          "RecipientInput",
+          "RecipientReview"
+        ],
+        "how": "RecipientInput to type addresses. RecipientReview to untick people from a list you give."
+      },
+      {
+        "need": "Ask for credentials to sign in somewhere for the user",
+        "use": [
+          "ConnectionForm"
+        ]
+      },
+      {
+        "need": "Ask for a code a portal or bank sent the user",
+        "use": [
+          "VerificationCode"
+        ]
+      },
+      {
+        "need": "Show a sheet, or let the user correct tabular data",
+        "use": [
+          "Spreadsheet"
+        ]
+      },
+      {
+        "need": "Show a result the user can search, filter or open row by row",
+        "use": [
+          "ResultsTable",
+          "FilterMenu",
+          "EvidencePanel"
+        ],
+        "how": "ResultsTable for the result. EvidencePanel for the records behind one row the user opened. FilterMenu only for a filter on its own."
+      },
+      {
+        "need": "Show records to read",
+        "use": [
+          "DataTable"
+        ]
+      },
+      {
+        "need": "Show a reconciliation or a balance (the user can open the rows behind a line)",
+        "use": [
+          "ReconciliationSummary",
+          "BalanceBreakdown"
+        ],
+        "how": "ReconciliationSummary for two ledgers. BalanceBreakdown for one."
+      },
+      {
+        "need": "Show readings to compare before the user confirms",
+        "use": [
+          "SummaryCards"
+        ]
+      },
+      {
+        "need": "Show figures, facts, a plan or a status",
+        "use": [
+          "SummaryMetrics",
+          "ActivityDetails",
+          "StepList",
+          "StatusBadge"
+        ],
+        "how": "SummaryMetrics for up to four headline figures. ActivityDetails for label and value pairs. StepList for steps in order. StatusBadge for one status."
+      },
+      {
+        "need": "Show a file or a received email",
+        "use": [
+          "FileAttachment",
+          "EmailMessage"
+        ]
+      }
+    ],
+    "examples": [
+      {
+        "request": "Start a ledger reconciliation. The workflow needs the seller's ledger and the buyer's ledger (Excel or CSV, up to 15 MB each) and the period as `periodFrom` and `periodTo`.",
+        "card": [
+          {
+            "component": "FileUpload",
+            "props": {
+              "fieldName": "sellerLedger",
+              "label": "Seller's ledger",
+              "accept": ".xlsx,.xls,.csv",
+              "maxSize": 15728640,
+              "required": true
+            }
+          },
+          {
+            "component": "FileUpload",
+            "props": {
+              "fieldName": "buyerLedger",
+              "label": "Buyer's ledger",
+              "accept": ".xlsx,.xls,.csv",
+              "maxSize": 15728640,
+              "required": true
+            }
+          },
+          {
+            "component": "DateRangeFields",
+            "props": {
+              "fieldName": "period",
+              "label": "Period to reconcile",
+              "startLabel": "From",
+              "endLabel": "To",
+              "required": true
+            }
+          }
+        ],
+        "why": "Two documents are two FileUploads. The limits are in `accept` and `maxSize`, not in the labels. The period is one DateRangeFields: its answer `{ start, end }` gives `periodFrom` and `periodTo`."
+      },
+      {
+        "request": "Both ledgers are read. Show what was read from each and ask how to match their rows before the reconciliation runs.",
+        "card": [
+          {
+            "component": "SummaryCards",
+            "props": {
+              "fieldName": "ledgerReview",
+              "cards": [
+                {
+                  "value": "seller",
+                  "label": "Valyx (seller)",
+                  "description": "seller-ledger.xlsx",
+                  "lines": [
+                    {
+                      "label": "Rows",
+                      "value": "1,817"
+                    },
+                    {
+                      "label": "Period",
+                      "value": "1 Apr 2026 – 30 Sep 2026"
+                    },
+                    {
+                      "label": "Closing balance",
+                      "value": "₹2,60,000.00"
+                    }
+                  ],
+                  "actionLabel": "Review seller ledger"
+                },
+                {
+                  "value": "buyer",
+                  "label": "Apex (buyer)",
+                  "description": "buyer-ledger.xlsx",
+                  "lines": [
+                    {
+                      "label": "Rows",
+                      "value": "1,764"
+                    },
+                    {
+                      "label": "Period",
+                      "value": "1 Apr 2026 – 30 Sep 2026"
+                    },
+                    {
+                      "label": "Closing balance",
+                      "value": "₹1,37,000.00"
+                    }
+                  ],
+                  "actionLabel": "Review buyer ledger"
+                }
+              ]
+            }
+          },
+          {
+            "component": "SingleSelect",
+            "props": {
+              "fieldName": "matchingStrategy",
+              "label": "How should I match the rows?",
+              "required": true,
+              "options": [
+                {
+                  "value": "document-number",
+                  "label": "By document number",
+                  "description": "Best when both sides quote the invoice number."
+                },
+                {
+                  "value": "amount-and-date",
+                  "label": "By amount and date",
+                  "description": "For entries without a shared number."
+                }
+              ]
+            }
+          }
+        ],
+        "why": "SummaryCards shows the readings; a press on its button asks to see a ledger, it is not the answer. The one question is a SingleSelect, the organism of the card. Each option has a short `value` and a plain `label`."
+      }
     ],
     "changeEvent": {
       "additionalProperties": false,
@@ -123,7 +445,7 @@
     },
     {
       "component": "DateRange",
-      "whenToUse": "The question is \"which period?\", e.g. the period to reconcile or report on."
+      "whenToUse": "The main question of a card is \"which period?\" and you can offer at least one preset period (`options` needs one or more), e.g. \"Q1 FY27\" or \"Last financial year\" for a reconciliation. Without presets, use DateRangeFields."
     },
     {
       "component": "EmailDraft",
@@ -143,7 +465,7 @@
     },
     {
       "component": "ReconciliationSummary",
-      "whenToUse": "Showing how two ledgers differ once they are reconciled, so the user can open the rows behind any line. For one balance on its own use BalanceBreakdown."
+      "whenToUse": "Showing the result of reconciling two ledgers: each ledger's balance and the differences between them. The user can press a row count to see the rows behind a line."
     },
     {
       "component": "ResultsTable",
@@ -155,7 +477,7 @@
     },
     {
       "component": "BalanceBreakdown",
-      "whenToUse": "How one ledger gets from its opening to its closing balance, so the user can open the rows behind a line. The count still opens rows when the card is read-only. To compare two ledgers use ReconciliationSummary."
+      "whenToUse": "How one ledger gets from its opening to its closing balance, line by line. The user can press a row count to see the rows behind a line, even when the card is read-only."
     },
     {
       "component": "CheckboxList",
@@ -171,15 +493,15 @@
     },
     {
       "component": "DateRangeFields",
-      "whenToUse": "A custom period inside a form. When the user should pick from preset periods (this quarter, last FY) use DateRange."
+      "whenToUse": "A start and an end date the user enters, e.g. the period a reconciliation covers. One DateRangeFields asks for both dates, even when the workflow takes them as two inputs (such as `periodFrom` and `periodTo`)."
     },
     {
       "component": "FileUpload",
-      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export."
+      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS, CSV up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message."
     },
     {
       "component": "FilterMenu",
-      "whenToUse": "Narrowing a list or table by one field, e.g. statuses or groups. Used by ResultsTable and RecipientReview."
+      "whenToUse": "A filter on its own, above something you show, e.g. narrowing a list of invoices by status."
     },
     {
       "component": "ListEditor",
@@ -207,7 +529,7 @@
     },
     {
       "component": "SummaryCards",
-      "whenToUse": "Readings to compare before confirming, e.g. the totals read from each ledger. The button opens the full reading, so it still works when the card is read-only. For one list of details use ActivityDetails."
+      "whenToUse": "Readings to compare before the user confirms, e.g. the rows, period and balances read from each ledger. Each card can have a button that opens the full reading, even when the card is read-only."
     },
     {
       "component": "VerificationCode",
@@ -227,7 +549,7 @@
     },
     {
       "component": "DateField",
-      "whenToUse": "A single date such as a due date. For a start and end date use DateRangeFields or DateRange."
+      "whenToUse": "A single date such as a due date or an \"as on\" date. For a start and an end date use one DateRangeFields (or DateRange with presets), not two DateFields."
     },
     {
       "component": "EmailMessage",
@@ -239,7 +561,7 @@
     },
     {
       "component": "Input",
-      "whenToUse": "A short free-text answer: a name, an email address, an amount, a time of day. Use Textarea for longer text."
+      "whenToUse": "A short free-text answer: a name, an email address, an amount, a time of day."
     },
     {
       "component": "RadioGroup",
@@ -273,6 +595,8 @@
       "category": "field",
       "description": "Pick a saved login for a portal or bank, or open a sign-in form for a new username and password (shown/hidden), optionally saving it under a name.",
       "whenToUse": "The agent needs credentials to sign in somewhere on the user's behalf, e.g. the GST portal or a bank. The host fills the saved credentials.",
+      "whenNotToUse": "Not for a one-time code a portal sends (VerificationCode). Never ask for a password with Input or Textarea.",
+      "answer": "`{ \"method\": \"saved\", \"credential\" }` when the user picks a saved login, or `{ \"method\": \"new\", \"username\", \"password\", \"saveAs\"? }` for a new one. The password never reaches you.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -282,29 +606,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "anyOf": [
               {
                 "additionalProperties": false,
@@ -315,6 +641,7 @@
                 ],
                 "properties": {
                   "method": {
+                    "description": "The user picked a saved login.",
                     "const": "saved",
                     "type": "string"
                   },
@@ -334,10 +661,12 @@
                 ],
                 "properties": {
                   "method": {
+                    "description": "The user typed a new login.",
                     "const": "new",
                     "type": "string"
                   },
                   "username": {
+                    "description": "The username the user typed.",
                     "type": "string"
                   },
                   "password": {
@@ -390,6 +719,7 @@
             ],
             "properties": {
               "method": {
+                "description": "The user picked a saved login.",
                 "const": "saved",
                 "type": "string"
               },
@@ -409,10 +739,12 @@
             ],
             "properties": {
               "method": {
+                "description": "The user typed a new login.",
                 "const": "new",
                 "type": "string"
               },
               "username": {
+                "description": "The username the user typed.",
                 "type": "string"
               },
               "password": {
@@ -438,7 +770,9 @@
       "tier": "organism",
       "category": "field",
       "description": "A list of preset periods (this quarter, last financial year, …) plus an optional custom start and end date and an optional \"Other\" text row.",
-      "whenToUse": "The question is \"which period?\", e.g. the period to reconcile or report on.",
+      "whenToUse": "The main question of a card is \"which period?\" and you can offer at least one preset period (`options` needs one or more), e.g. \"Q1 FY27\" or \"Last financial year\" for a reconciliation. Without presets, use DateRangeFields.",
+      "whenNotToUse": "Not when you have no preset periods to offer (DateRangeFields). Not for one date (DateField).",
+      "answer": "`{ \"start\", \"end\" }` as YYYY-MM-DD, plus `option` (the preset's `value`) when a preset was picked. With \"Other\", `other` holds the user's words and the dates are \"\".",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -449,29 +783,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "additionalProperties": false,
             "type": "object",
             "required": [
@@ -480,6 +816,7 @@
             ],
             "properties": {
               "start": {
+                "description": "YYYY-MM-DD, or \"\" while not chosen.",
                 "anyOf": [
                   {
                     "format": "date",
@@ -493,6 +830,7 @@
                 ]
               },
               "end": {
+                "description": "YYYY-MM-DD, or \"\" while not chosen.",
                 "anyOf": [
                   {
                     "format": "date",
@@ -507,6 +845,7 @@
               },
               "option": {
                 "minLength": 1,
+                "description": "The `value` of the preset the user picked; absent for a custom range.",
                 "type": "string"
               },
               "other": {
@@ -519,6 +858,7 @@
           "options": {
             "minItems": 1,
             "maxItems": 8,
+            "description": "One to eight preset periods, most likely first, e.g. \"Q1 FY27\" with its start and end dates.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -554,6 +894,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be picked, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -612,6 +953,7 @@
         ],
         "properties": {
           "start": {
+            "description": "YYYY-MM-DD, or \"\" while not chosen.",
             "anyOf": [
               {
                 "format": "date",
@@ -625,6 +967,7 @@
             ]
           },
           "end": {
+            "description": "YYYY-MM-DD, or \"\" while not chosen.",
             "anyOf": [
               {
                 "format": "date",
@@ -639,6 +982,7 @@
           },
           "option": {
             "minLength": 1,
+            "description": "The `value` of the preset the user picked; absent for a custom range.",
             "type": "string"
           },
           "other": {
@@ -679,6 +1023,8 @@
       "category": "field",
       "description": "An editable email: To with Cc/Bcc, subject and a formatted body, with attachments, an Improve menu and, for a shared email, variables and a per-recipient preview. The host sends it.",
       "whenToUse": "The agent has drafted an email (a payment reminder, a query to a vendor, one note to many clients) and the user should check and edit it before it goes out.",
+      "whenNotToUse": "Not for quoting an email the user received (EmailMessage). Not for formatted text that is not an email (RichTextEditor).",
+      "answer": "The whole email as edited: `to`, `cc`, `bcc`, `subject`, `message` (HTML) and the kept `attachments`. When `improve` is set, the user asked the host to rewrite the draft with that option; nothing is sent yet.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -688,29 +1034,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "additionalProperties": false,
             "type": "object",
             "required": [
@@ -834,9 +1182,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -844,6 +1194,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -868,6 +1219,7 @@
                 },
                 "label": {
                   "minLength": 1,
+                  "description": "Menu text, e.g. \"Shorten\".",
                   "type": "string"
                 },
                 "icon": {
@@ -907,6 +1259,7 @@
               "properties": {
                 "value": {
                   "minLength": 1,
+                  "description": "Identifies the attachment, e.g. a document id.",
                   "type": "string"
                 },
                 "name": {
@@ -963,9 +1316,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -973,6 +1328,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -1126,6 +1482,7 @@
       "category": "display",
       "description": "The evidence behind one result: a summary with status and figures, then tables of the source records.",
       "whenToUse": "The user opened a row of a result (e.g. in ResultsTable) and wants to see which records produced it. Shown in a side panel.",
+      "whenNotToUse": "Not for the result itself: show that first with ResultsTable or ReconciliationSummary, then this for one row of it.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -1135,6 +1492,7 @@
         "properties": {
           "summary": {
             "additionalProperties": false,
+            "description": "The result this evidence is for, shown at the top.",
             "type": "object",
             "required": [
               "label"
@@ -1159,6 +1517,7 @@
                 "properties": {
                   "label": {
                     "minLength": 1,
+                    "description": "e.g. \"Below target\".",
                     "type": "string"
                   },
                   "tone": {
@@ -1201,9 +1560,11 @@
                   "properties": {
                     "label": {
                       "minLength": 1,
+                      "description": "e.g. \"Reference ID\".",
                       "type": "string"
                     },
                     "value": {
+                      "description": "e.g. \"PR-001\".",
                       "type": "string"
                     }
                   }
@@ -1212,6 +1573,7 @@
               "metrics": {
                 "minItems": 1,
                 "maxItems": 4,
+                "description": "Up to four figures, e.g. Expected and Received.",
                 "type": "array",
                 "items": {
                   "additionalProperties": false,
@@ -1259,6 +1621,7 @@
                 "columns": {
                   "minItems": 1,
                   "maxItems": 12,
+                  "description": "The columns, in order. Each row's `cells` are keyed by their `key`.",
                   "type": "array",
                   "items": {
                     "additionalProperties": false,
@@ -1315,6 +1678,7 @@
                   }
                 },
                 "rows": {
+                  "description": "One row per record, in the order shown.",
                   "type": "array",
                   "items": {
                     "additionalProperties": false,
@@ -1388,6 +1752,7 @@
                   }
                 },
                 "emptyMessage": {
+                  "description": "Shown when the section has no rows.",
                   "type": "string"
                 }
               }
@@ -1529,6 +1894,8 @@
       "category": "field",
       "description": "A searchable checklist with \"Select all\", optional named groups on a second tab (picking a group ticks its members) and an optional \"Other\" text row.",
       "whenToUse": "The question is \"which ones?\" over a long list, e.g. customers to remind or ledgers to include, especially when they fall into groups such as regions or segments. For a short list use CheckboxList.",
+      "whenNotToUse": "Not for a short list without groups (CheckboxList). Not for one answer (SingleSelect).",
+      "answer": "`{ \"selected\": [the ticked `value`s, in option order], \"other\"? }`. `other` is the user's own text from the \"Other\" row.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -1539,29 +1906,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "additionalProperties": false,
             "type": "object",
             "required": [
@@ -1583,6 +1952,7 @@
           },
           "options": {
             "minItems": 1,
+            "description": "The choices, in the order shown.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -1598,9 +1968,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -1608,6 +1980,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -1627,12 +2000,15 @@
               "properties": {
                 "value": {
                   "minLength": 1,
+                  "description": "Identifies the group, e.g. \"north\".",
                   "type": "string"
                 },
                 "label": {
+                  "description": "Group name, e.g. \"North region\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the name, e.g. \"12 customers\".",
                   "type": "string"
                 },
                 "members": {
@@ -1680,6 +2056,7 @@
             "type": "string"
           },
           "otherPlaceholder": {
+            "description": "Placeholder of the \"Other\" row. Default \"Other\".",
             "type": "string"
           },
           "showCount": {
@@ -1764,6 +2141,8 @@
       "category": "field",
       "description": "A table of recipients with checkboxes, search and a status filter, to confirm who an action will reach.",
       "whenToUse": "Before sending to many people: the user checks the list and unticks anyone to leave out. For a short list without details, use CheckboxList.",
+      "whenNotToUse": "Not for typing addresses (RecipientInput). Not for a short list without emails or statuses (CheckboxList).",
+      "answer": "The `value`s of the recipients the user kept.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -1774,25 +2153,27 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
@@ -1804,6 +2185,7 @@
           },
           "options": {
             "minItems": 1,
+            "description": "The recipients to review, one row each.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -1859,12 +2241,15 @@
             "type": "object",
             "properties": {
               "recipient": {
+                "description": "Default \"Recipient\".",
                 "type": "string"
               },
               "group": {
+                "description": "Default \"Group\".",
                 "type": "string"
               },
               "status": {
+                "description": "Default \"Status\".",
                 "type": "string"
               }
             }
@@ -1911,7 +2296,9 @@
       "tier": "organism",
       "category": "field",
       "description": "The result of a ledger reconciliation: a balance card per ledger, a table of differences and the closing difference. Pressing a row count sends \"<ledger>:<line>\".",
-      "whenToUse": "Showing how two ledgers differ once they are reconciled, so the user can open the rows behind any line. For one balance on its own use BalanceBreakdown.",
+      "whenToUse": "Showing the result of reconciling two ledgers: each ledger's balance and the differences between them. The user can press a row count to see the rows behind a line.",
+      "whenNotToUse": "Not for one ledger on its own (BalanceBreakdown). Not for the readings checked before a reconciliation runs (SummaryCards).",
+      "answer": "Nothing, unless the user presses a row count: then `\"<ledger value>:<line value>\"`, e.g. \"yours:invoice\". That is a request to see the rows behind that line, not an answer to a question.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -1922,29 +2309,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "pattern": "^[^:]+:.+$",
             "type": "string"
           },
@@ -1974,11 +2363,13 @@
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the heading, e.g. the file name.",
                   "type": "string"
                 },
                 "lines": {
                   "minItems": 1,
                   "maxItems": 20,
+                  "description": "The amount lines from opening to closing, in order, e.g. Opening balance, Invoice, Payment.",
                   "type": "array",
                   "items": {
                     "additionalProperties": false,
@@ -2017,6 +2408,7 @@
                   "type": "string"
                 },
                 "total": {
+                  "description": "The closing amount, e.g. \"₹1,37,000.00\". The closing line shows when both total props are set.",
                   "type": "string"
                 }
               }
@@ -2042,6 +2434,7 @@
               "columns": {
                 "minItems": 1,
                 "maxItems": 12,
+                "description": "The columns, in order. Each row's `cells` are keyed by their `key`.",
                 "type": "array",
                 "items": {
                   "additionalProperties": false,
@@ -2098,6 +2491,7 @@
                 }
               },
               "rows": {
+                "description": "One row per record, in the order shown.",
                 "type": "array",
                 "items": {
                   "additionalProperties": false,
@@ -2360,6 +2754,8 @@
       "category": "field",
       "description": "A report: heading, optional totals, a search box, column filters and a table. Search narrows at once; filters apply on Apply.",
       "whenToUse": "Showing a structured result the user may want to narrow down or inspect row by row, e.g. a reconciliation by project. For a plain table, use DataTable.",
+      "whenNotToUse": "Not for a few records the user only needs to read (DataTable). Not for cells the user should edit (Spreadsheet).",
+      "answer": "`{ \"search\", \"filters\" }` as the user narrows the table; `row` (a row `value`) when they open a row; `action: \"edit\"` when they ask to change the report. These are requests to act on, not answers to a question.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -2371,29 +2767,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "additionalProperties": false,
             "type": "object",
             "required": [
@@ -2456,6 +2854,7 @@
           "columns": {
             "minItems": 1,
             "maxItems": 12,
+            "description": "The columns, in order. Each row's `cells` are keyed by their `key`.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -2512,6 +2911,7 @@
             }
           },
           "rows": {
+            "description": "One row per record, in the order shown.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -2773,6 +3173,8 @@
       "category": "field",
       "description": "A question with a short list of answers; the user picks exactly one, or types their own with \"Other\".",
       "whenToUse": "One answer from known choices (a period, an account, a matching strategy). Up to 9 as a numbered list; a longer list such as customers needs allowSearch. Use MultiSelect for several answers and DateRange for date periods.",
+      "whenNotToUse": "Not for several answers (MultiSelect, CheckboxList). Not for a period (DateRange). Not for a choice beside other fields in the same card (Select, RadioGroup).",
+      "answer": "The chosen option's `value`, or the user's own words when they answer with \"Other\".",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -2783,29 +3185,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "string"
           },
           "options": {
@@ -2827,9 +3231,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -2837,6 +3243,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 },
                 "icon": {
@@ -2970,7 +3377,9 @@
       "tier": "molecule",
       "category": "field",
       "description": "A card that breaks a balance into amount lines, each with an optional row count, and a closing total. Pressing a count sends that line’s value.",
-      "whenToUse": "How one ledger gets from its opening to its closing balance, so the user can open the rows behind a line. The count still opens rows when the card is read-only. To compare two ledgers use ReconciliationSummary.",
+      "whenToUse": "How one ledger gets from its opening to its closing balance, line by line. The user can press a row count to see the rows behind a line, even when the card is read-only.",
+      "whenNotToUse": "Not for comparing two ledgers (ReconciliationSummary). Not for plain label and value pairs (ActivityDetails).",
+      "answer": "Nothing, unless the user presses a row count: then that line's `value`. That is a request to see the rows behind it.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -2982,7 +3391,7 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
@@ -2991,27 +3400,30 @@
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "minLength": 1,
             "type": "string"
           },
           "lines": {
             "minItems": 1,
             "maxItems": 20,
+            "description": "The amount lines from opening to closing, in order, e.g. Opening balance, Invoice, Payment.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -3103,6 +3515,8 @@
       "category": "field",
       "description": "A list of checkboxes; the user ticks any number. Optional search and \"Select all\".",
       "whenToUse": "Several answers from a known list, e.g. which customers or ledgers to include. For named groups of items as well, use MultiSelect.",
+      "whenNotToUse": "Not for one answer (SingleSelect). Not for a long or grouped list (MultiSelect). Not for dozens of options in a tight space (Combobox).",
+      "answer": "The `value`s of the ticked options.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -3113,29 +3527,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "array",
             "items": {
               "type": "string"
@@ -3143,6 +3559,7 @@
           },
           "options": {
             "minItems": 1,
+            "description": "The choices, in the order shown.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -3158,9 +3575,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -3168,6 +3587,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -3232,6 +3652,8 @@
       "category": "field",
       "description": "A compact drop-down with search; the user picks any number of options, shown as chips.",
       "whenToUse": "Several answers from a long list (dozens of options) where space is tight. For a short visible list use CheckboxList.",
+      "whenNotToUse": "Not for a short list the user should see at once (CheckboxList). Not for one answer (SelectCombobox).",
+      "answer": "The `value`s of the picked options.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -3242,29 +3664,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "array",
             "items": {
               "type": "string"
@@ -3272,6 +3696,7 @@
           },
           "options": {
             "minItems": 1,
+            "description": "The choices, in the order shown.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -3287,9 +3712,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -3297,6 +3724,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -3352,6 +3780,7 @@
       "category": "display",
       "description": "A read-only table of records with a heading, optional muted second lines and status badges.",
       "whenToUse": "Showing the records behind a result so the user can check them, e.g. the invoices a total was built from. For searching and filtering, use ResultsTable.",
+      "whenNotToUse": "Not when the user needs to search, filter or open rows (ResultsTable). Not for cells the user should edit (Spreadsheet).",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -3371,6 +3800,7 @@
           "columns": {
             "minItems": 1,
             "maxItems": 12,
+            "description": "The columns, in order. Each row's `cells` are keyed by their `key`.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -3427,6 +3857,7 @@
             }
           },
           "rows": {
+            "description": "One row per record, in the order shown.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -3571,7 +4002,9 @@
       "tier": "molecule",
       "category": "field",
       "description": "Two date fields side by side for a start and an end date. The end must not be before the start.",
-      "whenToUse": "A custom period inside a form. When the user should pick from preset periods (this quarter, last FY) use DateRange.",
+      "whenToUse": "A start and an end date the user enters, e.g. the period a reconciliation covers. One DateRangeFields asks for both dates, even when the workflow takes them as two inputs (such as `periodFrom` and `periodTo`).",
+      "whenNotToUse": "Not as two DateFields or two Inputs. Not when you can offer preset periods such as \"Q1 FY27\" (DateRange). Not for one date (DateField).",
+      "answer": "`{ \"start\", \"end\" }` as YYYY-MM-DD; \"\" for a date not entered yet. The end is never before the start.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -3581,29 +4014,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "additionalProperties": false,
             "type": "object",
             "required": [
@@ -3612,6 +4047,7 @@
             ],
             "properties": {
               "start": {
+                "description": "YYYY-MM-DD, or \"\" while not chosen.",
                 "anyOf": [
                   {
                     "format": "date",
@@ -3625,6 +4061,7 @@
                 ]
               },
               "end": {
+                "description": "YYYY-MM-DD, or \"\" while not chosen.",
                 "anyOf": [
                   {
                     "format": "date",
@@ -3668,6 +4105,7 @@
         ],
         "properties": {
           "start": {
+            "description": "YYYY-MM-DD, or \"\" while not chosen.",
             "anyOf": [
               {
                 "format": "date",
@@ -3681,6 +4119,7 @@
             ]
           },
           "end": {
+            "description": "YYYY-MM-DD, or \"\" while not chosen.",
             "anyOf": [
               {
                 "format": "date",
@@ -3705,7 +4144,9 @@
       "tier": "molecule",
       "category": "field",
       "description": "A drop area for files. The chosen files are sent up as data (name, size, type and the File); the host uploads them.",
-      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export.",
+      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS, CSV up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message.",
+      "whenNotToUse": "Not for showing a file you produced (FileAttachment). Not for two documents in one field: use one FileUpload each.",
+      "answer": "The chosen files as `[{ \"name\", \"size\", \"type\" }]`. The host uploads them and passes them on; you never handle their contents.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -3715,29 +4156,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -3750,6 +4193,7 @@
               "properties": {
                 "name": {
                   "minLength": 1,
+                  "description": "File name with its extension, e.g. \"seller-ledger.xlsx\".",
                   "type": "string"
                 },
                 "size": {
@@ -3768,7 +4212,7 @@
             }
           },
           "accept": {
-            "description": "Comma-separated extensions or MIME types, e.g. \".csv,.xlsx\" or \"application/pdf\".",
+            "description": "Comma-separated extensions or MIME types the user may pick, e.g. \".csv,.xlsx,.xls\" or \"application/pdf\". Set it whenever you know the allowed types.",
             "type": "string"
           },
           "allowMultiple": {
@@ -3777,7 +4221,7 @@
           },
           "maxSize": {
             "minimum": 1,
-            "description": "Largest file in bytes.",
+            "description": "Largest file in bytes (1 MB = 1048576, so 15 MB = 15728640). Set it whenever you know the limit.",
             "type": "integer"
           },
           "dropLabel": {
@@ -3807,6 +4251,7 @@
           "properties": {
             "name": {
               "minLength": 1,
+              "description": "File name with its extension, e.g. \"seller-ledger.xlsx\".",
               "type": "string"
             },
             "size": {
@@ -3836,7 +4281,9 @@
       "tier": "molecule",
       "category": "field",
       "description": "A filter in a popover: tick the values to keep, then Apply. Ticking only stages the choice; Apply sends it.",
-      "whenToUse": "Narrowing a list or table by one field, e.g. statuses or groups. Used by ResultsTable and RecipientReview.",
+      "whenToUse": "A filter on its own, above something you show, e.g. narrowing a list of invoices by status.",
+      "whenNotToUse": "Not next to a ResultsTable or RecipientReview: they have their own filters. Not for asking which items to include (CheckboxList).",
+      "answer": "The `value`s the user kept, sent when they press Apply. It starts with every option.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -3848,7 +4295,7 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
@@ -3857,17 +4304,19 @@
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
@@ -3879,6 +4328,7 @@
           },
           "options": {
             "minItems": 1,
+            "description": "The values the user can keep, e.g. each status.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -3894,9 +4344,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -3904,6 +4356,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -3978,6 +4431,8 @@
       "category": "field",
       "description": "An editable list of short texts: one field per item, each with a delete button, and an add button. Blank and repeated items are reported.",
       "whenToUse": "The user edits a list you propose, e.g. the categories a report groups differences by. For picking from a fixed list use CheckboxList.",
+      "whenNotToUse": "Not for picking from a fixed list (CheckboxList). Not for ordered matching rules (MatchingRules).",
+      "answer": "The edited list: its texts, in order.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -3987,29 +4442,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "maxItems": 50,
             "type": "array",
             "items": {
@@ -4064,6 +4521,8 @@
       "category": "field",
       "description": "An ordered list of matching rules, each pairing a column from one source with a column from another. The user adds, deletes, switches off and reorders rules.",
       "whenToUse": "Choosing how rows of two ledgers or files are linked, e.g. your document number against the customer’s reference, tried in order. For one pair of columns use two Selects.",
+      "whenNotToUse": "Not for one pair of columns (two Selects).",
+      "answer": "The rules in order, each `{ \"value\", \"enabled\", \"left\", \"right\" }`, where `left` and `right` are the chosen column `value`s. Rules are tried from the top.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -4077,29 +4536,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "maxItems": 20,
             "type": "array",
             "items": {
@@ -4145,6 +4606,7 @@
           "leftOptions": {
             "minItems": 1,
             "maxItems": 100,
+            "description": "Columns of the first source the user can pick, e.g. \"Document Number\".",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -4160,9 +4622,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -4170,6 +4634,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -4178,6 +4643,7 @@
           "rightOptions": {
             "minItems": 1,
             "maxItems": 100,
+            "description": "Columns of the second source the user can pick, e.g. \"Reference\".",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -4193,9 +4659,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -4203,6 +4671,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -4327,6 +4796,8 @@
       "category": "field",
       "description": "Email addresses as removable chips, with a field to type more. Enter, comma or leaving the field turns the text into a chip.",
       "whenToUse": "The user should confirm or change who receives something: the To or Cc of an email, a share list. With `roles`, a recipient can be a role such as \"Primary billing contact\".",
+      "whenNotToUse": "Not for ticking people off a known list (RecipientReview, CheckboxList). Not inside an email: EmailDraft has its own To and Cc.",
+      "answer": "The email addresses, and role `value`s when `roles` are given, in the order added.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -4336,25 +4807,27 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
@@ -4396,9 +4869,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -4406,6 +4881,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -4429,9 +4905,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -4439,6 +4917,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -4493,6 +4972,8 @@
       "category": "field",
       "description": "A text editor with a formatting toolbar (bold, italic, underline, lists, link). Typing \"/\" inserts a variable when variables are given.",
       "whenToUse": "The user writes or edits formatted text: an email body, a note to a client. Use Input or Textarea for plain text.",
+      "whenNotToUse": "Not for plain text (Textarea, Input). Not for a whole email with recipients (EmailDraft).",
+      "answer": "The text as HTML: paragraphs, line breaks, bold, italic, underline, lists and links. A variable is written `{{name}}`.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -4502,25 +4983,27 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
@@ -4586,6 +5069,8 @@
       "category": "field",
       "description": "A drop-down with search; the user picks one option.",
       "whenToUse": "One answer from a long list (dozens of options), e.g. a customer or a ledger. For a short list use Select.",
+      "whenNotToUse": "Not for a short list (Select, SingleSelect). Not for several answers (Combobox).",
+      "answer": "The picked option's `value`.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -4596,33 +5081,36 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "string"
           },
           "options": {
             "minItems": 1,
+            "description": "The choices, in the order shown.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -4638,9 +5126,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -4648,6 +5138,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -4700,6 +5191,8 @@
       "category": "field",
       "description": "An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Read-only unless editing is allowed.",
       "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable.",
+      "whenNotToUse": "Not for a short formatted result (DataTable). Not for a result to search and filter (ResultsTable).",
+      "answer": "When editing is allowed, every worksheet with the user's edits: `[{ \"name\", \"rows\" }]`, rows of cell text starting at A1.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -4709,25 +5202,27 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
@@ -4874,7 +5369,9 @@
       "tier": "molecule",
       "category": "field",
       "description": "Side-by-side summary cards, each with a heading, label and value lines and an optional button. Pressing a button sends that card’s value.",
-      "whenToUse": "Readings to compare before confirming, e.g. the totals read from each ledger. The button opens the full reading, so it still works when the card is read-only. For one list of details use ActivityDetails.",
+      "whenToUse": "Readings to compare before the user confirms, e.g. the rows, period and balances read from each ledger. Each card can have a button that opens the full reading, even when the card is read-only.",
+      "whenNotToUse": "Not for one list of details (ActivityDetails). Not for a finished reconciliation (ReconciliationSummary).",
+      "answer": "Nothing, unless the user presses a card's button: then that card's `value`. That is a request to see the full reading behind it.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -4885,29 +5382,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "minLength": 1,
             "type": "string"
           },
@@ -4954,9 +5453,11 @@
                     "properties": {
                       "label": {
                         "minLength": 1,
+                        "description": "e.g. \"Rows\".",
                         "type": "string"
                       },
                       "value": {
+                        "description": "Shown as written, e.g. \"1,817\".",
                         "type": "string"
                       }
                     }
@@ -5036,6 +5537,8 @@
       "category": "field",
       "description": "One field for a one-time or verification code, optionally beside the reference the portal shows.",
       "whenToUse": "A portal or bank sent the user a code (SMS, email, authenticator) that the agent needs to finish signing in or to confirm an action.",
+      "whenNotToUse": "Not for a password (ConnectionForm). Not for any other text (Input).",
+      "answer": "The code the user typed. It is sensitive, so the host keeps it from you.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5045,25 +5548,27 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
@@ -5103,6 +5608,7 @@
       "category": "display",
       "description": "A two-column list of labels and values.",
       "whenToUse": "Summarising what the agent is about to do or has found, so the user can check it before answering: amounts, dates, counts, names.",
+      "whenNotToUse": "Not for steps in order (StepList). Not for up to four headline figures (SummaryMetrics). Not for many records (DataTable).",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5116,6 +5622,7 @@
           },
           "items": {
             "minItems": 1,
+            "description": "The label and value pairs, in the order shown.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -5127,9 +5634,11 @@
               "properties": {
                 "label": {
                   "minLength": 1,
+                  "description": "What the value is, e.g. \"Customer\".",
                   "type": "string"
                 },
                 "value": {
+                  "description": "Shown as written, e.g. \"Acme Traders Pvt Ltd\" or \"₹4,82,000\".",
                   "type": "string"
                 }
               }
@@ -5174,6 +5683,8 @@
       "category": "action",
       "description": "A button that answers with a fixed value when pressed.",
       "whenToUse": "A one-click answer inside a card, such as \"Approve\" or \"Skip this step\". To choose between several answers use SingleSelect.",
+      "whenNotToUse": "Not for choosing between several answers (SingleSelect). Not as a submit button: the host adds that.",
+      "answer": "Its `value` when pressed (default: its label), e.g. \"approve\".",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5184,7 +5695,7 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
@@ -5192,10 +5703,11 @@
             "type": "string"
           },
           "disabled": {
+            "description": "Greys it out so it cannot be pressed. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "value": {
-            "description": "Value sent with `onChange` when activated.",
+            "description": "The answer sent when it is pressed, e.g. \"approve\". Default: the label.",
             "type": "string"
           },
           "variant": {
@@ -5224,6 +5736,7 @@
             ]
           },
           "size": {
+            "description": "Default \"default\". Leave it out unless the card has a reason to differ.",
             "anyOf": [
               {
                 "const": "sm",
@@ -5256,6 +5769,8 @@
       "category": "field",
       "description": "One tick box with a label, for a yes/no answer or a confirmation.",
       "whenToUse": "A single consent or yes/no (\"Include archived invoices\"). With `required`, the box must be ticked.",
+      "whenNotToUse": "Not for several yes/no items (CheckboxList).",
+      "answer": "`true` when ticked, `false` when not.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5266,7 +5781,7 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
@@ -5274,21 +5789,23 @@
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "boolean"
           }
         }
@@ -5306,7 +5823,9 @@
       "tier": "atom",
       "category": "field",
       "description": "One calendar date.",
-      "whenToUse": "A single date such as a due date. For a start and end date use DateRangeFields or DateRange.",
+      "whenToUse": "A single date such as a due date or an \"as on\" date. For a start and an end date use one DateRangeFields (or DateRange with presets), not two DateFields.",
+      "whenNotToUse": "Not for a start and an end date (DateRangeFields, or DateRange with presets).",
+      "answer": "The date as YYYY-MM-DD, or \"\" when none is picked.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5316,29 +5835,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "anyOf": [
               {
                 "format": "date",
@@ -5387,6 +5908,7 @@
       "category": "display",
       "description": "A received email shown as it arrived: the subject, a muted sender and time line, and the body.",
       "whenToUse": "Quoting a reply the user should act on, e.g. a customer promising a payment date. To write an email use EmailDraft.",
+      "whenNotToUse": "Not for an email the user should write or edit (EmailDraft).",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5397,6 +5919,7 @@
         "properties": {
           "subject": {
             "minLength": 1,
+            "description": "The subject line, e.g. \"Re: Payment follow-up for INV-2041\".",
             "type": "string"
           },
           "senderName": {
@@ -5431,6 +5954,7 @@
       "category": "display",
       "description": "A file the agent prepared or the user attached: icon, name and a short detail such as a record count.",
       "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to download. To ask the user for a file, use FileUpload.",
+      "whenNotToUse": "Not for asking the user for a file (FileUpload).",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5472,7 +5996,9 @@
       "tier": "atom",
       "category": "field",
       "description": "A one-line text box.",
-      "whenToUse": "A short free-text answer: a name, an email address, an amount, a time of day. Use Textarea for longer text.",
+      "whenToUse": "A short free-text answer: a name, an email address, an amount, a time of day.",
+      "whenNotToUse": "Not for dates (DateField, DateRangeFields). Not for files (FileUpload). Not for a choice from known options (Select, SingleSelect). Not for passwords (ConnectionForm) or codes (VerificationCode). Not for longer text (Textarea).",
+      "answer": "The text the user typed.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5482,29 +6008,31 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "string"
           },
           "inputType": {
@@ -5537,10 +6065,12 @@
             ]
           },
           "placeholder": {
+            "description": "Example shown while the field is empty, e.g. \"e.g. Priya Sharma\". It is not an answer.",
             "type": "string"
           },
           "maxLength": {
             "minimum": 1,
+            "description": "Most characters allowed. The field stops there.",
             "type": "integer"
           }
         }
@@ -5560,6 +6090,8 @@
       "category": "field",
       "description": "A compact vertical list of radio buttons; the user picks one.",
       "whenToUse": "One answer from a few options inside a form with other fields. For the main question of a card use SingleSelect.",
+      "whenNotToUse": "Not for the main question of a card (SingleSelect). Not for more than about five options (Select).",
+      "answer": "The chosen option's `value`.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5570,33 +6102,36 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "string"
           },
           "options": {
             "minItems": 2,
+            "description": "Two or more choices, in the order shown.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -5612,9 +6147,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -5622,6 +6159,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -5659,6 +6197,8 @@
       "category": "field",
       "description": "A drop-down to pick one option.",
       "whenToUse": "One answer from a list inside a form with other fields. For the main question of a card use SingleSelect; for long lists use SelectCombobox.",
+      "whenNotToUse": "Not for the main question of a card (SingleSelect). Not for dozens of options (SelectCombobox).",
+      "answer": "The chosen option's `value`.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5669,33 +6209,36 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "string"
           },
           "options": {
             "minItems": 1,
+            "description": "The choices, in the order shown.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -5711,9 +6254,11 @@
                   "type": "string"
                 },
                 "label": {
+                  "description": "What the user reads, e.g. \"Q1 FY27\" or \"Acme Traders\".",
                   "type": "string"
                 },
                 "description": {
+                  "description": "Muted line under the label that helps the user choose, e.g. \"₹2,40,000 overdue\".",
                   "type": "string"
                 },
                 "meta": {
@@ -5721,6 +6266,7 @@
                   "type": "string"
                 },
                 "disabled": {
+                  "description": "Shown but cannot be chosen, e.g. a period not yet closed.",
                   "type": "boolean"
                 }
               }
@@ -5760,6 +6306,7 @@
       "category": "display",
       "description": "A small coloured label for the state of a record or result.",
       "whenToUse": "Showing a status beside a heading or in a table, e.g. \"Matched\", \"Below target\", \"Failed\".",
+      "whenNotToUse": "Not for a status inside a table: a DataTable column with `kind: \"badge\"` shows it.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5809,6 +6356,7 @@
       "category": "display",
       "description": "Numbered steps joined by a line, each with an optional muted description. Can fold away under a heading.",
       "whenToUse": "Showing what a workflow will do, in order, before the user approves it. For label and value pairs use ActivityDetails.",
+      "whenNotToUse": "Not for label and value pairs (ActivityDetails).",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5823,6 +6371,7 @@
           "steps": {
             "minItems": 1,
             "maxItems": 30,
+            "description": "The steps, in the order they happen.",
             "type": "array",
             "items": {
               "additionalProperties": false,
@@ -5875,6 +6424,7 @@
       "category": "display",
       "description": "Up to four headline figures side by side, each with a small label above it.",
       "whenToUse": "Totals above a table or in a summary, e.g. Expected 18 · Received 12 · Difference 6.",
+      "whenNotToUse": "Not for more than four figures, or for labels with text values (ActivityDetails).",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5950,6 +6500,8 @@
       "category": "field",
       "description": "A multi-line text box.",
       "whenToUse": "A longer free-text answer, such as a note, a reason or instructions. Use Input for one line.",
+      "whenNotToUse": "Not for one line (Input). Not for formatted text (RichTextEditor).",
+      "answer": "The text the user typed.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5959,36 +6511,40 @@
         "properties": {
           "fieldName": {
             "minLength": 1,
-            "description": "Key the host stores this answer under. Unique within the card.",
+            "description": "Key the host stores this answer under, in camelCase, unique within the card, e.g. \"sellerLedger\". When the answer feeds a workflow input, use that input's name.",
             "type": "string"
           },
           "label": {
-            "description": "The question or heading shown to the user.",
+            "description": "The question only, in plain words, e.g. \"Seller's ledger\". No formats, limits or \"(optional)\": limits go in this component's own props, explanations in `description`.",
             "type": "string"
           },
           "description": {
-            "description": "Helper text under the label.",
+            "description": "Helper text under the label: what to give and why, e.g. \"The ledger as exported from Tally\".",
             "type": "string"
           },
           "required": {
-            "description": "An empty value is reported as invalid.",
+            "description": "True when the card cannot be submitted without this answer. An empty value is then invalid.",
             "type": "boolean"
           },
           "disabled": {
+            "description": "Greys the field out so it cannot be used. Rarely needed; leave it out.",
             "type": "boolean"
           },
           "readOnly": {
+            "description": "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.",
             "type": "boolean"
           },
           "value": {
-            "description": "Initial value. After the first render the component keeps its own state.",
+            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
             "type": "string"
           },
           "placeholder": {
+            "description": "Example shown while the field is empty, e.g. \"e.g. Priya Sharma\". It is not an answer.",
             "type": "string"
           },
           "maxLength": {
             "minimum": 1,
+            "description": "Most characters allowed. The field stops there.",
             "type": "integer"
           },
           "rows": {
