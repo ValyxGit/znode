@@ -28,8 +28,8 @@ export const Brand: Story = { args: { label: 'New', tone: 'brand' } };
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { tone: 'green' as never },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeVisible();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(
       expect.objectContaining({ component: 'StatusBadge', kind: 'props', path: '/tone' }),
     );

@@ -39,8 +39,8 @@ export const InvalidProps: Story = {
   tags: ['invalid-props'],
   // The subject can't be empty.
   args: { subject: '' },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeInTheDocument();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(expect.objectContaining({ kind: 'props', path: '/subject' }));
   },
 };

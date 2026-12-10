@@ -3,7 +3,6 @@ import type { Static, TNever, TObject, TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { ComponentErrorBoundary } from './ComponentErrorBoundary';
 import type { ChangeEvent, ChangeTrigger, ErrorEvent, OnChange, OnError, ValueIssue } from './events';
-import { FieldErrorState } from './FieldErrorState';
 
 export type Tier = 'atom' | 'molecule' | 'organism';
 
@@ -102,7 +101,8 @@ function withField(event: Omit<ErrorEvent, 'fieldName'>, fieldName: string | und
 
 /**
  * The only way to build a znode component. It enforces the contract:
- * props are checked (invalid props → `onError` + fallback, never a throw), render errors are caught,
+ * props are checked (invalid props → `onError` and nothing rendered, never a throw), render errors are caught
+ * the same way (the host decides what to show),
  * and every change goes up as one `onChange` carrying the full value.
  */
 export function defineComponent<P extends TObject, V extends TSchema = TNever>(
@@ -182,15 +182,11 @@ export function defineComponent<P extends TObject, V extends TSchema = TNever>(
       [],
     );
 
-    const label = typeof data.label === 'string' ? data.label : undefined;
-
-    if (propsError) {
-      return <FieldErrorState label={label} error={{ component: def.name, kind: 'props', path: propsError.path }} />;
-    }
+    // On any error the component renders nothing: the host (zoolander) gets `onError` and decides what to show.
+    if (propsError) return null;
 
     return (
       <ComponentErrorBoundary
-        fallback={<FieldErrorState label={label} error={{ component: def.name, kind: 'runtime', path: '/' }} />}
         onCatch={(error) =>
           latest.current.onError?.(
             withField(

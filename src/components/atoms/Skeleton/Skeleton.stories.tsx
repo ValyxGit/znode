@@ -22,8 +22,8 @@ export const OneLine: Story = { args: { lines: 1, label: 'Loading invoices' } };
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { lines: 0 },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeVisible();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(
       expect.objectContaining({ component: 'Skeleton', kind: 'props', path: '/lines' }),
     );

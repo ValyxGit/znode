@@ -247,8 +247,8 @@ export const ReadOnly: Story = {
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { value: { to: ['juniper@'], subject: '', message: '' } },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeVisible();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(
       expect.objectContaining({ component: 'EmailDraft', kind: 'props', path: '/value/to/0' }),
     );

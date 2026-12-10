@@ -270,8 +270,8 @@ export const WithoutShortcuts: Story = {
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { options: [] },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toHaveTextContent('couldn’t be shown');
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(args.onError).toHaveBeenCalledTimes(1);
     await expect(args.onError).toHaveBeenCalledWith({

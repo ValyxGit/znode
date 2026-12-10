@@ -195,8 +195,8 @@ export const LoadError: Story = {
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { activeCell: 'b2' },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeInTheDocument();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(
       expect.objectContaining({ component: 'Spreadsheet', kind: 'props', path: '/activeCell' }),
     );

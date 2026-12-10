@@ -23,8 +23,8 @@ export const Decorative: Story = { args: { icon: 'calendar' } };
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { icon: 'rocket' as never },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeVisible();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(
       expect.objectContaining({ component: 'CardIcon', kind: 'props', path: '/icon' }),
     );

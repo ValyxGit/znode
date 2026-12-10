@@ -9,8 +9,8 @@ export type FieldErrorStateProps = {
 };
 
 /**
- * Rendered in place of a component whose props are invalid or that failed while rendering.
- * The details went to the host through `onError`; the user only sees that this part is unavailable.
+ * Optional fallback for the host. Components render nothing when their props are invalid or they fail while
+ * rendering; they only report `onError`. A host that wants to show the user something can render this.
  */
 export function FieldErrorState({ label, error, className }: FieldErrorStateProps) {
   return (

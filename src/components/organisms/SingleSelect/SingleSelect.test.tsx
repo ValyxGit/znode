@@ -9,9 +9,9 @@ const options = [
 ];
 
 describe('SingleSelect', () => {
-  it('reports an invalid option through onError with its path, and renders the fallback', () => {
+  it('reports an invalid option through onError with its path, and renders nothing', () => {
     const onError = vi.fn();
-    render(
+    const { container } = render(
       <SingleSelect
         fieldName="period"
         label="Period"
@@ -20,7 +20,7 @@ describe('SingleSelect', () => {
         onError={onError}
       />,
     );
-    expect(screen.getByRole('alert')).toHaveTextContent('“Period” couldn’t be shown.');
+    expect(container).toBeEmptyDOMElement();
     expect(onError).toHaveBeenCalledWith({
       fieldName: 'period',
       component: 'SingleSelect',

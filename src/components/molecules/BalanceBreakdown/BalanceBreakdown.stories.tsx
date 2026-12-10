@@ -90,8 +90,8 @@ export const InvalidProps: Story = {
   // Every line needs an amount.
   // @ts-expect-error `amount` is required
   args: { lines: [{ value: 'opening', label: 'Opening balance' }] },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeInTheDocument();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'props', path: '/lines/0/amount' }),
     );

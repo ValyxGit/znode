@@ -162,8 +162,8 @@ export const InvalidProps: Story = {
   tags: ['invalid-props'],
   // A summary compares at most two ledgers.
   args: { ledgers: [...meta.args.ledgers, { ...meta.args.ledgers[0], value: 'third' }] },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeInTheDocument();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(expect.objectContaining({ kind: 'props', path: '/ledgers' }));
   },
 };

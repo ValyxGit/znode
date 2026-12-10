@@ -69,8 +69,8 @@ export const ReadOnly: Story = {
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { options: [{ value: 'only', label: 'Only option' }] },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeVisible();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(
       expect.objectContaining({ component: 'RadioGroup', kind: 'props', path: '/options' }),
     );

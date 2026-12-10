@@ -4,13 +4,11 @@ type Props = {
   children: ReactNode;
   /** Called once per caught error. */
   onCatch: (error: Error) => void;
-  /** Rendered after an error. */
-  fallback: ReactNode;
 };
 
 type State = { failed: boolean };
 
-/** Catches render errors in one component so a failure never takes down the whole card. */
+/** Catches render errors in one component so a failure never takes down the whole card. Renders nothing after an error. */
 export class ComponentErrorBoundary extends Component<Props, State> {
   state: State = { failed: false };
 
@@ -23,6 +21,6 @@ export class ComponentErrorBoundary extends Component<Props, State> {
   }
 
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    return this.state.failed ? null : this.props.children;
   }
 }

@@ -159,10 +159,10 @@ describe('Spreadsheet', () => {
     expect(screen.getByText(/Editing is off for files this large\./)).toBeInTheDocument();
   });
 
-  it('reports invalid props and renders the fallback', () => {
+  it('reports invalid props and renders nothing', () => {
     const onError = vi.fn();
-    render(<Spreadsheet fieldName="sheet" value={[{ name: '', rows: [] }]} onError={onError} />);
+    const { container } = render(<Spreadsheet fieldName="sheet" value={[{ name: '', rows: [] }]} onError={onError} />);
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ kind: 'props', path: '/value/0/name' }));
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 });

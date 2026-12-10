@@ -140,8 +140,8 @@ export const InvalidProps: Story = {
   tags: ['invalid-props'],
   // The pickers need at least one column each.
   args: { leftOptions: [] },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeInTheDocument();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(expect.objectContaining({ kind: 'props', path: '/leftOptions' }));
   },
 };

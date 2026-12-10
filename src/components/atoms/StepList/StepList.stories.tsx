@@ -43,8 +43,8 @@ export const InvalidProps: Story = {
   tags: ['invalid-props'],
   // A list needs at least one step.
   args: { steps: [] },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeInTheDocument();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(expect.objectContaining({ kind: 'props', path: '/steps' }));
   },
 };

@@ -71,16 +71,16 @@ const Boom = defineComponent({
 });
 
 describe('defineComponent', () => {
-  it('reports invalid props once through onError and renders the fallback, without throwing', () => {
+  it('reports invalid props once through onError and renders nothing, without throwing', () => {
     const onError = vi.fn();
-    const { rerender } = render(
+    const { container, rerender } = render(
       <StrictMode>
         {/* @ts-expect-error fieldName is required */}
         <TextAtom label="Company" onError={onError} />
       </StrictMode>,
     );
 
-    expect(screen.getByRole('alert')).toHaveTextContent('“Company” couldn’t be shown.');
+    expect(container).toBeEmptyDOMElement();
     expect(onError).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledWith({
       component: 'TextAtom',
@@ -108,7 +108,7 @@ describe('defineComponent', () => {
     );
   });
 
-  it('reports render errors as runtime errors and keeps the rest of the card alive', () => {
+  it('reports render errors as runtime errors, renders nothing and keeps the rest of the card alive', () => {
     const onError = vi.fn();
     // React (dev) rethrows caught render errors to window and logs them; keep the test output clean.
     const swallow = (event: Event) => event.preventDefault();
@@ -121,7 +121,7 @@ describe('defineComponent', () => {
       </div>,
     );
     expect(screen.getByText('Still here')).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('“Summary” couldn’t be shown.');
+    expect(screen.getByText('Still here').parentElement?.childElementCount).toBe(1);
     expect(onError).toHaveBeenCalledWith({
       component: 'Boom',
       componentChain: ['Boom'],

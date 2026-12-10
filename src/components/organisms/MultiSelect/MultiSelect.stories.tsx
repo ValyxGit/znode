@@ -113,8 +113,8 @@ export const ReadOnly: Story = {
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { groups: [{ value: 'empty', label: 'Empty group', members: [] }] },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeVisible();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(
       expect.objectContaining({ component: 'MultiSelect', kind: 'props', path: '/groups/0/members' }),
     );

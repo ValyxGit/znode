@@ -70,7 +70,7 @@ onError?(e: {
 - There is no event on mount: zoolander already has the initial `value` and `required` from its JSON.
 - Internal steps (tabs, search, "Other", opening a row) all end in the same `onChange` carrying the full value.
 - Components never submit. zoolander reads `valid` from each field's last event.
-- Invalid props never throw. The component reports `onError` once and renders a small fallback in its place, so the rest
+- Invalid props never throw. The component reports `onError` once and renders nothing in its place (the host decides what to show), so the rest
   of the card keeps working. Render errors are caught the same way, as `kind: 'runtime'`.
 
 ## Writing a component

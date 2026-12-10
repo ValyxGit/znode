@@ -134,8 +134,8 @@ export const InvalidProps: Story = {
   tags: ['invalid-props'],
   // Each card needs at least one line.
   args: { label: 'Ledger review', cards: [{ value: 'yours', label: 'Fynd', lines: [] }] },
-  play: async ({ args, canvas }) => {
-    await expect(canvas.getByRole('alert')).toBeInTheDocument();
+  play: async ({ args, canvasElement }) => {
+    await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
     await expect(args.onError).toHaveBeenCalledWith(expect.objectContaining({ kind: 'props', path: '/cards/0/lines' }));
   },
 };
