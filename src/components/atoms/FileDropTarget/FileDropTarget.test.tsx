@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FileDropTarget } from './FileDropTarget';
 import { acceptHint, acceptsFile, checkFiles, formatBytes } from './FileDropTargetBase';
@@ -54,6 +54,27 @@ describe('FileDropTarget', () => {
     const input = screen.getByLabelText('Drop CSV here');
     expect(input).toHaveAttribute('type', 'file');
     expect(input).toHaveClass('absolute', 'inset-0');
+  });
+
+  it('uploads a dropped file when given `upload` and sends its id', async () => {
+    const response = { error: null, message: 'File uploaded', data: { id: 'aiwfdoc_2', name: 'a.csv' } };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify(response), { status: 200 }))),
+    );
+    const onChange = vi.fn();
+    const { container } = render(
+      <FileDropTarget fieldName="f" upload={{ href: '/aiWorkflow/documents/upload' }} onChange={onChange} />,
+    );
+    dropOn(container.querySelector('[data-slot="file-drop-target"]')!, [new File(['a'], 'a.csv')]);
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({ valid: false });
+    await waitFor(() =>
+      expect(onChange.mock.lastCall?.[0]).toMatchObject({
+        value: [{ name: 'a.csv', size: 1, type: '', id: 'aiwfdoc_2' }],
+        valid: true,
+      }),
+    );
+    vi.unstubAllGlobals();
   });
 
   it('reports invalid props', () => {

@@ -19,5 +19,6 @@ export const comboboxMeta: ComponentMeta = {
     'Several answers from a long list (dozens of options) where space is tight. For a short visible list use CheckboxList.',
   whenNotToUse: 'Not for a short list the user should see at once (CheckboxList). Not for one answer (SelectCombobox).',
   answer: 'The `value`s of the picked options.',
+  width: 'compact',
   llm: true,
 };

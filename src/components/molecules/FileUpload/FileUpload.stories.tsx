@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { FileUpload } from './FileUpload';
 
 const figma = (node: string) => ({
@@ -78,6 +78,44 @@ export const WithValue: Story = {
     await expect(canvas.getByText('icici-q4.pdf')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Replace file' })).toBeVisible();
     await expect(canvas.getByText('471 KB')).toBeVisible();
+  },
+};
+
+/**
+ * With `upload` (set by the backend) the file is sent as soon as it is picked; the value then carries the stored
+ * document's `id` instead of the File. The endpoint is mocked here.
+ */
+export const Uploads: Story = {
+  args: {
+    fieldName: 'ourLedger',
+    label: 'Our ledger',
+    accept: '.csv,.xlsx',
+    upload: { href: '/aiWorkflow/documents/upload', method: 'POST' },
+  },
+  beforeEach: () => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const body = { error: null, message: 'File uploaded', data: { id: 'aiwfdoc_3f9c', name: 'ours.csv' } };
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }) as typeof fetch;
+    return () => {
+      globalThis.fetch = real;
+    };
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const file = new File(['date,amount\n2026-01-02,1200'], 'ours.csv', { type: 'text/csv' });
+    await userEvent.upload(canvas.getByLabelText('Our ledger'), file);
+    await expect(canvas.getByText('Uploading…')).toBeVisible();
+    await waitFor(() =>
+      expect(args.onChange).toHaveBeenLastCalledWith({
+        fieldName: 'ourLedger',
+        component: 'FileUpload',
+        value: [{ name: 'ours.csv', size: file.size, type: 'text/csv', id: 'aiwfdoc_3f9c' }],
+        trigger: 'commit',
+        valid: true,
+      }),
+    );
   },
 };
 

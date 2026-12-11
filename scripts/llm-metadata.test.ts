@@ -170,7 +170,7 @@ const CHOOSE_COMPONENT: { need: string; use: string[]; how?: string }[] = [
   {
     need: 'Ask for a document or file',
     use: ['FileUpload'],
-    how: 'One FileUpload per document. Set `accept` and `maxSize`.',
+    how: 'One FileUpload per document. Set `accept`, `maxSize` and `upload` (the upload path you were given).',
   },
   { need: 'Ask for one date', use: ['DateField'] },
   {
@@ -238,6 +238,7 @@ const EXAMPLES = [
           accept: '.xlsx,.xls,.csv',
           maxSize: 15728640,
           required: true,
+          upload: { href: '/aiWorkflow/documents/upload', method: 'POST' },
         },
       },
       {
@@ -248,6 +249,7 @@ const EXAMPLES = [
           accept: '.xlsx,.xls,.csv',
           maxSize: 15728640,
           required: true,
+          upload: { href: '/aiWorkflow/documents/upload', method: 'POST' },
         },
       },
       {

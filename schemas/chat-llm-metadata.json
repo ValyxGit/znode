@@ -66,7 +66,7 @@
         "use": [
           "FileUpload"
         ],
-        "how": "One FileUpload per document. Set `accept` and `maxSize`."
+        "how": "One FileUpload per document. Set `accept`, `maxSize` and `upload` (the upload path you were given)."
       },
       {
         "need": "Ask for one date",
@@ -233,7 +233,11 @@
               "label": "Seller's ledger",
               "accept": ".xlsx,.xls,.csv",
               "maxSize": 15728640,
-              "required": true
+              "required": true,
+              "upload": {
+                "href": "/aiWorkflow/documents/upload",
+                "method": "POST"
+              }
             }
           },
           {
@@ -243,7 +247,11 @@
               "label": "Buyer's ledger",
               "accept": ".xlsx,.xls,.csv",
               "maxSize": 15728640,
-              "required": true
+              "required": true,
+              "upload": {
+                "href": "/aiWorkflow/documents/upload",
+                "method": "POST"
+              }
             }
           },
           {
@@ -497,7 +505,7 @@
     },
     {
       "component": "FileUpload",
-      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS, CSV up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message."
+      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS, CSV up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message. Copy `upload` exactly from the upload details you were given for the field; never invent a path."
     },
     {
       "component": "FilterMenu",
@@ -4143,10 +4151,10 @@
       "name": "FileUpload",
       "tier": "molecule",
       "category": "field",
-      "description": "A drop area for files. The chosen files are sent up as data (name, size, type and the File); the host uploads them.",
-      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS, CSV up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message.",
+      "description": "A drop area for files. Each chosen file is uploaded at once to `upload` and sent up as `{ name, size, type, id }`.",
+      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS, CSV up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message. Copy `upload` exactly from the upload details you were given for the field; never invent a path.",
       "whenNotToUse": "Not for showing a file you produced (FileAttachment). Not for two documents in one field: use one FileUpload each.",
-      "answer": "The chosen files as `[{ \"name\", \"size\", \"type\" }]`. The host uploads them and passes them on; you never handle their contents.",
+      "answer": "The uploaded files as `[{ \"name\", \"size\", \"type\", \"id\" }]`, where `id` is the stored document. You never handle their contents.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -4205,8 +4213,13 @@
                   "description": "MIME type; \"\" when the browser does not know it.",
                   "type": "string"
                 },
+                "id": {
+                  "minLength": 1,
+                  "description": "Id the upload API returned for the file. Set once an `upload` has finished; missing while it runs.",
+                  "type": "string"
+                },
                 "file": {
-                  "description": "The browser File object, set for files picked in this card. The host uploads it."
+                  "description": "The browser File object, set for files picked in this card when there is no `upload` to send it to."
                 }
               }
             }
@@ -4235,6 +4248,35 @@
           "replaceLabel": {
             "description": "Replace button of a single file. Default \"Replace file\".",
             "type": "string"
+          },
+          "upload": {
+            "additionalProperties": false,
+            "description": "Where each picked file is uploaded. Set it on every FileUpload, from the upload details you were given for that field.",
+            "type": "object",
+            "required": [
+              "href"
+            ],
+            "properties": {
+              "href": {
+                "pattern": "^/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$",
+                "maxLength": 200,
+                "description": "Path of the upload API on the Valyx backend, exactly as given to you, e.g. \"/aiWorkflow/documents/upload\". Never a full URL.",
+                "type": "string"
+              },
+              "method": {
+                "description": "HTTP method. Default \"POST\".",
+                "anyOf": [
+                  {
+                    "const": "POST",
+                    "type": "string"
+                  },
+                  {
+                    "const": "PUT",
+                    "type": "string"
+                  }
+                ]
+              }
+            }
           }
         }
       },
@@ -4263,8 +4305,13 @@
               "description": "MIME type; \"\" when the browser does not know it.",
               "type": "string"
             },
+            "id": {
+              "minLength": 1,
+              "description": "Id the upload API returned for the file. Set once an `upload` has finished; missing while it runs.",
+              "type": "string"
+            },
             "file": {
-              "description": "The browser File object, set for files picked in this card. The host uploads it."
+              "description": "The browser File object, set for files picked in this card when there is no `upload` to send it to."
             }
           }
         }

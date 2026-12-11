@@ -21,6 +21,11 @@ export type ComponentMeta = {
    * LLM-facing fields and actions; display components send nothing.
    */
   answer?: string;
+  /**
+   * Layout hint for the host's card, not for the model: `compact` fields (a short input, a file drop) may share a
+   * row with the next compact field when the card is wide enough. Default `full`: the field takes its own row.
+   */
+  width?: 'compact' | 'full';
   /** Included in schemas/chat-llm-metadata.json. */
   llm: boolean;
 };

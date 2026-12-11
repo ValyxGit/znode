@@ -70,6 +70,8 @@ onError?(e: {
 - There is no event on mount: zoolander already has the initial `value` and `required` from its JSON.
 - Internal steps (tabs, search, "Other", opening a row) all end in the same `onChange` carrying the full value.
 - Components never submit. zoolander reads `valid` from each field's last event.
+- One exception: upload fields (FileUpload, FileDropTarget) with an `upload` prop send each picked file to that
+  endpoint themselves (see [File uploads](#file-uploads)). They still never submit the card.
 - Invalid props never throw. The component reports `onError` once and renders nothing in its place (the host decides what to show), so the rest
   of the card keeps working. Render errors are caught the same way, as `kind: 'runtime'`.
 
@@ -155,3 +157,21 @@ For an LLM-facing component (the metadata test enforces each point):
 - Add the component to `CHOOSE_COMPONENT` in `scripts/llm-metadata.test.ts`, under what the model needs it for.
 
 [llm-metadata.md](llm-metadata.md) explains what the model needs from the metadata and why.
+
+### Layout hint
+
+`meta.width` tells zoolander's card how much room a field needs; the model never sees it. Set `width: 'compact'` on a
+short field that reads well at half a card (Input, Select, DateField, Combobox, SelectCombobox, Checkbox, FileUpload):
+consecutive compact fields share a row when the card is wide enough and stack when it is not. Leave it out for
+everything else, which then takes a full row.
+
+### File uploads
+
+The model sets `upload: { href, method }` on each FileUpload, copied from the upload details it was given.
+`href` must be a plain API path (`^/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$`: no scheme, host, `..` or query) and `method`
+POST or PUT; anything else is invalid props, so the field reports `onError` and renders nothing. With
+it, the component POSTs every picked file at once as multipart field `file` with `credentials: 'include'`, reads `data.id` from the answer and emits `[{ name, size, type, id }]`. Until a file has its `id`
+the field reports `valid: false`, so the card's Submit stays disabled; a refused file leaves the list with the
+server's message. The host sets `upload.baseUrl` (`x-host`, an http(s) origin) and the component posts to `baseUrl + href`; zoolander always overwrites any `baseUrl` in the JSON with its API origin and never touches the file. Without
+`upload` the old behaviour stays: the value carries the `File` for the host. Shared code:
+`src/components/atoms/FileDropTarget/uploadFiles.ts`.

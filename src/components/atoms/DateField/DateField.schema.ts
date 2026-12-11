@@ -17,5 +17,6 @@ export const dateFieldMeta: ComponentMeta = {
     'A single date such as a due date or an "as on" date. For a start and an end date use one DateRangeFields (or DateRange with presets), not two DateFields.',
   whenNotToUse: 'Not for a start and an end date (DateRangeFields, or DateRange with presets).',
   answer: 'The date as YYYY-MM-DD, or "" when none is picked.',
+  width: 'compact',
   llm: true,
 };
