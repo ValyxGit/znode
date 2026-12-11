@@ -7,8 +7,10 @@ import {
   type FileItem,
 } from './FileDropTarget.schema';
 import { FileDropTargetBase, acceptHint, checkFiles, formatBytes } from './FileDropTargetBase';
+import { pendingUploadIssues, useFileUploads } from './uploadFiles';
 
-function summary(files: readonly FileItem[]): string {
+function summary(files: readonly FileItem[], uploading: ReadonlySet<string>): string {
+  if (uploading.size) return `Uploading ${[...uploading].join(', ')}…`;
   if (files.length === 1) return `${files[0]!.name} · ${formatBytes(files[0]!.size)}`;
   return `${files.length} files`;
 }
@@ -16,6 +18,7 @@ function summary(files: readonly FileItem[]): string {
 /**
  * A drop area on its own: drop files or click to browse. Accepted files are sent up as data with trigger
  * `commit`; the muted line then names them. Files outside `accept` or `maxSize` are left out with a message.
+ * With `upload`, each file is sent to that endpoint first and its value gains the returned `id`.
  * Never submits.
  */
 export const FileDropTarget = defineComponent({
@@ -25,23 +28,29 @@ export const FileDropTarget = defineComponent({
   propsSchema: FileDropTargetPropsSchema,
   valueSchema: FileDropTargetValueSchema,
   meta: fileDropTargetMeta,
+  validateValue: (value, { upload }) => pendingUploadIssues(value, upload),
   render: function FileDropTargetView({ props, ctx }) {
-    const { label, description, required, disabled, readOnly, accept, allowMultiple, maxSize } = props;
+    const { label, description, required, disabled, readOnly, accept, allowMultiple, maxSize, upload } = props;
     const id = useId();
-    const [files, setFiles] = useState<FileItem[]>(props.value ?? []);
-    const [problem, setProblem] = useState<string | null>(null);
+    const { files, uploading, failure, change, itemFor } = useFileUploads({
+      upload,
+      initial: props.value ?? [],
+      onValue: (next) => ctx.emit(next, 'commit'),
+    });
+    const [rejected, setRejected] = useState<string | null>(null);
+    const problem = rejected ?? failure;
     const hint = description ?? acceptHint(accept, maxSize);
 
     function pick(list: File[]) {
       const { ok, problem: message } = checkFiles(list, { accept, maxSize });
-      setProblem(message);
+      setRejected(message);
       if (!ok.length) return;
-      const items = ok.map((file) => ({ name: file.name, size: file.size, type: file.type, file }));
+      const picked = allowMultiple ? ok : ok.slice(0, 1);
+      const items = picked.map(itemFor);
       const next = allowMultiple
         ? [...files.filter((file) => !items.some((item) => item.name === file.name)), ...items]
-        : items.slice(0, 1);
-      setFiles(next);
-      ctx.emit(next, 'commit');
+        : items;
+      change(next, picked);
     }
 
     return (
@@ -49,7 +58,7 @@ export const FileDropTarget = defineComponent({
         <FileDropTargetBase
           id={`${id}-input`}
           label={label ?? (allowMultiple ? 'Drop files here or browse' : 'Drop a file here or browse')}
-          description={files.length ? summary(files) : hint || undefined}
+          description={files.length ? summary(files, uploading) : hint || undefined}
           accept={accept}
           multiple={allowMultiple}
           // A read-only drop area shows its files and takes no more.

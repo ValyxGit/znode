@@ -17,5 +17,6 @@ export const selectMeta: ComponentMeta = {
     'One answer from a list inside a form with other fields. For the main question of a card use SingleSelect; for long lists use SelectCombobox.',
   whenNotToUse: 'Not for the main question of a card (SingleSelect). Not for dozens of options (SelectCombobox).',
   answer: "The chosen option's `value`.",
+  width: 'compact',
   llm: true,
 };

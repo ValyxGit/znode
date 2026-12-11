@@ -14,8 +14,8 @@ const preview: Preview = {
     // Canvas follows the theme tokens, so dark mode darkens the whole canvas, not just the story.
     backgrounds: {
       options: {
-        page: { name: 'background', value: 'var(--background)' },
-        muted: { name: 'muted', value: 'var(--muted)' },
+        page: { name: 'background', value: 'var(--zn-background)' },
+        muted: { name: 'muted', value: 'var(--zn-muted)' },
       },
     },
   },

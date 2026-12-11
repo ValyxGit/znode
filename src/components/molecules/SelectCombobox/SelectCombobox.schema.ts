@@ -19,5 +19,6 @@ export const selectComboboxMeta: ComponentMeta = {
     'One answer from a long list (dozens of options), e.g. a customer or a ledger. For a short list use Select.',
   whenNotToUse: 'Not for a short list (Select, SingleSelect). Not for several answers (Combobox).',
   answer: "The picked option's `value`.",
+  width: 'compact',
   llm: true,
 };

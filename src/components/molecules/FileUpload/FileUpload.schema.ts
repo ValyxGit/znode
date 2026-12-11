@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { FileItemSchema } from '@/components/atoms/FileDropTarget';
+import { FileItemSchema, UploadSchema } from '@/components/atoms/FileDropTarget';
 import { fieldProps, hostSupplied, type ComponentMeta } from '@/contract';
 
 /** One chosen file; the same shape FileDropTarget sends. */
@@ -31,6 +31,7 @@ export const FileUploadPropsSchema = fieldProps(FileUploadValueSchema, {
     }),
   ),
   replaceLabel: Type.Optional(Type.String({ description: 'Replace button of a single file. Default "Replace file".' })),
+  upload: Type.Optional(UploadSchema),
   validation: Type.Optional(
     Type.Object(
       {
@@ -52,12 +53,13 @@ export type FileUploadItem = Static<typeof FileUploadItemSchema>;
 
 export const fileUploadMeta: ComponentMeta = {
   description:
-    'A drop area for files. The chosen files are sent up as data (name, size, type and the File); the host uploads them.',
+    'A drop area for files. Each chosen file is uploaded at once to `upload` and sent up as `{ name, size, type, id }`.',
   whenToUse:
-    'Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller\'s and a buyer\'s ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. "XLSX, XLS, CSV up to 15 MB") and rejects other files, so do not repeat them in `label` or your message.',
+    'Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller\'s and a buyer\'s ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. "XLSX, XLS, CSV up to 15 MB") and rejects other files, so do not repeat them in `label` or your message. Copy `upload` exactly from the upload details you were given for the field; never invent a path.',
   whenNotToUse:
     'Not for showing a file you produced (FileAttachment). Not for two documents in one field: use one FileUpload each.',
   answer:
-    'The chosen files as `[{ "name", "size", "type" }]`. The host uploads them and passes them on; you never handle their contents.',
+    'The uploaded files as `[{ "name", "size", "type", "id" }]`, where `id` is the stored document. You never handle their contents.',
+  width: 'compact',
   llm: true,
 };

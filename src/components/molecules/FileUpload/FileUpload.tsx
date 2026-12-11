@@ -1,10 +1,17 @@
 import { useId, useRef, useState } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { FileAttachmentBase } from '@/components/atoms/FileAttachment';
-import { FileDropTargetBase, acceptHint, checkFiles, formatBytes } from '@/components/atoms/FileDropTarget';
+import {
+  FileDropTargetBase,
+  acceptHint,
+  checkFiles,
+  formatBytes,
+  pendingUploadIssues,
+  useFileUploads,
+} from '@/components/atoms/FileDropTarget';
 import { FieldFrame, defineComponent } from '@/contract';
 import { cn } from '@/lib/utils';
-import { FileUploadPropsSchema, FileUploadValueSchema, fileUploadMeta, type FileUploadItem } from './FileUpload.schema';
+import { FileUploadPropsSchema, FileUploadValueSchema, fileUploadMeta } from './FileUpload.schema';
 import { AlertCircleIcon, CancelIcon, CheckCircleIcon, Icon, UploadIcon } from '@/icons';
 
 export const FileUpload = defineComponent({
@@ -14,11 +21,17 @@ export const FileUpload = defineComponent({
   propsSchema: FileUploadPropsSchema,
   valueSchema: FileUploadValueSchema,
   meta: fileUploadMeta,
+  validateValue: (value, { upload }) => pendingUploadIssues(value, upload),
   render: function FileUploadView({ props, ctx }) {
-    const { label, description, required, disabled, readOnly, accept, allowMultiple, maxSize } = props;
+    const { label, description, required, disabled, readOnly, accept, allowMultiple, maxSize, upload } = props;
     const id = useId();
-    const [files, setFiles] = useState<FileUploadItem[]>(props.value ?? []);
+    const { files, uploading, failure, change, itemFor } = useFileUploads({
+      upload,
+      initial: props.value ?? [],
+      onValue: (next) => ctx.emit(next, 'commit'),
+    });
     const [rejected, setRejected] = useState<string | null>(null);
+    const problem = rejected ?? failure;
     const hasFile = files.length > 0;
     const { validation, replaceLabel = 'Replace file' } = props;
     const dropLabel = props.dropLabel ?? 'Drop a file here or browse';
@@ -27,19 +40,13 @@ export const FileUpload = defineComponent({
     // One file replaces the drop area, as in the Figma "File upload / Validated" state.
     const single = !allowMultiple && hasFile;
 
-    function update(next: FileUploadItem[]) {
-      setFiles(next);
-      ctx.emit(next, 'commit');
-    }
-
     function pick(list: File[]) {
       const { ok, problem } = checkFiles(list, { accept, maxSize });
       setRejected(problem);
       if (!ok.length) return;
-      const items = ok.map((file) => ({ name: file.name, size: file.size, type: file.type, file }));
-      update(
-        allowMultiple ? [...files.filter((f) => !items.some((i) => i.name === f.name)), ...items] : items.slice(0, 1),
-      );
+      const picked = allowMultiple ? ok : ok.slice(0, 1);
+      const items = picked.map(itemFor);
+      change(allowMultiple ? [...files.filter((f) => !items.some((i) => i.name === f.name)), ...items] : items, picked);
     }
 
     return (
@@ -59,7 +66,11 @@ export const FileUpload = defineComponent({
                   <FileAttachmentBase
                     appearance="row"
                     name={file.name}
-                    details={(single && validation?.details) || formatBytes(file.size)}
+                    details={
+                      uploading.has(file.name)
+                        ? 'Uploading…'
+                        : (single && validation?.details) || formatBytes(file.size)
+                    }
                     actions={
                       !readOnly && (
                         <>
@@ -82,7 +93,7 @@ export const FileUpload = defineComponent({
                             variant="ghost"
                             disabled={disabled}
                             aria-label={`Remove ${file.name}`}
-                            onClick={() => update(files.filter((f) => f !== file))}
+                            onClick={() => change(files.filter((f) => f !== file))}
                           >
                             <Icon icon={CancelIcon} size={16} aria-hidden="true" />
                           </ButtonBase>
@@ -120,7 +131,7 @@ export const FileUpload = defineComponent({
               multiple={allowMultiple}
               disabled={disabled}
               required={required && !hasFile}
-              invalid={Boolean(rejected)}
+              invalid={Boolean(problem)}
               aria-labelledby={label ? `${id}-label` : undefined}
               aria-label={label ? undefined : dropLabel}
               aria-describedby={description ? `${id}-description` : undefined}
@@ -144,7 +155,7 @@ export const FileUpload = defineComponent({
             </p>
           )}
           <p aria-live="polite" className="text-p-xs text-danger-600 empty:hidden">
-            {rejected}
+            {problem}
           </p>
         </div>
       </FieldFrame>

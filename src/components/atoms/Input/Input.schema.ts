@@ -38,5 +38,6 @@ export const inputMeta: ComponentMeta = {
   whenNotToUse:
     'Not for dates (DateField, DateRangeFields). Not for files (FileUpload). Not for a choice from known options (Select, SingleSelect). Not for passwords (ConnectionForm) or codes (VerificationCode). Not for longer text (Textarea).',
   answer: 'The text the user typed.',
+  width: 'compact',
   llm: true,
 };

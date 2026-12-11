@@ -15,5 +15,6 @@ export const checkboxMeta: ComponentMeta = {
   whenToUse: 'A single consent or yes/no ("Include archived invoices"). With `required`, the box must be ticked.',
   whenNotToUse: 'Not for several yes/no items (CheckboxList).',
   answer: '`true` when ticked, `false` when not.',
+  width: 'compact',
   llm: true,
 };
