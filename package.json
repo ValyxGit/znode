@@ -12,7 +12,7 @@
     "build": "vite build && npm run build:types",
     "build:types": "node ./node_modules/@typescript/native/bin/tsc -p tsconfig.build.json",
     "typecheck": "node ./node_modules/@typescript/native/bin/tsc -p tsconfig.json",
-    "prepare": "npm run build:types",
+    "prepare": "npm run build",
     "preview": "vite preview",
     "preview:storybook": "npx --yes serve storybook-static -l 6006",
     "storybook": "storybook dev -p 6006",
