@@ -8,7 +8,7 @@
  */
 
 html.dark {
-  color-scheme: dark;
+  color-scheme: dark !important;
   --valyx-surface: #17181b; /* cards, panels, white surfaces */
   --valyx-surface-2: #1f2024; /* subtle / hover surfaces */
   --valyx-app-bg: #0d0e10; /* outer app background */
@@ -24,8 +24,8 @@ html.dark {
 
 /* ── Body / root ─────────────────────────────────────────────────────────── */
 html.dark body {
-  background-color: var(--valyx-app-bg);
-  color: var(--valyx-text);
+  background-color: var(--valyx-app-bg) !important;
+  color: var(--valyx-text) !important;
 }
 
 /* ── Backgrounds ─────────────────────────────────────────────────────────── */
@@ -120,18 +120,18 @@ html.dark .border-\[\#4b5563\] {
 html.dark input,
 html.dark textarea,
 html.dark select {
-  color: var(--valyx-text);
-  background-color: transparent;
+  color: var(--valyx-text) !important;
+  background-color: transparent !important;
 }
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: var(--valyx-text-subtle);
+  color: var(--valyx-text-subtle) !important;
 }
 
 /* Custom Valyx checkboxes (defined in theme.css) */
 html.dark input[type='checkbox'].appearance-none {
-  background-color: var(--valyx-surface-2);
-  border-color: var(--valyx-border-strong);
+  background-color: var(--valyx-surface-2) !important;
+  border-color: var(--valyx-border-strong) !important;
 }
 
 /* ── Shadows — soften on dark ────────────────────────────────────────────── */
@@ -148,5 +148,5 @@ html.dark svg path[stroke='#374151'],
 html.dark svg path[stroke='#4B5563'],
 html.dark svg path[stroke='#6B7280'],
 html.dark svg path[stroke='#111827'] {
-  stroke: #d1d5db;
+  stroke: #d1d5db !important;
 }

@@ -16,16 +16,16 @@
 }
 
 :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']) {
-  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin) !important;
 }
 :is([data-slot='context-menu-content'], [data-slot='context-menu-sub-content']) {
-  transform-origin: var(--radix-context-menu-content-transform-origin);
+  transform-origin: var(--radix-context-menu-content-transform-origin) !important;
 }
 [data-slot='popover-content'] {
-  transform-origin: var(--radix-popover-content-transform-origin);
+  transform-origin: var(--radix-popover-content-transform-origin) !important;
 }
 [data-slot='select-content'] {
-  transform-origin: var(--radix-select-content-transform-origin, center);
+  transform-origin: var(--radix-select-content-transform-origin, center) !important;
 }
 
 :is([data-slot$='-content'], [data-slot$='-sub-content'])[data-side='bottom'] {
@@ -47,7 +47,7 @@
   --overlay-scale: var(--scale-large);
   --overlay-enter: var(--duration-fast);
   --overlay-exit: var(--duration-quick);
-  transform-origin: center;
+  transform-origin: center !important;
 }
 
 [data-slot='sheet-content'] {
@@ -81,7 +81,7 @@
   [data-slot='alert-dialog-content'],
   [data-slot='sheet-content']
 ) {
-  animation: valyx-overlay-enter var(--overlay-enter) var(--ease-smooth-out) both;
+  animation: valyx-overlay-enter var(--overlay-enter) var(--ease-smooth-out) both !important;
 }
 :is(
   [data-slot='dropdown-menu-content'],
@@ -94,20 +94,20 @@
   [data-slot='alert-dialog-content'],
   [data-slot='sheet-content']
 )[data-state='closed'] {
-  animation-name: valyx-overlay-exit;
-  animation-duration: var(--overlay-exit);
-  pointer-events: none;
+  animation-name: valyx-overlay-exit !important;
+  animation-duration: var(--overlay-exit) !important;
+  pointer-events: none !important;
 }
 
 :is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'], [data-slot='sheet-overlay']) {
-  animation: valyx-scrim-enter var(--duration-quick) var(--ease-smooth-out) both;
+  animation: valyx-scrim-enter var(--duration-quick) var(--ease-smooth-out) both !important;
 }
 :is(
   [data-slot='dialog-overlay'],
   [data-slot='alert-dialog-overlay'],
   [data-slot='sheet-overlay']
 )[data-state='closed'] {
-  animation-name: valyx-scrim-exit;
+  animation-name: valyx-scrim-exit !important;
 }
 
 @keyframes valyx-overlay-enter {

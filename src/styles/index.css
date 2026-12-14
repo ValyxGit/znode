@@ -2,9 +2,9 @@
 @import './tailwind.css';
 @import './theme.css';
 @import './buttons.css';
-@import './overlay-motion.css';
-@import './dropdown-sizing.css';
-@import './dark-overrides.css';
+@import './overlay-motion.css' layer(components);
+@import './dropdown-sizing.css' layer(components);
+@import './dark-overrides.css' layer(components);
 
 /* Radix popper wrapper: above host overlays so popovers inside dialogs render. */
 [data-radix-popper-content-wrapper] {

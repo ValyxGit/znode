@@ -78,9 +78,8 @@ export const SelectCombobox = defineComponent({
           </PopoverTrigger>
           <PopoverContent
             aria-label={label ?? 'Options'}
-            className="rounded-card border border-border p-0 shadow-popover"
+            className="w-(--radix-popover-trigger-width) rounded-card border border-border p-0 shadow-popover"
             align="start"
-            style={{ width: 'var(--radix-popover-trigger-width)' }}
           >
             <Command>
               <CommandInput placeholder={searchPlaceholder} className="h-8 text-p-sm" />

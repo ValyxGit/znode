@@ -109,9 +109,8 @@ export const Combobox = defineComponent({
           </PopoverAnchor>
           <PopoverContent
             aria-label={label ?? 'Options'}
-            className="rounded-card border border-neutral-200 p-0 shadow-card"
+            className="w-(--radix-popover-trigger-width) rounded-card border border-neutral-200 p-0 shadow-card"
             align="start"
-            style={{ width: 'var(--radix-popover-trigger-width)' }}
           >
             <Command>
               <CommandInput placeholder={searchPlaceholder} className="h-8 text-p-sm" />

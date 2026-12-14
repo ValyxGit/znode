@@ -21,61 +21,61 @@
   [data-slot='select-content']
 ) {
   /* The sizing contract takes precedence over legacy fixed menu caps. */
-  height: auto;
-  min-height: 0;
+  height: auto !important;
+  min-height: 0 !important;
   max-height: min(var(--dropdown-available-height), calc(100dvh - 16px)) !important;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
 }
 /* Search and action rows stay visible while only the options scroll. */
 :is([data-slot='dropdown-menu-content'], [data-slot='popover-content']):has(
   [data-slot='dropdown-options'],
   [data-slot='command']
 ) {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
 }
 :where([data-slot='dropdown-menu-content'], [data-slot='popover-content']) > * {
-  flex-shrink: 0;
+  flex-shrink: 0 !important;
 }
 [data-slot='dropdown-options'],
 [data-slot='popover-content'] [data-slot='command'] {
-  flex: 0 1 auto;
-  min-height: 0;
-  height: auto;
-  max-height: none;
-  overflow-y: auto;
+  flex: 0 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
 }
 [data-slot='popover-content'] [data-slot='command'] {
-  overflow: hidden;
+  overflow: hidden !important;
 }
 [data-slot='popover-content'] [data-slot='command-list'] {
-  flex: 0 1 auto;
-  min-height: 0;
-  max-height: none;
-  overscroll-behavior: contain;
+  flex: 0 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overscroll-behavior: contain !important;
 }
 /* Some composite pickers wrap their search and options in one component. */
 [data-slot='popover-content'] div:has(> [data-slot='dropdown-options']) {
-  display: flex;
-  flex: 0 1 auto;
-  flex-direction: column;
-  min-height: 0;
+  display: flex !important;
+  flex: 0 1 auto !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
 }
 [data-slot='popover-content'] div:has(> [data-slot='dropdown-options']) > :not([data-slot='dropdown-options']) {
-  flex-shrink: 0;
+  flex-shrink: 0 !important;
 }
 /* Older popover pickers may still carry an inner pixel-based list cap. The
    outer surface owns the viewport limit, so those lists can grow naturally. */
 [data-slot='popover-content'] [class*='max-h-'][class*='overflow-y-auto'] {
-  max-height: none;
+  max-height: none !important;
 }
 [data-slot='viewport-dropdown']:has(> [data-slot='dropdown-options']) {
-  display: flex;
-  flex-direction: column;
+  display: flex !important;
+  flex-direction: column !important;
 }
 [data-slot='viewport-dropdown'] > :not([data-slot='dropdown-options']) {
-  flex-shrink: 0;
+  flex-shrink: 0 !important;
 }

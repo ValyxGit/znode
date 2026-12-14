@@ -1,4 +1,4 @@
-@layer components {
+@layer znode-skins {
   :root {
     --secondary-button-top: #fff;
     --secondary-button-bottom: #faf8fc;
@@ -29,7 +29,7 @@
     :where(button, a[role='button']).bg-brand-600.text-white,
     button:enabled.enabled\:bg-brand-600.text-white
   ) {
-    background-image: linear-gradient(180deg, #ae59ff 0%, #9e3dfb 12%, #892be5 100%);
+    background-image: linear-gradient(180deg, #ae59ff 0%, #9e3dfb 12%, #892be5 100%) !important;
     box-shadow:
       0 1px 1px rgb(59 4 103 / 20%),
       0 2px 4px -2px rgb(59 4 103 / 40%),
@@ -37,10 +37,10 @@
       0 0 0 1px #8228d9,
       inset 0 1px 0.5px rgb(255 255 255 / 38%),
       inset 0 -1px 0.5px rgb(73 8 126 / 22%),
-      inset 0 0 0 1px rgb(255 255 255 / 9%);
+      inset 0 0 0 1px rgb(255 255 255 / 9%) !important;
 
     &:hover:not(:disabled) {
-      background-image: linear-gradient(180deg, #b368ff 0%, #9e3dfb 12%, #9134eb 100%);
+      background-image: linear-gradient(180deg, #b368ff 0%, #9e3dfb 12%, #9134eb 100%) !important;
       box-shadow:
         0 1px 1px rgb(59 4 103 / 20%),
         0 3px 5px -2px rgb(59 4 103 / 32%),
@@ -48,20 +48,20 @@
         0 0 0 1px #8a30de,
         inset 0 1px 0.5px rgb(255 255 255 / 42%),
         inset 0 -1px 0.5px rgb(73 8 126 / 18%),
-        inset 0 0 0 1px rgb(255 255 255 / 10%);
+        inset 0 0 0 1px rgb(255 255 255 / 10%) !important;
     }
 
     &:active:not(:disabled) {
-      background-image: linear-gradient(180deg, #892be5, #9132e9);
+      background-image: linear-gradient(180deg, #892be5, #9132e9) !important;
       box-shadow:
         0 0 0 1px #7920cc,
-        inset 0 1px 2px rgb(59 4 103 / 22%);
+        inset 0 1px 2px rgb(59 4 103 / 22%) !important;
     }
   }
 
   .dashboard-button-secondary {
-    border-color: var(--secondary-button-border);
-    color: var(--secondary-button-text);
+    border-color: var(--secondary-button-border) !important;
+    color: var(--secondary-button-text) !important;
   }
 
   :is(
@@ -74,25 +74,29 @@
         .font-normal
       )
   ) {
-    background-image: linear-gradient(180deg, var(--secondary-button-top), var(--secondary-button-bottom));
+    background-image: linear-gradient(180deg, var(--secondary-button-top), var(--secondary-button-bottom)) !important;
     box-shadow:
       0 1px 1px rgb(48 19 68 / 5%),
       0 2px 4px -2px rgb(48 19 68 / 10%),
-      inset 0 1px 0.5px var(--secondary-button-highlight);
+      inset 0 1px 0.5px var(--secondary-button-highlight) !important;
 
     &:hover:not(:disabled) {
-      border-color: var(--secondary-button-hover-border);
-      color: var(--secondary-button-hover-text);
-      background-image: linear-gradient(180deg, var(--secondary-button-top), var(--secondary-button-hover-bottom));
+      border-color: var(--secondary-button-hover-border) !important;
+      color: var(--secondary-button-hover-text) !important;
+      background-image: linear-gradient(
+        180deg,
+        var(--secondary-button-top),
+        var(--secondary-button-hover-bottom)
+      ) !important;
       box-shadow:
         0 1px 1px rgb(48 19 68 / 5%),
         0 3px 5px -2px rgb(48 19 68 / 12%),
-        inset 0 1px 0.5px var(--secondary-button-highlight);
+        inset 0 1px 0.5px var(--secondary-button-highlight) !important;
     }
 
     &:active:not(:disabled) {
-      background-image: linear-gradient(var(--secondary-button-pressed), var(--secondary-button-pressed));
-      box-shadow: inset 0 1px 2px rgb(48 19 68 / 7%);
+      background-image: linear-gradient(var(--secondary-button-pressed), var(--secondary-button-pressed)) !important;
+      box-shadow: inset 0 1px 2px rgb(48 19 68 / 7%) !important;
     }
   }
 }
