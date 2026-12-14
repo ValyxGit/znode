@@ -52,6 +52,11 @@ Share `react` and `react-dom` as singletons in the host.
 
 `.` and `./ChatUI` (components and contract types), `./styles.css`, `./schemas/chat-llm-metadata.json` and `./remote`.
 
+Hosts install a release from its git tag, e.g. `"@valyx/znode": "git+https://github.com/ValyxGit/znode.git#1.0.0"`;
+`prepare` builds `dist/` on install. The remote bundles everything except React, so every package is a
+`devDependency`: installing znode adds nothing to the host's own dependency tree. Release with
+`npm version <x.y.z>`, then push the commit and the tag.
+
 ## Develop
 
 Requires Node 22.12+ and npm 10+.
