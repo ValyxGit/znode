@@ -142,6 +142,45 @@ describe('FileUpload with upload', () => {
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ path: '/upload/baseUrl' }));
   });
 
+  it("sends the host's headers with each upload, but never Content-Type", async () => {
+    const fetchMock = vi.fn((_href: string, _init: RequestInit) => answer(200, { error: null, data: { id: 'doc_1' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const headers = { 'X-Valyx-CSRF-Token': 'token-1', 'content-type': 'text/plain' };
+    render(<FileUpload fieldName="f" label="File" upload={{ ...upload, headers }} />);
+    drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
+
+    const init = fetchMock.mock.lastCall?.[1];
+    expect(init?.headers).toEqual({ 'X-Valyx-CSRF-Token': 'token-1' });
+    expect(init?.body).toBeInstanceOf(FormData);
+    expect(init?.credentials).toBe('include');
+  });
+
+  it('sends the headers the host gives at the time a file is picked', async () => {
+    const fetchMock = vi.fn((_href: string, _init: RequestInit) => answer(200, { error: null, data: { id: 'doc_1' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const props = { fieldName: 'f', label: 'File', allowMultiple: true };
+    const { rerender } = render(<FileUpload {...props} upload={{ ...upload, headers: { 'X-Token': 'old' } }} />);
+    rerender(<FileUpload {...props} upload={{ ...upload, headers: { 'X-Token': 'new' } }} />);
+    drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
+
+    expect(fetchMock.mock.lastCall?.[1].headers).toEqual({ 'X-Token': 'new' });
+  });
+
+  it.each([
+    ['a header name with a space', { 'X Token': 'a' }, '/upload/headers'],
+    ['a header value with a line break', { 'X-Token': 'a\r\nInjected: b' }, '/upload/headers'],
+  ])('rejects %s and renders nothing', (_name, headers, path) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const onError = vi.fn();
+    const { container } = render(<FileUpload fieldName="f" upload={{ ...upload, headers }} onError={onError} />);
+    expect(container).toBeEmptyDOMElement();
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'props', path: expect.stringContaining(path) }),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('accepts only POST and PUT', () => {
     const onError = vi.fn();
     render(<FileUpload fieldName="f" upload={{ href: '/a/b', method: 'DELETE' as never }} onError={onError} />);

@@ -172,6 +172,6 @@ The model sets `upload: { href, method }` on each FileUpload, copied from the up
 POST or PUT; anything else is invalid props, so the field reports `onError` and renders nothing. With
 it, the component POSTs every picked file at once as multipart field `file` with `credentials: 'include'`, reads `data.id` from the answer and emits `[{ name, size, type, id }]`. Until a file has its `id`
 the field reports `valid: false`, so the card's Submit stays disabled; a refused file leaves the list with the
-server's message. The host sets `upload.baseUrl` (`x-host`, an http(s) origin) and the component posts to `baseUrl + href`; zoolander always overwrites any `baseUrl` in the JSON with its API origin and never touches the file. Without
+server's message. The host sets `upload.baseUrl` (`x-host`, an http(s) origin) and the component posts to `baseUrl + href`; zoolander always overwrites any `baseUrl` in the JSON with its API origin and never touches the file. The host may also set `upload.headers` (`x-host`): request headers sent with each upload, such as zoolander's `X-Valyx-CSRF-Token`. Names are letters, digits and `-`, values printable ASCII, at most 10; Content-Type is never sent from them, because the browser sets it with the multipart boundary. The component reads `upload` when a file is picked, so a host that re-renders with a new token sends it on the next upload. Without
 `upload` the old behaviour stays: the value carries the `File` for the host. Shared code:
 `src/components/atoms/FileDropTarget/uploadFiles.ts`.

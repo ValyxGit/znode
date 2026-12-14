@@ -30,9 +30,16 @@ export const UPLOAD_PATH_PATTERN = '^/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$';
 /** An http(s) origin, optionally with a path, and no trailing slash, e.g. "https://stage-api.valyx.com". */
 export const UPLOAD_BASE_PATTERN = '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9_-]+)*$';
 
+/** A request header name: letters, digits and `-`, e.g. "X-Valyx-CSRF-Token". */
+export const UPLOAD_HEADER_NAME_PATTERN = '^[A-Za-z0-9-]+$';
+
+/** A request header value: printable ASCII only, so no line breaks and nothing `fetch` would refuse. */
+export const UPLOAD_HEADER_VALUE_PATTERN = '^[\\x20-\\x7E]*$';
+
 /**
  * Where picked files go. With it the component sends each file as soon as it is picked (multipart field `file`, with
- * the user's cookies) and keeps only `{ name, size, type, id }` in its value; the host never handles the file.
+ * the user's cookies and the host's `headers`) and keeps only `{ name, size, type, id }` in its value; the host never
+ * handles the file.
  */
 export const UploadSchema = Type.Object(
   {
@@ -53,6 +60,19 @@ export const UploadSchema = Type.Object(
         maxLength: 200,
         description: 'Origin of the API, set by the host and put in front of `href`. Leave out for the page origin.',
       }),
+    ),
+    headers: Type.Optional(
+      Type.Record(
+        Type.String({ pattern: UPLOAD_HEADER_NAME_PATTERN }),
+        Type.String({ pattern: UPLOAD_HEADER_VALUE_PATTERN, maxLength: 4096 }),
+        {
+          ...hostSupplied,
+          additionalProperties: false,
+          maxProperties: 10,
+          description:
+            'Request headers the host adds to each upload, e.g. its CSRF token. Content-Type is never sent from here: the browser sets it, with the multipart boundary.',
+        },
+      ),
     ),
   },
   {

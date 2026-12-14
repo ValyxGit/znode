@@ -4,15 +4,22 @@ import type { FileItem, UploadTarget } from './FileDropTarget.schema';
 
 type UploadResponse = { error?: unknown; message?: unknown; data?: { id?: unknown } } | null;
 
+/** The host's headers, without Content-Type: the browser must set it, with the multipart boundary. */
+function requestHeaders(headers: UploadTarget['headers']): Record<string, string> | undefined {
+  if (!headers) return undefined;
+  return Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== 'content-type'));
+}
+
 /**
- * Sends one file to `baseUrl + href` as multipart field `file`, with the user's cookies. Resolves to the id the
- * API returns in `data.id`; rejects with the API's message when it answers with an error.
+ * Sends one file to `baseUrl + href` as multipart field `file`, with the user's cookies and the host's `headers`.
+ * Resolves to the id the API returns in `data.id`; rejects with the API's message when it answers with an error.
  */
 export async function uploadFile(file: File, target: UploadTarget, signal?: AbortSignal): Promise<string> {
   const form = new FormData();
   form.append('file', file);
   const response = await fetch(`${target.baseUrl ?? ''}${target.href}`, {
     method: target.method ?? 'POST',
+    headers: requestHeaders(target.headers),
     body: form,
     credentials: 'include',
     signal,
