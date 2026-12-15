@@ -23,8 +23,6 @@
   --zn-input: transparent;
   --input-background: #f3f3f5;
   --switch-background: #cbced4;
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
   --zn-ring: oklch(0.708 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -62,8 +60,6 @@
   --zn-border: oklch(0.269 0 0);
   --zn-input: oklch(0.269 0 0);
   --zn-ring: oklch(0.439 0 0);
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -87,6 +83,10 @@
    Use as Tailwind utilities, e.g. `text-h1`, `text-p-md`, `text-overline`.
    ──────────────────────────────────────────────────────────────────────────── */
 @theme {
+  /* Figma: every text layer is Rethink Sans. Tailwind's `font-sans` (and its preflight on html) read this; without
+     it they fall back to the system stack. */
+  --font-sans: 'Rethink Sans', ui-sans-serif, system-ui, sans-serif;
+
   /* Display */
   --text-display-lg: 52px;
   --text-display-lg--line-height: 56px;
@@ -480,72 +480,20 @@
     @apply border-border outline-ring/50;
   }
 
-  body {
-    @apply bg-background text-foreground;
-    font-family: 'Rethink Sans', sans-serif;
-  }
-
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
-
   html {
     font-size: var(--font-size);
   }
 
+  /*
+   * Page text is p-sm (14/20) in Rethink Sans. There are no per-element type rules (h1–h4, label, button, input):
+   * Tailwind's preflight makes those inherit, as the host's preflight does, so a component looks the same in
+   * Storybook and in zoolander. Components set their own type with the p-* and l-* tokens.
+   */
   body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
     font-size: var(--text-p-sm);
     line-height: var(--text-p-sm--line-height);
-  }
-
-  h1 {
-    font-size: var(--text-p-md);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h2 {
-    font-size: var(--text-p-md);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h3 {
-    font-size: var(--text-p-md);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  h4 {
-    font-size: var(--text-p-md);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  label {
-    font-size: var(--text-p-sm);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  button {
-    font-size: var(--text-p-sm);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
-  }
-
-  input {
-    font-size: var(--text-p-sm);
-    font-weight: var(--font-weight-normal);
-    line-height: 1.5;
-  }
-
-  textarea {
-    font-size: var(--text-p-sm);
-    font-weight: var(--font-weight-normal);
-    line-height: 1.5;
-    resize: none;
   }
 
   /*
