@@ -39,6 +39,25 @@ describe('DataTable', () => {
     expect(name).toHaveStyle({ width: `${MIN_COLUMN_WIDTH}px` });
   });
 
+  it('moves a column when its grip is dragged past the middle of a neighbour', () => {
+    render(<DataTable columns={columns} rows={rows} />);
+    const headings = screen.getAllByRole('columnheader');
+    // jsdom has no layout: put Name at 0–100px and Amount at 100–200px.
+    headings.forEach((th, index) => {
+      th.getBoundingClientRect = () => ({ left: index * 100, right: index * 100 + 100 }) as DOMRect;
+    });
+    const grip = headings[0]!.querySelector('[data-slot="column-grip"]')!;
+    const names = () => screen.getAllByRole('columnheader').map((th) => th.textContent);
+
+    fireEvent.pointerDown(grip, { button: 0, clientX: 50 });
+    fireEvent.pointerMove(document, { clientX: 140 });
+    expect(names()).toEqual(['Name', 'Amount']);
+    fireEvent.pointerMove(document, { clientX: 160 });
+    fireEvent.pointerUp(document);
+    expect(names()).toEqual(['Amount', 'Name']);
+    expect(screen.getAllByRole('row')[2]!.textContent).toBe('20Globex');
+  });
+
   it('flattens a cell for search', () => {
     expect(cellText({ text: 'Acme', description: 'C-1' })).toBe('Acme C-1');
     expect(cellText(undefined)).toBe('');

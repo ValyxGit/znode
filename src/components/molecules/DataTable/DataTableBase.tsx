@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { CheckboxBase } from '@/components/atoms/Checkbox';
 import { StatusBadgeBase } from '@/components/atoms/StatusBadge';
+import { DragVerticalIcon, Icon } from '@/icons';
 import { cn } from '@/lib/utils';
 import type { DataTableCell, DataTableColumn, DataTableRow } from './DataTable.schema';
 
@@ -32,12 +33,36 @@ type ColumnLayout = {
   custom?: Widths;
 };
 
-/** The rendered width of each data column, from its heading cell. */
-function readWidths(table: HTMLTableElement, max = Infinity): Widths {
+/** The user's column order: column keys, for one set of columns. Kept only while the component is mounted. */
+type ColumnOrder = { columnsKey: string; keys: string[] };
+
+/** What the pointer is dragging: a column's edge (resize) or its grip (move). */
+type Drag = { kind: 'resize' | 'move'; key: string };
+
+/** Follows the pointer on the whole document until it is released; returns a function that stops early. */
+function trackPointer(doc: Document, onMove: (event: PointerEvent) => void, onEnd: () => void): () => void {
+  const stop = () => {
+    doc.removeEventListener('pointermove', onMove);
+    doc.removeEventListener('pointerup', stop);
+    doc.removeEventListener('pointercancel', stop);
+    onEnd();
+  };
+  doc.addEventListener('pointermove', onMove);
+  doc.addEventListener('pointerup', stop);
+  doc.addEventListener('pointercancel', stop);
+  return stop;
+}
+
+/**
+ * The rendered width of each data column, from its heading cell. With `max` (the first measurement), rounded up so
+ * text that fits on one line still does; without, exact, so fixing the widths for a drag moves nothing.
+ */
+function readWidths(table: HTMLTableElement, max?: number): Widths {
   const widths: Widths = {};
   for (const th of table.querySelectorAll<HTMLElement>('thead th[data-column]')) {
-    const width = Math.ceil(th.getBoundingClientRect().width);
-    widths[th.dataset.column!] = Math.min(Math.max(width, MIN_COLUMN_WIDTH), max);
+    const measured = th.getBoundingClientRect().width;
+    const width = max === undefined ? measured : Math.min(Math.ceil(measured), max);
+    widths[th.dataset.column!] = Math.max(width, MIN_COLUMN_WIDTH);
   }
   return widths;
 }
@@ -85,8 +110,10 @@ const alignEnd = (column: DataTableColumn) => (column.align ?? (column.kind === 
 
 /**
  * A table whose heading stays in view while the rows scroll both ways. It shows the heading and up to
- * {@link VISIBLE_ROWS} rows (or `maxHeight` pixels), and the user can drag a heading's edge to resize its column
- * (double-click resets it). Composed by DataTable, ResultsTable, EvidencePanel and RecipientReview.
+ * {@link VISIBLE_ROWS} rows (or `maxHeight` pixels). The user can drag a heading's edge to resize its column
+ * (double-click resets it) and its grip to move it. Widths and order are this component's own state: they are not
+ * part of any value and reset when it mounts again. Composed by DataTable, ResultsTable, EvidencePanel and
+ * RecipientReview.
  */
 export function DataTableBase({
   columns,
@@ -120,8 +147,17 @@ export function DataTableBase({
   const [layout, setLayout] = useState<ColumnLayout>();
   const current = layout?.columnsKey === columnsKey ? layout : undefined;
   const widths = current?.custom ?? current?.start;
-  const [resizing, setResizing] = useState<string>();
-  const stopResize = useRef<(() => void) | null>(null);
+
+  // Column order: the props' order until the user drags a column's grip. Like the widths, it lives in this
+  // component only, so it resets when the columns change or the card is rendered again.
+  const [order, setOrder] = useState<ColumnOrder>();
+  const byKey = new Map(columns.map((column) => [column.key, column]));
+  const ordered = order?.columnsKey === columnsKey ? order.keys.map((key) => byKey.get(key)!).filter(Boolean) : columns;
+  /** The column that names the row: its cell holds the row's open button and the selected highlight. */
+  const primaryKey = columns[0]?.key;
+
+  const [drag, setDrag] = useState<Drag>();
+  const stopDrag = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => {
     const box = scrollRef.current;
@@ -160,13 +196,22 @@ export function DataTableBase({
     return () => observer.disconnect();
   }, [maxHeight]);
 
-  useEffect(() => () => stopResize.current?.(), []);
+  useEffect(() => () => stopDrag.current?.(), []);
+
+  function beginDrag(next: Drag, onMove: (event: PointerEvent) => void) {
+    const table = tableRef.current!;
+    stopDrag.current?.();
+    stopDrag.current = trackPointer(table.ownerDocument, onMove, () => {
+      stopDrag.current = null;
+      setDrag(undefined);
+    });
+    setDrag(next);
+  }
 
   function startResize(event: ReactPointerEvent<HTMLElement>, key: string) {
     const table = tableRef.current;
     if (event.button !== 0 || !table) return;
     event.preventDefault();
-    stopResize.current?.();
     // Fix every column at the width it has now, so only the dragged one moves.
     const base = current?.custom ?? readWidths(table);
     const startWidth = base[key] ?? MIN_COLUMN_WIDTH;
@@ -178,24 +223,46 @@ export function DataTableBase({
         start: previous?.columnsKey === columnsKey ? previous.start : base,
         custom,
       }));
-    const move = (moveEvent: PointerEvent) => {
-      const width = Math.round(startWidth + (moveEvent.clientX - startX) * direction);
+    beginDrag({ kind: 'resize', key }, (moveEvent) => {
+      const width = startWidth + (moveEvent.clientX - startX) * direction;
       setCustom({ ...base, [key]: Math.max(MIN_COLUMN_WIDTH, width) });
-    };
-    const doc = table.ownerDocument;
-    const stop = () => {
-      doc.removeEventListener('pointermove', move);
-      doc.removeEventListener('pointerup', stop);
-      doc.removeEventListener('pointercancel', stop);
-      stopResize.current = null;
-      setResizing(undefined);
-    };
-    doc.addEventListener('pointermove', move);
-    doc.addEventListener('pointerup', stop);
-    doc.addEventListener('pointercancel', stop);
-    stopResize.current = stop;
-    setResizing(key);
+    });
     setCustom(base);
+  }
+
+  /**
+   * Drag a column's grip sideways to move the column. It takes a neighbour's place once the pointer passes the
+   * middle of that neighbour's heading, so columns of different widths don't swap back and forth.
+   */
+  function startMove(event: ReactPointerEvent<HTMLElement>, key: string) {
+    const table = tableRef.current;
+    const box = scrollRef.current;
+    if (event.button !== 0 || !table || !box) return;
+    event.preventDefault();
+    const rtl = getComputedStyle(table).direction === 'rtl';
+    beginDrag({ kind: 'move', key }, (moveEvent) => {
+      const x = moveEvent.clientX;
+      // Near an edge of the box, scroll so columns out of view can be reached.
+      const edge = box.getBoundingClientRect();
+      if (x < edge.left + 32) box.scrollLeft -= 16;
+      else if (x > edge.right - 32) box.scrollLeft += 16;
+
+      const headings = [...table.querySelectorAll<HTMLElement>('thead th[data-column]')];
+      const keys = headings.map((th) => th.dataset.column!);
+      const from = keys.indexOf(key);
+      const to = headings.findIndex((th) => {
+        const { left, right } = th.getBoundingClientRect();
+        return x >= left && x < right;
+      });
+      if (from === -1 || to === -1 || to === from) return;
+      const { left, right } = headings[to]!.getBoundingClientRect();
+      const middle = (left + right) / 2;
+      // Later in the row is to the right (left in RTL); the pointer must be past the middle on the far side.
+      const later = to > from !== rtl;
+      if (later ? x < middle : x > middle) return;
+      keys.splice(to, 0, ...keys.splice(from, 1));
+      setOrder({ columnsKey, keys });
+    });
   }
 
   /** Double-click: back to the width the column started at. */
@@ -233,13 +300,14 @@ export function DataTableBase({
   const dataCell = 'overflow-hidden break-words';
   const checkboxCell = 'w-10 ps-2 pe-0';
 
-  function renderCell(row: DataTableRow, column: DataTableColumn, first: boolean) {
+  /** `primary`: the column that names the row, wherever the user has moved it. */
+  function renderCell(row: DataTableRow, column: DataTableColumn, primary: boolean) {
     const cell = row.cells[column.key];
     if (cell === undefined || cell === '') return null;
     const { text, description, tone } =
       typeof cell === 'string' ? { text: cell, description: undefined, tone: undefined } : cell;
     if (column.kind === 'badge') return <StatusBadgeBase label={text} tone={tone} />;
-    const highlighted = first && selection?.highlight && selection.selected.has(row.value);
+    const highlighted = primary && selection?.highlight && selection.selected.has(row.value);
     const main = (
       <span
         className={cn(
@@ -253,7 +321,7 @@ export function DataTableBase({
     );
     return (
       <>
-        {first && onRowActivate ? (
+        {primary && onRowActivate ? (
           <button
             type="button"
             aria-label={rowActionLabel?.(row)}
@@ -278,7 +346,9 @@ export function DataTableBase({
       className={cn(
         'min-w-0 overflow-auto border border-border bg-background',
         compact ? 'rounded-chip' : 'rounded-control',
-        resizing && 'cursor-col-resize select-none',
+        drag && 'select-none',
+        drag?.kind === 'resize' && 'cursor-col-resize',
+        drag?.kind === 'move' && 'cursor-grabbing',
         className,
       )}
       style={{ maxHeight: maxHeight ?? fitHeight }}
@@ -298,8 +368,12 @@ export function DataTableBase({
         {widths && (
           <colgroup>
             {selection && <col style={{ width: CHECKBOX_COLUMN_WIDTH }} />}
-            {columns.map((column) => (
-              <col key={column.key} style={{ width: widths[column.key] ?? MIN_COLUMN_WIDTH }} />
+            {ordered.map((column) => (
+              <col
+                key={column.key}
+                className={cn(drag?.kind === 'move' && drag.key === column.key && 'bg-neutral-50 dark:bg-muted')}
+                style={{ width: widths[column.key] ?? MIN_COLUMN_WIDTH }}
+              />
             ))}
           </colgroup>
         )}
@@ -318,25 +392,40 @@ export function DataTableBase({
                 />
               </th>
             )}
-            {columns.map((column) => {
+            {ordered.map((column) => {
               const accessory = headerAccessory?.(column);
+              const moving = drag?.kind === 'move' && drag.key === column.key;
               return (
                 <th
                   key={column.key}
                   scope="col"
                   data-column={column.key}
-                  className={cn(th, alignEnd(column) && 'text-end')}
+                  data-moving={moving || undefined}
+                  className={cn(th, alignEnd(column) && 'text-end', 'data-[moving]:text-foreground')}
                 >
-                  <span className={cn('flex min-w-0 items-center gap-1.5', alignEnd(column) && 'flex-row-reverse')}>
-                    <span className="truncate">{column.label}</span>
-                    {accessory}
+                  <span className="flex min-w-0 items-center gap-1">
+                    <span
+                      className={cn('flex min-w-0 flex-1 items-center gap-1.5', alignEnd(column) && 'flex-row-reverse')}
+                    >
+                      <span className="truncate">{column.label}</span>
+                      {accessory}
+                    </span>
+                    {/* The grip and the edge below are pointer-only, like zoolander's ResizableTable: hidden
+                        from assistive tech, which reads every cell whatever the columns' order and width. */}
+                    <span
+                      aria-hidden="true"
+                      data-slot="column-grip"
+                      data-moving={moving || undefined}
+                      className="-me-1 flex shrink-0 cursor-grab touch-none select-none text-neutral-400 hover:text-neutral-600 data-[moving]:cursor-grabbing data-[moving]:text-brand-500"
+                      onPointerDown={(event) => startMove(event, column.key)}
+                    >
+                      <Icon icon={DragVerticalIcon} size={14} />
+                    </span>
                   </span>
-                  {/* Pointer-only, like zoolander's ResizableTable: hidden from assistive tech, which reads the
-                      full cells whatever their width. */}
                   <span
                     aria-hidden="true"
                     data-slot="column-resizer"
-                    data-resizing={resizing === column.key || undefined}
+                    data-resizing={(drag?.kind === 'resize' && drag.key === column.key) || undefined}
                     className="absolute inset-y-0 end-0 w-2 cursor-col-resize touch-none select-none border-e-2 border-transparent hover:border-neutral-300 data-[resizing]:border-brand-500"
                     onPointerDown={(event) => startResize(event, column.key)}
                     onDoubleClick={() => resetWidth(column.key)}
@@ -382,7 +471,7 @@ export function DataTableBase({
                       />
                     </td>
                   )}
-                  {columns.map((column, columnIndex) => (
+                  {ordered.map((column) => (
                     <td
                       key={column.key}
                       className={cn(
@@ -393,7 +482,7 @@ export function DataTableBase({
                         column.kind === 'number' && 'tabular-nums',
                       )}
                     >
-                      {renderCell(row, column, columnIndex === 0)}
+                      {renderCell(row, column, column.key === primaryKey)}
                     </td>
                   ))}
                 </tr>

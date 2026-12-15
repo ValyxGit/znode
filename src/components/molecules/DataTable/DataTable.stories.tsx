@@ -131,7 +131,7 @@ export const Scrolling: Story = {
 
 /**
  * Many columns keep a readable width and scroll sideways. Drag the edge of a heading to resize its column;
- * double-click the edge to reset it.
+ * double-click the edge to reset it. Widths last until the table is rendered again.
  */
 export const ResizeColumns: Story = {
   args: {
@@ -203,6 +203,35 @@ export const ResizeColumns: Story = {
     // Double-click: back to the width the column started at.
     await userEvent.dblClick(handle);
     await expect(customer.getBoundingClientRect().width).toBeLessThanOrEqual(before);
+  },
+};
+
+/** Drag a column's grip sideways to move the column. The order lasts until the table is rendered again. */
+export const MoveColumns: Story = {
+  args: { ...ResizeColumns.args },
+  play: async ({ canvas, userEvent }) => {
+    const grip = canvas
+      .getByRole('columnheader', { name: 'Customer' })
+      .querySelector<HTMLElement>('[data-slot="column-grip"]')!;
+    const start = grip.getBoundingClientRect();
+    const issued = canvas.getByRole('columnheader', { name: 'Issued' }).getBoundingClientRect();
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: grip, coords: { clientX: start.x + 4, clientY: start.y + 4 } },
+      { coords: { clientX: issued.left + issued.width * 0.75, clientY: start.y + 4 } },
+      { keys: '[/MouseLeft]' },
+    ]);
+    await expect(canvas.getAllByRole('columnheader').map((th) => th.textContent)).toEqual([
+      'Invoice',
+      'Issued',
+      'Customer',
+      'Due date',
+      'Payment reference',
+      'Collector note',
+      'Status',
+      'Outstanding',
+    ]);
+    // The cells move with their heading.
+    await expect(canvas.getAllByRole('row')[1]!.children[2]).toHaveTextContent('Juniper Studio Holdings');
   },
 };
 
