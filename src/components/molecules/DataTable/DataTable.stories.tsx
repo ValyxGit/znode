@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { DataTable } from './DataTable';
 
 const meta = {
@@ -102,21 +102,107 @@ export const Empty: Story = {
   },
 };
 
-/** Long tables scroll under a fixed heading. */
+/** The heading and 5 rows are in view; the rest scroll under the fixed heading. */
 export const Scrolling: Story = {
   args: {
-    maxHeight: 200,
     rows: Array.from({ length: 12 }, (_, index) => ({
       value: `r${index}`,
       cells: {
         date: `${String(index + 1).padStart(2, '0')} Nov 2026`,
         reference: `REF-${index}`,
+        source: index % 3 === 0 ? { text: `SOURCE-${index}`, description: `Row ${index + 2}` } : `SOURCE-${index}`,
         amount: String(index * 3),
       },
     })),
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('region', { name: 'Expected records' })).toHaveAttribute('tabindex', '0');
+    const region = canvas.getByRole('region', { name: 'Expected records' });
+    await expect(region).toHaveAttribute('tabindex', '0');
+    // rows[0] is the heading; rows[5] the fifth record, rows[6] the first one scrolled out of view.
+    const rows = canvas.getAllByRole('row');
+    await waitFor(() => {
+      const bottom = region.getBoundingClientRect().bottom;
+      expect(rows[5]!.getBoundingClientRect().bottom).toBeLessThanOrEqual(bottom);
+      expect(rows[6]!.getBoundingClientRect().top).toBeGreaterThanOrEqual(bottom - 2);
+    });
+    await expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
+  },
+};
+
+/**
+ * Many columns keep a readable width and scroll sideways. Drag the edge of a heading to resize its column;
+ * double-click the edge to reset it.
+ */
+export const ResizeColumns: Story = {
+  args: {
+    label: 'Open invoices',
+    description: 'Customer ledger export',
+    columns: [
+      { key: 'customer', label: 'Customer' },
+      { key: 'invoice', label: 'Invoice' },
+      { key: 'issued', label: 'Issued' },
+      { key: 'due', label: 'Due date' },
+      { key: 'reference', label: 'Payment reference' },
+      { key: 'note', label: 'Collector note' },
+      { key: 'status', label: 'Status', kind: 'badge' },
+      { key: 'amount', label: 'Outstanding', kind: 'number' },
+    ],
+    rows: [
+      {
+        value: 'inv-1042',
+        cells: {
+          customer: { text: 'Juniper Studio Holdings', description: 'C-00418' },
+          invoice: 'INV-1042',
+          issued: '02 Oct 2026',
+          due: '01 Nov 2026',
+          reference: 'JUNIPER-OCT-RETAINER-2026',
+          note: 'Promised to pay after the board approves the revised statement of work next week.',
+          status: { text: 'Overdue', tone: 'danger' },
+          amount: '12,400.00',
+        },
+      },
+      {
+        value: 'inv-1057',
+        cells: {
+          customer: { text: 'Cedar Workspace', description: 'C-00122' },
+          invoice: 'INV-1057',
+          issued: '09 Oct 2026',
+          due: '08 Nov 2026',
+          reference: 'CEDAR-1057',
+          note: 'Disputed line 3.',
+          status: { text: 'Disputed', tone: 'warning' },
+          amount: '3,180.50',
+        },
+      },
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    const region = canvas.getByRole('region', { name: 'Open invoices' });
+    const drag = async (name: string, by: number) => {
+      const handle = canvas
+        .getByRole('columnheader', { name })
+        .querySelector<HTMLElement>('[data-slot="column-resizer"]')!;
+      const { x, y } = handle.getBoundingClientRect();
+      await userEvent.pointer([
+        { keys: '[MouseLeft>]', target: handle, coords: { clientX: x + 4, clientY: y + 4 } },
+        { coords: { clientX: x + 4 + by, clientY: y + 4 } },
+        { keys: '[/MouseLeft]' },
+      ]);
+      return handle;
+    };
+
+    const customer = canvas.getByRole('columnheader', { name: 'Customer' });
+    const before = customer.getBoundingClientRect().width;
+    const handle = await drag('Customer', 80);
+    await expect(customer.getBoundingClientRect().width).toBeCloseTo(before + 80, 0);
+
+    // Wider than the box: the table scrolls sideways inside its border.
+    await drag('Collector note', region.clientWidth);
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+
+    // Double-click: back to the width the column started at.
+    await userEvent.dblClick(handle);
+    await expect(customer.getBoundingClientRect().width).toBeLessThanOrEqual(before);
   },
 };
 

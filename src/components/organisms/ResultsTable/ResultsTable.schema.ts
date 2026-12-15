@@ -61,7 +61,8 @@ export const ResultsTablePropsSchema = fieldProps(ResultsTableValueSchema, {
   maxHeight: Type.Optional(
     Type.Integer({
       minimum: 120,
-      description: 'Table height in pixels after which rows scroll under a fixed heading.',
+      description:
+        'Table height in pixels after which rows scroll under a fixed heading. Default: the heading and 5 rows.',
     }),
   ),
 });

@@ -57,7 +57,11 @@ export const DataTablePropsSchema = displayProps({
   rows: Type.Array(DataTableRowSchema, { description: 'One row per record, in the order shown.' }),
   emptyMessage: Type.Optional(Type.String({ description: 'Shown when there are no rows. Default "No records".' })),
   maxHeight: Type.Optional(
-    Type.Integer({ minimum: 120, description: 'Height in pixels after which the rows scroll under a fixed heading.' }),
+    Type.Integer({
+      minimum: 120,
+      description:
+        'Height in pixels after which the rows scroll under a fixed heading. Default: the heading and 5 rows.',
+    }),
   ),
 });
 

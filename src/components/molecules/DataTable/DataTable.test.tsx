@@ -1,8 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DataTable } from './DataTable';
-import { DataTableBase, cellText } from './DataTableBase';
+import { DataTableBase, MIN_COLUMN_WIDTH, cellText } from './DataTableBase';
 
 const columns = [
   { key: 'name', label: 'Name' },
@@ -18,6 +18,25 @@ describe('DataTable', () => {
     render(<DataTable columns={columns} rows={rows} />);
     expect(screen.getByRole('columnheader', { name: 'Amount' })).toHaveClass('text-end');
     expect(screen.getByRole('cell', { name: '20' })).toHaveClass('text-end');
+  });
+
+  it('resizes a column by dragging the edge of its heading, and resets it on double-click', () => {
+    const { container } = render(<DataTable columns={columns} rows={rows} />);
+    const handle = screen.getByRole('columnheader', { name: 'Name' }).querySelector('[data-slot="column-resizer"]')!;
+    // jsdom has no layout, so every column measures at the minimum width.
+    fireEvent.pointerDown(handle, { button: 0, clientX: 100 });
+    fireEvent.pointerMove(document, { clientX: 180 });
+    fireEvent.pointerUp(document);
+    const [name, amount] = container.querySelectorAll('col');
+    expect(name).toHaveStyle({ width: `${MIN_COLUMN_WIDTH + 80}px` });
+    expect(amount).toHaveStyle({ width: `${MIN_COLUMN_WIDTH}px` });
+    expect(screen.getByRole('table')).toHaveStyle({ tableLayout: 'fixed', width: `${2 * MIN_COLUMN_WIDTH + 80}px` });
+
+    fireEvent.pointerMove(document, { clientX: 400 });
+    expect(name).toHaveStyle({ width: `${MIN_COLUMN_WIDTH + 80}px` });
+
+    fireEvent.doubleClick(handle);
+    expect(name).toHaveStyle({ width: `${MIN_COLUMN_WIDTH}px` });
   });
 
   it('flattens a cell for search', () => {
