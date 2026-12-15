@@ -212,8 +212,9 @@ export function DataTableBase({
     const table = tableRef.current;
     if (event.button !== 0 || !table) return;
     event.preventDefault();
-    // Fix every column at the width it has now, so only the dragged one moves.
-    const base = current?.custom ?? readWidths(table);
+    // Fix every column at the width it shows now (the last one included, filling the box), so only the
+    // dragged one moves and it follows the pointer from the first pixel.
+    const base = readWidths(table);
     const startWidth = base[key] ?? MIN_COLUMN_WIDTH;
     const startX = event.clientX;
     const direction = getComputedStyle(table).direction === 'rtl' ? -1 : 1;
@@ -280,11 +281,11 @@ export function DataTableBase({
         selection ? CHECKBOX_COLUMN_WIDTH : 0,
       )
     : 0;
-  const tableStyle: CSSProperties | undefined = widths && {
-    tableLayout: 'fixed',
-    // Until the user resizes, the columns share any spare width; after, the table is the sum of the columns.
-    width: current?.custom ? total : `max(${total}px, 100%)`,
-  };
+  // The table always fills the box, and scrolls sideways when its columns are wider. Until the user resizes, the
+  // columns share any spare width. After, the last column takes it (it has no width of its own, so fixed layout
+  // gives it the rest), and the other columns stay exactly where the user dragged them.
+  const tableStyle: CSSProperties | undefined = widths && { tableLayout: 'fixed', width: `max(${total}px, 100%)` };
+  const fillKey = current?.custom ? ordered[ordered.length - 1]?.key : undefined;
 
   const th = cn(
     'sticky top-0 z-10 border-b border-border text-start text-p-xs whitespace-nowrap',
@@ -372,7 +373,7 @@ export function DataTableBase({
               <col
                 key={column.key}
                 className={cn(drag?.kind === 'move' && drag.key === column.key && 'bg-neutral-50 dark:bg-muted')}
-                style={{ width: widths[column.key] ?? MIN_COLUMN_WIDTH }}
+                style={column.key === fillKey ? undefined : { width: widths[column.key] ?? MIN_COLUMN_WIDTH }}
               />
             ))}
           </colgroup>

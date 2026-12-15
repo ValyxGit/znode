@@ -29,8 +29,12 @@ describe('DataTable', () => {
     fireEvent.pointerUp(document);
     const [name, amount] = container.querySelectorAll('col');
     expect(name).toHaveStyle({ width: `${MIN_COLUMN_WIDTH + 80}px` });
-    expect(amount).toHaveStyle({ width: `${MIN_COLUMN_WIDTH}px` });
-    expect(screen.getByRole('table')).toHaveStyle({ tableLayout: 'fixed', width: `${2 * MIN_COLUMN_WIDTH + 80}px` });
+    // The last column takes whatever width is left, so the table never ends short of its box.
+    expect(amount).not.toHaveAttribute('style');
+    expect(screen.getByRole('table')).toHaveAttribute(
+      'style',
+      `table-layout: fixed; width: max(${2 * MIN_COLUMN_WIDTH + 80}px, 100%);`,
+    );
 
     fireEvent.pointerMove(document, { clientX: 400 });
     expect(name).toHaveStyle({ width: `${MIN_COLUMN_WIDTH + 80}px` });

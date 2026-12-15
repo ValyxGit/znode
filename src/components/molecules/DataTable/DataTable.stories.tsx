@@ -191,9 +191,15 @@ export const ResizeColumns: Story = {
       return handle;
     };
 
+    const table = canvas.getByRole('table');
     const customer = canvas.getByRole('columnheader', { name: 'Customer' });
     const before = customer.getBoundingClientRect().width;
-    const handle = await drag('Customer', 80);
+    const handle = await drag('Customer', -60);
+    await expect(customer.getBoundingClientRect().width).toBeCloseTo(before - 60, 0);
+    // Narrower columns never leave the table short of its box: the last column takes the rest.
+    await expect(table.getBoundingClientRect().width).toBeGreaterThanOrEqual(region.clientWidth - 1);
+
+    await drag('Customer', 140);
     await expect(customer.getBoundingClientRect().width).toBeCloseTo(before + 80, 0);
 
     // Wider than the box: the table scrolls sideways inside its border.
