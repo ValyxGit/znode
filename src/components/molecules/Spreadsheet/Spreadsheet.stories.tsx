@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
+import * as XLSX from 'xlsx';
 import { Spreadsheet } from './Spreadsheet';
 
 const figma = (node: string) => ({
@@ -28,6 +29,26 @@ const report = [
 
 const csv =
   'Deductor,TAN,Date,Amount\nJuniper Studio,BLRJ12345A,2026-10-04,"18,000.00"\nCedar Workspace,BLRC67890B,2026-10-11,"9,500.00"';
+
+/** A ledger recon workbook whose summary links to its annex, as the recon export does: "#'Annex 1'!A3". */
+function reconWorkbook() {
+  const summary = XLSX.utils.aoa_to_sheet([
+    ['Particular', 'Annexure', 'Rows', 'Go to rows'],
+    ['Recorded by both and agreed', 'Matched', '3,112', ''],
+    ['Recorded by VG but missed by Vasanth', 'Annex 1', '2', 'Click here'],
+  ]);
+  summary.D3.l = { Target: "#'Annex 1'!A3" };
+  const annex = XLSX.utils.aoa_to_sheet([
+    ['Date', 'Voucher', 'Amount'],
+    ['2026-04-02', 'INV-1042', '1,18,000.00'],
+    ['2026-04-03', 'INV-1047', '9,500.00'],
+  ]);
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, summary, 'Summary');
+  XLSX.utils.book_append_sheet(book, annex, 'Annex 1');
+  const base64 = XLSX.write(book, { type: 'base64', bookType: 'xlsx' }) as string;
+  return `data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,${base64}`;
+}
 
 const meta = {
   component: Spreadsheet,
@@ -112,6 +133,17 @@ export const MultipleSheets: Story = {
     await expect(canvas.getByRole('gridcell', { name: 'Cedar Workspace' })).toBeInTheDocument();
     await userEvent.keyboard('{End}');
     await expect(canvas.getByRole('grid', { name: 'Notes' })).toBeInTheDocument();
+  },
+};
+
+/** A file's hyperlinks work as in Excel: clicking "Click here" opens the annex on the linked row. */
+export const Links: Story = {
+  args: { value: undefined, allowEdit: false, fileName: 'ledger-recon.xlsx', src: reconWorkbook() },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByText('Click here'));
+    await expect(canvas.getByRole('tab', { name: 'Annex 1' })).toHaveAttribute('aria-selected', 'true');
+    await expect(canvas.getByRole('status', { name: 'Selected cell' })).toHaveTextContent('A3');
+    await expect(canvas.getByRole('textbox', { name: 'Selected cell value' })).toHaveValue('2026-04-03');
   },
 };
 

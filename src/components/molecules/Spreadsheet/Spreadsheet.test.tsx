@@ -12,6 +12,7 @@ import {
   parseAddress,
   parseClipboard,
   resolveFormat,
+  resolveLink,
   tidyRows,
 } from './spreadsheetFile';
 
@@ -24,6 +25,33 @@ function xlsxUrl(sheets: Record<string, XLSX.WorkSheet>) {
 }
 
 const csvUrl = (text: string) => `data:text/csv;charset=utf-8,${encodeURIComponent(text)}`;
+
+/** A sheet whose cells link where `links` says, e.g. { B2: "#'Annex 1'!A3" }. */
+function linkedSheet(rows: string[][], links: Record<string, string>) {
+  const sheet = XLSX.utils.aoa_to_sheet(rows);
+  for (const [address, Target] of Object.entries(links)) sheet[address].l = { Target };
+  return sheet;
+}
+
+/** A summary like the ledger recon's, whose "Go to rows" cells open the annexes. */
+function reconUrl() {
+  return xlsxUrl({
+    Summary: linkedSheet(
+      [
+        ['Particular', 'Go to rows'],
+        ['Recorded by VG but missed by Vasanth', 'Click here'],
+        ['Policy', 'Read more'],
+        ['Old tab', 'Click here'],
+      ],
+      { B2: "#'Annex 1'!A3", B3: 'https://example.com/policy', B4: "#'Deleted'!A1" },
+    ),
+    'Annex 1': XLSX.utils.aoa_to_sheet([
+      ['Date', 'Amount'],
+      ['2026-04-02', '100'],
+      ['2026-04-03', '250'],
+    ]),
+  });
+}
 
 const sheet = {
   name: 'Imported data',
@@ -62,6 +90,19 @@ describe('spreadsheet helpers', () => {
     expect(tidyRows([['', '']])).toEqual([]);
   });
 
+  it('reads where a hyperlink goes', () => {
+    expect(resolveLink("#'Annex 1'!A1")).toEqual({ kind: 'cell', sheet: 'Annex 1', row: 0, column: 0 });
+    expect(resolveLink('#Matched!$B$4:$C$9')).toEqual({ kind: 'cell', sheet: 'Matched', row: 3, column: 1 });
+    expect(resolveLink("#'VG''s ledger'!a3019")).toEqual({ kind: 'cell', sheet: "VG's ledger", row: 3018, column: 0 });
+    expect(resolveLink('#C7')).toEqual({ kind: 'cell', sheet: null, row: 6, column: 2 });
+    expect(resolveLink("#'Annex 2'!B:B")).toEqual({ kind: 'cell', sheet: 'Annex 2', row: 0, column: 0 });
+    expect(resolveLink('https://example.com/a')).toEqual({ kind: 'url', href: 'https://example.com/a' });
+    expect(resolveLink('mailto:ops@example.com')).toEqual({ kind: 'url', href: 'mailto:ops@example.com' });
+    expect(resolveLink('#TotalsName')).toBeNull();
+    expect(resolveLink('javascript:alert(1)')).toBeNull();
+    expect(resolveLink('other.xlsx#Sheet1!A1')).toBeNull();
+  });
+
   it('splits a copied range into cells', () => {
     expect(parseClipboard('a\tb\r\nc\td\r\n')).toEqual([
       ['a', 'b'],
@@ -89,6 +130,12 @@ describe('loadWorkbook', () => {
     expect(big.rows).toHaveLength(MAX_ROWS);
     expect(big.truncated).toBe(true);
     expect(big.totalRows).toBe(600);
+  });
+
+  it('keeps each cell’s hyperlink', async () => {
+    const [summary, annex] = await loadWorkbook(reconUrl(), {});
+    expect(summary.links).toEqual({ B2: "#'Annex 1'!A3", B3: 'https://example.com/policy', B4: "#'Deleted'!A1" });
+    expect(annex.links).toBeUndefined();
   });
 
   it('keeps CSV text verbatim', async () => {
@@ -271,6 +318,64 @@ describe('Spreadsheet', () => {
     await waitFor(() => expect(screen.getByRole('grid')).toHaveAttribute('aria-readonly', 'true'));
     expect(screen.getByText(/Showing the first 500 of more than 500 rows\./)).toBeInTheDocument();
     expect(screen.getByText(/Editing is off for files this large\./)).toBeInTheDocument();
+  });
+
+  it('follows a link to another sheet on click, and from the keyboard with Enter', async () => {
+    render(<Spreadsheet fieldName="recon" src={reconUrl()} fileName="recon.xlsx" />);
+    const [toAnnex] = await screen.findAllByText('Click here');
+    expect(screen.getAllByRole('gridcell', { name: 'Click here' })[0]).toHaveAccessibleDescription(
+      'Link to Annex 1!A3',
+    );
+
+    await userEvent.click(toAnnex);
+    expect(screen.getByRole('tab', { name: 'Annex 1' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('status', { name: 'Selected cell' })).toHaveTextContent('A3');
+    expect(screen.getByRole('textbox', { name: 'Selected cell value' })).toHaveValue('2026-04-03');
+    expect(screen.getByRole('grid', { name: 'Annex 1' })).toHaveFocus();
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Summary' }));
+    await userEvent.click(screen.getByRole('gridcell', { name: 'Recorded by VG but missed by Vasanth' }));
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    expect(screen.getByRole('tab', { name: 'Annex 1' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('status', { name: 'Selected cell' })).toHaveTextContent('A3');
+  });
+
+  it('opens a web link in a new tab and says when a linked sheet is missing', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    try {
+      render(<Spreadsheet fieldName="recon" src={reconUrl()} fileName="recon.xlsx" />);
+      await userEvent.click(await screen.findByText('Read more'));
+      expect(open).toHaveBeenCalledWith('https://example.com/policy', '_blank', 'noopener,noreferrer');
+
+      await userEvent.click(screen.getAllByText('Click here')[1]);
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'This link goes to the sheet “Deleted”, which isn’t in this file.',
+      );
+      expect(screen.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true');
+    } finally {
+      open.mockRestore();
+    }
+  });
+
+  it('says when a link goes past the rows a large file shows', async () => {
+    const rows = Array.from({ length: MAX_ROWS + 100 }, (_, index) => [`row ${index + 1}`]);
+    const url = xlsxUrl({
+      Summary: linkedSheet([['Go to rows']], { A1: `#Ledger!A${MAX_ROWS + 50}` }),
+      Ledger: XLSX.utils.aoa_to_sheet(rows),
+    });
+    render(<Spreadsheet fieldName="recon" src={url} fileName="recon.xlsx" />);
+    await userEvent.click(await screen.findByText('Go to rows'));
+    expect(screen.getByRole('tab', { name: 'Ledger' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('status', { name: 'Selected cell' })).toHaveTextContent(`A${MAX_ROWS}`);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      `A${MAX_ROWS + 50} on “Ledger” is past what this preview shows. Download the file to see it.`,
+    );
+  });
+
+  it('does not follow links when disabled', async () => {
+    render(<Spreadsheet fieldName="recon" src={reconUrl()} fileName="recon.xlsx" disabled />);
+    await userEvent.click((await screen.findAllByText('Click here'))[0]);
+    expect(screen.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('reports invalid props and renders nothing', () => {

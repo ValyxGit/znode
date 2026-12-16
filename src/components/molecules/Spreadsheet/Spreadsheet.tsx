@@ -30,7 +30,9 @@ import {
   loadWorkbook,
   parseAddress,
   parseClipboard,
+  resolveLink,
   tidyRows,
+  type LinkTarget,
   type LoadedSheet,
 } from './spreadsheetFile';
 import { DownloadIcon, Icon } from '@/icons';
@@ -68,6 +70,15 @@ function fromValue(value: SpreadsheetValue): LoadedSheet[] {
 }
 
 const cellText = (rows: readonly string[][], { row, column }: Address) => rows[row]?.[column] ?? '';
+
+const widest = (rows: readonly string[][]) => rows.reduce((max, row) => Math.max(max, row.length), 0);
+
+/** "'Annex 1'!A1" or "https://…", for the link's tooltip and description. */
+function linkLabel(link: LinkTarget) {
+  if (link.kind === 'url') return link.href;
+  const cell = `${columnLetter(link.column)}${link.row + 1}`;
+  return link.sheet === null ? cell : `${link.sheet}!${cell}`;
+}
 
 /** The cell to start on: the given address, else A2 (the first cell under the pinned row), else A1. */
 function startCell(rows: readonly string[][], address?: string): Address {
@@ -216,10 +227,16 @@ export const Spreadsheet = defineComponent({
 
     const sheet = sheets[sheetIndex] ?? sheets[0];
     const rows = useMemo(() => sheet?.rows ?? [], [sheet]);
-    const dataColumns = rows.reduce((max, row) => Math.max(max, row.length), 0);
-    const columnCount = Math.max(dataColumns, editable ? EDITABLE_MIN_COLUMNS : 1);
-    // Blank rows fill the grid, like a worksheet; an editable sheet keeps one free row to add to.
-    const rowCount = Math.min(MAX_ROWS, Math.max(rows.length + (editable ? 1 : 0), visibleRows));
+    /** The grid's size for a sheet: blank rows fill it, like a worksheet; an editable sheet keeps a free row to add to. */
+    const extent = (sheetRows: readonly string[][]) => ({
+      rowCount: Math.min(MAX_ROWS, Math.max(sheetRows.length + (editable ? 1 : 0), visibleRows)),
+      columnCount: Math.max(widest(sheetRows), editable ? EDITABLE_MIN_COLUMNS : 1),
+    });
+    const { rowCount, columnCount } = extent(rows);
+    const linkAt = ({ row, column }: Address) => {
+      const target = sheet?.links?.[`${columnLetter(column)}${row + 1}`];
+      return target ? resolveLink(target) : null;
+    };
     const gridHeight = HEADER + (visibleRows - 1) * ROW;
 
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -281,6 +298,19 @@ export const Spreadsheet = defineComponent({
       },
       [gridHeight, widths],
     );
+
+    // A cell to bring into view once the grid has drawn it: a sheet opened by a link has new column widths.
+    const revealNext = useRef<Address | null>(null);
+    useLayoutEffect(() => {
+      const target = revealNext.current;
+      const element = scrollRef.current;
+      if (!target || !element) return;
+      revealNext.current = null;
+      reveal(target);
+      // Draw the rows there now, not on the scroll event that follows.
+      const top = element.scrollTop;
+      setViewport((current) => (current.top === top ? current : { ...current, top }));
+    }, [active, reveal]);
 
     const select = (target: Address) => {
       const next = {
@@ -354,6 +384,19 @@ export const Spreadsheet = defineComponent({
         select(move);
         return;
       }
+      // Enter follows a link; where Enter edits, Ctrl or ⌘ + Enter does.
+      const link = linkAt(active);
+      if (
+        link &&
+        event.key === 'Enter' &&
+        !event.altKey &&
+        !event.shiftKey &&
+        (!editable || event.ctrlKey || event.metaKey)
+      ) {
+        event.preventDefault();
+        followLink(link);
+        return;
+      }
       if (!editable || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'Enter' || event.key === 'F2') {
         event.preventDefault();
@@ -396,16 +439,59 @@ export const Spreadsheet = defineComponent({
       event.clipboardData.setData('text/plain', activeValue);
     };
 
-    const openSheet = (index: number) => {
-      if (index === sheetIndex) return;
+    /** Opens a worksheet on its first cell, or on `target` (a link's cell), and brings that cell into view. */
+    const openSheet = (index: number, target?: Address) => {
+      if (index === sheetIndex && !target) return;
       finishEditing(undefined, false);
-      setSheetIndex(index);
-      setActive(startCell(sheets[index]?.rows ?? []));
-      setProblem('');
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = 0;
-        scrollRef.current.scrollLeft = 0;
+      const there = sheets[index];
+      const thereRows = there?.rows ?? [];
+      const cell = target ?? startCell(thereRows);
+      const size = extent(thereRows);
+      const next = {
+        row: Math.min(cell.row, size.rowCount - 1),
+        column: Math.min(cell.column, size.columnCount - 1),
+      };
+      // A link into the part of a large file that isn't read lands on the nearest cell shown, and says so.
+      const cut = there?.truncated && (cell.row >= thereRows.length || cell.column >= widest(thereRows));
+      setProblem(
+        cut
+          ? `${columnLetter(cell.column)}${cell.row + 1} on “${there.name}” is past what this preview shows. Download the file to see it.`
+          : '',
+      );
+      if (index !== sheetIndex) {
+        setSheetIndex(index);
+        if (scrollRef.current) {
+          scrollRef.current.scrollTop = 0;
+          scrollRef.current.scrollLeft = 0;
+        }
       }
+      setActive(next);
+      revealNext.current = next;
+    };
+
+    /** Follows a cell's hyperlink, as a click does in Excel: to a cell of this workbook, or a web page in a new tab. */
+    const followLink = (link: LinkTarget) => {
+      if (link.kind === 'url') {
+        window.open(link.href, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const name = link.sheet?.toLowerCase();
+      // Excel matches sheet names regardless of case.
+      const index = name === undefined ? sheetIndex : sheets.findIndex((item) => item.name.toLowerCase() === name);
+      if (index < 0) {
+        setProblem(`This link goes to the sheet “${link.sheet}”, which isn’t in this file.`);
+        return;
+      }
+      openSheet(index, { row: link.row, column: link.column });
+      // Show the opened sheet's tab when the tabs scroll, without scrolling the page around the grid.
+      const tab = document.getElementById(`${id}-tab-${index}`);
+      const strip = tab?.parentElement;
+      if (tab && strip) {
+        const [inner, outer] = [tab.getBoundingClientRect(), strip.getBoundingClientRect()];
+        if (inner.left < outer.left) strip.scrollLeft -= outer.left - inner.left;
+        else if (inner.right > outer.right) strip.scrollLeft += inner.right - outer.right;
+      }
+      gridRef.current?.focus();
     };
 
     const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -494,6 +580,7 @@ export const Spreadsheet = defineComponent({
             const here = { row, column };
             const selected = row === active.row && column === active.column;
             const text = cellText(rows, here);
+            const link = text ? linkAt(here) : null;
             return (
               <td
                 key={column}
@@ -501,6 +588,7 @@ export const Spreadsheet = defineComponent({
                 role="gridcell"
                 aria-colindex={column + 2}
                 aria-selected={selected}
+                aria-describedby={link ? `${cellId(here)}-link` : undefined}
                 style={sticky}
                 className={cn(
                   'truncate border-b border-e border-border px-2 whitespace-nowrap',
@@ -536,6 +624,24 @@ export const Spreadsheet = defineComponent({
                     onKeyDown={onEditorKeyDown}
                     onBlur={() => finishEditing(undefined, false)}
                   />
+                ) : link ? (
+                  // Clicking the text follows the link, as in Excel; Enter does it from the keyboard.
+                  <span
+                    title={`${link.kind === 'url' ? 'Open' : 'Go to'} ${linkLabel(link)}`}
+                    className={cn(
+                      'text-brand-600 underline underline-offset-2 dark:text-brand-200',
+                      !disabled && 'cursor-pointer',
+                    )}
+                    onClick={() => {
+                      if (!disabled) followLink(link);
+                    }}
+                  >
+                    <CellText value={text} />
+                    {/* Hidden, so it describes the cell without joining its name. */}
+                    <span id={`${cellId(here)}-link`} hidden>
+                      Link to {linkLabel(link)}
+                    </span>
+                  </span>
                 ) : (
                   <CellText value={text} />
                 )}

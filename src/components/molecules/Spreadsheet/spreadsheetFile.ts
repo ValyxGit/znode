@@ -19,7 +19,13 @@ export type LoadedSheet = Sheet & {
   totalRows: number | null;
   totalColumns: number;
   truncated: boolean;
+  /** Hyperlinks by cell address ("G17"), as the file has them: "#'Annex 1'!A1" or "https://…". */
+  links?: Record<string, string>;
 };
+
+/** Where a hyperlink goes: a cell of this workbook (`sheet` null for the same sheet), or a web or mail address. */
+export type LinkTarget =
+  { kind: 'cell'; sheet: string | null; row: number; column: number } | { kind: 'url'; href: string };
 
 /** 0 → A, 25 → Z, 26 → AA. */
 export function columnLetter(index: number): string {
@@ -36,6 +42,25 @@ export function parseAddress(address: string): { row: number; column: number } |
   if (!match) return null;
   const column = [...match[1]].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1;
   return { row: Number(match[2]) - 1, column };
+}
+
+/**
+ * Reads a hyperlink's target. In-workbook links are "#Sheet!A1", "#'Sheet name'!$B$4:$C$9" or "#A1" (same sheet);
+ * a range opens on its first cell, and a sheet link to something other than a cell (a column, a name) opens on A1.
+ * Web and mail links are kept; anything else (local files, scripts, defined names alone) is not followed.
+ */
+export function resolveLink(target: string): LinkTarget | null {
+  const text = target.trim();
+  if (/^(https?:|mailto:)/i.test(text)) return { kind: 'url', href: text };
+  if (!text.startsWith('#')) return null;
+  const location = text.slice(1);
+  // Sheet names can't hold "!" unquoted and cell references never do, so the last "!" splits the two.
+  const bang = location.lastIndexOf('!');
+  const sheetPart = bang >= 0 ? location.slice(0, bang) : null;
+  const cellPart = (bang >= 0 ? location.slice(bang + 1) : location).split(':')[0].replace(/\$/g, '').toUpperCase();
+  const sheet = sheetPart === null ? null : (/^'(.+)'$/s.exec(sheetPart)?.[1].replace(/''/g, "'") ?? sheetPart);
+  const cell = parseAddress(cellPart) ?? (sheet ? { row: 0, column: 0 } : null);
+  return cell && sheet !== '' ? { kind: 'cell', sheet, ...cell } : null;
 }
 
 const CSV_DELIMITERS = [',', ';', '\t', '|'];
@@ -142,12 +167,20 @@ function readSheet(XLSX: XlsxModule, name: string, sheet: import('xlsx').WorkShe
   const totalColumns = (full ?? range).e.c + 1;
   // Parsing stops at MAX_ROWS + 1 rows, so reaching more than MAX_ROWS means there is more data.
   const rowsCut = range.e.r + 1 > MAX_ROWS || (full !== null && full.e.r > lastRow);
+  const links: Record<string, string> = {};
+  for (const key of Object.keys(sheet)) {
+    const target = key.startsWith('!') ? undefined : (sheet[key] as import('xlsx').CellObject).l?.Target;
+    if (!target) continue;
+    const { r, c } = XLSX.utils.decode_cell(key);
+    if (r <= lastRow && c <= lastColumn) links[key] = target;
+  }
   return {
     name,
     rows: tidyRows(rows),
     totalRows: full ? full.e.r + 1 : rowsCut ? null : range.e.r + 1,
     totalColumns,
     truncated: rowsCut || totalColumns > MAX_COLUMNS,
+    ...(Object.keys(links).length ? { links } : {}),
   };
 }
 
