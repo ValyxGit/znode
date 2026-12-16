@@ -3,12 +3,12 @@ import { FileTileBase } from '@/components/atoms/FileTile';
 import { SidePanel } from '@/components/atoms/SidePanel';
 import { Spreadsheet, resolveFormat } from '@/components/molecules/Spreadsheet';
 import { defineComponent } from '@/contract';
-import { checkDownloadUrl } from '@/lib/links';
 import { FileAttachmentPropsSchema, fileAttachmentMeta } from './FileAttachment.schema';
 
 /**
- * A prepared or attached file: name, a short detail and an optional download. An .xlsx, .xls or .csv file with a
- * download opens in a side panel as a read-only Spreadsheet with its own download; any other file only downloads.
+ * A prepared or attached file: name, a short detail and, with `src`, a download. An .xlsx, .xls or .csv file with
+ * `src` opens in a side panel as a read-only Spreadsheet with its own download; any other file only downloads.
+ * `src` is a path on the API (its schema allows only Valyx's file route); the host puts its `baseUrl` in front.
  */
 export const FileAttachment = defineComponent({
   name: 'FileAttachment',
@@ -16,13 +16,12 @@ export const FileAttachment = defineComponent({
   category: 'display',
   propsSchema: FileAttachmentPropsSchema,
   meta: fileAttachmentMeta,
-  // Any kind of link works, but one that would run a script (or isn't a URL) is invalid props: nothing is rendered.
-  validateProps: checkDownloadUrl,
   render: function FileAttachmentView({ props, ctx }) {
-    const { name, details, appearance, downloadUrl } = props;
+    const { name, details, appearance, src, baseUrl } = props;
     const [open, setOpen] = useState(false);
     const sheet = ctx.child('sheet');
-    const opensAsSheet = Boolean(downloadUrl) && resolveFormat({ fileName: name }) !== null;
+    const url = src ? `${baseUrl ?? ''}${src}` : undefined;
+    const opensAsSheet = Boolean(url) && resolveFormat({ fileName: name }) !== null;
 
     return (
       <>
@@ -30,13 +29,13 @@ export const FileAttachment = defineComponent({
           name={name}
           details={details}
           appearance={appearance}
-          downloadUrl={downloadUrl}
+          downloadUrl={url}
           onOpen={opensAsSheet ? () => setOpen(true) : undefined}
         />
         {opensAsSheet && (
           // The panel's content mounts only while it is open, so the file is read when the user opens it.
           <SidePanel open={open} onOpenChange={setOpen} label={name}>
-            <Spreadsheet {...sheet} src={downloadUrl} fileName={name} />
+            <Spreadsheet {...sheet} src={url} fileName={name} />
           </SidePanel>
         )}
       </>

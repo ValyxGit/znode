@@ -22,7 +22,7 @@ export const SpreadsheetPropsSchema = fieldProps(SpreadsheetValueSchema, {
       ...hostSupplied,
       minLength: 1,
       description:
-        'The .xlsx, .xls or .csv file to show when there is no `value`. Filled by the host, e.g. an object URL for an attachment it fetched.',
+        'The .xlsx, .xls or .csv file to show when there is no `value`, fetched with the user’s cookies. Filled by the host, e.g. an object URL for an attachment it fetched. A file over 15 MB is not read: the grid says so and keeps the download.',
     }),
   ),
   fileName: Type.Optional(

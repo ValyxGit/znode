@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import { describe, expect, it, vi } from 'vitest';
 import { Spreadsheet } from './Spreadsheet';
 import {
+  MAX_FILE_BYTES,
   MAX_ROWS,
   columnLetter,
   detectCsvDelimiter,
@@ -105,10 +106,12 @@ describe('loadWorkbook', () => {
   });
 
   it.each([
+    [400, 'This file isn’t available.'],
     [401, 'Your session has expired. Sign in again to see this file.'],
     [403, 'You don’t have access to this file.'],
     [404, 'This file is no longer available.'],
     [413, 'This file is too large to show.'],
+    [429, 'Too many requests. Try again in a minute.'],
     [500, 'The server couldn’t send this file. Try again.'],
     [503, 'The server couldn’t send this file. Try again.'],
     [418, 'Could not load this file.'],
@@ -119,6 +122,56 @@ describe('loadWorkbook', () => {
     );
     try {
       await expect(loadWorkbook('https://files.example/a.csv', { fileName: 'a.csv' })).rejects.toThrow(message);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('does not download a file the server says is over 15 MB', async () => {
+    const body = new ReadableStream<Uint8Array>({ pull: () => {} });
+    const response = new Response(body, {
+      headers: { 'Content-Type': 'text/csv', 'Content-Length': String(MAX_FILE_BYTES + 1) },
+    });
+    const cancel = vi.spyOn(body, 'cancel');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => response),
+    );
+    try {
+      await expect(loadWorkbook('https://files.example/a.csv', { fileName: 'a.csv' })).rejects.toThrow(
+        'This file is too large to show.',
+      );
+      expect(cancel).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('refuses a file over 15 MB when the server does not say its size', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(new Uint8Array(MAX_FILE_BYTES + 1), { headers: { 'Content-Type': 'text/csv' } })),
+    );
+    try {
+      await expect(loadWorkbook('https://files.example/a.csv', { fileName: 'a.csv' })).rejects.toThrow(
+        'This file is too large to show.',
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reads a file of exactly 15 MB', async () => {
+    const line = 'a,b\n';
+    const text = line.repeat(Math.floor(MAX_FILE_BYTES / line.length));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(text, { headers: { 'Content-Type': 'text/csv' } })),
+    );
+    try {
+      const [sheet] = await loadWorkbook('https://files.example/a.csv', { fileName: 'a.csv' });
+      expect(sheet.truncated).toBe(true);
+      expect(sheet.rows[0]).toEqual(['a', 'b']);
     } finally {
       vi.unstubAllGlobals();
     }

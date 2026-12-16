@@ -1,7 +1,7 @@
 {
   "$comment": "Generated from the component code by scripts/llm-metadata.test.ts. Do not edit; run `npm run metadata`.",
   "package": "@valyx/znode",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "contract": {
     "readMe": {
       "purpose": "You talk to the user through cards made of these components instead of plain text whenever you need an answer from them or want to show them a result. This file is everything you need: pick components here, fill their props exactly as their schemas say, and emit them in the `output` shape.",
@@ -219,7 +219,8 @@
         "use": [
           "FileAttachment",
           "EmailMessage"
-        ]
+        ],
+        "how": "FileAttachment for a file: set `src` to the file link you were given, exactly; without one it shows only the name."
       }
     ],
     "examples": [
@@ -465,7 +466,7 @@
     },
     {
       "component": "FileAttachment",
-      "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to open or download. Give `name` its real extension. To ask the user for a file, use FileUpload."
+      "whenToUse": "Showing a file as an output, e.g. \"seller-ledger.xlsx · 1,204 rows\" ready to open or download. Give `name` its real extension, and copy `src` exactly from the file details you were given; never invent one. To ask the user for a file, use FileUpload."
     },
     {
       "component": "MultiSelect",
@@ -1900,8 +1901,8 @@
       "name": "FileAttachment",
       "tier": "organism",
       "category": "display",
-      "description": "A file the agent prepared or the user attached: icon, name and a short detail such as a record count. An Excel or CSV file opens in a side panel as a spreadsheet, with its download; any other file only downloads.",
-      "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to open or download. Give `name` its real extension. To ask the user for a file, use FileUpload.",
+      "description": "A file the agent prepared or the user attached: icon, name and a short detail such as a row count. With `src`, an Excel or CSV file opens in a side panel as a spreadsheet, with its download; any other file downloads.",
+      "whenToUse": "Showing a file as an output, e.g. \"seller-ledger.xlsx · 1,204 rows\" ready to open or download. Give `name` its real extension, and copy `src` exactly from the file details you were given; never invent one. To ask the user for a file, use FileUpload.",
       "whenNotToUse": "Not for asking the user for a file (FileUpload). Not for a sheet the user should check or edit in the card itself (Spreadsheet).",
       "propsSchema": {
         "additionalProperties": false,
@@ -1912,11 +1913,11 @@
         "properties": {
           "name": {
             "minLength": 1,
-            "description": "File name with its extension, e.g. \"project-data.csv\". The extension decides how it opens.",
+            "description": "File name with its extension, e.g. \"seller-ledger.xlsx\". The extension decides how it opens.",
             "type": "string"
           },
           "details": {
-            "description": "Muted text beside the name, e.g. \"12 records\" or \"37 B\".",
+            "description": "Muted text beside the name, e.g. \"1,204 rows\" or the file size \"37 KB\".",
             "type": "string"
           },
           "appearance": {
@@ -1931,12 +1932,19 @@
                 "type": "string"
               }
             ]
+          },
+          "src": {
+            "pattern": "^/aiWorkflow/documents/file\\?documentRef=\\S+$",
+            "maxLength": 2048,
+            "description": "Link to the file, exactly as given to you: \"/aiWorkflow/documents/file?documentRef=<reference, URL-encoded>\". An .xlsx, .xls or .csv file opens from it as a spreadsheet in a side panel; any file downloads from it. Never another link. Without it the file only shows its name and details.",
+            "type": "string"
           }
         }
       },
       "example": {
         "name": "project-data.csv",
-        "details": "1 record"
+        "details": "1 record",
+        "src": "/aiWorkflow/documents/file?documentRef=aiwfdoc_3f9c"
       }
     },
     {

@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FileAttachment } from './FileAttachment';
 
+const src = '/aiWorkflow/documents/file?documentRef=aiwfdoc_3f9c';
+
 describe('FileAttachment', () => {
   it('shows the name and details', () => {
     render(<FileAttachment name="project-data.csv" details="1 record" />);
@@ -12,13 +14,13 @@ describe('FileAttachment', () => {
   });
 
   it.each(['statement.pdf', 'notes.txt', 'README'])('only downloads %s', (name) => {
-    render(<FileAttachment name={name} downloadUrl="https://example.test/file" />);
-    expect(screen.getByRole('link', { name: `Download ${name}` })).toHaveAttribute('href', 'https://example.test/file');
+    render(<FileAttachment name={name} src={src} />);
+    expect(screen.getByRole('link', { name: `Download ${name}` })).toHaveAttribute('href', src);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
   it.each(['a.csv', 'b.xlsx', 'C.XLS'])('opens %s in a side panel', (name) => {
-    render(<FileAttachment name={name} downloadUrl="https://example.test/file" />);
+    render(<FileAttachment name={name} src={src} />);
     expect(screen.getByRole('link', { name: `Download ${name}` })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
 
@@ -27,46 +29,67 @@ describe('FileAttachment', () => {
   });
 
   it('closes the panel', () => {
-    render(<FileAttachment name="a.csv" downloadUrl="data:text/csv,a" />);
+    render(<FileAttachment name="a.csv" src={src} />);
     fireEvent.click(screen.getByRole('button', { name: /^Open a\.csv/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('puts the host’s baseUrl in front of src, for the download and the preview', async () => {
+    const fetchFile = vi.fn<typeof fetch>(
+      async () => new Response('Account\nCash\n', { headers: { 'Content-Type': 'text/csv' } }),
+    );
+    vi.stubGlobal('fetch', fetchFile);
+    try {
+      render(<FileAttachment name="a.csv" src={src} baseUrl="https://stage-api.valyx.com" />);
+      const url = `https://stage-api.valyx.com${src}`;
+      expect(screen.getByRole('link', { name: 'Download a.csv' })).toHaveAttribute('href', url);
+
+      fireEvent.click(screen.getByRole('button', { name: /^Open a\.csv/ }));
+      expect(await screen.findByRole('gridcell', { name: 'Cash' })).toBeInTheDocument();
+      expect(fetchFile).toHaveBeenCalledWith(url, expect.objectContaining({ credentials: 'include' }));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each([
-    ['a script link', 'javascript:alert(1)', '"downloadUrl" must be a link to a file, not a script.'],
-    ['a disguised script link', ' JavaScript:alert(1)', '"downloadUrl" must be a link to a file, not a script.'],
-    ['a script link split by a tab', 'java\tscript:alert(1)', '"downloadUrl" must be a link to a file, not a script.'],
-    ['a VBScript link', 'vbscript:msgbox(1)', '"downloadUrl" must be a link to a file, not a script.'],
-    ['text that is not a URL', 'http://[not a host', '"downloadUrl" must be a URL.'],
-  ])('reports %s as invalid props and renders nothing', (_name, downloadUrl, message) => {
+    '/aiWorkflow/documents/file?documentRef=aiwfdoc_3f9c',
+    '/aiWorkflow/documents/file?documentRef=ai-workflow%2Facme%2Fledger-recon%2Frecon.xlsx',
+  ])('accepts %s', (link) => {
     const onError = vi.fn();
-    const { container } = render(<FileAttachment name="a.csv" downloadUrl={downloadUrl} onError={onError} />);
+    render(<FileAttachment name="a.csv" src={link} onError={onError} />);
+    expect(onError).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Download a.csv' })).toHaveAttribute('href', link);
+  });
+
+  it.each([
+    ['a script link', 'javascript:alert(1)'],
+    ['another host', 'https://evil.test/aiWorkflow/documents/file?documentRef=x'],
+    ['a protocol-relative link', '//evil.test/aiWorkflow/documents/file?documentRef=x'],
+    ['another API route', '/aiWorkflow/documents/aiwfdoc_3f9c/download'],
+    ['no reference', '/aiWorkflow/documents/file?documentRef='],
+    ['a reference with a space', '/aiWorkflow/documents/file?documentRef=a b'],
+    ['a data link', 'data:text/csv,a'],
+    ['an empty link', ''],
+  ])('reports %s as invalid props and renders nothing', (_name, link) => {
+    const onError = vi.fn();
+    const { container } = render(<FileAttachment name="a.csv" src={link} onError={onError} />);
     expect(container).toBeEmptyDOMElement();
     expect(onError).toHaveBeenCalledWith(
-      expect.objectContaining({ component: 'FileAttachment', kind: 'props', path: '/downloadUrl', message }),
+      expect.objectContaining({ component: 'FileAttachment', kind: 'props', path: '/src' }),
     );
   });
 
-  it.each([
-    '/api/documents/7/download',
-    'https://files.example/a.csv',
-    'blob:https://app.example/1',
-    'data:text/csv,a',
-  ])('accepts %s as a link', (downloadUrl) => {
+  it('reports a baseUrl that is not an http(s) origin', () => {
     const onError = vi.fn();
-    render(<FileAttachment name="a.csv" downloadUrl={downloadUrl} onError={onError} />);
-    expect(onError).not.toHaveBeenCalled();
-    expect(screen.getByRole('link', { name: 'Download a.csv' })).toHaveAttribute('href', downloadUrl);
-  });
-
-  it('treats an empty downloadUrl as no download', () => {
-    const onError = vi.fn();
-    render(<FileAttachment name="a.csv" downloadUrl="" onError={onError} />);
-    expect(onError).not.toHaveBeenCalled();
-    expect(screen.getByText('a.csv')).toBeInTheDocument();
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.queryByRole('button')).toBeNull();
+    const { container } = render(
+      <FileAttachment name="a.csv" src={src} baseUrl="javascript:alert(1)//" onError={onError} />,
+    );
+    expect(container).toBeEmptyDOMElement();
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ component: 'FileAttachment', kind: 'props', path: '/baseUrl' }),
+    );
   });
 
   it('reports a missing name', () => {

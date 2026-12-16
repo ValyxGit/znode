@@ -3,6 +3,13 @@ import type { Sheet } from './Spreadsheet.schema';
 /** Preview limits (as in zoolander's SpreadsheetRenderer): parsing stops past them and the grid says so. */
 export const MAX_ROWS = 500;
 export const MAX_COLUMNS = 50;
+/**
+ * Largest file read, 15 MB (Valyx's upload limit). SheetJS reads a whole file on the page's main thread, whatever
+ * `sheetRows` says: 15 MB takes about half a second, and much more could freeze or crash the tab.
+ */
+export const MAX_FILE_BYTES = 15 * 1024 * 1024;
+
+const TOO_LARGE = 'This file is too large to show.';
 
 export type SpreadsheetFormat = 'xlsx' | 'xls' | 'csv';
 
@@ -98,10 +105,12 @@ export function parseClipboard(text: string): string[][] {
 }
 
 function statusMessage(status: number) {
+  if (status === 400) return 'This file isn’t available.';
   if (status === 401) return 'Your session has expired. Sign in again to see this file.';
   if (status === 403) return 'You don’t have access to this file.';
   if (status === 404) return 'This file is no longer available.';
-  if (status === 413) return 'This file is too large to show.';
+  if (status === 413) return TOO_LARGE;
+  if (status === 429) return 'Too many requests. Try again in a minute.';
   if (status >= 500) return 'The server couldn’t send this file. Try again.';
   return 'Could not load this file.';
 }
@@ -163,7 +172,17 @@ export async function loadWorkbook(
     throw new Error('The link opened a web page, not the file. Sign in again or try later.');
   }
   const format = resolveFormat({ ...source, mimeType });
-  if (!format) throw new Error('This file type can’t be shown as a spreadsheet.');
+  if (!format) {
+    await response.body?.cancel();
+    throw new Error('This file type can’t be shown as a spreadsheet.');
+  }
+  // Stop before downloading a file that is too large, when the server says its size; else check what came.
+  if (Number(response.headers.get('content-length')) > MAX_FILE_BYTES) {
+    await response.body?.cancel();
+    throw new Error(TOO_LARGE);
+  }
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength > MAX_FILE_BYTES) throw new Error(TOO_LARGE);
 
   const XLSX = await loadXlsx();
   const options = { sheetRows: MAX_ROWS + 1, cellDates: true };
@@ -171,10 +190,10 @@ export async function loadWorkbook(
   try {
     if (format === 'csv') {
       // Decode as UTF-8 here and keep cell text verbatim: no date or number guessing on CSV.
-      const text = await response.text();
+      const text = new TextDecoder().decode(bytes);
       workbook = XLSX.read(text, { ...options, type: 'string', raw: true, FS: detectCsvDelimiter(text) });
     } else {
-      workbook = XLSX.read(await response.arrayBuffer(), { ...options, type: 'array' });
+      workbook = XLSX.read(bytes, { ...options, type: 'array' });
     }
   } catch {
     throw new Error('This file couldn’t be read as a spreadsheet.');

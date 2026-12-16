@@ -221,7 +221,11 @@ const CHOOSE_COMPONENT: { need: string; use: string[]; how?: string }[] = [
     use: ['SummaryMetrics', 'ActivityDetails', 'StepList', 'StatusBadge'],
     how: 'SummaryMetrics for up to four headline figures. ActivityDetails for label and value pairs. StepList for steps in order. StatusBadge for one status.',
   },
-  { need: 'Show a file or a received email', use: ['FileAttachment', 'EmailMessage'] },
+  {
+    need: 'Show a file or a received email',
+    use: ['FileAttachment', 'EmailMessage'],
+    how: 'FileAttachment for a file: set `src` to the file link you were given, exactly; without one it shows only the name.',
+  },
 ];
 
 /** Complete cards for real requests, valid against the schemas (checked by the test). */

@@ -10,6 +10,7 @@ export {
 } from './Spreadsheet.schema';
 export {
   MAX_COLUMNS,
+  MAX_FILE_BYTES,
   MAX_ROWS,
   columnLetter,
   detectCsvDelimiter,
