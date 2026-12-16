@@ -18,8 +18,8 @@ export type SidePanelProps = {
 };
 
 /**
- * A modal panel that slides in from the right edge of the window: a heading with a close button, then its content,
- * which scrolls. Esc, the close button or a click outside closes it, and focus returns to what opened it.
+ * A modal panel that slides in from the right edge of the window, 60% of its width (at least 640px; the full width on
+ * small screens): a heading with a close button, then its content, which scrolls. Esc, the close button or a click outside closes it, and focus returns to what opened it.
  */
 export function SidePanel({ open, onOpenChange, label, closeLabel = 'Close', children, className }: SidePanelProps) {
   // Radix returns focus only to its own Trigger; the opener here is the caller's button, so remember it.
@@ -43,7 +43,7 @@ export function SidePanel({ open, onOpenChange, label, closeLabel = 'Close', chi
             opener.current?.focus();
           }}
           className={cn(
-            'fixed inset-y-0 inset-e-0 z-50 flex w-full max-w-160 flex-col border-s border-border bg-background text-foreground shadow-popover outline-none',
+            'fixed inset-y-0 inset-e-0 z-50 flex w-full md:w-[60vw] md:min-w-160 flex-col border-s border-border bg-background text-foreground shadow-popover outline-none',
             className,
           )}
         >
