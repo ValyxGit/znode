@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn } from 'storybook/test';
-import { FileAttachment } from './FileAttachment';
+import { FileTile } from './FileTile';
 
 const figma = (node: string) => ({
   design: { type: 'figma', url: `https://www.figma.com/design/RWwPnhVDfE9scXJVjbida0/AI?node-id=${node}` },
 });
 
 const meta = {
-  component: FileAttachment,
+  component: FileTile,
   args: { name: 'project-data.csv', details: '1 record', onError: fn() },
-} satisfies Meta<typeof FileAttachment>;
+} satisfies Meta<typeof FileTile>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -42,8 +42,6 @@ export const InvalidProps: Story = {
   args: { name: undefined as never },
   play: async ({ args, canvasElement }) => {
     await expect(canvasElement.firstElementChild).toBeEmptyDOMElement();
-    await expect(args.onError).toHaveBeenCalledWith(
-      expect.objectContaining({ component: 'FileAttachment', kind: 'props' }),
-    );
+    await expect(args.onError).toHaveBeenCalledWith(expect.objectContaining({ component: 'FileTile', kind: 'props' }));
   },
 };

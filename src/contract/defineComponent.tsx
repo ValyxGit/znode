@@ -3,6 +3,7 @@ import type { Static, TNever, TObject, TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { ComponentErrorBoundary } from './ComponentErrorBoundary';
 import type { ChangeEvent, ChangeTrigger, ErrorEvent, OnChange, OnError, ValueIssue } from './events';
+import { propsErrorMessage } from './propsErrorMessage';
 
 export type Tier = 'atom' | 'molecule' | 'organism';
 
@@ -66,6 +67,11 @@ export type ComponentDefinition<P extends TObject, V extends TSchema> = {
   /** Checks the schema can't express (e.g. end date on or after start). Runs only when the value matches its schema. */
   validateValue?: (value: Static<V>, props: Static<P>) => ValueIssue[];
   /**
+   * Prop checks the schema can't express (e.g. a link that would run a script). Runs only when the props match the
+   * schema; a problem is handled like invalid props: `onError` with `kind: 'props'` and nothing rendered.
+   */
+  validateProps?: (props: Static<P>) => { path: string; message: string } | null;
+  /**
    * The view, rendered with valid props only. It is a React component, so hooks are allowed:
    * write it as a named function, e.g. `render: function SingleSelectView({ props, ctx }) { … }`.
    */
@@ -104,7 +110,7 @@ function dataProps(props: Record<string, unknown>): Record<string, unknown> {
 function firstPropsError(schema: TSchema, data: unknown): { path: string; message: string } | null {
   if (Value.Check(schema, data)) return null;
   const first = Value.Errors(schema, data).First();
-  return { path: first?.path || '/', message: first?.message ?? 'Invalid props.' };
+  return { path: first?.path || '/', message: first ? propsErrorMessage(first, schema) : 'Invalid props.' };
 }
 
 function withField(event: Omit<ErrorEvent, 'fieldName'>, fieldName: string | undefined): ErrorEvent {
@@ -142,7 +148,7 @@ export function defineComponent<P extends TObject, V extends TSchema = TNever>(
     };
     const data = dataProps(rest);
     const fieldName = typeof data.fieldName === 'string' ? data.fieldName : undefined;
-    const propsError = firstPropsError(def.propsSchema, data);
+    const propsError = firstPropsError(def.propsSchema, data) ?? def.validateProps?.(data as Data) ?? null;
 
     const latest = useRef({ onChange, onError, fieldName, props: data as Data });
     latest.current = { onChange, onError, fieldName, props: data as Data };

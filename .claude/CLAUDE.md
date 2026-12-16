@@ -33,7 +33,7 @@ znode is a **component library for interactive cards in a chat session**. The us
 9. **Mark host-only and sensitive data in the schema.** Host-supplied props get `x-host: true`. Sensitive value parts, such as passwords, get `x-sensitive: true`.
 10. **Bases and parts** (approved at the Phase 5 review):
     - An atom that others compose keeps its styled primitive as `<Name>Base` in `<Name>Base.tsx`; the plain name is the contract component. Parents use the Base when they need DOM control. Bases are not exported from the package.
-    - Layout parts have no JSON contract and no stories: ChoiceOptionsList, Popover, Command, ChatCardSurface. Don't add a part without a reason the plan would accept.
+    - Layout parts have no JSON contract and no stories: ChoiceOptionsList, Popover, Command, SidePanel, ChatCardSurface. Don't add a part without a reason the plan would accept.
     - `render` is a named function component: `render: function XView({ props, ctx }) { … }`.
     - Compose a contract child with `ctx.child(part, onValue)` and emit the parent's own full value from `onValue`.
     - Labels go through `FieldFrame`; an organism that asks the card's main question uses `variant="question"`.

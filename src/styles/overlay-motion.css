@@ -1,5 +1,21 @@
 /* Radix owns presence, focus and dismissal. These animations retain its exit
    lifecycle without introducing a second JavaScript animation owner. */
+
+/* Motion tokens for the side panel, with the Valyx design app's values (apps/web/src/styles/transitions.css).
+   zoolander doesn't define them, so without these the panel appears with no motion. They sit in znode's
+   `components` layer, so a host that defines the same tokens (unlayered) keeps its own values. The layer is named
+   here too because components also import this file directly, which would otherwise add an unlayered copy. The
+   dropdown tokens stay with the host: popovers and selects open as they do today. */
+@layer components {
+  :root {
+    --duration-quick: 150ms;
+    --duration-fast: 250ms;
+    --duration-medium: 350ms;
+    --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --drawer-translate-x: 40px;
+  }
+}
+
 :is(
   [data-slot='dropdown-menu-content'],
   [data-slot='dropdown-menu-sub-content'],

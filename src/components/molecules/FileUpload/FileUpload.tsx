@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
-import { FileAttachmentBase } from '@/components/atoms/FileAttachment';
+import { FileTileBase } from '@/components/atoms/FileTile';
 import {
   FileDropTargetBase,
   acceptHint,
@@ -63,7 +63,7 @@ export const FileUpload = defineComponent({
             <ul aria-labelledby={label ? `${id}-label` : undefined} className="space-y-2">
               {files.map((file) => (
                 <li key={file.name}>
-                  <FileAttachmentBase
+                  <FileTileBase
                     appearance="row"
                     name={file.name}
                     details={

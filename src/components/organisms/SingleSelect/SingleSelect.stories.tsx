@@ -280,7 +280,7 @@ export const InvalidProps: Story = {
       componentChain: ['SingleSelect'],
       kind: 'props',
       path: '/options',
-      message: 'Expected array length to be greater or equal to 1',
+      message: '"options" needs at least 1 item.',
     });
   },
 };

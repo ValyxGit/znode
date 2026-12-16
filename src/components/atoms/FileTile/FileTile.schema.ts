@@ -1,7 +1,7 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { displayProps, hostSupplied, type ComponentMeta } from '@/contract';
 
-export const FileAttachmentPropsSchema = displayProps({
+export const FileTilePropsSchema = displayProps({
   name: Type.String({ minLength: 1, description: 'File name, e.g. "project-data.csv".' }),
   details: Type.Optional(Type.String({ description: 'Muted text beside the name, e.g. "12 records" or "37 B".' })),
   appearance: Type.Optional(
@@ -14,12 +14,10 @@ export const FileAttachmentPropsSchema = displayProps({
   ),
 });
 
-export type FileAttachmentProps = Static<typeof FileAttachmentPropsSchema>;
+export type FileTileProps = Static<typeof FileTilePropsSchema>;
 
-export const fileAttachmentMeta: ComponentMeta = {
-  description: 'A file the agent prepared or the user attached: icon, name and a short detail such as a record count.',
-  whenToUse:
-    'Showing a file as an output, e.g. "project-data.csv · 12 records" ready to download. To ask the user for a file, use FileUpload.',
-  whenNotToUse: 'Not for asking the user for a file (FileUpload).',
-  llm: true,
+export const fileTileMeta: ComponentMeta = {
+  description: 'A file: icon, name and a short detail such as a record count, with an optional download.',
+  whenToUse: 'Used by FileAttachment, FileUpload and EmailDraft. The model writes FileAttachment.',
+  llm: false,
 };

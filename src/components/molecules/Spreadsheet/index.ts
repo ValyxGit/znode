@@ -9,7 +9,10 @@ export {
   type SpreadsheetValue,
 } from './Spreadsheet.schema';
 export {
+  MAX_CELLS,
   MAX_COLUMNS,
+  MAX_EDIT_COLUMNS,
+  MAX_EDIT_ROWS,
   MAX_ROWS,
   columnLetter,
   detectCsvDelimiter,

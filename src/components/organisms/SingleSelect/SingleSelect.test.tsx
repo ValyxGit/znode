@@ -27,7 +27,7 @@ describe('SingleSelect', () => {
       componentChain: ['SingleSelect'],
       kind: 'props',
       path: '/options/0/value',
-      message: 'Expected required property',
+      message: '"options[0]" is missing the required "value".',
     });
   });
 

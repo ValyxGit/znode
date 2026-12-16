@@ -9,11 +9,11 @@ Every component has the same contract: JSON props in (checked against a TypeBox 
 
 ## Components
 
-| Tier      | Components                                                                                                                                                              |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Organisms | SingleSelect, MultiSelect, DateRange, ConnectionForm                                                                                                                    |
-| Molecules | CheckboxList, Combobox, SelectCombobox, DateRangeFields, FileUpload, EmailDraft, ChatCardHeader                                                                         |
-| Atoms     | Input, Textarea, Select, RadioGroup, Checkbox, DateField, PillTabs, Button, ActivityDetails, Label, Kbd, Separator, Skeleton, CardIcon, FileDropTarget, ChatCardSurface |
+| Tier      | Components                                                                                                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Organisms | SingleSelect, MultiSelect, DateRange, ConnectionForm, FileAttachment                                                                                                              |
+| Molecules | CheckboxList, Combobox, SelectCombobox, DateRangeFields, FileUpload, EmailDraft, ChatCardHeader                                                                                   |
+| Atoms     | Input, Textarea, Select, RadioGroup, Checkbox, DateField, PillTabs, Button, ActivityDetails, Label, Kbd, Separator, Skeleton, CardIcon, FileDropTarget, FileTile, ChatCardSurface |
 
 Each one carries `propsSchema`, `valueSchema` and `meta` as statics. The components the model may choose are described
 in [`schemas/chat-llm-metadata.json`](./schemas/chat-llm-metadata.json), which is generated from the code.

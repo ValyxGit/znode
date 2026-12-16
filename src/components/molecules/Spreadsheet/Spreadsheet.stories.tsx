@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
+import * as XLSX from 'xlsx';
 import { Spreadsheet } from './Spreadsheet';
 
 const figma = (node: string) => ({
@@ -85,6 +86,120 @@ export const Report: Story = {
   },
 };
 
+const projects = [
+  {
+    name: 'Project data',
+    rows: [
+      ['Project', 'Reference', 'Date', 'Amount', 'Status'],
+      ['Juniper Studio', 'PR-010', '04/10/2026', '18,000.00', 'Matched'],
+      ['Cedar Workspace', 'PR-002', '11/10/2026', '9,500.00', 'Missing'],
+      ['Aspen Labs', 'PR-007', '28/09/2026', '12,250.00', 'Matched'],
+      ['Birch Partners', 'PR-004', '', '(1,200.00)', 'Review'],
+    ],
+  },
+];
+
+/** A read-only sheet sorts by a column from its first-row button: ascending, descending, then the file's order. */
+export const Sorting: Story = {
+  args: { value: projects, allowEdit: false, fileName: 'project-data.xlsx' },
+  play: async ({ args, canvas, userEvent }) => {
+    const firstColumn = () =>
+      canvas
+        .getAllByRole('row')
+        .slice(2, 6)
+        .map((row) => row.querySelector('[role="gridcell"]')?.textContent);
+    await userEvent.click(canvas.getByRole('button', { name: 'Sort by Amount, ascending' }));
+    await expect(firstColumn()).toEqual(['Birch Partners', 'Cedar Workspace', 'Aspen Labs', 'Juniper Studio']);
+    await userEvent.click(canvas.getByRole('button', { name: 'Sort by Date, ascending' }));
+    // Dates sort by date, and a blank date goes last.
+    await expect(firstColumn()).toEqual(['Aspen Labs', 'Juniper Studio', 'Cedar Workspace', 'Birch Partners']);
+    // Row numbers and the address stay the file's.
+    await userEvent.click(canvas.getByRole('gridcell', { name: 'Aspen Labs' }));
+    await expect(canvas.getByRole('status', { name: 'Selected cell' })).toHaveTextContent('A4');
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+// A 100,000-row statement, as a host would pass an attachment it fetched: an object URL.
+const statementRows = 100_000;
+const statementUrl = URL.createObjectURL(
+  new Blob(
+    [
+      [
+        'Reference,Counterparty,Date,Amount,Status',
+        ...Array.from({ length: statementRows }, (_, index) => {
+          const day = String((index % 28) + 1).padStart(2, '0');
+          const month = String((index % 12) + 1).padStart(2, '0');
+          const amount = (((index * 7919) % 1_000_000) / 100).toFixed(2);
+          return `TXN-${statementRows - index},Vendor ${index % 977},${day}/${month}/2026,${amount},${index % 3 ? 'Matched' : 'Open'}`;
+        }),
+      ].join('\n'),
+    ],
+    { type: 'text/csv' },
+  ),
+);
+
+/**
+ * A 100,000-row file: read in a worker, drawn a screenful at a time, and sorted in a worker, so the page
+ * stays responsive. CSV files are read up to 500,000 rows and 3 million cells.
+ */
+export const LargeFile: Story = {
+  args: { value: undefined, allowEdit: false, src: statementUrl, fileName: 'statement.csv' },
+  play: async ({ canvas, userEvent }) => {
+    const grid = await canvas.findByRole('grid', {}, { timeout: 15_000 });
+    await expect(grid).toHaveAttribute('aria-rowcount', String(statementRows + 2));
+    await expect(canvas.getAllByRole('row').length).toBeLessThan(40);
+    await userEvent.click(canvas.getByRole('button', { name: 'Sort by Reference, ascending' }));
+    await waitFor(() => expect(canvas.getByRole('gridcell', { name: 'TXN-1' })).toBeInTheDocument(), {
+      timeout: 10_000,
+    });
+    // TXN-1 is the file's last row.
+    await expect(canvas.getAllByRole('rowheader')[1]).toHaveTextContent(String(statementRows + 1));
+    await userEvent.click(canvas.getByRole('button', { name: 'Sort by Amount, ascending' }));
+    await waitFor(() => expect(canvas.getAllByRole('row')[2]).toHaveTextContent('0.00'), { timeout: 10_000 });
+  },
+};
+
+// A 50,000-row ledger workbook with a shared-strings table, compressed, as Excel saves one.
+const ledgerRows = 50_000;
+const ledgerUrl = (() => {
+  const book = XLSX.utils.book_new();
+  const rows = [
+    ['Reference', 'Narration', 'Date', 'Amount'],
+    ...Array.from({ length: ledgerRows }, (_, index) => [
+      `TXN-${ledgerRows - index}`,
+      `NEFT/${index % 4_999}/Vendor ${index % 977} ₹`,
+      new Date(Date.UTC(2026, index % 12, (index % 28) + 1)),
+      ((index * 7919) % 1_000_000) / 100,
+    ]),
+  ];
+  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows, { cellDates: true }), 'Ledger');
+  const bytes = XLSX.write(book, { type: 'array', bookType: 'xlsx', bookSST: true, compression: true }) as ArrayBuffer;
+  return URL.createObjectURL(
+    new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+  );
+})();
+
+/**
+ * A 50,000-row .xlsx workbook. Before SheetJS reads it, the worker inflates each sheet with the browser's own
+ * decompression and cuts it at the rows that will be shown, so memory follows what is shown, not the file.
+ */
+export const LargeWorkbook: Story = {
+  args: { value: undefined, allowEdit: false, src: ledgerUrl, fileName: 'ledger.xlsx' },
+  play: async ({ canvas, userEvent }) => {
+    const grid = await canvas.findByRole('grid', {}, { timeout: 15_000 });
+    await expect(grid).toHaveAttribute('aria-rowcount', String(ledgerRows + 2));
+    await expect(canvas.getAllByRole('row').length).toBeLessThan(40);
+    await expect(canvas.getByRole('gridcell', { name: 'NEFT/0/Vendor 0 ₹' })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Sort by Reference, ascending' }));
+    await waitFor(() => expect(canvas.getByRole('gridcell', { name: 'TXN-1' })).toBeInTheDocument(), {
+      timeout: 10_000,
+    });
+    // TXN-1 is the file's last row.
+    await expect(canvas.getAllByRole('rowheader')[1]).toHaveTextContent(String(ledgerRows + 1));
+  },
+};
+
 /** The host passes a file (here a CSV data URL); SheetJS reads it in the browser. Download gives the file back as it is. */
 export const FromFile: Story = {
   args: {
@@ -94,7 +209,10 @@ export const FromFile: Story = {
     src: `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`,
   },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('gridcell', { name: 'Juniper Studio' })).toBeInTheDocument();
+    // SheetJS reads the file in a worker, which can take over a second while the whole suite runs.
+    await expect(
+      await canvas.findByRole('gridcell', { name: 'Juniper Studio' }, { timeout: 10_000 }),
+    ).toBeInTheDocument();
     // Quoted commas stay in the cell; the delimiter comes from the header line.
     await expect(canvas.getByRole('gridcell', { name: '18,000.00' })).toBeInTheDocument();
     await expect(canvas.getByRole('tab', { name: 'Sheet1' })).toHaveAttribute('aria-selected', 'true');

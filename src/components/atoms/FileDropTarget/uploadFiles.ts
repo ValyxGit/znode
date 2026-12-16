@@ -10,9 +10,21 @@ function requestHeaders(headers: UploadTarget['headers']): Record<string, string
   return Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== 'content-type'));
 }
 
+/** A refused upload. `shown` is the text for the user: the server's own `message`, when it sent one. */
+export class UploadError extends Error {
+  constructor(
+    message: string,
+    readonly shown?: string,
+  ) {
+    super(message);
+    this.name = 'UploadError';
+  }
+}
+
 /**
  * Sends one file to `baseUrl + href` as multipart field `file`, with the user's cookies and the host's `headers`.
- * Resolves to the id the API returns in `data.id`; rejects with the API's message when it answers with an error.
+ * Resolves to the id the API returns in `data.id`. Rejects with an UploadError when it answers with an error: its
+ * `message` is the API's `error` code or `message`, and `shown` is the API's `message`, written for the user.
  */
 export async function uploadFile(file: File, target: UploadTarget, signal?: AbortSignal): Promise<string> {
   const form = new FormData();
@@ -27,10 +39,12 @@ export async function uploadFile(file: File, target: UploadTarget, signal?: Abor
   const body = (await response.json().catch(() => null)) as UploadResponse;
   const id = body?.data?.id;
   if (response.ok && !body?.error && typeof id === 'string' && id) return id;
-  throw new Error(
-    (typeof body?.error === 'string' && body.error) ||
-      (typeof body?.message === 'string' && !response.ok && body.message) ||
-      `the server answered ${response.status}`,
+  // A success's `message` (e.g. "File uploaded") would mislead, so it is shown only when the server refused the file.
+  const refused = !response.ok || Boolean(body?.error);
+  const shown = refused && typeof body?.message === 'string' && body.message.trim() ? body.message.trim() : undefined;
+  throw new UploadError(
+    (typeof body?.error === 'string' && body.error) || shown || `the server answered ${response.status}`,
+    shown,
   );
 }
 
@@ -99,7 +113,11 @@ export function useFileUploads({ upload, initial, onValue }: Options) {
       },
       (error: unknown) => {
         if (!settle()) return;
-        setFailure(`${file.name} was not uploaded: ${error instanceof Error ? error.message : String(error)}.`);
+        // The server's message already names the file and says what to do; anything else gets the file's name.
+        const shown = error instanceof UploadError ? error.shown : undefined;
+        setFailure(
+          shown ?? `${file.name} was not uploaded: ${error instanceof Error ? error.message : String(error)}.`,
+        );
         commit(current.current.filter((item) => item.name !== file.name));
       },
     );

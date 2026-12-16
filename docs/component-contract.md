@@ -63,7 +63,7 @@ onError?(e: {
   componentChain: string[];     // outermost → innermost, e.g. ["DateRange", "DateRangeFields"]
   kind: 'props' | 'runtime';
   path: string;                 // JSON pointer into the props, e.g. "/options/2/label"
-  message: string;
+  message: string;              // a sentence naming the prop, e.g. 'Missing the required prop "options".'
 }): void;
 ```
 
@@ -74,6 +74,11 @@ onError?(e: {
   endpoint themselves (see [File uploads](#file-uploads)). They still never submit the card.
 - Invalid props never throw. The component reports `onError` once and renders nothing in its place (the host decides what to show), so the rest
   of the card keeps working. Render errors are caught the same way, as `kind: 'runtime'`.
+- A props error's `message` is one sentence a person can act on: it names the prop as the JSON writes it and says
+  what was expected and what came, e.g. `"options[0]" is missing the required "value".` or
+  `Unknown prop "title". Allowed: fieldName, label, …` (host-only props are never listed, and a value inside a host-only or
+  sensitive part is never repeated: it is described by its kind, e.g. `not a private value (not shown)`). It is safe to show a
+  developer, log, or return to the agent so it can fix its JSON. Shared code: `src/contract/propsErrorMessage.ts`.
 
 ## Writing a component
 
@@ -87,6 +92,7 @@ export const SingleSelect = defineComponent({
   meta: singleSelectMeta,               // { description, whenToUse, whenNotToUse, answer, llm }
   isEmpty: (value) => …,                // optional: what counts as "no answer" for `required`
   validateValue: (value, props) => […], // optional: checks a schema can't express
+  validateProps: (props) => null,       // optional: prop checks a schema can't express, e.g. a script link
   render: function SingleSelectView({ props, ctx }) {
     const [value, setValue] = useState(props.value ?? '');
     …
@@ -95,7 +101,8 @@ export const SingleSelect = defineComponent({
 });
 ```
 
-`defineComponent` validates the props, catches render errors, computes `valid` and `issues` from `valueSchema`,
+`defineComponent` validates the props (the schema, then `validateProps`; a problem from either is `onError` with
+`kind: 'props'` and nothing rendered), catches render errors, computes `valid` and `issues` from `valueSchema`,
 `required`, `isEmpty` and `validateValue`, and attaches `propsSchema`, `valueSchema` and `meta` as statics. `render` is a
 React component, so hooks work; give it a name.
 
@@ -121,7 +128,7 @@ const customFields = ctx.child<DateRangeFieldsValue>('custom', (dates, event) =>
 styled primitive, `<Name>Base` (`ButtonBase`, `InputBase`, `KbdBase`, …), from the atom's folder. Bases are not rendered
 from JSON and are not exported from the package.
 
-**Layout parts.** ChoiceOptionsList, Popover, Command and ChatCardSurface take React nodes (a panel, a trigger), so they
+**Layout parts.** ChoiceOptionsList, Popover, Command, SidePanel and ChatCardSurface take React nodes (a panel, a trigger), so they
 have no JSON contract. The component that uses them turns their events into its one `onChange`.
 
 **Labels.** Fields put their label, required marker and description in `FieldFrame`. Organisms that ask the main
@@ -137,6 +144,9 @@ question of a card use `<FieldFrame variant="question">`.
   event. `onChange` and `onError` are `fn()`.
 - `scripts/story-args.test.ts` checks that every story's args are valid props (and that `invalid-props` stories are
   not). `Default` args become the component's example in the LLM metadata.
+- `scripts/props-errors.test.ts` checks every component the same way: each required prop missing or of the wrong
+  type, and an unknown prop, must give one `onError` with that prop's path and a readable message, render nothing and
+  never throw; the `Default` args must give none.
 - Each component also has a `<Name>.test.tsx` for behaviour the stories don't show.
 
 ### LLM metadata
@@ -172,6 +182,6 @@ The model sets `upload: { href, method }` on each FileUpload, copied from the up
 POST or PUT; anything else is invalid props, so the field reports `onError` and renders nothing. With
 it, the component POSTs every picked file at once as multipart field `file` with `credentials: 'include'`, reads `data.id` from the answer and emits `[{ name, size, type, id }]`. Until a file has its `id`
 the field reports `valid: false`, so the card's Submit stays disabled; a refused file leaves the list with the
-server's message. The host sets `upload.baseUrl` (`x-host`, an http(s) origin) and the component posts to `baseUrl + href`; zoolander always overwrites any `baseUrl` in the JSON with its API origin and never touches the file. The host may also set `upload.headers` (`x-host`): request headers sent with each upload, such as zoolander's `X-Valyx-CSRF-Token`. Names are letters, digits and `-`, values printable ASCII, at most 10; Content-Type is never sent from them, because the browser sets it with the multipart boundary. The component reads `upload` when a file is picked, so a host that re-renders with a new token sends it on the next upload. Without
+server's `message`, shown as it is, without the `error` code (e.g. `{ "error": "INVALID_ARGUMENT", "message": "postman.zip is not a file a workflow can read. …" }` shows only the message); with no `message`, the field says "<file> was not uploaded: <error>." The host sets `upload.baseUrl` (`x-host`, an http(s) origin) and the component posts to `baseUrl + href`; zoolander always overwrites any `baseUrl` in the JSON with its API origin and never touches the file. The host may also set `upload.headers` (`x-host`): request headers sent with each upload, such as zoolander's `X-Valyx-CSRF-Token`. Names are letters, digits and `-`, values printable ASCII, at most 10; Content-Type is never sent from them, because the browser sets it with the multipart boundary. The component reads `upload` when a file is picked, so a host that re-renders with a new token sends it on the next upload. Without
 `upload` the old behaviour stays: the value carries the `File` for the host. Shared code:
 `src/components/atoms/FileDropTarget/uploadFiles.ts`.

@@ -1,6 +1,6 @@
 /**
  * Public components. Each is built with `defineComponent`, so it carries `propsSchema`, `valueSchema`
- * and `meta` as statics. Bases (`ButtonBase`, …) and layout parts (ChoiceOptionsList, Popover, Command)
+ * and `meta` as statics. Bases (`ButtonBase`, …) and layout parts (ChoiceOptionsList, Popover, Command, SidePanel)
  * are for composition inside znode and are not exported.
  */
 
@@ -12,8 +12,8 @@ export { ChatCardSurface, type ChatCardSurfaceProps } from './atoms/ChatCardSurf
 export { Checkbox, type CheckboxProps } from './atoms/Checkbox';
 export { DateField, type DateFieldProps } from './atoms/DateField';
 export { EmailMessage, type EmailMessageProps } from './atoms/EmailMessage';
-export { FileAttachment, type FileAttachmentProps } from './atoms/FileAttachment';
 export { FileDropTarget, type FileDropTargetProps, type FileItem } from './atoms/FileDropTarget';
+export { FileTile, type FileTileProps } from './atoms/FileTile';
 export { Input, type InputProps } from './atoms/Input';
 export { Kbd, type KbdProps } from './atoms/Kbd';
 export { Label, type LabelProps } from './atoms/Label';
@@ -55,6 +55,7 @@ export { ConnectionForm, type ConnectionFormProps, type ConnectionFormValue } fr
 export { DateRange, type DateRangeProps, type DateRangeValue } from './organisms/DateRange';
 export { EmailDraft, type EmailDraftProps, type EmailDraftValue } from './organisms/EmailDraft';
 export { EvidencePanel, type EvidencePanelProps } from './organisms/EvidencePanel';
+export { FileAttachment, type FileAttachmentProps } from './organisms/FileAttachment';
 export { MultiSelect, type MultiSelectProps, type MultiSelectValue } from './organisms/MultiSelect';
 export { RecipientReview, type Recipient, type RecipientReviewProps } from './organisms/RecipientReview';
 export {

@@ -14,13 +14,25 @@ describe('FileUpload', () => {
     expect(acceptsFile({ name: 'a.pdf', type: 'application/pdf' }, '.csv,text/csv')).toBe(false);
   });
 
+  it.each([
+    ['missing', undefined],
+    ['empty', ''],
+  ])('reports an %s accept and renders nothing', (_name, accept) => {
+    const onError = vi.fn();
+    const { container } = render(<FileUpload fieldName="f" label="File" accept={accept as never} onError={onError} />);
+    expect(container).toBeEmptyDOMElement();
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ component: 'FileUpload', kind: 'props', path: '/accept' }),
+    );
+  });
+
   it('formats sizes', () => {
     expect([formatBytes(900), formatBytes(2048), formatBytes(5 * 1024 * 1024)]).toEqual(['900 B', '2 KB', '5 MB']);
   });
 
   it('rejects a file that is too large and does not send it', () => {
     const onChange = vi.fn();
-    render(<FileUpload fieldName="f" label="File" maxSize={10} onChange={onChange} />);
+    render(<FileUpload accept=".csv" fieldName="f" label="File" maxSize={10} onChange={onChange} />);
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['01234567890'], 'big.csv')]);
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByText('big.csv is larger than 10 B.')).toBeInTheDocument();
@@ -28,7 +40,7 @@ describe('FileUpload', () => {
 
   it('replaces the file in single mode', () => {
     const onChange = vi.fn();
-    render(<FileUpload fieldName="f" label="File" onChange={onChange} />);
+    render(<FileUpload accept=".csv" fieldName="f" label="File" onChange={onChange} />);
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
     drop(screen.getByLabelText('Replace file'), [new File(['b'], 'b.csv')]);
     expect(onChange.mock.lastCall?.[0].value.map((f: { name: string }) => f.name)).toEqual(['b.csv']);
@@ -43,6 +55,7 @@ describe('FileUpload', () => {
   it('shows a single file with the host validation in place of the drop area', () => {
     render(
       <FileUpload
+        accept=".csv"
         fieldName="f"
         label="File"
         value={[{ name: 'a.csv', size: 37, type: 'text/csv' }]}
@@ -71,7 +84,7 @@ describe('FileUpload with upload', () => {
     const fetchMock = vi.fn(() => new Promise<Response>((resolve) => (reply = (r) => void r.then(resolve))));
     vi.stubGlobal('fetch', fetchMock);
     const onChange = vi.fn();
-    render(<FileUpload fieldName="ourLedger" label="Our ledger" upload={upload} onChange={onChange} />);
+    render(<FileUpload accept=".csv" fieldName="ourLedger" label="Our ledger" upload={upload} onChange={onChange} />);
 
     const file = new File(['date,amount'], 'ours.csv', { type: 'text/csv' });
     drop(screen.getByLabelText('Our ledger', { selector: 'input' }), [file]);
@@ -99,17 +112,42 @@ describe('FileUpload with upload', () => {
     expect(screen.queryByText('Uploading…')).toBeNull();
   });
 
-  it('drops a file the server refused and says why', async () => {
+  it('drops a file the server refused and shows only its message', async () => {
+    const message = 'postman.zip is not a file a workflow can read. Upload an Excel, CSV or PDF file.';
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => answer(413, { error: 'File too large', message: 'Upload failed', data: null })),
+      vi.fn(() => answer(400, { error: 'INVALID_ARGUMENT', message })),
     );
     const onChange = vi.fn();
-    render(<FileUpload fieldName="f" label="File" upload={upload} onChange={onChange} />);
+    render(<FileUpload accept=".zip" fieldName="f" label="File" upload={upload} onChange={onChange} />);
+    drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'postman.zip')]);
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.queryByText(/INVALID_ARGUMENT|was not uploaded/)).toBeNull();
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({ value: [], valid: true });
+  });
+
+  it('does not show a success message as the reason when the answer has no id', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => answer(200, { error: null, message: 'File uploaded', data: null })),
+    );
+    render(<FileUpload accept=".csv" fieldName="f" label="File" upload={upload} />);
+    drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
+
+    expect(await screen.findByText('a.csv was not uploaded: the server answered 200.')).toBeInTheDocument();
+    expect(screen.queryByText('File uploaded')).toBeNull();
+  });
+
+  it('names the file and the error when the server sends no message', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => answer(413, { error: 'File too large', data: null })),
+    );
+    render(<FileUpload accept=".csv" fieldName="f" label="File" upload={upload} />);
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
 
     expect(await screen.findByText('a.csv was not uploaded: File too large.')).toBeInTheDocument();
-    expect(onChange.mock.lastCall?.[0]).toMatchObject({ value: [], valid: true });
   });
 
   it.each([
@@ -122,7 +160,9 @@ describe('FileUpload with upload', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const onError = vi.fn();
-    const { container } = render(<FileUpload fieldName="f" label="File" upload={{ href }} onError={onError} />);
+    const { container } = render(
+      <FileUpload accept=".csv" fieldName="f" label="File" upload={{ href }} onError={onError} />,
+    );
     expect(container).toBeEmptyDOMElement();
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({ component: 'FileUpload', kind: 'props', path: '/upload/href' }),
@@ -133,12 +173,26 @@ describe('FileUpload with upload', () => {
   it('posts to baseUrl + href when the host gives a base, and rejects an unsafe base', async () => {
     const fetchMock = vi.fn(() => answer(200, { error: null, data: { id: 'aiwfdoc_9' } }));
     vi.stubGlobal('fetch', fetchMock);
-    render(<FileUpload fieldName="f" label="File" upload={{ href: '/a/upload', baseUrl: 'https://api.test' }} />);
+    render(
+      <FileUpload
+        accept=".csv"
+        fieldName="f"
+        label="File"
+        upload={{ href: '/a/upload', baseUrl: 'https://api.test' }}
+      />,
+    );
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
     expect(fetchMock.mock.lastCall?.[0]).toBe('https://api.test/a/upload');
 
     const onError = vi.fn();
-    render(<FileUpload fieldName="g" upload={{ href: '/a', baseUrl: 'javascript:alert(1)' }} onError={onError} />);
+    render(
+      <FileUpload
+        accept=".csv"
+        fieldName="g"
+        upload={{ href: '/a', baseUrl: 'javascript:alert(1)' }}
+        onError={onError}
+      />,
+    );
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ path: '/upload/baseUrl' }));
   });
 
@@ -146,7 +200,7 @@ describe('FileUpload with upload', () => {
     const fetchMock = vi.fn((_href: string, _init: RequestInit) => answer(200, { error: null, data: { id: 'doc_1' } }));
     vi.stubGlobal('fetch', fetchMock);
     const headers = { 'X-Valyx-CSRF-Token': 'token-1', 'content-type': 'text/plain' };
-    render(<FileUpload fieldName="f" label="File" upload={{ ...upload, headers }} />);
+    render(<FileUpload accept=".csv" fieldName="f" label="File" upload={{ ...upload, headers }} />);
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
 
     const init = fetchMock.mock.lastCall?.[1];
@@ -158,7 +212,7 @@ describe('FileUpload with upload', () => {
   it('sends the headers the host gives at the time a file is picked', async () => {
     const fetchMock = vi.fn((_href: string, _init: RequestInit) => answer(200, { error: null, data: { id: 'doc_1' } }));
     vi.stubGlobal('fetch', fetchMock);
-    const props = { fieldName: 'f', label: 'File', allowMultiple: true };
+    const props = { fieldName: 'f', label: 'File', accept: '.csv', allowMultiple: true };
     const { rerender } = render(<FileUpload {...props} upload={{ ...upload, headers: { 'X-Token': 'old' } }} />);
     rerender(<FileUpload {...props} upload={{ ...upload, headers: { 'X-Token': 'new' } }} />);
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
@@ -173,7 +227,9 @@ describe('FileUpload with upload', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const onError = vi.fn();
-    const { container } = render(<FileUpload fieldName="f" upload={{ ...upload, headers }} onError={onError} />);
+    const { container } = render(
+      <FileUpload accept=".csv" fieldName="f" upload={{ ...upload, headers }} onError={onError} />,
+    );
     expect(container).toBeEmptyDOMElement();
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'props', path: expect.stringContaining(path) }),
@@ -183,7 +239,9 @@ describe('FileUpload with upload', () => {
 
   it('accepts only POST and PUT', () => {
     const onError = vi.fn();
-    render(<FileUpload fieldName="f" upload={{ href: '/a/b', method: 'DELETE' as never }} onError={onError} />);
+    render(
+      <FileUpload accept=".csv" fieldName="f" upload={{ href: '/a/b', method: 'DELETE' as never }} onError={onError} />,
+    );
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ path: '/upload/method' }));
   });
 
@@ -196,7 +254,7 @@ describe('FileUpload with upload', () => {
         return new Promise<Response>(() => {});
       }),
     );
-    render(<FileUpload fieldName="f" label="File" allowMultiple upload={upload} />);
+    render(<FileUpload accept=".csv" fieldName="f" label="File" allowMultiple upload={upload} />);
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
     fireEvent.click(screen.getByRole('button', { name: 'Remove a.csv' }));
     expect(signals[0]?.aborted).toBe(true);

@@ -15,7 +15,7 @@ const sources = import.meta.glob<string>(['../src/**/*.{ts,tsx}', '../.storybook
 type TierFolder = 'atoms' | 'molecules' | 'organisms';
 
 /** Layout parts: composed in code, no JSON contract (approved at the Phase 5 review). */
-const PARTS = new Set(['ChatCardSurface', 'ChoiceOptionsList', 'Command', 'Popover']);
+const PARTS = new Set(['ChatCardSurface', 'ChoiceOptionsList', 'Command', 'Popover', 'SidePanel']);
 
 /** Which tiers a tier may import from. */
 const ALLOWED_IMPORTS: Record<TierFolder, TierFolder[]> = {

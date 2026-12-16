@@ -464,6 +464,10 @@
       "whenToUse": "The user opened a row of a result (e.g. in ResultsTable) and wants to see which records produced it. Shown in a side panel."
     },
     {
+      "component": "FileAttachment",
+      "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to open or download. Give `name` its real extension. To ask the user for a file, use FileUpload."
+    },
+    {
       "component": "MultiSelect",
       "whenToUse": "The question is \"which ones?\" over a long list, e.g. customers to remind or ledgers to include, especially when they fall into groups such as regions or segments. For a short list use CheckboxList."
     },
@@ -533,7 +537,7 @@
     },
     {
       "component": "Spreadsheet",
-      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable."
+      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. Pass large data as the file (`src`), not as `value`. For a short formatted result, use DataTable."
     },
     {
       "component": "SummaryCards",
@@ -562,10 +566,6 @@
     {
       "component": "EmailMessage",
       "whenToUse": "Quoting a reply the user should act on, e.g. a customer promising a payment date. To write an email use EmailDraft."
-    },
-    {
-      "component": "FileAttachment",
-      "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to download. To ask the user for a file, use FileUpload."
     },
     {
       "component": "Input",
@@ -1894,6 +1894,49 @@
           }
         ],
         "footnote": "Records are matched by project and reference."
+      }
+    },
+    {
+      "name": "FileAttachment",
+      "tier": "organism",
+      "category": "display",
+      "description": "A file the agent prepared or the user attached: icon, name and a short detail such as a record count. An Excel or CSV file opens in a side panel as a spreadsheet, with its download; any other file only downloads.",
+      "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to open or download. Give `name` its real extension. To ask the user for a file, use FileUpload.",
+      "whenNotToUse": "Not for asking the user for a file (FileUpload). Not for a sheet the user should check or edit in the card itself (Spreadsheet).",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "description": "File name with its extension, e.g. \"project-data.csv\". The extension decides how it opens.",
+            "type": "string"
+          },
+          "details": {
+            "description": "Muted text beside the name, e.g. \"12 records\" or \"37 B\".",
+            "type": "string"
+          },
+          "appearance": {
+            "description": "\"tile\" (default): a card with an icon and the details under the name. \"chip\": one compact line.",
+            "anyOf": [
+              {
+                "const": "tile",
+                "type": "string"
+              },
+              {
+                "const": "chip",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "example": {
+        "name": "project-data.csv",
+        "details": "1 record"
       }
     },
     {
@@ -4159,7 +4202,8 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "fieldName"
+          "fieldName",
+          "accept"
         ],
         "properties": {
           "fieldName": {
@@ -4225,7 +4269,8 @@
             }
           },
           "accept": {
-            "description": "Comma-separated extensions or MIME types the user may pick, e.g. \".csv,.xlsx,.xls\" or \"application/pdf\". Set it whenever you know the allowed types.",
+            "minLength": 1,
+            "description": "Comma-separated extensions or MIME types the user may pick, e.g. \".csv,.xlsx,.xls\" or \"application/pdf\". Required: other files are rejected.",
             "type": "string"
           },
           "allowMultiple": {
@@ -5236,8 +5281,8 @@
       "name": "Spreadsheet",
       "tier": "molecule",
       "category": "field",
-      "description": "An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Read-only unless editing is allowed.",
-      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable.",
+      "description": "An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Reads files of up to 500,000 rows and 3 million cells, and says when it shows only part of one. Read-only unless editing is allowed. A read-only sheet can be sorted by a column, for viewing only: the value and the download keep the file’s order.",
+      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. Pass large data as the file (`src`), not as `value`. For a short formatted result, use DataTable.",
       "whenNotToUse": "Not for a short formatted result (DataTable). Not for a result to search and filter (ResultsTable).",
       "answer": "When editing is allowed, every worksheet with the user's edits: `[{ \"name\", \"rows\" }]`, rows of cell text starting at A1.",
       "propsSchema": {
@@ -5326,7 +5371,7 @@
             ]
           },
           "allowEdit": {
-            "description": "Cells can be typed in, pasted into and cleared. Off by default: a read-only preview. Large files that were cut short stay read-only.",
+            "description": "Cells can be typed in, pasted into and cleared. Off by default: a read-only preview. Sheets over 5,000 rows or 50 columns stay read-only, because every edit sends the whole workbook.",
             "type": "boolean"
           },
           "activeSheet": {
@@ -5993,49 +6038,6 @@
         "senderEmail": "priya@juniper.example",
         "received": "12 Aug 2026, 10:42",
         "message": "Hi,\n\nThanks for the reminder. We will clear INV-2041 by 20 August.\nThe remittance advice will follow the payment.\n\nRegards,\nPriya"
-      }
-    },
-    {
-      "name": "FileAttachment",
-      "tier": "atom",
-      "category": "display",
-      "description": "A file the agent prepared or the user attached: icon, name and a short detail such as a record count.",
-      "whenToUse": "Showing a file as an output, e.g. \"project-data.csv · 12 records\" ready to download. To ask the user for a file, use FileUpload.",
-      "whenNotToUse": "Not for asking the user for a file (FileUpload).",
-      "propsSchema": {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "minLength": 1,
-            "description": "File name, e.g. \"project-data.csv\".",
-            "type": "string"
-          },
-          "details": {
-            "description": "Muted text beside the name, e.g. \"12 records\" or \"37 B\".",
-            "type": "string"
-          },
-          "appearance": {
-            "description": "\"tile\" (default): a card with an icon and the details under the name. \"chip\": one compact line.",
-            "anyOf": [
-              {
-                "const": "tile",
-                "type": "string"
-              },
-              {
-                "const": "chip",
-                "type": "string"
-              }
-            ]
-          }
-        }
-      },
-      "example": {
-        "name": "project-data.csv",
-        "details": "1 record"
       }
     },
     {

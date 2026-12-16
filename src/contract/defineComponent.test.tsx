@@ -87,7 +87,7 @@ describe('defineComponent', () => {
       componentChain: ['TextAtom'],
       kind: 'props',
       path: '/fieldName',
-      message: 'Expected required property',
+      message: 'Missing the required prop "fieldName".',
     });
 
     rerender(
@@ -104,8 +104,48 @@ describe('defineComponent', () => {
     // @ts-expect-error `title` is not a prop: the naming table says `label`
     render(<TextAtom fieldName="company" title="Company" onError={onError} />);
     expect(onError).toHaveBeenCalledWith(
-      expect.objectContaining({ fieldName: 'company', kind: 'props', path: '/title', message: 'Unexpected property' }),
+      expect.objectContaining({
+        fieldName: 'company',
+        kind: 'props',
+        path: '/title',
+        message: expect.stringMatching(/^Unknown prop "title"\. Allowed: fieldName, label, /),
+      }),
     );
+  });
+
+  it('reports a validateProps problem like invalid props, and only once the schema passes', () => {
+    const validateProps = vi.fn((props: { label: string }) =>
+      props.label === 'bad' ? { path: '/label', message: 'Not this one.' } : null,
+    );
+    const Checked = defineComponent({
+      name: 'Checked',
+      tier: 'atom',
+      category: 'display',
+      propsSchema: displayProps({ label: Type.String() }),
+      meta,
+      validateProps,
+      render: ({ props }) => <p>{props.label}</p>,
+    });
+    const onError = vi.fn();
+
+    const { container, rerender } = render(<Checked label="bad" onError={onError} />);
+    expect(container).toBeEmptyDOMElement();
+    expect(onError).toHaveBeenCalledWith({
+      component: 'Checked',
+      componentChain: ['Checked'],
+      kind: 'props',
+      path: '/label',
+      message: 'Not this one.',
+    });
+
+    rerender(<Checked label="good" onError={onError} />);
+    expect(screen.getByText('good')).toBeInTheDocument();
+
+    validateProps.mockClear();
+    // @ts-expect-error label must be a string: the schema fails first, so validateProps never sees it
+    rerender(<Checked label={7} onError={onError} />);
+    expect(validateProps).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'props', path: '/label' }));
   });
 
   it('reports render errors as runtime errors, renders nothing and keeps the rest of the card alive', () => {
@@ -143,7 +183,7 @@ describe('defineComponent', () => {
       componentChain: ['FormOrganism', 'PairMolecule', 'TextAtom'],
       kind: 'props',
       path: '/label',
-      message: 'Expected string',
+      message: '"label" must be text, not number 42.',
     });
   });
 

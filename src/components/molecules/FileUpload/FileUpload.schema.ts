@@ -9,12 +9,11 @@ export const FileUploadItemSchema = FileItemSchema;
 export const FileUploadValueSchema = Type.Array(FileUploadItemSchema);
 
 export const FileUploadPropsSchema = fieldProps(FileUploadValueSchema, {
-  accept: Type.Optional(
-    Type.String({
-      description:
-        'Comma-separated extensions or MIME types the user may pick, e.g. ".csv,.xlsx,.xls" or "application/pdf". Set it whenever you know the allowed types.',
-    }),
-  ),
+  accept: Type.String({
+    minLength: 1,
+    description:
+      'Comma-separated extensions or MIME types the user may pick, e.g. ".csv,.xlsx,.xls" or "application/pdf". Required: other files are rejected.',
+  }),
   allowMultiple: Type.Optional(Type.Boolean({ description: 'Allow more than one file.' })),
   maxSize: Type.Optional(
     Type.Integer({

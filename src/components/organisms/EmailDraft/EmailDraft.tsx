@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { CardIconBase } from '@/components/atoms/CardIcon';
-import { FileAttachmentBase } from '@/components/atoms/FileAttachment';
+import { FileTileBase } from '@/components/atoms/FileTile';
 import { InputBase } from '@/components/atoms/Input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/atoms/Popover';
 import { SelectBase, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/atoms/Select';
@@ -428,7 +428,7 @@ export const EmailDraft = defineComponent({
       <ul aria-label="Attachments" className="flex flex-wrap gap-2 border-t border-border p-3">
         {kept.map((attachment) => (
           <li key={attachment.value} className="min-w-0">
-            <FileAttachmentBase
+            <FileTileBase
               appearance="chip"
               name={attachment.name}
               details={attachment.details}
