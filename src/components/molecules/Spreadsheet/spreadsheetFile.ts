@@ -1,31 +1,17 @@
-import { packedCells, type SheetCells } from './sheetCells';
 import type { Sheet } from './Spreadsheet.schema';
-import { LIMITS, MAX_FILE_BYTES, TOO_LARGE, type SpreadsheetFormat } from './spreadsheetRead';
-import { runXlsx } from './spreadsheetWorkers';
 
-export { detectCsvDelimiter, type SpreadsheetFormat } from './spreadsheetRead';
+/** Preview limits (as in zoolander's SpreadsheetRenderer): parsing stops past them and the grid says so. */
+export const MAX_ROWS = 500;
+export const MAX_COLUMNS = 50;
 
-/** What the grid shows of a file: past these, reading stops and the grid says so. See `SheetLimits`. */
-export const MAX_ROWS = LIMITS.rows;
-export const MAX_COLUMNS = LIMITS.columns;
-export const MAX_CELLS = LIMITS.cells;
+export type SpreadsheetFormat = 'xlsx' | 'xls' | 'csv';
 
-/**
- * Editing works on sheets up to this size. Every edit sends the whole workbook as the answer, so a larger
- * sheet is shown read-only, and a paste can't grow a sheet past it.
- */
-export const MAX_EDIT_ROWS = 5_000;
-export const MAX_EDIT_COLUMNS = 50;
-
-/** A worksheet in the grid: its cells, and for one read from a file, how much the file really has. */
-export type LoadedSheet = {
-  name: string;
-  cells: SheetCells;
-  /** Rows in the file, or null when reading stopped early and the file doesn't record its size. */
+/** A worksheet as read from a file: `rows` stop at the limits, the totals say how much there really is. */
+export type LoadedSheet = Sheet & {
+  /** Rows in the file, or null when parsing stopped early and the reader didn't record the extent. */
   totalRows: number | null;
   totalColumns: number;
-  rowsCut: boolean;
-  columnsCut: boolean;
+  truncated: boolean;
 };
 
 /** 0 → A, 25 → Z, 26 → AA. */
@@ -43,6 +29,24 @@ export function parseAddress(address: string): { row: number; column: number } |
   if (!match) return null;
   const column = [...match[1]].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1;
   return { row: Number(match[2]) - 1, column };
+}
+
+const CSV_DELIMITERS = [',', ';', '\t', '|'];
+
+/**
+ * The CSV delimiter, from the header line only (quoted text ignored); a comma by default.
+ * SheetJS's own sniffing looks further into the file, so a one-column CSV whose text has ";" was split.
+ */
+export function detectCsvDelimiter(text: string): string {
+  let inQuotes = false;
+  const counts = new Map(CSV_DELIMITERS.map((delimiter) => [delimiter, 0]));
+  for (const char of text) {
+    if (char === '"') inQuotes = !inQuotes;
+    else if (!inQuotes && (char === '\n' || char === '\r')) break;
+    else if (!inQuotes && counts.has(char)) counts.set(char, (counts.get(char) ?? 0) + 1);
+  }
+  const [best, bestCount] = [...counts].reduce((a, b) => (b[1] > a[1] ? b : a));
+  return bestCount > 0 ? best : ',';
 }
 
 const MIME_FORMATS: Record<string, SpreadsheetFormat> = {
@@ -102,7 +106,43 @@ function statusMessage(status: number) {
   return 'Could not load this file.';
 }
 
-/** Fetches a workbook and reads it in a worker. Errors carry a message fit to show. */
+type XlsxModule = typeof import('xlsx');
+
+// Loaded on first use, so SheetJS stays out of the main bundle.
+const loadXlsx = (): Promise<XlsxModule> => import('xlsx');
+
+function readSheet(XLSX: XlsxModule, name: string, sheet: import('xlsx').WorkSheet | undefined): LoadedSheet {
+  if (!sheet?.['!ref']) return { name, rows: [], totalRows: 0, totalColumns: 0, truncated: false };
+  const range = XLSX.utils.decode_range(sheet['!ref']);
+  // `sheetRows` stops parsing past the limit; XLSX and XLS readers record the real extent in `!fullref`.
+  const fullRef = sheet['!fullref'] as string | undefined;
+  const full = fullRef ? XLSX.utils.decode_range(fullRef) : null;
+  const lastRow = Math.min(range.e.r, MAX_ROWS - 1);
+  const lastColumn = Math.min(range.e.c, MAX_COLUMNS - 1);
+  // Always from A1, so addresses match the file even when the data starts lower down.
+  const parsed = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+    header: 1,
+    raw: false, // formatted text, so dates and number formats read as they do in Excel
+    defval: '',
+    blankrows: true,
+    range: { s: { r: 0, c: 0 }, e: { r: lastRow, c: lastColumn } },
+  });
+  const rows = Array.from({ length: lastRow + 1 }, (_, row) =>
+    Array.from({ length: lastColumn + 1 }, (_, column) => String(parsed[row]?.[column] ?? '')),
+  );
+  const totalColumns = (full ?? range).e.c + 1;
+  // Parsing stops at MAX_ROWS + 1 rows, so reaching more than MAX_ROWS means there is more data.
+  const rowsCut = range.e.r + 1 > MAX_ROWS || (full !== null && full.e.r > lastRow);
+  return {
+    name,
+    rows: tidyRows(rows),
+    totalRows: full ? full.e.r + 1 : rowsCut ? null : range.e.r + 1,
+    totalColumns,
+    truncated: rowsCut || totalColumns > MAX_COLUMNS,
+  };
+}
+
+/** Fetches and reads a workbook. Errors carry a message fit to show. */
 export async function loadWorkbook(
   src: string,
   source: { format?: SpreadsheetFormat; fileName?: string },
@@ -124,34 +164,33 @@ export async function loadWorkbook(
   }
   const format = resolveFormat({ ...source, mimeType });
   if (!format) throw new Error('This file type can’t be shown as a spreadsheet.');
-  if (Number(response.headers.get('content-length')) > MAX_FILE_BYTES) {
-    await response.body?.cancel();
-    throw new Error(TOO_LARGE);
-  }
 
-  const data = await response.arrayBuffer();
-  if (data.byteLength > MAX_FILE_BYTES) throw new Error(TOO_LARGE);
-  const reply = await runXlsx({ type: 'read', data, format }, [data], signal);
-  if (reply.type !== 'read') throw new Error('Could not load this file.');
-  return reply.sheets.map(({ cells, ...sheet }) => ({ ...sheet, cells: packedCells(cells) }));
+  const XLSX = await loadXlsx();
+  const options = { sheetRows: MAX_ROWS + 1, cellDates: true };
+  let workbook: import('xlsx').WorkBook;
+  try {
+    if (format === 'csv') {
+      // Decode as UTF-8 here and keep cell text verbatim: no date or number guessing on CSV.
+      const text = await response.text();
+      workbook = XLSX.read(text, { ...options, type: 'string', raw: true, FS: detectCsvDelimiter(text) });
+    } else {
+      workbook = XLSX.read(await response.arrayBuffer(), { ...options, type: 'array' });
+    }
+  } catch {
+    throw new Error('This file couldn’t be read as a spreadsheet.');
+  }
+  if (!workbook.SheetNames.length) throw new Error('This workbook has no sheets.');
+  return workbook.SheetNames.map((name) => readSheet(XLSX, name, workbook.Sheets[name]));
 }
 
-/** Saves the sheets as an .xlsx file in the browser. The file is built in a worker. */
-export async function downloadWorkbook(sheets: Sheet[], fileName: string) {
-  const reply = await runXlsx({ type: 'write', sheets }, []);
-  if (reply.type !== 'write') throw new Error('Couldn’t make the Excel file.');
-  const url = URL.createObjectURL(
-    new Blob([reply.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-  );
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.style.display = 'none';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Revoked later: some browsers start reading the file only after the click returns.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+/** Saves the sheets as an .xlsx file in the browser. */
+export async function downloadWorkbook(sheets: readonly Sheet[], fileName: string) {
+  const XLSX = await loadXlsx();
+  const workbook = XLSX.utils.book_new();
+  for (const sheet of sheets) {
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(sheet.rows), sheet.name);
+  }
+  XLSX.writeFile(workbook, fileName, { bookType: 'xlsx', compression: true });
 }
 
 /** "report.csv" → "report-edited.xlsx". */

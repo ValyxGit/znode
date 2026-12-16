@@ -1,7 +1,7 @@
 {
   "$comment": "Generated from the component code by scripts/llm-metadata.test.ts. Do not edit; run `npm run metadata`.",
   "package": "@valyx/znode",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "contract": {
     "readMe": {
       "purpose": "You talk to the user through cards made of these components instead of plain text whenever you need an answer from them or want to show them a result. This file is everything you need: pick components here, fill their props exactly as their schemas say, and emit them in the `output` shape.",
@@ -537,7 +537,7 @@
     },
     {
       "component": "Spreadsheet",
-      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. Pass large data as the file (`src`), not as `value`. For a short formatted result, use DataTable."
+      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable."
     },
     {
       "component": "SummaryCards",
@@ -5281,8 +5281,8 @@
       "name": "Spreadsheet",
       "tier": "molecule",
       "category": "field",
-      "description": "An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Reads files of up to 500,000 rows and 3 million cells, and says when it shows only part of one. Read-only unless editing is allowed. A read-only sheet can be sorted by a column, for viewing only: the value and the download keep the file’s order.",
-      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. Pass large data as the file (`src`), not as `value`. For a short formatted result, use DataTable.",
+      "description": "An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Read-only unless editing is allowed.",
+      "whenToUse": "Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable.",
       "whenNotToUse": "Not for a short formatted result (DataTable). Not for a result to search and filter (ResultsTable).",
       "answer": "When editing is allowed, every worksheet with the user's edits: `[{ \"name\", \"rows\" }]`, rows of cell text starting at A1.",
       "propsSchema": {
@@ -5371,7 +5371,7 @@
             ]
           },
           "allowEdit": {
-            "description": "Cells can be typed in, pasted into and cleared. Off by default: a read-only preview. Sheets over 5,000 rows or 50 columns stay read-only, because every edit sends the whole workbook.",
+            "description": "Cells can be typed in, pasted into and cleared. Off by default: a read-only preview. Large files that were cut short stay read-only.",
             "type": "boolean"
           },
           "activeSheet": {

@@ -494,21 +494,6 @@ export const SearchIcon: IconData = {
     ],
   ],
 };
-export const SortIcon: IconData = {
-  viewBox: '0 0 16 16',
-  nodes: [
-    [
-      'path',
-      {
-        d: 'M5 6L8 3L11 6M5 10L8 13L11 10',
-        strokeWidth: '1.2',
-        strokeLinecap: 'round',
-        strokeLinejoin: 'round',
-        stroke: 'currentColor',
-      },
-    ],
-  ],
-};
 export const SparklesIcon: IconData = {
   viewBox: '0 0 16 16',
   nodes: [

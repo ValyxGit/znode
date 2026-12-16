@@ -39,7 +39,7 @@ export const SpreadsheetPropsSchema = fieldProps(SpreadsheetValueSchema, {
   allowEdit: Type.Optional(
     Type.Boolean({
       description:
-        'Cells can be typed in, pasted into and cleared. Off by default: a read-only preview. Sheets over 5,000 rows or 50 columns stay read-only, because every edit sends the whole workbook.',
+        'Cells can be typed in, pasted into and cleared. Off by default: a read-only preview. Large files that were cut short stay read-only.',
     }),
   ),
   activeSheet: Type.Optional(Type.String({ minLength: 1, description: 'Worksheet to open on. Default the first.' })),
@@ -68,9 +68,9 @@ export type SpreadsheetValue = Static<typeof SpreadsheetValueSchema>;
 
 export const spreadsheetMeta: ComponentMeta = {
   description:
-    'An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Reads files of up to 500,000 rows and 3 million cells, and says when it shows only part of one. Read-only unless editing is allowed. A read-only sheet can be sorted by a column, for viewing only: the value and the download keep the file’s order.',
+    'An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Read-only unless editing is allowed.',
   whenToUse:
-    'Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. Pass large data as the file (`src`), not as `value`. For a short formatted result, use DataTable.',
+    'Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable.',
   whenNotToUse: 'Not for a short formatted result (DataTable). Not for a result to search and filter (ResultsTable).',
   answer:
     'When editing is allowed, every worksheet with the user\'s edits: `[{ "name", "rows" }]`, rows of cell text starting at A1.',

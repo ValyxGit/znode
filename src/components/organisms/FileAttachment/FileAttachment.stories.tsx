@@ -25,7 +25,7 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /^Open project-data\.csv/ }));
 
     const panel = await screen.findByRole('dialog', { name: 'project-data.csv' });
-    // SheetJS loads on first use and reads in a worker: allow for a busy test run, as the Spreadsheet stories do.
+    // SheetJS loads on first use: allow for a busy test run, as the Spreadsheet stories do.
     await waitFor(() => expect(screen.getByRole('gridcell', { name: 'ROW-07' })).toBeVisible(), { timeout: 10_000 });
     await expect(screen.getByRole('link', { name: 'Download Excel' })).toHaveAttribute('href', csvUrl);
 
