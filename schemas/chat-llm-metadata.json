@@ -1,7 +1,7 @@
 {
   "$comment": "Generated from the component code by scripts/llm-metadata.test.ts. Do not edit; run `npm run metadata`.",
   "package": "@valyx/znode",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "contract": {
     "readMe": {
       "purpose": "You talk to the user through cards made of these components instead of plain text whenever you need an answer from them or want to show them a result. This file is everything you need: pick components here, fill their props exactly as their schemas say, and emit them in the `output` shape.",
