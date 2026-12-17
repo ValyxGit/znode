@@ -46,6 +46,8 @@ export interface DateFieldBaseProps {
   placeholder?: string;
   /** Accessible name when a visible label is not programmatically associated. */
   ariaLabel?: string;
+  /** Id of the element that names the input, when the label is not a `<label for>` (e.g. a read-only field). */
+  ariaLabelledBy?: string;
   ariaDescribedBy?: string;
   invalid?: boolean;
 }
@@ -70,6 +72,7 @@ export const DateFieldBase = React.forwardRef<HTMLInputElement, DateFieldBasePro
     autoFocus,
     placeholder,
     ariaLabel,
+    ariaLabelledBy,
     ariaDescribedBy,
     invalid = false,
   },
@@ -84,7 +87,11 @@ export const DateFieldBase = React.forwardRef<HTMLInputElement, DateFieldBasePro
     <div
       className={cn(
         'relative flex items-center bg-white border border-neutral-200 rounded-card',
-        'focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500/20',
+        // A read-only date can't be changed: it takes no click (which would focus it or open the picker) and shows
+        // no focus ring.
+        readOnly
+          ? 'pointer-events-none'
+          : 'focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500/20',
         heightClass,
         paddingClass,
         gapClass,
@@ -105,15 +112,18 @@ export const DateFieldBase = React.forwardRef<HTMLInputElement, DateFieldBasePro
         autoFocus={autoFocus}
         placeholder={placeholder}
         aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
         aria-invalid={invalid || undefined}
         min={min}
         max={max}
         disabled={disabled}
         readOnly={readOnly}
+        tabIndex={readOnly ? -1 : undefined}
         required={required}
         className={cn(
           'flex-1 min-w-0 bg-transparent text-p-sm text-neutral-700 leading-[20px] outline-none font-normal',
+          readOnly && 'caret-transparent',
           // The native picker indicator spans the whole field, so a click anywhere opens it.
           '[&::-webkit-calendar-picker-indicator]:absolute',
           '[&::-webkit-calendar-picker-indicator]:inset-0',

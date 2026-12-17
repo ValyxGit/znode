@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { readOnlyProps } from '@/lib/readOnly';
 import { FieldFrame, defineComponent, type ValueIssue } from '@/contract';
 import { InputBase } from './InputBase';
 import { InputPropsSchema, InputValueSchema, inputMeta } from './Input.schema';
@@ -32,7 +33,9 @@ export const Input = defineComponent({
         label={label}
         description={description}
         required={required}
-        htmlFor={id}
+        // A read-only label must not focus the field when clicked, so it names it by id instead.
+        htmlFor={readOnly ? undefined : id}
+        labelId={`${id}-label`}
         descriptionId={`${id}-description`}
       >
         <InputBase
@@ -45,6 +48,7 @@ export const Input = defineComponent({
           required={required}
           disabled={disabled}
           readOnly={readOnly}
+          {...(readOnly && readOnlyProps(label ? `${id}-label` : undefined))}
           aria-describedby={description ? `${id}-description` : undefined}
           onChange={(event) => {
             setValue(event.currentTarget.value);

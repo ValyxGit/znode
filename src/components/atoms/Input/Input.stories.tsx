@@ -79,10 +79,18 @@ export const Disabled: Story = {
   },
 };
 
+/** A read-only field takes no focus, from a click, its label or Tab, so it shows no caret or focus ring. */
 export const ReadOnly: Story = {
   args: { readOnly: true, value: 'Priya Sharma' },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('textbox')).toHaveAttribute('readonly');
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'Contact name' });
+    await expect(input).toHaveAttribute('readonly');
+    await userEvent.click(input);
+    await expect(input).not.toHaveFocus();
+    await userEvent.click(canvas.getByText('Contact name'));
+    await expect(input).not.toHaveFocus();
+    await userEvent.tab();
+    await expect(input).not.toHaveFocus();
   },
 };
 

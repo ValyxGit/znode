@@ -27,7 +27,9 @@ export const DateField = defineComponent({
         label={label}
         description={description}
         required={required}
-        htmlFor={id}
+        // A read-only label must not focus the field when clicked, so it names it by id instead.
+        htmlFor={readOnly ? undefined : id}
+        labelId={`${id}-label`}
         descriptionId={`${id}-description`}
       >
         <DateFieldBase
@@ -39,6 +41,7 @@ export const DateField = defineComponent({
           required={required}
           disabled={disabled}
           readOnly={readOnly}
+          ariaLabelledBy={readOnly && label ? `${id}-label` : undefined}
           ariaDescribedBy={description ? `${id}-description` : undefined}
           onChange={(next) => {
             if (readOnly) return;

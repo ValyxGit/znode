@@ -49,10 +49,20 @@ export const Disabled: Story = {
   },
 };
 
+/**
+ * A read-only date takes no focus, from a click, its label or Tab, so it shows no caret or focus ring; a click
+ * doesn't reach it (nor open the picker).
+ */
 export const ReadOnly: Story = {
   args: { readOnly: true, value: '2026-01-15' },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText('Due date')).toHaveAttribute('readonly');
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByLabelText('Due date');
+    await expect(input).toHaveAttribute('readonly');
+    await expect(getComputedStyle(input).pointerEvents).toBe('none');
+    await userEvent.click(canvas.getByText('Due date'));
+    await expect(input).not.toHaveFocus();
+    await userEvent.tab();
+    await expect(input).not.toHaveFocus();
   },
 };
 
