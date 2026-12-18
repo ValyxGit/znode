@@ -49805,8 +49805,8 @@ const BalanceBreakdown = defineComponent({
   propsSchema: BalanceBreakdownPropsSchema,
   valueSchema: BalanceBreakdownValueSchema,
   meta: balanceBreakdownMeta,
-  render: function BalanceBreakdownView({ props, ctx }) {
-    const { label, description, required, disabled, lines, totalLabel, total } = props;
+  render: function BalanceBreakdownView({ props }) {
+    const { label, description, required, lines, totalLabel, total } = props;
     const id = __mf_25();
     return /* @__PURE__ */ __mf_2(
       "section",
@@ -49825,18 +49825,7 @@ const BalanceBreakdown = defineComponent({
           /* @__PURE__ */ __mf_1$1("ul", { className: "flex flex-col gap-1.5 p-3 text-[13px] leading-[18px] text-foreground", children: lines.map((line) => /* @__PURE__ */ __mf_2("li", { className: "flex min-w-0 items-center gap-2", children: [
             /* @__PURE__ */ __mf_2("span", { className: "flex min-w-0 flex-1 flex-wrap items-center gap-x-1", children: [
               /* @__PURE__ */ __mf_1$1("span", { className: "break-words", children: line.label }),
-              line.count && /* @__PURE__ */ __mf_1$1(
-                ButtonBase,
-                {
-                  type: "button",
-                  variant: "link",
-                  "aria-label": `${line.label}, ${line.count}`,
-                  disabled,
-                  onClick: () => ctx.emit(line.value, "commit"),
-                  className: "h-4 rounded-chip px-0 text-[12px] leading-4 font-normal active:scale-100",
-                  children: line.count
-                }
-              )
+              line.count && /* @__PURE__ */ __mf_1$1("span", { title: line.value, className: "text-[12px] leading-4 text-muted-foreground", children: line.count })
             ] }),
             /* @__PURE__ */ __mf_1$1("span", { className: "shrink-0 text-end whitespace-nowrap", children: line.amount })
           ] }, line.value)) }),
@@ -52565,7 +52554,7 @@ const ReconciliationSummary = defineComponent({
               /* @__PURE__ */ __mf_1$1("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-3", children: ledgers.map((ledger) => /* @__PURE__ */ __mf_1$1(
                 BalanceBreakdown,
                 {
-                  ...ctx.child(ledger.value, (line) => ctx.emit(`${ledger.value}:${line}`, "commit")),
+                  ...ctx.child(ledger.value),
                   label: ledger.label,
                   description: ledger.description,
                   lines: ledger.lines,

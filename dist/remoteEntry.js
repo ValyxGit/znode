@@ -55,7 +55,7 @@ const __mfExposesMap = {
     await Promise.all([]);
     const importModule = await loadExposedModule(
       "./ChatUI",
-      () => __vitePreload(() => import("./assets/federation-CeMah5J9.js"), true ? [] : void 0)
+      () => __vitePreload(() => import("./assets/federation-Dyk-bSaP.js"), true ? [] : void 0)
     );
     const dependencyPending = importModule && importModule.__mf_remote_dependency_pending;
     if (dependencyPending && typeof dependencyPending.then === "function") {
@@ -93,7 +93,7 @@ const __mfExposesMap = {
     await Promise.all([]);
     const importModule = await loadExposedModule(
       "./metadata",
-      () => __vitePreload(() => import("./assets/chat-llm-metadata-LHDMgLr2.js"), true ? [] : void 0)
+      () => __vitePreload(() => import("./assets/chat-llm-metadata-CtycpAwI.js"), true ? [] : void 0)
     );
     const dependencyPending = importModule && importModule.__mf_remote_dependency_pending;
     if (dependencyPending && typeof dependencyPending.then === "function") {

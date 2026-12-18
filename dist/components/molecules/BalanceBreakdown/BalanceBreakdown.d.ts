@@ -1,6 +1,7 @@
 /**
  * Figma "Ledger reconciliation / Summary" (17336:11567): a 12px-radius card with a neutral-50 header, 13/18 lines
- * 6px apart (a brand 12/16 count 4px after the label, the amount at the end), and a medium closing line under a divider.
+ * 6px apart (a muted 12/16 count 4px after the label, the amount at the end), and a medium closing line under a divider.
+ * The count is plain text for now: no host opens the rows behind a line yet. Hovering it shows the line's `value`.
  */
 export declare const BalanceBreakdown: import("@/contract").ChatComponent<import("@sinclair/typebox").TObject<{
     fieldName: import("@sinclair/typebox").TString;
