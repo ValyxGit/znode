@@ -52,10 +52,14 @@ Share `react` and `react-dom` as singletons in the host.
 
 `.` and `./ChatUI` (components and contract types), `./styles.css`, `./schemas/chat-llm-metadata.json` and `./remote`.
 
-Hosts install a release from its git tag, e.g. `"@valyx/znode": "git+https://github.com/ValyxGit/znode.git#1.0.0"`;
-`prepare` builds `dist/` on install. The remote bundles everything except React, so every package is a
-`devDependency`: installing znode adds nothing to the host's own dependency tree. Release with
-`npm version <x.y.z>`, then push the commit and the tag.
+Hosts install a release from its git tag, e.g. `"@valyx/znode": "git+https://github.com/ValyxGit/znode.git#1.0.0"`.
+Each tag carries its built `dist/`, so installing znode only fetches files: it does not install znode's
+devDependencies or build it. The remote bundles everything except React, so every package is a `devDependency`:
+installing znode adds nothing to the host's own dependency tree.
+
+Release with `npm version <x.y.z>`: its `version` script regenerates the metadata with the new version, builds `dist/`
+and stages both, so the release commit and its tag hold the build. Then push the commit and the tag. `dist/` on `main`
+is the last release's build; run `npm run build` after pulling to work against the current source.
 
 ## Develop
 
