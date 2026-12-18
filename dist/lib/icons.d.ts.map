@@ -1,0 +1,1 @@
+{"version":3,"file":"icons.d.ts","sourceRoot":"","sources":["../../src/lib/icons.ts"],"names":[],"mappings":"AAcA,kGAAkG;AAClG,eAAO,MAAM,SAAS;aACpB,KAAK;aACL,UAAU;aACV,QAAQ;aACR,KAAK;aACL,IAAI;aACJ,IAAI;aACJ,IAAI;aACJ,MAAM;aACN,IAAI;aACJ,MAAM;aACN,QAAQ;CACA,CAAC;AAEX,MAAM,MAAM,YAAY,GAAG,MAAM,OAAO,SAAS,CAAC;AAClD,eAAO,MAAM,aAAa,EAA6B,YAAY,EAAE,CAAC"}

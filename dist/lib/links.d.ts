@@ -1,0 +1,15 @@
+/**
+ * Why `url` can't be used as a link to a file, as the end of a sentence about the prop ("must be a URL."), or null
+ * when it can. Any scheme is allowed (http(s), blob:, data:,
+ * a path on the page's own origin, …) except one that would run a script. Parsed as the browser would, so
+ * `" JavaScript:…"` or `"java\tscript:…"` are caught too.
+ */
+export declare function fileLinkProblem(url: string): string | null;
+/** `validateProps` for a component with an optional `downloadUrl`: a script link or a non-URL is invalid props. */
+export declare function checkDownloadUrl({ downloadUrl }: {
+    downloadUrl?: string;
+}): {
+    path: string;
+    message: string;
+} | null;
+//# sourceMappingURL=links.d.ts.map

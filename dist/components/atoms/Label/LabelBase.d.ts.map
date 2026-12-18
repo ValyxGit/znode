@@ -1,0 +1,1 @@
+{"version":3,"file":"LabelBase.d.ts","sourceRoot":"","sources":["../../../../src/components/atoms/Label/LabelBase.tsx"],"names":[],"mappings":"AAEA,OAAO,KAAK,KAAK,MAAM,OAAO,CAAC;AAC/B,OAAO,KAAK,cAAc,MAAM,uBAAuB,CAAC;AAIxD,iBAAS,SAAS,CAAC,EAAE,SAAS,EAAE,GAAG,KAAK,EAAE,EAAE,KAAK,CAAC,cAAc,CAAC,OAAO,cAAc,CAAC,IAAI,CAAC,qBAW3F;AAED,OAAO,EAAE,SAAS,EAAE,CAAC"}
