@@ -99,28 +99,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Figma "Ledger reconciliation / Summary". Pressing a row count sends the ledger and the line. */
+/** Figma "Ledger reconciliation / Summary". Row counts are plain text, with the line's value on hover. */
 export const Default: Story = {
-  play: async ({ args, canvas, userEvent }) => {
+  play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Download report' })).toHaveAttribute('download');
     await expect(canvas.getByRole('table')).toHaveTextContent('Opening balance difference');
-    await userEvent.click(canvas.getByRole('button', { name: 'Payment, 121 rows' }));
-    await expect(args.onChange).toHaveBeenLastCalledWith({
-      fieldName: 'summary',
-      component: 'ReconciliationSummary',
-      value: 'customer:payment',
-      trigger: 'commit',
-      valid: true,
-    });
+    await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+    await expect(canvas.getByText('121 rows')).toHaveAttribute('title', 'payment');
   },
 };
 
-/** The invoice rows of your ledger were opened last. */
+/** A stored value changes nothing on screen while the counts are plain text. */
 export const WithValue: Story = {
   args: { value: 'yours:invoice' },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Journal entry, 158 rows' }));
-    await expect(args.onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'yours:journal' }));
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('137 rows')).toBeInTheDocument();
   },
 };
 
@@ -145,16 +138,14 @@ export const Disabled: Story = {
   args: { disabled: true },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('link', { name: 'Download report' })).not.toBeInTheDocument();
-    for (const button of canvas.getAllByRole('button')) await expect(button).toBeDisabled();
   },
 };
 
-/** Read-only, the rows behind a line can still be opened. */
+/** Read-only looks the same: the counts are plain text either way. */
 export const ReadOnly: Story = {
   args: { readOnly: true },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Invoice, 137 rows' }));
-    await expect(args.onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'yours:invoice' }));
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('137 rows')).toBeInTheDocument();
   },
 };
 

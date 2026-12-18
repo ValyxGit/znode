@@ -67,7 +67,7 @@ export const ReconciliationSummary = defineComponent({
             {ledgers.map((ledger) => (
               <BalanceBreakdown
                 key={ledger.value}
-                {...ctx.child<string>(ledger.value, (line) => ctx.emit(`${ledger.value}:${line}`, 'commit'))}
+                {...ctx.child<string>(ledger.value)}
                 label={ledger.label}
                 description={ledger.description}
                 lines={ledger.lines}

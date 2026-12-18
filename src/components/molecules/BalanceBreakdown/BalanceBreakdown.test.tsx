@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { BalanceBreakdown } from './BalanceBreakdown';
 
 const lines = [
@@ -13,25 +12,16 @@ describe('BalanceBreakdown', () => {
     const { rerender } = render(
       <BalanceBreakdown fieldName="b" label="Your ledger" lines={lines} totalLabel="Closing" />,
     );
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByText('3 rows')).toBeInTheDocument();
+    expect(screen.queryAllByText(/rows/)).toHaveLength(1);
     expect(screen.queryByText('Closing')).not.toBeInTheDocument();
     rerender(<BalanceBreakdown fieldName="b" label="Your ledger" lines={lines} totalLabel="Closing" total="₹15.00" />);
     expect(screen.getByText('Closing')).toBeInTheDocument();
   });
 
-  it('sends the line’s value when its count is pressed', async () => {
-    const onChange = vi.fn();
-    render(<BalanceBreakdown fieldName="b" label="Your ledger" lines={lines} onChange={onChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Invoice, 3 rows' }));
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ fieldName: 'b', value: 'invoice', trigger: 'commit' }),
-    );
-  });
-
-  it('does not send anything when disabled', async () => {
-    const onChange = vi.fn();
-    render(<BalanceBreakdown fieldName="b" label="Your ledger" lines={lines} disabled onChange={onChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Invoice, 3 rows' }));
-    expect(onChange).not.toHaveBeenCalled();
+  it('shows the count as plain text, with the line’s value on hover', () => {
+    render(<BalanceBreakdown fieldName="b" label="Your ledger" lines={lines} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('3 rows')).toHaveAttribute('title', 'invoice');
   });
 });

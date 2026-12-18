@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ReconciliationSummary } from './ReconciliationSummary';
 
@@ -17,13 +16,10 @@ const ledgers = [
 ];
 
 describe('ReconciliationSummary', () => {
-  it('prefixes the opened line with its ledger', async () => {
-    const onChange = vi.fn();
-    render(<ReconciliationSummary fieldName="s" ledgers={ledgers} onChange={onChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Invoice, 4 rows' }));
-    expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ fieldName: 's', component: 'ReconciliationSummary', value: 'customer:invoice' }),
-    );
+  it('shows each ledger’s counts as plain text', () => {
+    render(<ReconciliationSummary fieldName="s" ledgers={ledgers} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('4 rows')).toHaveAttribute('title', 'invoice');
   });
 
   it('reports an invalid differences table through onError', () => {

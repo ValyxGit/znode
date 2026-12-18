@@ -31,25 +31,18 @@ type Story = StoryObj<typeof meta>;
 
 /** Figma "Ledger reconciliation / Summary", the "Your ledger" card. */
 export const Default: Story = {
-  play: async ({ args, canvas, userEvent }) => {
+  play: async ({ canvas }) => {
     await expect(canvas.getByRole('region', { name: 'Your ledger' })).toHaveTextContent('₹4,78,99,106.90');
-    await userEvent.click(canvas.getByRole('button', { name: 'Payment, 17 rows' }));
-    await expect(args.onChange).toHaveBeenLastCalledWith({
-      fieldName: 'yourLedger',
-      component: 'BalanceBreakdown',
-      value: 'payment',
-      trigger: 'commit',
-      valid: true,
-    });
+    await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+    await expect(canvas.getByText('17 rows')).toHaveAttribute('title', 'payment');
   },
 };
 
-/** The invoice rows were opened last. */
+/** A stored value changes nothing on screen while the counts are plain text. */
 export const WithValue: Story = {
   args: { value: 'invoice' },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Credit note, 6 rows' }));
-    await expect(args.onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'credit-note' }));
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('137 rows')).toBeInTheDocument();
   },
 };
 
@@ -72,16 +65,15 @@ export const Required: Story = {
 export const Disabled: Story = {
   args: { disabled: true },
   play: async ({ canvas }) => {
-    for (const button of canvas.getAllByRole('button')) await expect(button).toBeDisabled();
+    await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
   },
 };
 
-/** A confirmed card: the answer is locked, but the rows behind a line can still be opened. */
+/** A confirmed card looks the same: the counts are plain text either way. */
 export const ReadOnly: Story = {
   args: { readOnly: true },
-  play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Invoice, 137 rows' }));
-    await expect(args.onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'invoice' }));
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('137 rows')).toBeInTheDocument();
   },
 };
 

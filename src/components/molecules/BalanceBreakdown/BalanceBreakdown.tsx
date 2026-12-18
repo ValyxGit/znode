@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { ButtonBase } from '@/components/atoms/Button/ButtonBase';
 import { defineComponent } from '@/contract';
 import {
   BalanceBreakdownPropsSchema,
@@ -9,7 +8,8 @@ import {
 
 /**
  * Figma "Ledger reconciliation / Summary" (17336:11567): a 12px-radius card with a neutral-50 header, 13/18 lines
- * 6px apart (a brand 12/16 count 4px after the label, the amount at the end), and a medium closing line under a divider.
+ * 6px apart (a muted 12/16 count 4px after the label, the amount at the end), and a medium closing line under a divider.
+ * The count is plain text for now: no host opens the rows behind a line yet. Hovering it shows the line's `value`.
  */
 export const BalanceBreakdown = defineComponent({
   name: 'BalanceBreakdown',
@@ -18,8 +18,8 @@ export const BalanceBreakdown = defineComponent({
   propsSchema: BalanceBreakdownPropsSchema,
   valueSchema: BalanceBreakdownValueSchema,
   meta: balanceBreakdownMeta,
-  render: function BalanceBreakdownView({ props, ctx }) {
-    const { label, description, required, disabled, lines, totalLabel, total } = props;
+  render: function BalanceBreakdownView({ props }) {
+    const { label, description, required, lines, totalLabel, total } = props;
     const id = useId();
 
     return (
@@ -49,16 +49,9 @@ export const BalanceBreakdown = defineComponent({
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1">
                 <span className="break-words">{line.label}</span>
                 {line.count && (
-                  <ButtonBase
-                    type="button"
-                    variant="link"
-                    aria-label={`${line.label}, ${line.count}`}
-                    disabled={disabled}
-                    onClick={() => ctx.emit(line.value, 'commit')}
-                    className="h-4 rounded-chip px-0 text-[12px] leading-4 font-normal active:scale-100"
-                  >
+                  <span title={line.value} className="text-[12px] leading-4 text-muted-foreground">
                     {line.count}
-                  </ButtonBase>
+                  </span>
                 )}
               </span>
               <span className="shrink-0 text-end whitespace-nowrap">{line.amount}</span>
