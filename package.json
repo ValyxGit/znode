@@ -1,6 +1,6 @@
 {
   "name": "@valyx/znode",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "private": true,
   "type": "module",
   "description": "znode: interactive chat-card components (Module Federation remote). Orchestration lives in zoolander.",

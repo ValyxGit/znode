@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 /**
- * The host wraps its cards in this to say where side panels go: `container` is the element the panel takes half of,
- * a `relative` flex row whose other child (the chat) shrinks to make room. Pass null until that element is mounted.
+ * The host wraps its cards in this to say where side panels go: `container` is the element the panel shares with the
+ * chat, a `relative` flex row whose other child (the chat) shrinks and grows as the panel is resized. Pass null until that element is mounted.
  */
 export declare function SidePanelContainer({ container, children }: {
     container: HTMLElement | null;
@@ -20,8 +20,9 @@ export type SidePanelProps = {
 };
 /**
  * The one side panel, for any content. It sits beside the chat, half as wide as its parent (the host's
- * SidePanelContainer; without one, the window), and the chat stays usable: no overlay, no sliding in. On a small screen
- * it covers the parent. The content mounts only while the panel is open, and stays in the caller's React tree, so its
+ * SidePanelContainer; without one, the window), and the chat stays usable: no overlay, no sliding in. Dragging its edge
+ * changes its width, and the chat takes the rest; the width is kept for the next panel. On a small screen it covers
+ * the parent. The content mounts only while the panel is open, and stays in the caller's React tree, so its
  * events reach the caller as usual. One panel is open per parent: opening another closes the first.
  * The close button or Esc inside the panel closes it.
  */

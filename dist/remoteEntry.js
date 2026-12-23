@@ -2,7 +2,7 @@ import { _ as __vitePreload } from "./assets/vite-preload-helper-CYor9y28.js";
 import { i as init$1 } from "./assets/index-CJ452gVP.js";
 import { s as share } from "./assets/helpers-CSwSbspA.js";
 import "./assets/index-In8fTZKM.js";
-const cssAssetMap = {"./ChatUI":["./assets/style-DzQx6cE2.css"],"./styles":[],"./metadata":["./assets/style-DzQx6cE2.css"]};
+const cssAssetMap = {"./ChatUI":["./assets/style-Dj7YVr_5.css"],"./styles":[],"./metadata":["./assets/style-Dj7YVr_5.css"]};
 const injectedCssHrefs = /* @__PURE__ */ new Set();
 const exposeLoadPromises = /* @__PURE__ */ new Map();
 function loadExposedModule(exposeKey, loader) {
@@ -55,7 +55,7 @@ const __mfExposesMap = {
     await Promise.all([]);
     const importModule = await loadExposedModule(
       "./ChatUI",
-      () => __vitePreload(() => import("./assets/federation-DsPYv312.js"), true ? [] : void 0)
+      () => __vitePreload(() => import("./assets/federation-2_Ej7z6h.js").then((n) => n.I), true ? [] : void 0)
     );
     const dependencyPending = importModule && importModule.__mf_remote_dependency_pending;
     if (dependencyPending && typeof dependencyPending.then === "function") {
@@ -93,7 +93,7 @@ const __mfExposesMap = {
     await Promise.all([]);
     const importModule = await loadExposedModule(
       "./metadata",
-      () => __vitePreload(() => import("./assets/chat-llm-metadata-Cu4GIwPS.js"), true ? [] : void 0)
+      () => __vitePreload(() => import("./assets/chat-llm-metadata-BuM_VXvd.js"), true ? [] : void 0)
     );
     const dependencyPending = importModule && importModule.__mf_remote_dependency_pending;
     if (dependencyPending && typeof dependencyPending.then === "function") {
@@ -156,7 +156,7 @@ const initTokens = {};
 const shareScopeNames = Array.isArray("default") ? "default" : ["default"];
 const shareScopeName = "default";
 const mfName = "znode";
-const __mfMaterializedShareBatches = [["react"], ["react/jsx-runtime", "react-dom"]];
+const __mfMaterializedShareBatches = [["react"], ["react/jsx-runtime", "react-dom"], ["react-dom/client"]];
 let localSharedImportMapPromise;
 let __mfLateBridgeShared;
 async function retrySharedInit(fn) {
@@ -284,7 +284,7 @@ const __mfResolveExternalSharedProvider = (instances, scopeRoot, shared, scopeNa
 };
 async function getLocalSharedImportMap() {
   if (!localSharedImportMapPromise) {
-    localSharedImportMapPromise = retrySharedInit(() => __vitePreload(() => import("./assets/_virtual_mf-localSharedImportMap___mfe_internal__znode__mf_owner__1-MTqKS6QJ.js"), true ? [] : void 0)).catch((e) => {
+    localSharedImportMapPromise = retrySharedInit(() => __vitePreload(() => import("./assets/_virtual_mf-localSharedImportMap___mfe_internal__znode__mf_owner__1-CsFiMh2m.js"), true ? [] : void 0)).catch((e) => {
       localSharedImportMapPromise = void 0;
       throw e;
     });
@@ -1041,11 +1041,11 @@ async function init(shared = {}, initScope = [], remoteEntryInitOptions = {}) {
         );
       }
     }
-    const __mfSeedOrder = ["react", "react/jsx-runtime", "react-dom"];
+    const __mfSeedOrder = ["react", "react/jsx-runtime", "react-dom", "react-dom/client"];
     const __mfVersionFirstDeferredSeeds = /* @__PURE__ */ new Set([]);
-    const __mfSeedBatches = [["react"], ["react/jsx-runtime", "react-dom"]];
+    const __mfSeedBatches = [["react"], ["react/jsx-runtime", "react-dom"], ["react-dom/client"]];
     const __mfSeedIndex = new Map(__mfSeedOrder.map((pkg, index) => [pkg, index]));
-    const __mfSeedPrerequisites = { "1": [0], "2": [0] };
+    const __mfSeedPrerequisites = { "1": [0], "2": [0], "3": [0, 2] };
     const __mfSeedKeys = __mfSeedOrder.filter((pkg) => {
       var _a2;
       return usedShared[pkg] && (usedShared[pkg].materialize !== false || ((_a2 = usedShared[pkg].shareConfig) == null ? void 0 : _a2.import) === false && !usedShared[pkg].lazy);

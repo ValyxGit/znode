@@ -3,10 +3,18 @@ import { type ComponentMeta } from '@/contract';
 export declare const SheetSchema: import("@sinclair/typebox").TObject<{
     name: import("@sinclair/typebox").TString;
     rows: import("@sinclair/typebox").TArray<import("@sinclair/typebox").TArray<import("@sinclair/typebox").TString>>;
+    selectedRows: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TArray<import("@sinclair/typebox").TObject<{
+        row: import("@sinclair/typebox").TInteger;
+        cells: import("@sinclair/typebox").TArray<import("@sinclair/typebox").TString>;
+    }>>>;
 }>;
 export declare const SpreadsheetValueSchema: import("@sinclair/typebox").TArray<import("@sinclair/typebox").TObject<{
     name: import("@sinclair/typebox").TString;
     rows: import("@sinclair/typebox").TArray<import("@sinclair/typebox").TArray<import("@sinclair/typebox").TString>>;
+    selectedRows: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TArray<import("@sinclair/typebox").TObject<{
+        row: import("@sinclair/typebox").TInteger;
+        cells: import("@sinclair/typebox").TArray<import("@sinclair/typebox").TString>;
+    }>>>;
 }>>;
 export declare const SpreadsheetPropsSchema: import("@sinclair/typebox").TObject<{
     fieldName: import("@sinclair/typebox").TString;
@@ -18,12 +26,18 @@ export declare const SpreadsheetPropsSchema: import("@sinclair/typebox").TObject
     value: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TArray<import("@sinclair/typebox").TObject<{
         name: import("@sinclair/typebox").TString;
         rows: import("@sinclair/typebox").TArray<import("@sinclair/typebox").TArray<import("@sinclair/typebox").TString>>;
+        selectedRows: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TArray<import("@sinclair/typebox").TObject<{
+            row: import("@sinclair/typebox").TInteger;
+            cells: import("@sinclair/typebox").TArray<import("@sinclair/typebox").TString>;
+        }>>>;
     }>>>;
 } & {
     src: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     fileName: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     format: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"xlsx">, import("@sinclair/typebox").TLiteral<"xls">, import("@sinclair/typebox").TLiteral<"csv">]>>;
     allowEdit: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
+    allowSortAndFilter: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
+    allowSelectRows: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
     activeSheet: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     activeCell: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     visibleRows: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TInteger>;
