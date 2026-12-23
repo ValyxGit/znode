@@ -1,3 +1,7 @@
+/**
+ * Asks for one file, or several with `allowMultiple`: a drop area with the chosen files as chips under it. In single
+ * mode a new file replaces the current one. The drop area stays, but takes nothing while a file is uploading.
+ */
 export declare const FileUpload: import("@/contract").ChatComponent<import("@sinclair/typebox").TObject<{
     fieldName: import("@sinclair/typebox").TString;
     label: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;

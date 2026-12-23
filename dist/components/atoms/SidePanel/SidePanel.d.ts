@@ -1,18 +1,29 @@
 import { type ReactNode } from 'react';
-import '@/styles/overlay-motion.css';
+/**
+ * The host wraps its cards in this to say where side panels go: `container` is the element the panel takes half of,
+ * a `relative` flex row whose other child (the chat) shrinks to make room. Pass null until that element is mounted.
+ */
+export declare function SidePanelContainer({ container, children }: {
+    container: HTMLElement | null;
+    children: ReactNode;
+}): import("react").JSX.Element;
 export type SidePanelProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    /** Heading of the panel, e.g. the file name. Also names the dialog. */
+    /** Heading of the panel, e.g. the file name. Also names the region. */
     label: string;
     /** Name of the close button. Default "Close". */
     closeLabel?: string;
+    /** Anything: a component with its data, e.g. `<Spreadsheet {...ctx.child('sheet')} src={url} />`. */
     children: ReactNode;
     className?: string;
 };
 /**
- * A modal panel that slides in from the right edge of the window, 60% of its width (at least 640px; the full width on
- * small screens): a heading with a close button, then its content, which scrolls. Esc, the close button or a click outside closes it, and focus returns to what opened it.
+ * The one side panel, for any content. It sits beside the chat, half as wide as its parent (the host's
+ * SidePanelContainer; without one, the window), and the chat stays usable: no overlay, no sliding in. On a small screen
+ * it covers the parent. The content mounts only while the panel is open, and stays in the caller's React tree, so its
+ * events reach the caller as usual. One panel is open per parent: opening another closes the first.
+ * The close button or Esc inside the panel closes it.
  */
-export declare function SidePanel({ open, onOpenChange, label, closeLabel, children, className }: SidePanelProps): import("react").JSX.Element;
+export declare function SidePanel({ open, onOpenChange, ...panel }: SidePanelProps): import("react").ReactPortal | null;
 //# sourceMappingURL=SidePanel.d.ts.map

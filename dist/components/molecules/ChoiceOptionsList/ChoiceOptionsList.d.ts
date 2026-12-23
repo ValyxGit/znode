@@ -10,6 +10,8 @@ export type ChoiceListPresetItem = {
     disabled?: boolean;
     /** In a `selectable` list: whether this option is the current answer. */
     selected?: boolean;
+    /** Extra classes on the row, e.g. to keep it in view while the list scrolls. */
+    className?: string;
     onSelect: () => void;
 };
 export type ChoiceListExpandableItem = {

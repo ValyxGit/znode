@@ -1,3 +1,4 @@
+/** One date: typed as DD/MM/YYYY, or picked from a calendar opened with the icon. */
 export declare const DateField: import("@/contract").ChatComponent<import("@sinclair/typebox").TObject<{
     fieldName: import("@sinclair/typebox").TString;
     label: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;

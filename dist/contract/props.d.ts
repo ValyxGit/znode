@@ -1,6 +1,16 @@
 import { type TObject, type TProperties, type TSchema } from '@sinclair/typebox';
 /** Props shared by every field: a component that holds a value. */
-export declare function fieldProps<V extends TSchema, P extends TProperties>(valueSchema: V, properties: P): TObject<{
+export declare function fieldProps<V extends TSchema, P extends TProperties>(valueSchema: V, properties: P, valueDescription?: string): TObject<{
+    fieldName: import("@sinclair/typebox").TString;
+    label: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+    description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+    required: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
+    disabled: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
+    readOnly: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
+    value: V extends import("@sinclair/typebox").TOptional<infer S extends TSchema> ? import("@sinclair/typebox").TOptional<S> : import("@sinclair/typebox").Ensure<import("@sinclair/typebox").TOptional<V>>;
+} & P>;
+/** `fieldProps` for a field where the user picks from choices (radio, checkbox, list): it must start with none picked. */
+export declare function choiceFieldProps<V extends TSchema, P extends TProperties>(valueSchema: V, properties: P): TObject<{
     fieldName: import("@sinclair/typebox").TString;
     label: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;

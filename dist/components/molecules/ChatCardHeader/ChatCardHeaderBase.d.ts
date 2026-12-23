@@ -13,7 +13,7 @@ export type ChatCardHeaderBaseProps = {
 };
 /**
  * Figma "Chat card / Header": 16px in from the top and sides, 12px under the text, then an edge-to-edge
- * divider. A 14/20 medium title and a 13/18 subtitle 4px below it (71px in all; 49px with a title only).
+ * divider. The description sits 4px below the title.
  */
 export declare function ChatCardHeaderBase({ label, description, icon, end, labelId, descriptionId, className, }: ChatCardHeaderBaseProps): import("react").JSX.Element;
 //# sourceMappingURL=ChatCardHeaderBase.d.ts.map

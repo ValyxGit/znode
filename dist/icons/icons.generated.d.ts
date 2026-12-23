@@ -17,6 +17,7 @@ export declare const InformationCircleIcon: IconData;
 export declare const LinkIcon: IconData;
 export declare const ListBulletIcon: IconData;
 export declare const ListNumberIcon: IconData;
+export declare const LoadingIcon: IconData;
 export declare const LockKeyIcon: IconData;
 export declare const MagicWandIcon: IconData;
 export declare const MailIcon: IconData;

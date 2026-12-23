@@ -1,2 +1,2 @@
-export { SidePanel, type SidePanelProps } from './SidePanel';
+export { SidePanel, SidePanelContainer, type SidePanelProps } from './SidePanel';
 //# sourceMappingURL=index.d.ts.map

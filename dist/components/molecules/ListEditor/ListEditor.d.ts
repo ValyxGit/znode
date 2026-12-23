@@ -1,5 +1,5 @@
 /**
- * Design repo "Edit difference categories": a 14/20 label above a 36px field per item, a 36px delete button at the
+ * Design repo "Edit difference categories": a label above a field per item, a delete button as high as the field at the
  * end of each, 12px between items, and an add button under them. Typing sends `input`; leaving a field, adding and
  * deleting send `commit`.
  */

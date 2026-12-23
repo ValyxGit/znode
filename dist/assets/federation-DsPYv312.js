@@ -7,7 +7,7 @@ var __privateAdd = (obj, member, value) => member.has(obj) ? __typeError("Cannot
 var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "write to private field"), setter ? setter.call(obj, value) : member.set(obj, value), value);
 var _keys, _a;
 /* empty css               */
-import { _ as __mf_1, a as __mf_31, b as __mf_24, c as __mf_29, d as __mf_1$1, e as __mf_2, f as __mf_0, g as __mf_25, h as __mf_20, i as __mf_14, j as __mf_0$1, k as __mf_9, l as __mf_15, m as __mf_2$1, R as React$2, n as __mf_11, o as __mf_32, p as __mf_4, q as __mf_10, r as __mf_21, s as __mf_28, t as __mf_1$2, u as __mf_30, v as __mf_33, w as exportModule, x as __mf_22, y as __mf_default, z as __mf_default$1 } from "./_virtual_mf___mfe_internal__znode__mf_owner__159134463513031__loadShare__shared-CJbPL6e9.js";
+import { _ as __mf_1, a as __mf_31, b as __mf_24, c as __mf_29, d as __mf_1$1, e as __mf_2, f as __mf_0, g as __mf_25, h as __mf_20, i as __mf_14, j as __mf_0$1, k as __mf_9, l as __mf_15, m as __mf_2$1, R as React$2, n as __mf_11, o as __mf_32, p as __mf_28, q as __mf_10, r as __mf_21, s as __mf_4, t as __mf_1$2, u as __mf_30, v as __mf_default, w as __mf_33, x as exportModule, y as __mf_22, z as __mf_default$1 } from "./_virtual_mf___mfe_internal__znode__mf_owner__159134463513031__loadShare__shared-C94hUfnu.js";
 import { _ as __vitePreload } from "./vite-preload-helper-CYor9y28.js";
 function r(e) {
   var t, f, n = "";
@@ -349,10 +349,10 @@ const mergeClassList = (classList, configUtils) => {
     postfixLookupClassGroupIds
   } = configUtils;
   const classGroupsInConflict = [];
-  const classNames = classList.trim().split(SPLIT_CLASSES_REGEX);
+  const classNames2 = classList.trim().split(SPLIT_CLASSES_REGEX);
   let result = "";
-  for (let index2 = classNames.length - 1; index2 >= 0; index2 -= 1) {
-    const originalClassName = classNames[index2];
+  for (let index2 = classNames2.length - 1; index2 >= 0; index2 -= 1) {
+    const originalClassName = classNames2[index2];
     const {
       isExternal,
       modifiers: modifiers2,
@@ -3329,6 +3329,8 @@ const mergeArrayProperties = (baseObject, mergeObject, key) => {
 const extendTailwindMerge = (configExtension, ...createConfig) => typeof configExtension === "function" ? createTailwindMerge(getDefaultConfig, configExtension, ...createConfig) : createTailwindMerge(() => mergeConfigs(getDefaultConfig(), configExtension), ...createConfig);
 const twMerge = extendTailwindMerge({
   extend: {
+    // Named sizes from theme.css, so `h-control` and `h-6` replace each other.
+    theme: { spacing: ["control"] },
     classGroups: {
       "font-size": [
         "text-display-lg",
@@ -3348,6 +3350,8 @@ const twMerge = extendTailwindMerge({
         "text-p-md",
         "text-p-sm",
         "text-p-xs",
+        "text-label",
+        "text-description",
         "text-overline",
         "text-overline-sm"
       ]
@@ -3436,14 +3440,14 @@ var TypeSystemPolicy;
   TypeSystemPolicy2.IsVoidLike = IsVoidLike;
 })(TypeSystemPolicy || (TypeSystemPolicy = {}));
 const map$1 = /* @__PURE__ */ new Map();
-function Has$1(format) {
-  return map$1.has(format);
+function Has$1(format2) {
+  return map$1.has(format2);
 }
-function Set$1(format, func) {
-  map$1.set(format, func);
+function Set$1(format2, func) {
+  map$1.set(format2, func);
 }
-function Get$1(format) {
-  return map$1.get(format);
+function Get$1(format2) {
+  return map$1.get(format2);
 }
 const map = /* @__PURE__ */ new Map();
 function Has(kind) {
@@ -3570,8 +3574,8 @@ function Unsafe(options = {}) {
   return CreateType({ [Kind]: options[Kind] ?? "Unsafe" }, options);
 }
 class TypeBoxError extends Error {
-  constructor(message) {
-    super(message);
+  constructor(message2) {
+    super(message2);
   }
 }
 function MappedResult(properties) {
@@ -4902,8 +4906,8 @@ var ExtendsResult;
 function IntoBooleanResult(result) {
   return result === ExtendsResult.False ? result : ExtendsResult.True;
 }
-function Throw(message) {
-  throw new ExtendsResolverError(message);
+function Throw(message2) {
+  throw new ExtendsResolverError(message2);
 }
 function IsStructuralRight(right) {
   return IsNever(right) || IsIntersect(right) || IsUnion(right) || IsUnknown(right) || IsAny(right);
@@ -6014,8 +6018,8 @@ function* FromString(schema, references, path, value) {
     if (!Has$1(schema.format)) {
       yield Create(ValueErrorType.StringFormatUnknown, schema, path, value);
     } else {
-      const format = Get$1(schema.format);
-      if (!format(value)) {
+      const format2 = Get$1(schema.format);
+      if (!format2(value)) {
         yield Create(ValueErrorType.StringFormat, schema, path, value);
       }
     }
@@ -6370,10 +6374,10 @@ function defineComponent(def) {
     });
     const ctx = __mf_29(
       () => ({
-        emit(value, trigger = "input") {
+        emit(value, trigger = "input", entryIssues) {
           const { onChange: send, fieldName: name, props } = latest.current;
           if (!send) return;
-          const issues = valueIssues(value, props);
+          const issues = (entryIssues == null ? void 0 : entryIssues.length) ? entryIssues : valueIssues(value, props);
           send({
             fieldName: name ?? def.name,
             component: def.name,
@@ -7292,7 +7296,9 @@ const fieldName = Type.String({
   minLength: 1,
   description: `Key the host stores this answer under, in camelCase, unique within the card, e.g. "sellerLedger". When the answer feeds a workflow input, use that input's name.`
 });
-function fieldProps(valueSchema, properties) {
+const VALUE_DESCRIPTION = "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.";
+const CHOICE_VALUE_DESCRIPTION = "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.";
+function fieldProps(valueSchema, properties, valueDescription = VALUE_DESCRIPTION) {
   return Type.Object(
     {
       fieldName,
@@ -7319,15 +7325,14 @@ function fieldProps(valueSchema, properties) {
           description: "Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`."
         })
       ),
-      value: Type.Optional(
-        CloneType(valueSchema, {
-          description: "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state."
-        })
-      ),
+      value: Type.Optional(CloneType(valueSchema, { description: valueDescription })),
       ...properties
     },
     { additionalProperties: false }
   );
+}
+function choiceFieldProps(valueSchema, properties) {
+  return fieldProps(valueSchema, properties, CHOICE_VALUE_DESCRIPTION);
 }
 function actionProps(valueSchema, properties) {
   return Type.Object(
@@ -7384,6 +7389,8 @@ function FieldErrorState({ label, error, className }) {
     }
   );
 }
+const LABEL = "text-label text-foreground";
+const DESCRIPTION = "text-description text-muted-foreground";
 function FieldFrame({
   label,
   description,
@@ -7403,8 +7410,8 @@ function FieldFrame({
   ] });
   if (variant === "question") {
     const heading2 = (label || description) && /* @__PURE__ */ __mf_2("div", { className: "min-w-0 flex-1", children: [
-      text && /* @__PURE__ */ __mf_1$1("h3", { id: labelId, className: "text-p-sm font-medium text-foreground", children: text }),
-      description && /* @__PURE__ */ __mf_1$1("p", { id: descriptionId, className: "text-p-xs text-muted-foreground", children: description })
+      text && /* @__PURE__ */ __mf_1$1("h3", { id: labelId, className: LABEL, children: text }),
+      description && /* @__PURE__ */ __mf_1$1("p", { id: descriptionId, className: DESCRIPTION, children: description })
     ] });
     return /* @__PURE__ */ __mf_2("div", { className: cn("flex min-w-0 flex-col gap-3", className), children: [
       (heading2 || leading || end) && // A header with a leading tile and a description (Figma "Credential form") sits 16px above the content,
@@ -7428,17 +7435,17 @@ function FieldFrame({
     ] });
   }
   if (variant === "row") {
-    const rowLabel = "w-16 shrink-0 text-p-sm font-normal text-muted-foreground";
+    const rowLabel = cn(LABEL, "min-w-16 shrink-0");
     return /* @__PURE__ */ __mf_2("div", { className: cn("flex min-w-0 items-center gap-3", className), children: [
       text && (htmlFor ? /* @__PURE__ */ __mf_1$1("label", { htmlFor, id: labelId, className: rowLabel, children: text }) : /* @__PURE__ */ __mf_1$1("span", { id: labelId, className: rowLabel, children: text })),
       description && /* @__PURE__ */ __mf_1$1("p", { id: descriptionId, className: "sr-only", children: description }),
       children
     ] });
   }
-  const labelClass = "block text-p-sm font-normal text-foreground";
+  const labelClass = cn(LABEL, "block");
   return /* @__PURE__ */ __mf_2("div", { className: cn("flex min-w-0 flex-col gap-1.5", className), children: [
     text && (htmlFor ? /* @__PURE__ */ __mf_1$1("label", { htmlFor, id: labelId, className: labelClass, children: text }) : /* @__PURE__ */ __mf_1$1("span", { id: labelId, className: labelClass, children: text })),
-    description && /* @__PURE__ */ __mf_1$1("p", { id: descriptionId, className: "text-p-xs text-muted-foreground", children: description }),
+    description && /* @__PURE__ */ __mf_1$1("p", { id: descriptionId, className: DESCRIPTION, children: description }),
     children
   ] });
 }
@@ -7463,8 +7470,8 @@ const ActivityDetailsPropsSchema = displayProps({
 });
 const activityDetailsMeta = {
   description: "A two-column list of labels and values.",
-  whenToUse: "Summarising what the agent is about to do or has found, so the user can check it before answering: amounts, dates, counts, names.",
-  whenNotToUse: "Not for steps in order (StepList). Not for up to four headline figures (SummaryMetrics). Not for many records (DataTable).",
+  whenToUse: 'Label and value pairs the user should check before answering, e.g. "Customer: Acme Traders", "Amount: ₹4,82,000". Every item needs both a real label and a value.',
+  whenNotToUse: "Not for points that are only text, such as findings or reasons (BulletList): never split a sentence into a label and a value. Not for steps in order (StepList). Not for up to four headline figures (SummaryMetrics). Not for many records (DataTable).",
   llm: true
 };
 const ActivityDetails = defineComponent({
@@ -7476,7 +7483,7 @@ const ActivityDetails = defineComponent({
   render: function ActivityDetailsView({ props }) {
     const id = __mf_25();
     return /* @__PURE__ */ __mf_2("div", { className: "min-w-0 space-y-1.5", children: [
-      props.label && /* @__PURE__ */ __mf_1$1("p", { id, className: "text-p-sm font-medium text-neutral-700 dark:text-foreground", children: props.label }),
+      props.label && /* @__PURE__ */ __mf_1$1("p", { id, className: "text-label text-foreground", children: props.label }),
       props.appearance === "bordered" ? (
         // Figma "Send confirmation": 36px rows, 12px inset, 4px radius.
         /* @__PURE__ */ __mf_1$1(
@@ -7504,8 +7511,61 @@ const ActivityDetails = defineComponent({
     ] });
   }
 });
-var __defProp$o = Object.defineProperty;
-var __name$n = (target, value) => __defProp$o(target, "name", { value, configurable: true });
+const BulletListPropsSchema = displayProps({
+  label: Type.String({ minLength: 1, description: 'Title above the list, e.g. "What I found".' }),
+  description: Type.Optional(
+    Type.String({ description: 'Muted line under the title, e.g. "From the June 2026 bank statement".' })
+  ),
+  items: Type.Array(Type.String({ minLength: 1 }), {
+    minItems: 1,
+    maxItems: 50,
+    description: 'The points, one plain sentence or phrase each, in the order shown, e.g. "3 invoices have no matching payment". Do not type bullets or numbers in the text.'
+  }),
+  appearance: Type.Optional(
+    Type.Union([Type.Literal("bullet"), Type.Literal("numbered")], {
+      description: '"bullet" (default): points in no particular order. "numbered": 1, 2, 3, when the order or the count matters or you refer to a point by its number.'
+    })
+  )
+});
+const bulletListMeta = {
+  description: "A titled list of short points, with bullets or numbers.",
+  whenToUse: 'Showing points that are each one piece of text: findings, reasons, assumptions, things to check, what is missing. Set `appearance` to "numbered" for a ranking or for points you refer to by number.',
+  whenNotToUse: 'Not for label and value pairs such as "Customer: Acme" (ActivityDetails). Not for the steps of a workflow (StepList). Not for options the user picks from (SingleSelect, CheckboxList). Not for a list the user edits (ListEditor). Not for records with several columns (DataTable).',
+  llm: true
+};
+const BulletList$1 = defineComponent({
+  name: "BulletList",
+  tier: "atom",
+  category: "display",
+  propsSchema: BulletListPropsSchema,
+  meta: bulletListMeta,
+  render: function BulletListView({ props }) {
+    const { label, description, items, appearance = "bullet" } = props;
+    const id = __mf_25();
+    const numbered = appearance === "numbered";
+    const List = numbered ? "ol" : "ul";
+    return /* @__PURE__ */ __mf_2("div", { className: "min-w-0 space-y-2", children: [
+      /* @__PURE__ */ __mf_2("div", { children: [
+        /* @__PURE__ */ __mf_1$1("p", { id: `${id}-label`, className: "text-label text-foreground", children: label }),
+        description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-description`, className: "text-description text-muted-foreground", children: description })
+      ] }),
+      /* @__PURE__ */ __mf_1$1(
+        List,
+        {
+          "aria-labelledby": `${id}-label`,
+          "aria-describedby": description ? `${id}-description` : void 0,
+          className: cn(
+            "space-y-1.5 text-p-sm text-neutral-700 dark:text-foreground",
+            numbered ? "list-decimal ps-6 marker:tabular-nums marker:text-muted-foreground" : "list-disc ps-5 marker:text-brand-500"
+          ),
+          children: items.map((item, index2) => /* @__PURE__ */ __mf_1$1("li", { className: "wrap-anywhere", children: item }, index2))
+        }
+      )
+    ] });
+  }
+});
+var __defProp$s = Object.defineProperty;
+var __name$r = (target, value) => __defProp$s(target, "name", { value, configurable: true });
 function setRef$1(ref, value) {
   if (typeof ref === "function") {
     return ref(value);
@@ -7513,7 +7573,7 @@ function setRef$1(ref, value) {
     ref.current = value;
   }
 }
-__name$n(setRef$1, "setRef");
+__name$r(setRef$1, "setRef");
 function composeRefs(...refs) {
   return (node) => {
     let hasCleanup = false;
@@ -7538,13 +7598,13 @@ function composeRefs(...refs) {
     }
   };
 }
-__name$n(composeRefs, "composeRefs");
+__name$r(composeRefs, "composeRefs");
 function useComposedRefs(...refs) {
   return __mf_20(composeRefs(...refs), refs);
 }
-__name$n(useComposedRefs, "useComposedRefs");
-var __defProp$n = Object.defineProperty;
-var __name$m = (target, value) => __defProp$n(target, "name", { value, configurable: true });
+__name$r(useComposedRefs, "useComposedRefs");
+var __defProp$r = Object.defineProperty;
+var __name$q = (target, value) => __defProp$r(target, "name", { value, configurable: true });
 // @__NO_SIDE_EFFECTS__
 function createSlot(ownerName) {
   const Slot2 = __mf_14((props, forwardedRef) => {
@@ -7598,18 +7658,18 @@ function createSlot(ownerName) {
   Slot2.displayName = `${ownerName}.Slot`;
   return Slot2;
 }
-__name$m(createSlot, "createSlot");
+__name$q(createSlot, "createSlot");
 var Slot$3 = /* @__PURE__ */ createSlot("Slot");
 var SLOTTABLE_IDENTIFIER = Symbol.for("radix.slottable");
 // @__NO_SIDE_EFFECTS__
 function createSlottable(ownerName) {
-  const Slottable2 = /* @__PURE__ */ __name$m((props) => "child" in props ? props.children(props.child) : props.children, "Slottable");
+  const Slottable2 = /* @__PURE__ */ __name$q((props) => "child" in props ? props.children(props.child) : props.children, "Slottable");
   Slottable2.displayName = `${ownerName}.Slottable`;
   Slottable2.__radixId = SLOTTABLE_IDENTIFIER;
   return Slottable2;
 }
-__name$m(createSlottable, "createSlottable");
-var getSlottableElementFromSlottable = /* @__PURE__ */ __name$m((slottable, child) => {
+__name$q(createSlottable, "createSlottable");
+var getSlottableElementFromSlottable = /* @__PURE__ */ __name$q((slottable, child) => {
   if ("child" in slottable.props) {
     if (!__mf_15(child)) return null;
     return __mf_9(child, void 0, slottable.props.children(child.props.children));
@@ -7637,12 +7697,12 @@ function mergeProps(slotProps, childProps) {
     } else if (propName === "className") {
       overrideProps[propName] = [slotPropValue, childPropValue].filter(Boolean).join(" ");
     } else if (propName === "aria-describedby") {
-      overrideProps[propName] = concatAriaDescribedby$2(childPropValue, slotPropValue);
+      overrideProps[propName] = concatAriaDescribedby$3(childPropValue, slotPropValue);
     }
   }
   return { ...slotProps, ...overrideProps };
 }
-__name$m(mergeProps, "mergeProps");
+__name$q(mergeProps, "mergeProps");
 function getElementRef$1(element) {
   var _a2, _b;
   let getter = (_a2 = Object.getOwnPropertyDescriptor(element.props, "ref")) == null ? void 0 : _a2.get;
@@ -7657,20 +7717,20 @@ function getElementRef$1(element) {
   }
   return element.props.ref || element.ref;
 }
-__name$m(getElementRef$1, "getElementRef");
+__name$q(getElementRef$1, "getElementRef");
 function isSlottable(child) {
   return __mf_15(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
 }
-__name$m(isSlottable, "isSlottable");
+__name$q(isSlottable, "isSlottable");
 var REACT_LAZY_TYPE = Symbol.for("react.lazy");
 function isLazyComponent(element) {
   return element != null && typeof element === "object" && "$$typeof" in element && element.$$typeof === REACT_LAZY_TYPE && "_payload" in element && isPromiseLike(element._payload);
 }
-__name$m(isLazyComponent, "isLazyComponent");
+__name$q(isLazyComponent, "isLazyComponent");
 function isPromiseLike(value) {
   return typeof value === "object" && value !== null && "then" in value;
 }
-__name$m(isPromiseLike, "isPromiseLike");
+__name$q(isPromiseLike, "isPromiseLike");
 function useUnwrappedLazy(value) {
   let unwrapped = value;
   while (isLazyComponent(unwrapped) && typeof use === "function") {
@@ -7678,8 +7738,8 @@ function useUnwrappedLazy(value) {
   }
   return unwrapped;
 }
-__name$m(useUnwrappedLazy, "useUnwrappedLazy");
-function concatAriaDescribedby$2(...values) {
+__name$q(useUnwrappedLazy, "useUnwrappedLazy");
+function concatAriaDescribedby$3(...values) {
   const ids = /* @__PURE__ */ new Set();
   for (const value of values) {
     if (typeof value !== "string") continue;
@@ -7689,11 +7749,11 @@ function concatAriaDescribedby$2(...values) {
   }
   return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
 }
-__name$m(concatAriaDescribedby$2, "concatAriaDescribedby");
-var createSlotError = /* @__PURE__ */ __name$m((ownerName) => {
+__name$q(concatAriaDescribedby$3, "concatAriaDescribedby");
+var createSlotError = /* @__PURE__ */ __name$q((ownerName) => {
   return `${ownerName} failed to slot onto its children. Expected a single React element child or \`Slottable\`.`;
 }, "createSlotError");
-var createSlottableError = /* @__PURE__ */ __name$m((ownerName) => {
+var createSlottableError = /* @__PURE__ */ __name$q((ownerName) => {
   return `${ownerName} failed to slot onto its \`Slottable\`. Expected \`Slottable\` to receive a single React element child.`;
 }, "createSlottableError");
 var use = React$2[" use ".trim().toString()];
@@ -7853,16 +7913,9 @@ function CheckIcon() {
 const ButtonValueSchema = Type.String();
 const ButtonPropsSchema = actionProps(ButtonValueSchema, {
   variant: Type.Optional(
-    Type.Union(
-      [
-        Type.Literal("primary"),
-        Type.Literal("secondary"),
-        Type.Literal("ghost"),
-        Type.Literal("destructive"),
-        Type.Literal("link")
-      ],
-      { description: 'Default "secondary". Use "primary" at most once per card.' }
-    )
+    Type.Union([Type.Literal("primary"), Type.Literal("secondary")], {
+      description: 'Default "secondary". "primary" is the one main action of the card, e.g. "Approve"; use it at most once. Every other button is "secondary", including "Reject" or "Discard".'
+    })
   ),
   size: Type.Optional(
     Type.Union([Type.Literal("sm"), Type.Literal("default"), Type.Literal("lg")], {
@@ -8259,6 +8312,19 @@ const ListNumberIcon = {
     ["path", { d: "M7.33333 4H14", strokeLinecap: "round", stroke: "currentColor" }],
     ["path", { d: "M7.33333 8H14", strokeLinecap: "round", stroke: "currentColor" }],
     ["path", { d: "M7.33333 12H14", strokeLinecap: "round", stroke: "currentColor" }]
+  ]
+};
+const LoadingIcon = {
+  viewBox: "0 0 16 16",
+  nodes: [
+    [
+      "path",
+      {
+        d: "M8 2V4.5M8 11.5V14M14 8H11.5M4.5 8H2M12.243 3.757L10.475 5.525M5.525 10.475L3.757 12.243M12.243 12.243L10.475 10.475M5.525 5.525L3.757 3.757",
+        stroke: "currentColor",
+        strokeLinecap: "round"
+      }
+    ]
   ]
 };
 const LockKeyIcon = {
@@ -8669,7 +8735,7 @@ const CheckboxBase = __mf_14(function CheckboxBase2({ className, ...props }, ref
   );
 });
 const CheckboxValueSchema = Type.Boolean();
-const CheckboxPropsSchema = fieldProps(CheckboxValueSchema, {
+const CheckboxPropsSchema = choiceFieldProps(CheckboxValueSchema, {
   label: Type.String({ description: "Text beside the box." })
 });
 const checkboxMeta = {
@@ -8698,7 +8764,7 @@ const Checkbox = defineComponent({
         "label",
         {
           htmlFor: id,
-          className: "flex w-fit cursor-pointer items-center gap-2 text-p-sm text-neutral-700 has-disabled:cursor-not-allowed has-disabled:opacity-50 dark:text-foreground",
+          className: "flex w-fit cursor-pointer items-center gap-2 text-label text-foreground has-disabled:cursor-not-allowed has-disabled:opacity-50",
           children: [
             /* @__PURE__ */ __mf_1$1(
               CheckboxBase,
@@ -8724,103 +8790,8925 @@ const Checkbox = defineComponent({
           ]
         }
       ),
-      description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-description`, className: "ps-6 text-p-xs text-muted-foreground", children: description })
+      description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-description`, className: "ps-6 text-description text-muted-foreground", children: description })
     ] });
   }
 });
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const display = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+function formatIsoDate(date) {
+  if (!ISO_DATE.test(date)) return date;
+  const parsed = /* @__PURE__ */ new Date(`${date}T00:00:00Z`);
+  return Number.isNaN(parsed.getTime()) ? date : display.format(parsed);
+}
+function dateBoundsIssue(date, { min: min2, max: max2 }) {
+  if (!date) return void 0;
+  if (min2 && date < min2) return `Choose ${formatIsoDate(min2)} or later.`;
+  if (max2 && date > max2) return `Choose ${formatIsoDate(max2)} or earlier.`;
+  return void 0;
+}
+function formatIsoRange(start, end) {
+  return `${formatIsoDate(start)} – ${formatIsoDate(end)}`;
+}
+var useLayoutEffect2 = (globalThis == null ? void 0 : globalThis.document) ? __mf_28 : () => {
+};
+var __defProp$q = Object.defineProperty;
+var __name$p = (target, value) => __defProp$q(target, "name", { value, configurable: true });
+var canUseDOM = !!(typeof window !== "undefined" && window.document && window.document.createElement);
+function composeEventHandlers(originalEventHandler, ourEventHandler, { checkForDefaultPrevented = true } = {}) {
+  return /* @__PURE__ */ __name$p(function handleEvent(event) {
+    originalEventHandler == null ? void 0 : originalEventHandler(event);
+    if (checkForDefaultPrevented === false || !event || !event.defaultPrevented) {
+      return ourEventHandler == null ? void 0 : ourEventHandler(event);
+    }
+  }, "handleEvent");
+}
+__name$p(composeEventHandlers, "composeEventHandlers");
+function getOwnerWindow(element) {
+  var _a2;
+  if (!canUseDOM) {
+    throw new Error("Cannot access window outside of the DOM");
+  }
+  return ((_a2 = element == null ? void 0 : element.ownerDocument) == null ? void 0 : _a2.defaultView) ?? window;
+}
+__name$p(getOwnerWindow, "getOwnerWindow");
+function getOwnerDocument(element) {
+  if (!canUseDOM) {
+    throw new Error("Cannot access document outside of the DOM");
+  }
+  return (element == null ? void 0 : element.ownerDocument) ?? document;
+}
+__name$p(getOwnerDocument, "getOwnerDocument");
+function getActiveElement(node, activeDescendant = false) {
+  const { activeElement } = getOwnerDocument(node);
+  if (!(activeElement == null ? void 0 : activeElement.nodeName)) {
+    return null;
+  }
+  if (isFrame(activeElement) && activeElement.contentDocument) {
+    return getActiveElement(activeElement.contentDocument.body, activeDescendant);
+  }
+  if (activeDescendant) {
+    const id = activeElement.getAttribute("aria-activedescendant");
+    if (id) {
+      const element = getOwnerDocument(activeElement).getElementById(id);
+      if (element) {
+        return element;
+      }
+    }
+  }
+  return activeElement;
+}
+__name$p(getActiveElement, "getActiveElement");
+function isFrame(element) {
+  return element.tagName === "IFRAME";
+}
+__name$p(isFrame, "isFrame");
+var __defProp$p = Object.defineProperty;
+var __name$o = (target, value) => __defProp$p(target, "name", { value, configurable: true });
+// @__NO_SIDE_EFFECTS__
+function createContext2(rootComponentName, defaultContext) {
+  const Context2 = __mf_10(defaultContext);
+  Context2.displayName = rootComponentName + "Context";
+  const Provider = /* @__PURE__ */ __name$o((props) => {
+    const { children, ...context3 } = props;
+    const value = __mf_29(() => context3, Object.values(context3));
+    return /* @__PURE__ */ __mf_1$1(Context2.Provider, { value, children });
+  }, "Provider");
+  Provider.displayName = rootComponentName + "Provider";
+  function useContext2(consumerName, options = {}) {
+    const { optional = false } = options;
+    const context3 = __mf_21(Context2);
+    if (context3) return context3;
+    if (defaultContext !== void 0) return defaultContext;
+    if (optional) return void 0;
+    throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
+  }
+  __name$o(useContext2, "useContext");
+  return [Provider, useContext2];
+}
+__name$o(createContext2, "createContext");
+// @__NO_SIDE_EFFECTS__
+function createContextScope(scopeName, createContextScopeDeps = []) {
+  let defaultContexts = [];
+  function createContext3(rootComponentName, defaultContext) {
+    const BaseContext = __mf_10(defaultContext);
+    BaseContext.displayName = rootComponentName + "Context";
+    const index2 = defaultContexts.length;
+    defaultContexts = [...defaultContexts, defaultContext];
+    const Provider = /* @__PURE__ */ __name$o((props) => {
+      var _a2;
+      const { scope, children, ...context3 } = props;
+      const Context2 = ((_a2 = scope == null ? void 0 : scope[scopeName]) == null ? void 0 : _a2[index2]) || BaseContext;
+      const value = __mf_29(() => context3, Object.values(context3));
+      return /* @__PURE__ */ __mf_1$1(Context2.Provider, { value, children });
+    }, "Provider");
+    Provider.displayName = rootComponentName + "Provider";
+    function useContext2(consumerName, scope, options = {}) {
+      var _a2;
+      const { optional = false } = options;
+      const Context2 = ((_a2 = scope == null ? void 0 : scope[scopeName]) == null ? void 0 : _a2[index2]) || BaseContext;
+      const context3 = __mf_21(Context2);
+      if (context3) return context3;
+      if (defaultContext !== void 0) return defaultContext;
+      if (optional) return void 0;
+      throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
+    }
+    __name$o(useContext2, "useContext");
+    return [Provider, useContext2];
+  }
+  __name$o(createContext3, "createContext");
+  const createScope = /* @__PURE__ */ __name$o(() => {
+    const scopeContexts = defaultContexts.map((defaultContext) => {
+      return __mf_10(defaultContext);
+    });
+    return /* @__PURE__ */ __name$o(function useScope(scope) {
+      const contexts = (scope == null ? void 0 : scope[scopeName]) || scopeContexts;
+      return __mf_29(
+        () => ({ [`__scope${scopeName}`]: { ...scope, [scopeName]: contexts } }),
+        [scope, contexts]
+      );
+    }, "useScope");
+  }, "createScope");
+  createScope.scopeName = scopeName;
+  return [createContext3, composeContextScopes(createScope, ...createContextScopeDeps)];
+}
+__name$o(createContextScope, "createContextScope");
+function composeContextScopes(...scopes) {
+  const baseScope = scopes[0];
+  if (scopes.length === 1) return baseScope;
+  const createScope = /* @__PURE__ */ __name$o(() => {
+    const scopeHooks = scopes.map((createScope2) => ({
+      useScope: createScope2(),
+      scopeName: createScope2.scopeName
+    }));
+    return /* @__PURE__ */ __name$o(function useComposedScopes(overrideScopes) {
+      const nextScopes = scopeHooks.reduce((nextScopes2, { useScope, scopeName }) => {
+        const scopeProps = useScope(overrideScopes);
+        const currentScope = scopeProps[`__scope${scopeName}`];
+        return { ...nextScopes2, ...currentScope };
+      }, {});
+      return __mf_29(() => ({ [`__scope${baseScope.scopeName}`]: nextScopes }), [nextScopes]);
+    }, "useComposedScopes");
+  }, "createScope");
+  createScope.scopeName = baseScope.scopeName;
+  return createScope;
+}
+__name$o(composeContextScopes, "composeContextScopes");
+var __defProp$o = Object.defineProperty;
+var __name$n = (target, value) => __defProp$o(target, "name", { value, configurable: true });
+var NODES = [
+  "a",
+  "button",
+  "div",
+  "form",
+  "h2",
+  "h3",
+  "img",
+  "input",
+  "label",
+  "li",
+  "nav",
+  "ol",
+  "p",
+  "select",
+  "span",
+  "svg",
+  "ul"
+];
+var Primitive = NODES.reduce((primitive, node) => {
+  const Slot2 = /* @__PURE__ */ createSlot(`Primitive.${node}`);
+  const Node3 = __mf_14((props, forwardedRef) => {
+    const { asChild, ...primitiveProps } = props;
+    const Comp = asChild ? Slot2 : node;
+    if (typeof window !== "undefined") {
+      window[Symbol.for("radix-ui")] = true;
+    }
+    return /* @__PURE__ */ __mf_1$1(Comp, { ...primitiveProps, ref: forwardedRef });
+  });
+  Node3.displayName = `Primitive.${node}`;
+  return { ...primitive, [node]: Node3 };
+}, {});
+function dispatchDiscreteCustomEvent(target, event) {
+  if (target) __mf_4(() => target.dispatchEvent(event));
+}
+__name$n(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
+var __defProp$n = Object.defineProperty;
+var __name$m = (target, value) => __defProp$n(target, "name", { value, configurable: true });
+var useReactInsertionEffect$1 = React$2[" useInsertionEffect ".trim().toString()];
+function useCallbackRef$1(callback) {
+  const callbackRef = __mf_31(callback);
+  if (typeof useReactInsertionEffect$1 === "function") {
+    useReactInsertionEffect$1(() => {
+      callbackRef.current = callback;
+    });
+  } else {
+    useLayoutEffect2(() => {
+      callbackRef.current = callback;
+    });
+  }
+  return __mf_29(() => ((...args) => {
+    var _a2;
+    return (_a2 = callbackRef.current) == null ? void 0 : _a2.call(callbackRef, ...args);
+  }), []);
+}
+__name$m(useCallbackRef$1, "useCallbackRef");
+var __defProp$m = Object.defineProperty;
+var __name$l = (target, value) => __defProp$m(target, "name", { value, configurable: true });
+var CONTEXT_UPDATE$1 = "dismissableLayer.update";
+var POINTER_DOWN_OUTSIDE$1 = "dismissableLayer.pointerDownOutside";
+var FOCUS_OUTSIDE$1 = "dismissableLayer.focusOutside";
+var originalBodyPointerEvents$1;
+var DismissableLayerContext$1 = __mf_10({
+  layers: /* @__PURE__ */ new Set(),
+  layersWithOutsidePointerEventsDisabled: /* @__PURE__ */ new Set(),
+  branches: /* @__PURE__ */ new Set(),
+  // Outside elements that belong to a layer's own dismiss affordance (eg, a
+  // dialog overlay). Pressing them should dismiss the layer regardless of
+  // whether or not they stop propagation.
+  //
+  // See https://github.com/radix-ui/primitives/issues/3346
+  dismissableSurfaces: /* @__PURE__ */ new Set()
+});
+var DismissableLayer$1 = /* @__PURE__ */ __mf_14(
+  // blank line to reduce diff noise
+  /* @__PURE__ */ __name$l(function DismissableLayer2(props, forwardedRef) {
+    const {
+      disableOutsidePointerEvents = false,
+      deferPointerDownOutside = false,
+      onEscapeKeyDown,
+      onPointerDownOutside,
+      onFocusOutside,
+      onInteractOutside,
+      onDismiss,
+      ...layerProps
+    } = props;
+    const context3 = __mf_21(DismissableLayerContext$1);
+    const [node, setNode2] = __mf_32(null);
+    const ownerDocument = (node == null ? void 0 : node.ownerDocument) ?? (globalThis == null ? void 0 : globalThis.document);
+    const [, force] = __mf_32({});
+    const composedRefs = useComposedRefs(forwardedRef, setNode2);
+    const layers = Array.from(context3.layers);
+    const [highestLayerWithOutsidePointerEventsDisabled] = [
+      ...context3.layersWithOutsidePointerEventsDisabled
+    ].slice(-1);
+    const highestLayerWithOutsidePointerEventsDisabledIndex = highestLayerWithOutsidePointerEventsDisabled ? layers.indexOf(highestLayerWithOutsidePointerEventsDisabled) : -1;
+    const index2 = node ? layers.indexOf(node) : -1;
+    const isBodyPointerEventsDisabled = context3.layersWithOutsidePointerEventsDisabled.size > 0;
+    const isPointerEventsEnabled = index2 >= highestLayerWithOutsidePointerEventsDisabledIndex;
+    const isDeferredPointerDownOutsideRef = __mf_31(false);
+    const pointerDownOutside = usePointerDownOutside$1(
+      (event) => {
+        onPointerDownOutside == null ? void 0 : onPointerDownOutside(event);
+        onInteractOutside == null ? void 0 : onInteractOutside(event);
+        if (!event.defaultPrevented) onDismiss == null ? void 0 : onDismiss();
+      },
+      {
+        ownerDocument,
+        deferPointerDownOutside,
+        isDeferredPointerDownOutsideRef,
+        dismissableSurfaces: context3.dismissableSurfaces,
+        shouldHandlePointerDownOutside: __mf_20(
+          (target) => {
+            if (!(target instanceof Node)) {
+              return false;
+            }
+            const isPointerDownOnBranch = [...context3.branches].some(
+              (branch) => branch.contains(target)
+            );
+            return isPointerEventsEnabled && !isPointerDownOnBranch;
+          },
+          [context3.branches, isPointerEventsEnabled]
+        )
+      }
+    );
+    const focusOutside = useFocusOutside$1((event) => {
+      if (deferPointerDownOutside && isDeferredPointerDownOutsideRef.current) {
+        return;
+      }
+      const target = event.target;
+      const isFocusInBranch = [...context3.branches].some((branch) => branch.contains(target));
+      if (isFocusInBranch) return;
+      onFocusOutside == null ? void 0 : onFocusOutside(event);
+      onInteractOutside == null ? void 0 : onInteractOutside(event);
+      if (!event.defaultPrevented) onDismiss == null ? void 0 : onDismiss();
+    }, ownerDocument);
+    const isHighestLayer = node ? index2 === layers.length - 1 : false;
+    const handleKeyDown2 = useCallbackRef$1((event) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+      onEscapeKeyDown == null ? void 0 : onEscapeKeyDown(event);
+      if (!event.defaultPrevented && onDismiss) {
+        event.preventDefault();
+        onDismiss();
+      }
+    });
+    __mf_24(() => {
+      if (!isHighestLayer) {
+        return;
+      }
+      ownerDocument.addEventListener("keydown", handleKeyDown2, { capture: true });
+      return () => ownerDocument.removeEventListener("keydown", handleKeyDown2, { capture: true });
+    }, [ownerDocument, isHighestLayer, handleKeyDown2]);
+    __mf_24(() => {
+      if (!node) return;
+      if (disableOutsidePointerEvents) {
+        if (context3.layersWithOutsidePointerEventsDisabled.size === 0) {
+          originalBodyPointerEvents$1 = ownerDocument.body.style.pointerEvents;
+          ownerDocument.body.style.pointerEvents = "none";
+        }
+        context3.layersWithOutsidePointerEventsDisabled.add(node);
+      }
+      context3.layers.add(node);
+      dispatchUpdate$1();
+      return () => {
+        if (disableOutsidePointerEvents) {
+          context3.layersWithOutsidePointerEventsDisabled.delete(node);
+          if (context3.layersWithOutsidePointerEventsDisabled.size === 0) {
+            ownerDocument.body.style.pointerEvents = originalBodyPointerEvents$1;
+          }
+        }
+      };
+    }, [node, ownerDocument, disableOutsidePointerEvents, context3]);
+    __mf_24(() => {
+      return () => {
+        if (!node) return;
+        context3.layers.delete(node);
+        context3.layersWithOutsidePointerEventsDisabled.delete(node);
+        dispatchUpdate$1();
+      };
+    }, [node, context3]);
+    __mf_24(() => {
+      const handleUpdate = /* @__PURE__ */ __name$l(() => force({}), "handleUpdate");
+      document.addEventListener(CONTEXT_UPDATE$1, handleUpdate);
+      return () => document.removeEventListener(CONTEXT_UPDATE$1, handleUpdate);
+    }, []);
+    return /* @__PURE__ */ __mf_1$1(
+      Primitive.div,
+      {
+        ...layerProps,
+        ref: composedRefs,
+        style: {
+          pointerEvents: isBodyPointerEventsDisabled ? isPointerEventsEnabled ? "auto" : "none" : void 0,
+          ...props.style
+        },
+        onFocusCapture: composeEventHandlers(props.onFocusCapture, focusOutside.onFocusCapture),
+        onBlurCapture: composeEventHandlers(props.onBlurCapture, focusOutside.onBlurCapture),
+        onPointerDownCapture: composeEventHandlers(
+          props.onPointerDownCapture,
+          pointerDownOutside.onPointerDownCapture
+        )
+      }
+    );
+  }, "DismissableLayer")
+);
+function useDismissableLayerSurface$1() {
+  const context3 = __mf_21(DismissableLayerContext$1);
+  const [node, setNode2] = __mf_32(null);
+  __mf_24(() => {
+    if (!node) {
+      return;
+    }
+    context3.dismissableSurfaces.add(node);
+    return () => {
+      context3.dismissableSurfaces.delete(node);
+    };
+  }, [node, context3.dismissableSurfaces]);
+  return setNode2;
+}
+__name$l(useDismissableLayerSurface$1, "useDismissableLayerSurface");
+var IS_TRUE$1 = /* @__PURE__ */ __name$l(() => true, "IS_TRUE");
+function usePointerDownOutside$1(onPointerDownOutside, args) {
+  const {
+    ownerDocument = globalThis == null ? void 0 : globalThis.document,
+    deferPointerDownOutside = false,
+    isDeferredPointerDownOutsideRef,
+    dismissableSurfaces,
+    shouldHandlePointerDownOutside = IS_TRUE$1
+  } = args;
+  const handlePointerDownOutside = useCallbackRef$1(onPointerDownOutside);
+  const isPointerInsideReactTreeRef = __mf_31(false);
+  const isPointerDownOutsideRef = __mf_31(false);
+  const interceptedOutsideInteractionEventsRef = __mf_31(/* @__PURE__ */ new Map());
+  const handleClickRef = __mf_31(() => {
+  });
+  __mf_24(() => {
+    function resetOutsideInteraction() {
+      isPointerDownOutsideRef.current = false;
+      isDeferredPointerDownOutsideRef.current = false;
+      interceptedOutsideInteractionEventsRef.current.clear();
+    }
+    __name$l(resetOutsideInteraction, "resetOutsideInteraction");
+    function isOutsideInteractionIntercepted() {
+      return Array.from(interceptedOutsideInteractionEventsRef.current.values()).some(Boolean);
+    }
+    __name$l(isOutsideInteractionIntercepted, "isOutsideInteractionIntercepted");
+    function handleInteractionCapture(event) {
+      if (!isPointerDownOutsideRef.current) {
+        return;
+      }
+      const target = event.target;
+      const isDismissableSurface = target instanceof Node && [...dismissableSurfaces].some((surface) => surface.contains(target));
+      if (!isDismissableSurface) {
+        interceptedOutsideInteractionEventsRef.current.set(event.type, true);
+      }
+      if (event.type === "click") {
+        window.setTimeout(() => {
+          if (isPointerDownOutsideRef.current) {
+            handleClickRef.current();
+          }
+        }, 0);
+      }
+    }
+    __name$l(handleInteractionCapture, "handleInteractionCapture");
+    function handleInteractionBubble(event) {
+      if (isPointerDownOutsideRef.current) {
+        interceptedOutsideInteractionEventsRef.current.set(event.type, false);
+      }
+    }
+    __name$l(handleInteractionBubble, "handleInteractionBubble");
+    const handlePointerDown = /* @__PURE__ */ __name$l((event) => {
+      if (event.target && !isPointerInsideReactTreeRef.current) {
+        let handleAndDispatchPointerDownOutsideEvent2 = function() {
+          ownerDocument.removeEventListener("click", handleClickRef.current);
+          const wasOutsideInteractionIntercepted = isOutsideInteractionIntercepted();
+          resetOutsideInteraction();
+          if (!wasOutsideInteractionIntercepted) {
+            handleAndDispatchCustomEvent$1(
+              POINTER_DOWN_OUTSIDE$1,
+              handlePointerDownOutside,
+              eventDetail,
+              { discrete: true }
+            );
+          }
+        };
+        __name$l(handleAndDispatchPointerDownOutsideEvent2, "handleAndDispatchPointerDownOutsideEvent");
+        if (!shouldHandlePointerDownOutside(event.target)) {
+          ownerDocument.removeEventListener("click", handleClickRef.current);
+          resetOutsideInteraction();
+          isPointerInsideReactTreeRef.current = false;
+          return;
+        }
+        const eventDetail = { originalEvent: event };
+        isPointerDownOutsideRef.current = true;
+        isDeferredPointerDownOutsideRef.current = deferPointerDownOutside && event.button === 0;
+        interceptedOutsideInteractionEventsRef.current.clear();
+        if (!deferPointerDownOutside || event.button !== 0) {
+          handleAndDispatchPointerDownOutsideEvent2();
+        } else {
+          ownerDocument.removeEventListener("click", handleClickRef.current);
+          handleClickRef.current = handleAndDispatchPointerDownOutsideEvent2;
+          ownerDocument.addEventListener("click", handleClickRef.current, { once: true });
+        }
+      } else {
+        ownerDocument.removeEventListener("click", handleClickRef.current);
+        resetOutsideInteraction();
+      }
+      isPointerInsideReactTreeRef.current = false;
+    }, "handlePointerDown");
+    const outsideInteractionEvents = [
+      "pointerup",
+      "mousedown",
+      "mouseup",
+      "touchstart",
+      "touchend",
+      "click"
+    ];
+    for (const eventName of outsideInteractionEvents) {
+      ownerDocument.addEventListener(eventName, handleInteractionCapture, true);
+      ownerDocument.addEventListener(eventName, handleInteractionBubble);
+    }
+    const timerId = window.setTimeout(() => {
+      ownerDocument.addEventListener("pointerdown", handlePointerDown);
+    }, 0);
+    return () => {
+      window.clearTimeout(timerId);
+      ownerDocument.removeEventListener("pointerdown", handlePointerDown);
+      ownerDocument.removeEventListener("click", handleClickRef.current);
+      for (const eventName of outsideInteractionEvents) {
+        ownerDocument.removeEventListener(eventName, handleInteractionCapture, true);
+        ownerDocument.removeEventListener(eventName, handleInteractionBubble);
+      }
+    };
+  }, [
+    ownerDocument,
+    handlePointerDownOutside,
+    deferPointerDownOutside,
+    isDeferredPointerDownOutsideRef,
+    dismissableSurfaces,
+    shouldHandlePointerDownOutside
+  ]);
+  return {
+    // ensures we check React component tree (not just DOM tree)
+    onPointerDownCapture: /* @__PURE__ */ __name$l(() => isPointerInsideReactTreeRef.current = true, "onPointerDownCapture")
+  };
+}
+__name$l(usePointerDownOutside$1, "usePointerDownOutside");
+function useFocusOutside$1(onFocusOutside, ownerDocument = globalThis == null ? void 0 : globalThis.document) {
+  const handleFocusOutside = useCallbackRef$1(onFocusOutside);
+  const isFocusInsideReactTreeRef = __mf_31(false);
+  __mf_24(() => {
+    const handleFocus = /* @__PURE__ */ __name$l((event) => {
+      if (event.target && !isFocusInsideReactTreeRef.current) {
+        const eventDetail = { originalEvent: event };
+        handleAndDispatchCustomEvent$1(FOCUS_OUTSIDE$1, handleFocusOutside, eventDetail, {
+          discrete: false
+        });
+      }
+    }, "handleFocus");
+    ownerDocument.addEventListener("focusin", handleFocus);
+    return () => ownerDocument.removeEventListener("focusin", handleFocus);
+  }, [ownerDocument, handleFocusOutside]);
+  return {
+    onFocusCapture: /* @__PURE__ */ __name$l(() => isFocusInsideReactTreeRef.current = true, "onFocusCapture"),
+    onBlurCapture: /* @__PURE__ */ __name$l(() => isFocusInsideReactTreeRef.current = false, "onBlurCapture")
+  };
+}
+__name$l(useFocusOutside$1, "useFocusOutside");
+function dispatchUpdate$1() {
+  const event = new CustomEvent(CONTEXT_UPDATE$1);
+  document.dispatchEvent(event);
+}
+__name$l(dispatchUpdate$1, "dispatchUpdate");
+function handleAndDispatchCustomEvent$1(name, handler, detail, { discrete }) {
+  const target = detail.originalEvent.target;
+  const event = new CustomEvent(name, { bubbles: false, cancelable: true, detail });
+  if (handler) target.addEventListener(name, handler, { once: true });
+  if (discrete) {
+    dispatchDiscreteCustomEvent(target, event);
+  } else {
+    target.dispatchEvent(event);
+  }
+}
+__name$l(handleAndDispatchCustomEvent$1, "handleAndDispatchCustomEvent");
+var __defProp$l = Object.defineProperty;
+var __name$k = (target, value) => __defProp$l(target, "name", { value, configurable: true });
+var count$1 = 0;
+var guards = null;
+function FocusGuards(props) {
+  useFocusGuards();
+  return props.children;
+}
+__name$k(FocusGuards, "FocusGuards");
+function useFocusGuards() {
+  __mf_24(() => {
+    if (!guards) {
+      guards = { start: createFocusGuard(), end: createFocusGuard() };
+    }
+    const { start, end } = guards;
+    if (document.body.firstElementChild !== start) {
+      document.body.insertAdjacentElement("afterbegin", start);
+    }
+    if (document.body.lastElementChild !== end) {
+      document.body.insertAdjacentElement("beforeend", end);
+    }
+    count$1++;
+    return () => {
+      if (count$1 === 1) {
+        guards == null ? void 0 : guards.start.remove();
+        guards == null ? void 0 : guards.end.remove();
+        guards = null;
+      }
+      count$1 = Math.max(0, count$1 - 1);
+    };
+  }, []);
+}
+__name$k(useFocusGuards, "useFocusGuards");
+function createFocusGuard() {
+  const element = document.createElement("span");
+  element.setAttribute("data-radix-focus-guard", "");
+  element.tabIndex = 0;
+  element.style.outline = "none";
+  element.style.opacity = "0";
+  element.style.position = "fixed";
+  element.style.pointerEvents = "none";
+  return element;
+}
+__name$k(createFocusGuard, "createFocusGuard");
+var __defProp$k = Object.defineProperty;
+var __name$j = (target, value) => __defProp$k(target, "name", { value, configurable: true });
+var AUTOFOCUS_ON_MOUNT = "focusScope.autoFocusOnMount";
+var AUTOFOCUS_ON_UNMOUNT = "focusScope.autoFocusOnUnmount";
+var EVENT_OPTIONS = { bubbles: false, cancelable: true };
+var FocusScope = /* @__PURE__ */ __mf_14(
+  /* @__PURE__ */ __name$j(function FocusScope2(props, forwardedRef) {
+    const {
+      loop = false,
+      trapped = false,
+      branches,
+      onMountAutoFocus: onMountAutoFocusProp,
+      onUnmountAutoFocus: onUnmountAutoFocusProp,
+      ...scopeProps
+    } = props;
+    const [container, setContainer] = __mf_32(null);
+    const onMountAutoFocus = useCallbackRef$1(onMountAutoFocusProp);
+    const onUnmountAutoFocus = useCallbackRef$1(onUnmountAutoFocusProp);
+    const lastFocusedElementRef = __mf_31(null);
+    const composedRefs = useComposedRefs(forwardedRef, setContainer);
+    const branchesRef = __mf_31(branches);
+    __mf_24(() => {
+      branchesRef.current = branches;
+    });
+    const isTargetInScope = __mf_20(
+      (target) => {
+        var _a2;
+        if (!target) return false;
+        if (container == null ? void 0 : container.contains(target)) return true;
+        return Boolean((_a2 = branchesRef.current) == null ? void 0 : _a2.some((branch) => branch.contains(target)));
+      },
+      [container]
+    );
+    const focusScope = __mf_31({
+      paused: false,
+      pause() {
+        this.paused = true;
+      },
+      resume() {
+        this.paused = false;
+      }
+    }).current;
+    __mf_24(() => {
+      if (trapped) {
+        let handleFocusIn2 = function(event) {
+          if (focusScope.paused || !container) return;
+          const target = event.target;
+          if (isTargetInScope(target)) {
+            lastFocusedElementRef.current = target;
+          } else {
+            focus$2(lastFocusedElementRef.current, { select: true });
+          }
+        }, handleFocusOut2 = function(event) {
+          if (focusScope.paused || !container) return;
+          const relatedTarget = event.relatedTarget;
+          if (relatedTarget === null) return;
+          if (!isTargetInScope(relatedTarget)) {
+            focus$2(lastFocusedElementRef.current, { select: true });
+          }
+        }, handleMutations2 = function(mutations) {
+          const focusedElement = document.activeElement;
+          if (focusedElement !== document.body) return;
+          for (const mutation of mutations) {
+            if (mutation.removedNodes.length > 0) focus$2(container);
+          }
+        };
+        __name$j(handleFocusIn2, "handleFocusIn");
+        __name$j(handleFocusOut2, "handleFocusOut");
+        __name$j(handleMutations2, "handleMutations");
+        document.addEventListener("focusin", handleFocusIn2);
+        document.addEventListener("focusout", handleFocusOut2);
+        const mutationObserver = new MutationObserver(handleMutations2);
+        if (container) mutationObserver.observe(container, { childList: true, subtree: true });
+        return () => {
+          document.removeEventListener("focusin", handleFocusIn2);
+          document.removeEventListener("focusout", handleFocusOut2);
+          mutationObserver.disconnect();
+        };
+      }
+    }, [trapped, container, focusScope.paused, isTargetInScope]);
+    __mf_24(() => {
+      if (container) {
+        focusScopesStack.add(focusScope);
+        const previouslyFocusedElement = document.activeElement;
+        const hasFocusedCandidate = container.contains(previouslyFocusedElement);
+        if (!hasFocusedCandidate) {
+          const mountEvent = new CustomEvent(AUTOFOCUS_ON_MOUNT, EVENT_OPTIONS);
+          container.addEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
+          container.dispatchEvent(mountEvent);
+          if (!mountEvent.defaultPrevented) {
+            focusFirst$1(removeLinks$1(getTabbableCandidates$1(container)), { select: true });
+            if (document.activeElement === previouslyFocusedElement) {
+              focus$2(container);
+            }
+          }
+        }
+        return () => {
+          container.removeEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
+          const ownerDocument = container.ownerDocument;
+          const UnmountEvent = CustomEvent;
+          setTimeout(() => {
+            const unmountEvent = new UnmountEvent(AUTOFOCUS_ON_UNMOUNT, EVENT_OPTIONS);
+            container.addEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
+            container.dispatchEvent(unmountEvent);
+            if (!unmountEvent.defaultPrevented) {
+              focus$2(previouslyFocusedElement ?? ownerDocument.body, { select: true });
+            }
+            container.removeEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
+            focusScopesStack.remove(focusScope);
+          }, 0);
+        };
+      }
+    }, [container, onMountAutoFocus, onUnmountAutoFocus, focusScope]);
+    const handleKeyDown2 = __mf_20(
+      (event) => {
+        if (!loop && !trapped) return;
+        if (focusScope.paused) return;
+        const isTabKey = event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey;
+        const focusedElement = document.activeElement;
+        if (isTabKey && focusedElement) {
+          const container2 = event.currentTarget;
+          const [first2, last] = getTabbableEdges$1(container2);
+          const hasTabbableElementsInside = first2 && last;
+          if (!hasTabbableElementsInside) {
+            if (focusedElement === container2) event.preventDefault();
+          } else {
+            if (!event.shiftKey && focusedElement === last) {
+              event.preventDefault();
+              if (loop) focus$2(first2, { select: true });
+            } else if (event.shiftKey && focusedElement === first2) {
+              event.preventDefault();
+              if (loop) focus$2(last, { select: true });
+            }
+          }
+        }
+      },
+      [loop, trapped, focusScope.paused]
+    );
+    return /* @__PURE__ */ __mf_1$1(Primitive.div, { tabIndex: -1, ...scopeProps, ref: composedRefs, onKeyDown: handleKeyDown2 });
+  }, "FocusScope")
+);
+var FocusScopeBranchContext$1 = __mf_10(null);
+function FocusScopeBranchProvider$1({ registry, children }) {
+  if (!registry) {
+    return children;
+  }
+  return /* @__PURE__ */ __mf_1$1(FocusScopeBranchContext$1.Provider, { value: registry, children });
+}
+__name$j(FocusScopeBranchProvider$1, "FocusScopeBranchProvider");
+function useFocusScopeBranchRegistry$1() {
+  const [nodes, setNodes] = __mf_32([]);
+  const registry = __mf_29(
+    () => ({
+      add: /* @__PURE__ */ __name$j((node) => setNodes((prev) => prev.includes(node) ? prev : [...prev, node]), "add"),
+      remove: /* @__PURE__ */ __name$j((node) => setNodes((prev) => prev.filter((current) => current !== node)), "remove")
+    }),
+    []
+  );
+  return { nodes, registry };
+}
+__name$j(useFocusScopeBranchRegistry$1, "useFocusScopeBranchRegistry");
+function useFocusScopeBranch$1(node) {
+  const registry = __mf_21(FocusScopeBranchContext$1);
+  __mf_24(() => {
+    if (!node || !registry) return;
+    registry.add(node);
+    return () => registry.remove(node);
+  }, [node, registry]);
+}
+__name$j(useFocusScopeBranch$1, "useFocusScopeBranch");
+function focusFirst$1(candidates, { select = false } = {}) {
+  const previouslyFocusedElement = document.activeElement;
+  for (const candidate of candidates) {
+    focus$2(candidate, { select });
+    if (document.activeElement !== previouslyFocusedElement) return;
+  }
+}
+__name$j(focusFirst$1, "focusFirst");
+function getTabbableEdges$1(container) {
+  const candidates = getTabbableCandidates$1(container);
+  const first2 = findVisible$1(candidates, container);
+  const last = findVisible$1(candidates.reverse(), container);
+  return [first2, last];
+}
+__name$j(getTabbableEdges$1, "getTabbableEdges");
+function getTabbableCandidates$1(container) {
+  const nodes = [];
+  const document2 = container.ownerDocument;
+  const walker = document2.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, {
+    acceptNode: /* @__PURE__ */ __name$j((node) => {
+      const isHiddenInput = node.tagName === "INPUT" && node.type === "hidden";
+      if (node.disabled || node.hidden || isHiddenInput) {
+        return NodeFilter.FILTER_SKIP;
+      }
+      return node.tabIndex >= 0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    }, "acceptNode")
+  });
+  while (walker.nextNode()) {
+    nodes.push(walker.currentNode);
+  }
+  return nodes;
+}
+__name$j(getTabbableCandidates$1, "getTabbableCandidates");
+function findVisible$1(elements, container) {
+  const canUseCheckVisibility = typeof container.checkVisibility === "function" && container.checkVisibility({ checkVisibilityCSS: true });
+  for (const element of elements) {
+    const hidden = canUseCheckVisibility ? !element.checkVisibility({ checkVisibilityCSS: true }) : isHidden$1(element, { upTo: container });
+    if (!hidden) {
+      return element;
+    }
+  }
+}
+__name$j(findVisible$1, "findVisible");
+function isHidden$1(node, { upTo }) {
+  if (getComputedStyle(node).visibility === "hidden") return true;
+  while (node) {
+    if (upTo !== void 0 && node === upTo) return false;
+    if (getComputedStyle(node).display === "none") return true;
+    node = node.parentElement;
+  }
+  return false;
+}
+__name$j(isHidden$1, "isHidden");
+function isSelectableInput$1(element) {
+  return element.tagName === "INPUT" && typeof element.select === "function";
+}
+__name$j(isSelectableInput$1, "isSelectableInput");
+function focus$2(element, { select = false } = {}) {
+  if (element && element.focus) {
+    const ownerDocument = element.ownerDocument ?? document;
+    const previouslyFocusedElement = ownerDocument.activeElement;
+    element.focus({ preventScroll: true });
+    if (element !== previouslyFocusedElement && isSelectableInput$1(element) && select)
+      element.select();
+  }
+}
+__name$j(focus$2, "focus");
+var focusScopesStack = createFocusScopesStack$1();
+function createFocusScopesStack$1() {
+  let stack = [];
+  return {
+    add(focusScope) {
+      const activeFocusScope = stack[0];
+      if (focusScope !== activeFocusScope) {
+        activeFocusScope == null ? void 0 : activeFocusScope.pause();
+      }
+      stack = arrayRemove$1(stack, focusScope);
+      stack.unshift(focusScope);
+    },
+    remove(focusScope) {
+      var _a2;
+      stack = arrayRemove$1(stack, focusScope);
+      (_a2 = stack[0]) == null ? void 0 : _a2.resume();
+    }
+  };
+}
+__name$j(createFocusScopesStack$1, "createFocusScopesStack");
+function arrayRemove$1(array, item) {
+  const updatedArray = [...array];
+  const index2 = updatedArray.indexOf(item);
+  if (index2 !== -1) {
+    updatedArray.splice(index2, 1);
+  }
+  return updatedArray;
+}
+__name$j(arrayRemove$1, "arrayRemove");
+function removeLinks$1(items) {
+  return items.filter((item) => item.tagName !== "A");
+}
+__name$j(removeLinks$1, "removeLinks");
+var __defProp$j = Object.defineProperty;
+var __name$i = (target, value) => __defProp$j(target, "name", { value, configurable: true });
+var useReactId = React$2[" useId ".trim().toString()] || (() => void 0);
+var count = 0;
+function useId(deterministicId) {
+  const [id, setId] = __mf_32(useReactId());
+  useLayoutEffect2(() => {
+    if (!deterministicId) setId((reactId) => reactId ?? String(count++));
+  }, [deterministicId]);
+  return deterministicId || (id ? `radix-${id}` : "");
+}
+__name$i(useId, "useId");
+const sides = ["top", "right", "bottom", "left"];
+const min$1 = Math.min;
+const max$1 = Math.max;
+const round = Math.round;
+const floor = Math.floor;
+const createCoords = (v) => ({
+  x: v,
+  y: v
+});
+const oppositeSideMap = {
+  left: "right",
+  right: "left",
+  bottom: "top",
+  top: "bottom"
+};
+function clamp$2(start, value, end) {
+  return max$1(start, min$1(value, end));
+}
+function evaluate(value, param) {
+  return typeof value === "function" ? value(param) : value;
+}
+function getSide$1(placement) {
+  return placement.split("-")[0];
+}
+function getAlignment(placement) {
+  return placement.split("-")[1];
+}
+function getOppositeAxis(axis) {
+  return axis === "x" ? "y" : "x";
+}
+function getAxisLength(axis) {
+  return axis === "y" ? "height" : "width";
+}
+function getSideAxis(placement) {
+  const firstChar = placement[0];
+  return firstChar === "t" || firstChar === "b" ? "y" : "x";
+}
+function getAlignmentAxis(placement) {
+  return getOppositeAxis(getSideAxis(placement));
+}
+function getAlignmentSides(placement, rects, rtl) {
+  if (rtl === void 0) {
+    rtl = false;
+  }
+  const alignment = getAlignment(placement);
+  const alignmentAxis = getAlignmentAxis(placement);
+  const length = getAxisLength(alignmentAxis);
+  let mainAlignmentSide = alignmentAxis === "x" ? alignment === (rtl ? "end" : "start") ? "right" : "left" : alignment === "start" ? "bottom" : "top";
+  if (rects.reference[length] > rects.floating[length]) {
+    mainAlignmentSide = getOppositePlacement(mainAlignmentSide);
+  }
+  return [mainAlignmentSide, getOppositePlacement(mainAlignmentSide)];
+}
+function getExpandedPlacements(placement) {
+  const oppositePlacement = getOppositePlacement(placement);
+  return [getOppositeAlignmentPlacement(placement), oppositePlacement, getOppositeAlignmentPlacement(oppositePlacement)];
+}
+function getOppositeAlignmentPlacement(placement) {
+  return placement.includes("start") ? placement.replace("start", "end") : placement.replace("end", "start");
+}
+const lrPlacement = ["left", "right"];
+const rlPlacement = ["right", "left"];
+const tbPlacement = ["top", "bottom"];
+const btPlacement = ["bottom", "top"];
+function getSideList(side, isStart, rtl) {
+  switch (side) {
+    case "top":
+    case "bottom":
+      if (rtl) return isStart ? rlPlacement : lrPlacement;
+      return isStart ? lrPlacement : rlPlacement;
+    case "left":
+    case "right":
+      return isStart ? tbPlacement : btPlacement;
+    default:
+      return [];
+  }
+}
+function getOppositeAxisPlacements(placement, flipAlignment, direction, rtl) {
+  const alignment = getAlignment(placement);
+  let list = getSideList(getSide$1(placement), direction === "start", rtl);
+  if (alignment) {
+    list = list.map((side) => side + "-" + alignment);
+    if (flipAlignment) {
+      list = list.concat(list.map(getOppositeAlignmentPlacement));
+    }
+  }
+  return list;
+}
+function getOppositePlacement(placement) {
+  const side = getSide$1(placement);
+  return oppositeSideMap[side] + placement.slice(side.length);
+}
+function expandPaddingObject(padding) {
+  var _padding$top, _padding$right, _padding$bottom, _padding$left;
+  return {
+    top: (_padding$top = padding.top) != null ? _padding$top : 0,
+    right: (_padding$right = padding.right) != null ? _padding$right : 0,
+    bottom: (_padding$bottom = padding.bottom) != null ? _padding$bottom : 0,
+    left: (_padding$left = padding.left) != null ? _padding$left : 0
+  };
+}
+function getPaddingObject(padding) {
+  return typeof padding !== "number" ? expandPaddingObject(padding) : {
+    top: padding,
+    right: padding,
+    bottom: padding,
+    left: padding
+  };
+}
+function rectToClientRect(rect) {
+  const {
+    x,
+    y,
+    width,
+    height
+  } = rect;
+  return {
+    width,
+    height,
+    top: y,
+    left: x,
+    right: x + width,
+    bottom: y + height,
+    x,
+    y
+  };
+}
+function computeCoordsFromPlacement(_ref, placement, rtl) {
+  let {
+    reference,
+    floating
+  } = _ref;
+  const sideAxis = getSideAxis(placement);
+  const alignmentAxis = getAlignmentAxis(placement);
+  const alignLength = getAxisLength(alignmentAxis);
+  const side = getSide$1(placement);
+  const isVertical = sideAxis === "y";
+  const commonX = reference.x + reference.width / 2 - floating.width / 2;
+  const commonY = reference.y + reference.height / 2 - floating.height / 2;
+  const commonAlign = reference[alignLength] / 2 - floating[alignLength] / 2;
+  let coords;
+  switch (side) {
+    case "top":
+      coords = {
+        x: commonX,
+        y: reference.y - floating.height
+      };
+      break;
+    case "bottom":
+      coords = {
+        x: commonX,
+        y: reference.y + reference.height
+      };
+      break;
+    case "right":
+      coords = {
+        x: reference.x + reference.width,
+        y: commonY
+      };
+      break;
+    case "left":
+      coords = {
+        x: reference.x - floating.width,
+        y: commonY
+      };
+      break;
+    default:
+      coords = {
+        x: reference.x,
+        y: reference.y
+      };
+  }
+  const alignment = getAlignment(placement);
+  if (alignment) {
+    coords[alignmentAxis] += commonAlign * (alignment === "end" ? 1 : -1) * (rtl && isVertical ? -1 : 1);
+  }
+  return coords;
+}
+async function detectOverflow(state, options) {
+  var _await$platform$isEle;
+  if (options === void 0) {
+    options = {};
+  }
+  const {
+    x,
+    y,
+    platform: platform2,
+    rects,
+    elements,
+    strategy
+  } = state;
+  const {
+    boundary = "clippingAncestors",
+    rootBoundary = "viewport",
+    elementContext = "floating",
+    altBoundary = false,
+    padding = 0
+  } = evaluate(options, state);
+  const paddingObject = getPaddingObject(padding);
+  const altContext = elementContext === "floating" ? "reference" : "floating";
+  const element = elements[altBoundary ? altContext : elementContext];
+  const clippingClientRect = rectToClientRect(await platform2.getClippingRect({
+    element: ((_await$platform$isEle = await (platform2.isElement == null ? void 0 : platform2.isElement(element))) != null ? _await$platform$isEle : true) ? element : element.contextElement || await (platform2.getDocumentElement == null ? void 0 : platform2.getDocumentElement(elements.floating)),
+    boundary,
+    rootBoundary,
+    strategy
+  }));
+  const rect = elementContext === "floating" ? {
+    x,
+    y,
+    width: rects.floating.width,
+    height: rects.floating.height
+  } : rects.reference;
+  const offsetParent = await (platform2.getOffsetParent == null ? void 0 : platform2.getOffsetParent(elements.floating));
+  const offsetScale = await (platform2.isElement == null ? void 0 : platform2.isElement(offsetParent)) && await (platform2.getScale == null ? void 0 : platform2.getScale(offsetParent)) || {
+    x: 1,
+    y: 1
+  };
+  const elementClientRect = rectToClientRect(platform2.convertOffsetParentRelativeRectToViewportRelativeRect ? await platform2.convertOffsetParentRelativeRectToViewportRelativeRect({
+    elements,
+    rect,
+    offsetParent,
+    strategy
+  }) : rect);
+  return {
+    top: (clippingClientRect.top - elementClientRect.top + paddingObject.top) / offsetScale.y,
+    bottom: (elementClientRect.bottom - clippingClientRect.bottom + paddingObject.bottom) / offsetScale.y,
+    left: (clippingClientRect.left - elementClientRect.left + paddingObject.left) / offsetScale.x,
+    right: (elementClientRect.right - clippingClientRect.right + paddingObject.right) / offsetScale.x
+  };
+}
+const MAX_RESET_COUNT = 50;
+const computePosition$1 = async (reference, floating, config3) => {
+  const {
+    placement = "bottom",
+    strategy = "absolute",
+    middleware = [],
+    platform: platform2
+  } = config3;
+  const platformWithDetectOverflow = platform2.detectOverflow ? platform2 : {
+    ...platform2,
+    detectOverflow
+  };
+  const rtl = await (platform2.isRTL == null ? void 0 : platform2.isRTL(floating));
+  let rects = await platform2.getElementRects({
+    reference,
+    floating,
+    strategy
+  });
+  let {
+    x,
+    y
+  } = computeCoordsFromPlacement(rects, placement, rtl);
+  let statefulPlacement = placement;
+  let resetCount = 0;
+  const middlewareData = {};
+  for (let i = 0; i < middleware.length; i++) {
+    const currentMiddleware = middleware[i];
+    if (!currentMiddleware) {
+      continue;
+    }
+    const {
+      name,
+      fn
+    } = currentMiddleware;
+    const {
+      x: nextX,
+      y: nextY,
+      data,
+      reset: reset2
+    } = await fn({
+      x,
+      y,
+      initialPlacement: placement,
+      placement: statefulPlacement,
+      strategy,
+      middlewareData,
+      rects,
+      platform: platformWithDetectOverflow,
+      elements: {
+        reference,
+        floating
+      }
+    });
+    x = nextX != null ? nextX : x;
+    y = nextY != null ? nextY : y;
+    middlewareData[name] = {
+      ...middlewareData[name],
+      ...data
+    };
+    if (reset2 && resetCount < MAX_RESET_COUNT) {
+      resetCount++;
+      if (typeof reset2 === "object") {
+        if (reset2.placement) {
+          statefulPlacement = reset2.placement;
+        }
+        if (reset2.rects) {
+          rects = reset2.rects === true ? await platform2.getElementRects({
+            reference,
+            floating,
+            strategy
+          }) : reset2.rects;
+        }
+        ({
+          x,
+          y
+        } = computeCoordsFromPlacement(rects, statefulPlacement, rtl));
+      }
+      i = -1;
+    }
+  }
+  return {
+    x,
+    y,
+    placement: statefulPlacement,
+    strategy,
+    middlewareData
+  };
+};
+const arrow$4 = (options) => ({
+  name: "arrow",
+  options,
+  async fn(state) {
+    const {
+      x,
+      y,
+      placement,
+      rects,
+      platform: platform2,
+      elements,
+      middlewareData
+    } = state;
+    const {
+      element,
+      padding = 0
+    } = evaluate(options, state) || {};
+    if (element == null) {
+      return {};
+    }
+    const paddingObject = getPaddingObject(padding);
+    const coords = {
+      x,
+      y
+    };
+    const axis = getAlignmentAxis(placement);
+    const length = getAxisLength(axis);
+    const arrowDimensions = await platform2.getDimensions(element);
+    const isYAxis = axis === "y";
+    const minProp = isYAxis ? "top" : "left";
+    const maxProp = isYAxis ? "bottom" : "right";
+    const clientProp = isYAxis ? "clientHeight" : "clientWidth";
+    const endDiff = rects.reference[length] + rects.reference[axis] - coords[axis] - rects.floating[length];
+    const startDiff = coords[axis] - rects.reference[axis];
+    const arrowOffsetParent = await (platform2.getOffsetParent == null ? void 0 : platform2.getOffsetParent(element));
+    let clientSize = arrowOffsetParent ? arrowOffsetParent[clientProp] : 0;
+    if (!clientSize || !await (platform2.isElement == null ? void 0 : platform2.isElement(arrowOffsetParent))) {
+      clientSize = elements.floating[clientProp] || rects.floating[length];
+    }
+    const centerToReference = endDiff / 2 - startDiff / 2;
+    const largestPossiblePadding = clientSize / 2 - arrowDimensions[length] / 2 - 1;
+    const minPadding = min$1(paddingObject[minProp], largestPossiblePadding);
+    const maxPadding = min$1(paddingObject[maxProp], largestPossiblePadding);
+    const max2 = clientSize - arrowDimensions[length] - maxPadding;
+    const center = clientSize / 2 - arrowDimensions[length] / 2 + centerToReference;
+    const offset2 = clamp$2(minPadding, center, max2);
+    const shouldAddOffset = !middlewareData.arrow && getAlignment(placement) != null && center !== offset2 && rects.reference[length] / 2 - (center < minPadding ? minPadding : maxPadding) - arrowDimensions[length] / 2 < 0;
+    const alignmentOffset = shouldAddOffset ? center < minPadding ? center - minPadding : center - max2 : 0;
+    return {
+      [axis]: coords[axis] + alignmentOffset,
+      data: {
+        [axis]: offset2,
+        centerOffset: center - offset2 - alignmentOffset,
+        ...shouldAddOffset && {
+          alignmentOffset
+        }
+      },
+      reset: shouldAddOffset
+    };
+  }
+});
+const flip$2 = function(options) {
+  if (options === void 0) {
+    options = {};
+  }
+  return {
+    name: "flip",
+    options,
+    async fn(state) {
+      var _middlewareData$arrow, _middlewareData$flip;
+      const {
+        placement,
+        middlewareData,
+        rects,
+        initialPlacement,
+        platform: platform2,
+        elements
+      } = state;
+      const {
+        mainAxis: checkMainAxis = true,
+        crossAxis: checkCrossAxis = true,
+        fallbackPlacements: specifiedFallbackPlacements,
+        fallbackStrategy = "bestFit",
+        fallbackAxisSideDirection = "none",
+        flipAlignment = true,
+        ...detectOverflowOptions
+      } = evaluate(options, state);
+      if ((_middlewareData$arrow = middlewareData.arrow) != null && _middlewareData$arrow.alignmentOffset) {
+        return {};
+      }
+      const side = getSide$1(placement);
+      const initialSideAxis = getSideAxis(initialPlacement);
+      const isBasePlacement = getSide$1(initialPlacement) === initialPlacement;
+      const rtl = await (platform2.isRTL == null ? void 0 : platform2.isRTL(elements.floating));
+      const fallbackPlacements = specifiedFallbackPlacements || (isBasePlacement || !flipAlignment ? [getOppositePlacement(initialPlacement)] : getExpandedPlacements(initialPlacement));
+      const hasFallbackAxisSideDirection = fallbackAxisSideDirection !== "none";
+      if (!specifiedFallbackPlacements && hasFallbackAxisSideDirection) {
+        fallbackPlacements.push(...getOppositeAxisPlacements(initialPlacement, flipAlignment, fallbackAxisSideDirection, rtl));
+      }
+      const placements = [initialPlacement, ...fallbackPlacements];
+      const overflow = await platform2.detectOverflow(state, detectOverflowOptions);
+      const overflows = [];
+      let overflowsData = ((_middlewareData$flip = middlewareData.flip) == null ? void 0 : _middlewareData$flip.overflows) || [];
+      if (checkMainAxis) {
+        overflows.push(overflow[side]);
+      }
+      if (checkCrossAxis) {
+        const sides2 = getAlignmentSides(placement, rects, rtl);
+        overflows.push(overflow[sides2[0]], overflow[sides2[1]]);
+      }
+      overflowsData = [...overflowsData, {
+        placement,
+        overflows
+      }];
+      if (!overflows.every((side2) => side2 <= 0)) {
+        var _middlewareData$flip2, _overflowsData$filter;
+        const nextIndex = (((_middlewareData$flip2 = middlewareData.flip) == null ? void 0 : _middlewareData$flip2.index) || 0) + 1;
+        const nextPlacement = placements[nextIndex];
+        if (nextPlacement) {
+          const ignoreCrossAxisOverflow = checkCrossAxis === "alignment" ? initialSideAxis !== getSideAxis(nextPlacement) : false;
+          if (!ignoreCrossAxisOverflow || // We leave the current main axis only if every placement on that axis
+          // overflows the main axis.
+          overflowsData.every((d) => getSideAxis(d.placement) === initialSideAxis ? d.overflows[0] > 0 : true)) {
+            return {
+              data: {
+                index: nextIndex,
+                overflows: overflowsData
+              },
+              reset: {
+                placement: nextPlacement
+              }
+            };
+          }
+        }
+        let resetPlacement = (_overflowsData$filter = overflowsData.filter((d) => d.overflows[0] <= 0).sort((a, b) => a.overflows[1] - b.overflows[1])[0]) == null ? void 0 : _overflowsData$filter.placement;
+        if (!resetPlacement) {
+          switch (fallbackStrategy) {
+            case "bestFit": {
+              var _overflowsData$filter2;
+              const placement2 = (_overflowsData$filter2 = overflowsData.filter((d) => {
+                if (hasFallbackAxisSideDirection) {
+                  const currentSideAxis = getSideAxis(d.placement);
+                  return currentSideAxis === initialSideAxis || // Create a bias to the `y` side axis due to horizontal
+                  // reading directions favoring greater width.
+                  currentSideAxis === "y";
+                }
+                return true;
+              }).map((d) => [d.placement, d.overflows.filter((overflow2) => overflow2 > 0).reduce((acc, overflow2) => acc + overflow2, 0)]).sort((a, b) => a[1] - b[1])[0]) == null ? void 0 : _overflowsData$filter2[0];
+              if (placement2) {
+                resetPlacement = placement2;
+              }
+              break;
+            }
+            case "initialPlacement":
+              resetPlacement = initialPlacement;
+              break;
+          }
+        }
+        if (placement !== resetPlacement) {
+          return {
+            reset: {
+              placement: resetPlacement
+            }
+          };
+        }
+      }
+      return {};
+    }
+  };
+};
+function getSideOffsets(overflow, rect) {
+  return {
+    top: overflow.top - rect.height,
+    right: overflow.right - rect.width,
+    bottom: overflow.bottom - rect.height,
+    left: overflow.left - rect.width
+  };
+}
+function isAnySideFullyClipped(overflow) {
+  return sides.some((side) => overflow[side] >= 0);
+}
+const hide$2 = function(options) {
+  if (options === void 0) {
+    options = {};
+  }
+  return {
+    name: "hide",
+    options,
+    async fn(state) {
+      const {
+        rects,
+        platform: platform2
+      } = state;
+      const {
+        strategy = "referenceHidden",
+        ...detectOverflowOptions
+      } = evaluate(options, state);
+      switch (strategy) {
+        case "referenceHidden": {
+          const overflow = await platform2.detectOverflow(state, {
+            ...detectOverflowOptions,
+            elementContext: "reference"
+          });
+          const offsets = getSideOffsets(overflow, rects.reference);
+          return {
+            data: {
+              referenceHiddenOffsets: offsets,
+              referenceHidden: isAnySideFullyClipped(offsets)
+            }
+          };
+        }
+        case "escaped": {
+          const overflow = await platform2.detectOverflow(state, {
+            ...detectOverflowOptions,
+            altBoundary: true
+          });
+          const offsets = getSideOffsets(overflow, rects.floating);
+          return {
+            data: {
+              escapedOffsets: offsets,
+              escaped: isAnySideFullyClipped(offsets)
+            }
+          };
+        }
+        default: {
+          return {};
+        }
+      }
+    }
+  };
+};
+const originSides = /* @__PURE__ */ new Set(["left", "top"]);
+async function convertValueToCoords(state, options) {
+  const {
+    placement,
+    platform: platform2,
+    elements
+  } = state;
+  const rtl = await (platform2.isRTL == null ? void 0 : platform2.isRTL(elements.floating));
+  const side = getSide$1(placement);
+  const alignment = getAlignment(placement);
+  const isVertical = getSideAxis(placement) === "y";
+  const mainAxisMulti = originSides.has(side) ? -1 : 1;
+  const crossAxisMulti = rtl && isVertical ? -1 : 1;
+  const rawValue = evaluate(options, state);
+  let {
+    mainAxis,
+    crossAxis,
+    alignmentAxis
+  } = typeof rawValue === "number" ? {
+    mainAxis: rawValue,
+    crossAxis: 0,
+    alignmentAxis: null
+  } : {
+    mainAxis: rawValue.mainAxis || 0,
+    crossAxis: rawValue.crossAxis || 0,
+    alignmentAxis: rawValue.alignmentAxis
+  };
+  if (alignment && typeof alignmentAxis === "number") {
+    crossAxis = alignment === "end" ? alignmentAxis * -1 : alignmentAxis;
+  }
+  return isVertical ? {
+    x: crossAxis * crossAxisMulti,
+    y: mainAxis * mainAxisMulti
+  } : {
+    x: mainAxis * mainAxisMulti,
+    y: crossAxis * crossAxisMulti
+  };
+}
+const offset$2 = function(options) {
+  if (options === void 0) {
+    options = 0;
+  }
+  return {
+    name: "offset",
+    options,
+    async fn(state) {
+      var _middlewareData$offse, _middlewareData$arrow;
+      const {
+        x,
+        y,
+        placement,
+        middlewareData
+      } = state;
+      const diffCoords = await convertValueToCoords(state, options);
+      if (placement === ((_middlewareData$offse = middlewareData.offset) == null ? void 0 : _middlewareData$offse.placement) && (_middlewareData$arrow = middlewareData.arrow) != null && _middlewareData$arrow.alignmentOffset) {
+        return {};
+      }
+      return {
+        x: x + diffCoords.x,
+        y: y + diffCoords.y,
+        data: {
+          ...diffCoords,
+          placement
+        }
+      };
+    }
+  };
+};
+const shift$3 = function(options) {
+  if (options === void 0) {
+    options = {};
+  }
+  return {
+    name: "shift",
+    options,
+    async fn(state) {
+      const {
+        x,
+        y,
+        placement,
+        platform: platform2
+      } = state;
+      const {
+        mainAxis: checkMainAxis = true,
+        crossAxis: checkCrossAxis = false,
+        limiter = {
+          fn: (_ref) => {
+            let {
+              x: x2,
+              y: y2
+            } = _ref;
+            return {
+              x: x2,
+              y: y2
+            };
+          }
+        },
+        ...detectOverflowOptions
+      } = evaluate(options, state);
+      const coords = {
+        x,
+        y
+      };
+      const overflow = await platform2.detectOverflow(state, detectOverflowOptions);
+      const crossAxis = getSideAxis(placement);
+      const mainAxis = getOppositeAxis(crossAxis);
+      let mainAxisCoord = coords[mainAxis];
+      let crossAxisCoord = coords[crossAxis];
+      const clampCoord = (axis, coord) => clamp$2(coord + overflow[axis === "y" ? "top" : "left"], coord, coord - overflow[axis === "y" ? "bottom" : "right"]);
+      if (checkMainAxis) {
+        mainAxisCoord = clampCoord(mainAxis, mainAxisCoord);
+      }
+      if (checkCrossAxis) {
+        crossAxisCoord = clampCoord(crossAxis, crossAxisCoord);
+      }
+      const limitedCoords = limiter.fn({
+        ...state,
+        [mainAxis]: mainAxisCoord,
+        [crossAxis]: crossAxisCoord
+      });
+      return {
+        ...limitedCoords,
+        data: {
+          x: limitedCoords.x - x,
+          y: limitedCoords.y - y,
+          enabled: {
+            [mainAxis]: checkMainAxis,
+            [crossAxis]: checkCrossAxis
+          }
+        }
+      };
+    }
+  };
+};
+const limitShift$2 = function(options) {
+  if (options === void 0) {
+    options = {};
+  }
+  return {
+    options,
+    fn(state) {
+      var _rawOffset$mainAxis, _rawOffset$crossAxis;
+      const {
+        x,
+        y,
+        placement,
+        rects,
+        middlewareData
+      } = state;
+      const {
+        offset: offset2 = 0,
+        mainAxis: checkMainAxis = true,
+        crossAxis: checkCrossAxis = true
+      } = evaluate(options, state);
+      const coords = {
+        x,
+        y
+      };
+      const crossAxis = getSideAxis(placement);
+      const mainAxis = getOppositeAxis(crossAxis);
+      let mainAxisCoord = coords[mainAxis];
+      let crossAxisCoord = coords[crossAxis];
+      const rawOffset = evaluate(offset2, state);
+      const computedOffset = typeof rawOffset === "number" ? {
+        mainAxis: rawOffset,
+        crossAxis: 0
+      } : {
+        mainAxis: (_rawOffset$mainAxis = rawOffset.mainAxis) != null ? _rawOffset$mainAxis : 0,
+        crossAxis: (_rawOffset$crossAxis = rawOffset.crossAxis) != null ? _rawOffset$crossAxis : 0
+      };
+      if (checkMainAxis) {
+        const len = mainAxis === "y" ? "height" : "width";
+        const limitMin = rects.reference[mainAxis] - rects.floating[len] + computedOffset.mainAxis;
+        const limitMax = rects.reference[mainAxis] + rects.reference[len] - computedOffset.mainAxis;
+        if (mainAxisCoord < limitMin) {
+          mainAxisCoord = limitMin;
+        } else if (mainAxisCoord > limitMax) {
+          mainAxisCoord = limitMax;
+        }
+      }
+      if (checkCrossAxis) {
+        var _middlewareData$offse, _middlewareData$offse2;
+        const len = mainAxis === "y" ? "width" : "height";
+        const isOriginSide = originSides.has(getSide$1(placement));
+        const limitMin = rects.reference[crossAxis] - rects.floating[len] + (isOriginSide ? ((_middlewareData$offse = middlewareData.offset) == null ? void 0 : _middlewareData$offse[crossAxis]) || 0 : 0) + (isOriginSide ? 0 : computedOffset.crossAxis);
+        const limitMax = rects.reference[crossAxis] + rects.reference[len] + (isOriginSide ? 0 : ((_middlewareData$offse2 = middlewareData.offset) == null ? void 0 : _middlewareData$offse2[crossAxis]) || 0) - (isOriginSide ? computedOffset.crossAxis : 0);
+        if (crossAxisCoord < limitMin) {
+          crossAxisCoord = limitMin;
+        } else if (crossAxisCoord > limitMax) {
+          crossAxisCoord = limitMax;
+        }
+      }
+      return {
+        [mainAxis]: mainAxisCoord,
+        [crossAxis]: crossAxisCoord
+      };
+    }
+  };
+};
+const size$2 = function(options) {
+  if (options === void 0) {
+    options = {};
+  }
+  return {
+    name: "size",
+    options,
+    async fn(state) {
+      const {
+        placement,
+        rects,
+        platform: platform2,
+        elements
+      } = state;
+      const {
+        apply: apply2 = () => {
+        },
+        ...detectOverflowOptions
+      } = evaluate(options, state);
+      const overflow = await platform2.detectOverflow(state, detectOverflowOptions);
+      const side = getSide$1(placement);
+      const alignment = getAlignment(placement);
+      const isYAxis = getSideAxis(placement) === "y";
+      const {
+        width,
+        height
+      } = rects.floating;
+      let heightSide;
+      let widthSide;
+      if (side === "top" || side === "bottom") {
+        heightSide = side;
+        widthSide = alignment === (await (platform2.isRTL == null ? void 0 : platform2.isRTL(elements.floating)) ? "start" : "end") ? "left" : "right";
+      } else {
+        widthSide = side;
+        heightSide = alignment === "end" ? "top" : "bottom";
+      }
+      const maximumClippingHeight = height - overflow.top - overflow.bottom;
+      const maximumClippingWidth = width - overflow.left - overflow.right;
+      const overflowAvailableHeight = min$1(height - overflow[heightSide], maximumClippingHeight);
+      const overflowAvailableWidth = min$1(width - overflow[widthSide], maximumClippingWidth);
+      const shiftData = state.middlewareData.shift;
+      const noShift = !shiftData;
+      let availableHeight = overflowAvailableHeight;
+      let availableWidth = overflowAvailableWidth;
+      if (shiftData != null && shiftData.enabled.x) {
+        availableWidth = maximumClippingWidth;
+      }
+      if (shiftData != null && shiftData.enabled.y) {
+        availableHeight = maximumClippingHeight;
+      }
+      if (noShift && !alignment) {
+        if (isYAxis) {
+          availableWidth = width - 2 * max$1(overflow.left, overflow.right);
+        } else {
+          availableHeight = height - 2 * max$1(overflow.top, overflow.bottom);
+        }
+      }
+      await apply2({
+        ...state,
+        availableWidth,
+        availableHeight
+      });
+      const nextDimensions = await platform2.getDimensions(elements.floating);
+      if (width !== nextDimensions.width || height !== nextDimensions.height) {
+        return {
+          reset: {
+            rects: true
+          }
+        };
+      }
+      return {};
+    }
+  };
+};
+function hasWindow() {
+  return typeof window !== "undefined";
+}
+function getNodeName(node) {
+  if (isNode(node)) {
+    return (node.nodeName || "").toLowerCase();
+  }
+  return "#document";
+}
+function getWindow(node) {
+  var _node$ownerDocument;
+  return (node == null || (_node$ownerDocument = node.ownerDocument) == null ? void 0 : _node$ownerDocument.defaultView) || window;
+}
+function getDocumentElement(node) {
+  var _ref;
+  return (_ref = (isNode(node) ? node.ownerDocument : node.document) || window.document) == null ? void 0 : _ref.documentElement;
+}
+function isNode(value) {
+  if (!hasWindow()) {
+    return false;
+  }
+  return value instanceof Node || value instanceof getWindow(value).Node;
+}
+function isElement(value) {
+  if (!hasWindow()) {
+    return false;
+  }
+  return value instanceof Element || value instanceof getWindow(value).Element;
+}
+function isHTMLElement(value) {
+  if (!hasWindow()) {
+    return false;
+  }
+  return value instanceof HTMLElement || value instanceof getWindow(value).HTMLElement;
+}
+function isShadowRoot(value) {
+  if (!hasWindow() || typeof ShadowRoot === "undefined") {
+    return false;
+  }
+  return value instanceof ShadowRoot || value instanceof getWindow(value).ShadowRoot;
+}
+function isOverflowElement(element) {
+  const {
+    overflow,
+    overflowX,
+    overflowY,
+    display: display2
+  } = getComputedStyle$1(element);
+  return /auto|scroll|overlay|hidden|clip/.test(overflow + overflowY + overflowX) && display2 !== "inline" && display2 !== "contents";
+}
+function isTableElement(element) {
+  return /^(table|td|th)$/.test(getNodeName(element));
+}
+function isTopLayer(element) {
+  try {
+    if (element.matches(":popover-open")) {
+      return true;
+    }
+  } catch (_e2) {
+  }
+  try {
+    return element.matches(":modal");
+  } catch (_e2) {
+    return false;
+  }
+}
+const willChangeRe = /transform|translate|scale|rotate|perspective|filter/;
+const containRe = /paint|layout|strict|content/;
+const isNotNone = (value) => !!value && value !== "none";
+let isWebKitValue;
+function isContainingBlock(elementOrCss) {
+  const css = isElement(elementOrCss) ? getComputedStyle$1(elementOrCss) : elementOrCss;
+  return isNotNone(css.transform) || isNotNone(css.translate) || isNotNone(css.scale) || isNotNone(css.rotate) || isNotNone(css.perspective) || !isWebKit() && (isNotNone(css.backdropFilter) || isNotNone(css.filter)) || willChangeRe.test(css.willChange || "") || containRe.test(css.contain || "");
+}
+function getContainingBlock(element) {
+  let currentNode = getParentNode(element);
+  while (isHTMLElement(currentNode) && !isLastTraversableNode(currentNode)) {
+    if (isContainingBlock(currentNode)) {
+      return currentNode;
+    } else if (isTopLayer(currentNode)) {
+      return null;
+    }
+    currentNode = getParentNode(currentNode);
+  }
+  return null;
+}
+function isWebKit() {
+  if (isWebKitValue == null) {
+    isWebKitValue = typeof CSS !== "undefined" && CSS.supports && CSS.supports("-webkit-backdrop-filter", "none");
+  }
+  return isWebKitValue;
+}
+function isLastTraversableNode(node) {
+  return /^(html|body|#document)$/.test(getNodeName(node));
+}
+function getComputedStyle$1(element) {
+  return getWindow(element).getComputedStyle(element);
+}
+function getNodeScroll(element) {
+  if (isElement(element)) {
+    return {
+      scrollLeft: element.scrollLeft,
+      scrollTop: element.scrollTop
+    };
+  }
+  return {
+    scrollLeft: element.scrollX,
+    scrollTop: element.scrollY
+  };
+}
+function getParentNode(node) {
+  if (getNodeName(node) === "html") {
+    return node;
+  }
+  const result = (
+    // Step into the shadow DOM of the parent of a slotted node.
+    node.assignedSlot || // DOM Element detected.
+    node.parentNode || // ShadowRoot detected.
+    isShadowRoot(node) && node.host || // Fallback.
+    getDocumentElement(node)
+  );
+  return isShadowRoot(result) ? result.host : result;
+}
+function getNearestOverflowAncestor(node) {
+  const parentNode2 = getParentNode(node);
+  if (isLastTraversableNode(parentNode2)) {
+    return (node.ownerDocument || node).body;
+  }
+  if (isHTMLElement(parentNode2) && isOverflowElement(parentNode2)) {
+    return parentNode2;
+  }
+  return getNearestOverflowAncestor(parentNode2);
+}
+function getOverflowAncestors(node, list, traverseIframes) {
+  var _node$ownerDocument2;
+  if (list === void 0) {
+    list = [];
+  }
+  if (traverseIframes === void 0) {
+    traverseIframes = true;
+  }
+  const scrollableAncestor = getNearestOverflowAncestor(node);
+  const isBody = scrollableAncestor === ((_node$ownerDocument2 = node.ownerDocument) == null ? void 0 : _node$ownerDocument2.body);
+  const win = getWindow(scrollableAncestor);
+  if (isBody) {
+    const frameElement = getFrameElement(win);
+    return list.concat(win, win.visualViewport || [], isOverflowElement(scrollableAncestor) ? scrollableAncestor : [], frameElement && traverseIframes ? getOverflowAncestors(frameElement) : []);
+  } else {
+    return list.concat(scrollableAncestor, getOverflowAncestors(scrollableAncestor, [], traverseIframes));
+  }
+}
+function getFrameElement(win) {
+  return win.parent && Object.getPrototypeOf(win.parent) ? win.frameElement : null;
+}
+function getCssDimensions(element) {
+  const css = getComputedStyle$1(element);
+  let width = parseFloat(css.width) || 0;
+  let height = parseFloat(css.height) || 0;
+  const hasOffset = isHTMLElement(element);
+  const offsetWidth = hasOffset ? element.offsetWidth : width;
+  const offsetHeight = hasOffset ? element.offsetHeight : height;
+  const shouldFallback = round(width) !== offsetWidth || round(height) !== offsetHeight;
+  if (shouldFallback) {
+    width = offsetWidth;
+    height = offsetHeight;
+  }
+  return {
+    width,
+    height,
+    $: shouldFallback
+  };
+}
+function unwrapElement(element) {
+  return !isElement(element) ? element.contextElement : element;
+}
+function getScale(element) {
+  const domElement = unwrapElement(element);
+  if (!isHTMLElement(domElement)) {
+    return createCoords(1);
+  }
+  const rect = domElement.getBoundingClientRect();
+  const {
+    width,
+    height,
+    $: $2
+  } = getCssDimensions(domElement);
+  let x = ($2 ? round(rect.width) : rect.width) / width;
+  let y = ($2 ? round(rect.height) : rect.height) / height;
+  if (!x || !Number.isFinite(x)) {
+    x = 1;
+  }
+  if (!y || !Number.isFinite(y)) {
+    y = 1;
+  }
+  return {
+    x,
+    y
+  };
+}
+const noOffsets = /* @__PURE__ */ createCoords(0);
+function getVisualOffsets(element) {
+  const win = getWindow(element);
+  if (!isWebKit() || !win.visualViewport) {
+    return noOffsets;
+  }
+  return {
+    x: win.visualViewport.offsetLeft,
+    y: win.visualViewport.offsetTop
+  };
+}
+function shouldAddVisualOffsets(element, isFixed, floatingOffsetParent) {
+  if (isFixed === void 0) {
+    isFixed = false;
+  }
+  return !!floatingOffsetParent && isFixed && floatingOffsetParent === getWindow(element);
+}
+function getBoundingClientRect(element, includeScale, isFixedStrategy, offsetParent) {
+  if (includeScale === void 0) {
+    includeScale = false;
+  }
+  if (isFixedStrategy === void 0) {
+    isFixedStrategy = false;
+  }
+  const clientRect2 = element.getBoundingClientRect();
+  const domElement = unwrapElement(element);
+  let scale = createCoords(1);
+  if (includeScale) {
+    if (offsetParent) {
+      if (isElement(offsetParent)) {
+        scale = getScale(offsetParent);
+      }
+    } else {
+      scale = getScale(element);
+    }
+  }
+  const visualOffsets = shouldAddVisualOffsets(domElement, isFixedStrategy, offsetParent) ? getVisualOffsets(domElement) : createCoords(0);
+  let x = (clientRect2.left + visualOffsets.x) / scale.x;
+  let y = (clientRect2.top + visualOffsets.y) / scale.y;
+  let width = clientRect2.width / scale.x;
+  let height = clientRect2.height / scale.y;
+  if (domElement && offsetParent) {
+    const win = getWindow(domElement);
+    const offsetWin = isElement(offsetParent) ? getWindow(offsetParent) : offsetParent;
+    let currentWin = win;
+    let currentIFrame = getFrameElement(currentWin);
+    while (currentIFrame && offsetWin !== currentWin) {
+      const iframeScale = getScale(currentIFrame);
+      const iframeRect = currentIFrame.getBoundingClientRect();
+      const css = getComputedStyle$1(currentIFrame);
+      const left = iframeRect.left + (currentIFrame.clientLeft + parseFloat(css.paddingLeft)) * iframeScale.x;
+      const top = iframeRect.top + (currentIFrame.clientTop + parseFloat(css.paddingTop)) * iframeScale.y;
+      x *= iframeScale.x;
+      y *= iframeScale.y;
+      width *= iframeScale.x;
+      height *= iframeScale.y;
+      x += left;
+      y += top;
+      currentWin = getWindow(currentIFrame);
+      currentIFrame = getFrameElement(currentWin);
+    }
+  }
+  return rectToClientRect({
+    width,
+    height,
+    x,
+    y
+  });
+}
+function getWindowScrollBarX(element, rect) {
+  const leftScroll = getNodeScroll(element).scrollLeft;
+  if (!rect) {
+    return getBoundingClientRect(getDocumentElement(element)).left + leftScroll;
+  }
+  return rect.left + leftScroll;
+}
+function getHTMLOffset(documentElement, scroll) {
+  const htmlRect = documentElement.getBoundingClientRect();
+  const x = htmlRect.left + scroll.scrollLeft - getWindowScrollBarX(documentElement, htmlRect);
+  const y = htmlRect.top + scroll.scrollTop;
+  return {
+    x,
+    y
+  };
+}
+function convertOffsetParentRelativeRectToViewportRelativeRect(_ref) {
+  let {
+    elements,
+    rect,
+    offsetParent,
+    strategy
+  } = _ref;
+  const isFixed = strategy === "fixed";
+  const documentElement = getDocumentElement(offsetParent);
+  const topLayer = elements ? isTopLayer(elements.floating) : false;
+  if (offsetParent === documentElement || topLayer && isFixed) {
+    return rect;
+  }
+  let scroll = {
+    scrollLeft: 0,
+    scrollTop: 0
+  };
+  let scale = createCoords(1);
+  const offsets = createCoords(0);
+  const isOffsetParentAnElement = isHTMLElement(offsetParent);
+  if (isOffsetParentAnElement || !isFixed) {
+    if (getNodeName(offsetParent) !== "body" || isOverflowElement(documentElement)) {
+      scroll = getNodeScroll(offsetParent);
+    }
+    if (isOffsetParentAnElement) {
+      const offsetRect = getBoundingClientRect(offsetParent);
+      scale = getScale(offsetParent);
+      offsets.x = offsetRect.x + offsetParent.clientLeft;
+      offsets.y = offsetRect.y + offsetParent.clientTop;
+    }
+  }
+  const htmlOffset = documentElement && !isOffsetParentAnElement && !isFixed ? getHTMLOffset(documentElement, scroll) : createCoords(0);
+  return {
+    width: rect.width * scale.x,
+    height: rect.height * scale.y,
+    x: rect.x * scale.x - scroll.scrollLeft * scale.x + offsets.x + htmlOffset.x,
+    y: rect.y * scale.y - scroll.scrollTop * scale.y + offsets.y + htmlOffset.y
+  };
+}
+function getClientRects(element) {
+  return element.getClientRects ? Array.from(element.getClientRects()) : [];
+}
+function getDocumentRect(html) {
+  const scroll = getNodeScroll(html);
+  const body = html.ownerDocument.body;
+  const width = max$1(html.scrollWidth, html.clientWidth, body.scrollWidth, body.clientWidth);
+  const height = max$1(html.scrollHeight, html.clientHeight, body.scrollHeight, body.clientHeight);
+  let x = -scroll.scrollLeft + getWindowScrollBarX(html);
+  const y = -scroll.scrollTop;
+  if (getComputedStyle$1(body).direction === "rtl") {
+    x += max$1(html.clientWidth, body.clientWidth) - width;
+  }
+  return {
+    width,
+    height,
+    x,
+    y
+  };
+}
+const SCROLLBAR_MAX = 25;
+function getViewportRect(element, strategy, rootBoundary) {
+  if (rootBoundary === void 0) {
+    rootBoundary = "viewport";
+  }
+  const isLayoutViewport = rootBoundary === "layoutViewport";
+  const win = getWindow(element);
+  const html = getDocumentElement(element);
+  const visualViewport = win.visualViewport;
+  let width = html.clientWidth;
+  let height = html.clientHeight;
+  let x = 0;
+  let y = 0;
+  if (visualViewport) {
+    const layoutRelativeClientCoords = !isWebKit() || strategy === "fixed";
+    if (isLayoutViewport) {
+      if (!layoutRelativeClientCoords) {
+        x = -visualViewport.offsetLeft;
+        y = -visualViewport.offsetTop;
+      }
+    } else {
+      width = visualViewport.width;
+      height = visualViewport.height;
+      if (layoutRelativeClientCoords) {
+        x = visualViewport.offsetLeft;
+        y = visualViewport.offsetTop;
+      }
+    }
+  }
+  const windowScrollbarX = getWindowScrollBarX(html);
+  if (windowScrollbarX <= 0) {
+    const doc2 = html.ownerDocument;
+    const body = doc2.body;
+    const bodyStyles = getComputedStyle(body);
+    const bodyMarginInline = doc2.compatMode === "CSS1Compat" ? parseFloat(bodyStyles.marginLeft) + parseFloat(bodyStyles.marginRight) || 0 : 0;
+    const reservedWidth = Math.abs(html.clientWidth - body.clientWidth - bodyMarginInline);
+    const gutter = getComputedStyle(html).scrollbarGutter === "stable both-edges" ? reservedWidth / 2 : reservedWidth;
+    if (gutter <= SCROLLBAR_MAX) {
+      width -= gutter;
+    }
+  }
+  return {
+    width,
+    height,
+    x,
+    y
+  };
+}
+function getInnerBoundingClientRect(element, strategy) {
+  const clientRect2 = getBoundingClientRect(element, true, strategy === "fixed");
+  const top = clientRect2.top + element.clientTop;
+  const left = clientRect2.left + element.clientLeft;
+  const scale = getScale(element);
+  const width = element.clientWidth * scale.x;
+  const height = element.clientHeight * scale.y;
+  const x = left * scale.x;
+  const y = top * scale.y;
+  return {
+    width,
+    height,
+    x,
+    y
+  };
+}
+function getClientRectFromClippingAncestor(element, clippingAncestor, strategy) {
+  let rect;
+  if (clippingAncestor === "viewport" || clippingAncestor === "layoutViewport") {
+    rect = getViewportRect(element, strategy, clippingAncestor);
+  } else if (clippingAncestor === "document") {
+    rect = getDocumentRect(getDocumentElement(element));
+  } else if (isElement(clippingAncestor)) {
+    rect = getInnerBoundingClientRect(clippingAncestor, strategy);
+  } else {
+    const visualOffsets = getVisualOffsets(element);
+    rect = {
+      x: clippingAncestor.x - visualOffsets.x,
+      y: clippingAncestor.y - visualOffsets.y,
+      width: clippingAncestor.width,
+      height: clippingAncestor.height
+    };
+  }
+  return rectToClientRect(rect);
+}
+function getClippingElementAncestors(element, cache) {
+  const cachedResult2 = cache.get(element);
+  if (cachedResult2) {
+    return cachedResult2;
+  }
+  let result = getOverflowAncestors(element, [], false).filter((el) => isElement(el) && getNodeName(el) !== "body");
+  let lastKeptComputedStyle = null;
+  const elementIsFixed = getComputedStyle$1(element).position === "fixed";
+  let currentNode = elementIsFixed ? getParentNode(element) : element;
+  while (isElement(currentNode) && !isLastTraversableNode(currentNode)) {
+    const computedStyle = getComputedStyle$1(currentNode);
+    const currentNodeIsContaining = isContainingBlock(currentNode);
+    const lastPosition = lastKeptComputedStyle ? lastKeptComputedStyle.position : elementIsFixed ? "fixed" : "";
+    const shouldDropCurrentNode = !currentNodeIsContaining && (lastPosition === "fixed" || lastPosition === "absolute" && computedStyle.position === "static");
+    if (shouldDropCurrentNode) {
+      result = result.filter((ancestor) => ancestor !== currentNode);
+    } else {
+      lastKeptComputedStyle = computedStyle;
+    }
+    currentNode = getParentNode(currentNode);
+  }
+  cache.set(element, result);
+  return result;
+}
+function getClippingRect(_ref) {
+  let {
+    element,
+    boundary,
+    rootBoundary,
+    strategy
+  } = _ref;
+  const elementClippingAncestors = boundary === "clippingAncestors" ? isTopLayer(element) ? [] : getClippingElementAncestors(element, this._c) : [].concat(boundary);
+  const clippingAncestors = [...elementClippingAncestors, rootBoundary];
+  const firstRect = getClientRectFromClippingAncestor(element, clippingAncestors[0], strategy);
+  let top = firstRect.top;
+  let right = firstRect.right;
+  let bottom = firstRect.bottom;
+  let left = firstRect.left;
+  for (let i = 1; i < clippingAncestors.length; i++) {
+    const rect = getClientRectFromClippingAncestor(element, clippingAncestors[i], strategy);
+    top = max$1(rect.top, top);
+    right = min$1(rect.right, right);
+    bottom = min$1(rect.bottom, bottom);
+    left = max$1(rect.left, left);
+  }
+  return {
+    width: right - left,
+    height: bottom - top,
+    x: left,
+    y: top
+  };
+}
+function getDimensions(element) {
+  const {
+    width,
+    height
+  } = getCssDimensions(element);
+  return {
+    width,
+    height
+  };
+}
+function getRectRelativeToOffsetParent(element, offsetParent, strategy) {
+  const isOffsetParentAnElement = isHTMLElement(offsetParent);
+  const documentElement = getDocumentElement(offsetParent);
+  const isFixed = strategy === "fixed";
+  const rect = getBoundingClientRect(element, true, isFixed, offsetParent);
+  let scroll = {
+    scrollLeft: 0,
+    scrollTop: 0
+  };
+  const offsets = createCoords(0);
+  if (isOffsetParentAnElement || !isFixed) {
+    if (getNodeName(offsetParent) !== "body" || isOverflowElement(documentElement)) {
+      scroll = getNodeScroll(offsetParent);
+    }
+    if (isOffsetParentAnElement) {
+      const offsetRect = getBoundingClientRect(offsetParent, true, isFixed, offsetParent);
+      offsets.x = offsetRect.x + offsetParent.clientLeft;
+      offsets.y = offsetRect.y + offsetParent.clientTop;
+    }
+  }
+  if (!isOffsetParentAnElement && documentElement) {
+    offsets.x = getWindowScrollBarX(documentElement);
+  }
+  const htmlOffset = documentElement && !isOffsetParentAnElement && !isFixed ? getHTMLOffset(documentElement, scroll) : createCoords(0);
+  const x = rect.left + scroll.scrollLeft - offsets.x - htmlOffset.x;
+  const y = rect.top + scroll.scrollTop - offsets.y - htmlOffset.y;
+  return {
+    x,
+    y,
+    width: rect.width,
+    height: rect.height
+  };
+}
+function isStaticPositioned(element) {
+  return getComputedStyle$1(element).position === "static";
+}
+function getTrueOffsetParent(element, polyfill) {
+  if (!isHTMLElement(element) || getComputedStyle$1(element).position === "fixed") {
+    return null;
+  }
+  if (polyfill) {
+    return polyfill(element);
+  }
+  let rawOffsetParent = element.offsetParent;
+  if (getDocumentElement(element) === rawOffsetParent) {
+    rawOffsetParent = rawOffsetParent.ownerDocument.body;
+  }
+  return rawOffsetParent;
+}
+function getOffsetParent(element, polyfill) {
+  const win = getWindow(element);
+  if (isTopLayer(element)) {
+    return win;
+  }
+  if (!isHTMLElement(element)) {
+    let svgOffsetParent = getParentNode(element);
+    while (svgOffsetParent && !isLastTraversableNode(svgOffsetParent)) {
+      if (isElement(svgOffsetParent) && !isStaticPositioned(svgOffsetParent)) {
+        return svgOffsetParent;
+      }
+      svgOffsetParent = getParentNode(svgOffsetParent);
+    }
+    return win;
+  }
+  let offsetParent = getTrueOffsetParent(element, polyfill);
+  while (offsetParent && isTableElement(offsetParent) && isStaticPositioned(offsetParent)) {
+    offsetParent = getTrueOffsetParent(offsetParent, polyfill);
+  }
+  if (offsetParent && isLastTraversableNode(offsetParent) && isStaticPositioned(offsetParent) && !isContainingBlock(offsetParent)) {
+    return win;
+  }
+  return offsetParent || getContainingBlock(element) || win;
+}
+const getElementRects = async function(data) {
+  const getOffsetParentFn = this.getOffsetParent || getOffsetParent;
+  const getDimensionsFn = this.getDimensions;
+  const floatingDimensions = await getDimensionsFn(data.floating);
+  return {
+    reference: getRectRelativeToOffsetParent(data.reference, await getOffsetParentFn(data.floating), data.strategy),
+    floating: {
+      x: 0,
+      y: 0,
+      width: floatingDimensions.width,
+      height: floatingDimensions.height
+    }
+  };
+};
+function isRTL(element) {
+  return getComputedStyle$1(element).direction === "rtl";
+}
+const platform = {
+  convertOffsetParentRelativeRectToViewportRelativeRect,
+  getDocumentElement,
+  getClippingRect,
+  getOffsetParent,
+  getElementRects,
+  getClientRects,
+  getDimensions,
+  getScale,
+  isElement,
+  isRTL
+};
+function rectsAreEqual(a, b) {
+  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+function observeMove(element, onMove, ancestorResize) {
+  let io = null;
+  let timeoutId;
+  const root = getDocumentElement(element);
+  function cleanup() {
+    var _io;
+    clearTimeout(timeoutId);
+    (_io = io) == null || _io.disconnect();
+    io = null;
+  }
+  function refresh(skip, threshold) {
+    if (skip === void 0) {
+      skip = false;
+    }
+    if (threshold === void 0) {
+      threshold = 1;
+    }
+    cleanup();
+    const elementRectForRootMargin = element.getBoundingClientRect();
+    const {
+      left,
+      top,
+      width,
+      height
+    } = elementRectForRootMargin;
+    if (!skip) {
+      onMove();
+    }
+    if (!width || !height) {
+      return;
+    }
+    const insetTop = floor(top);
+    const insetRight = floor(root.clientWidth - (left + width));
+    const insetBottom = floor(root.clientHeight - (top + height));
+    const insetLeft = floor(left);
+    const rootMargin = -insetTop + "px " + -insetRight + "px " + -insetBottom + "px " + -insetLeft + "px";
+    const options = {
+      rootMargin,
+      threshold: max$1(0, min$1(1, threshold)) || 1
+    };
+    let isFirstUpdate = true;
+    function handleObserve(entries) {
+      const ratio = entries[0].intersectionRatio;
+      if (!rectsAreEqual(elementRectForRootMargin, element.getBoundingClientRect())) {
+        return refresh();
+      }
+      if (ratio !== threshold) {
+        if (!isFirstUpdate) {
+          return refresh();
+        }
+        if (!ratio) {
+          timeoutId = setTimeout(() => {
+            refresh(false, 1e-7);
+          }, 1e3);
+        } else {
+          refresh(false, ratio);
+        }
+      }
+      isFirstUpdate = false;
+    }
+    try {
+      io = new IntersectionObserver(handleObserve, {
+        ...options,
+        // Handle <iframe>s
+        root: root.ownerDocument
+      });
+    } catch (_e2) {
+      io = new IntersectionObserver(handleObserve, options);
+    }
+    io.observe(element);
+  }
+  const win = getWindow(element);
+  const handleResize = () => refresh(ancestorResize);
+  win.addEventListener("resize", handleResize);
+  refresh(true);
+  return () => {
+    win.removeEventListener("resize", handleResize);
+    cleanup();
+  };
+}
+function autoUpdate(reference, floating, update, options) {
+  if (options === void 0) {
+    options = {};
+  }
+  const {
+    ancestorScroll = true,
+    ancestorResize = true,
+    elementResize = typeof ResizeObserver === "function",
+    layoutShift = typeof IntersectionObserver === "function",
+    animationFrame = false
+  } = options;
+  const referenceEl = unwrapElement(reference);
+  const ancestors = ancestorScroll || ancestorResize ? [...referenceEl ? getOverflowAncestors(referenceEl) : [], ...floating ? getOverflowAncestors(floating) : []] : [];
+  ancestors.forEach((ancestor) => {
+    ancestorScroll && ancestor.addEventListener("scroll", update);
+    ancestorResize && ancestor.addEventListener("resize", update);
+  });
+  const cleanupIo = referenceEl && layoutShift ? observeMove(referenceEl, update, ancestorResize) : null;
+  let reobserveFrame = -1;
+  let resizeObserver = null;
+  if (elementResize) {
+    resizeObserver = new ResizeObserver((_ref) => {
+      let [firstEntry] = _ref;
+      if (firstEntry && firstEntry.target === referenceEl && resizeObserver && floating) {
+        resizeObserver.unobserve(floating);
+        cancelAnimationFrame(reobserveFrame);
+        reobserveFrame = requestAnimationFrame(() => {
+          var _resizeObserver;
+          (_resizeObserver = resizeObserver) == null || _resizeObserver.observe(floating);
+        });
+      }
+      update();
+    });
+    if (referenceEl && !animationFrame) {
+      resizeObserver.observe(referenceEl);
+    }
+    if (floating) {
+      resizeObserver.observe(floating);
+    }
+  }
+  let frameId;
+  let prevRefRect = animationFrame ? getBoundingClientRect(reference) : null;
+  if (animationFrame) {
+    frameLoop();
+  }
+  function frameLoop() {
+    const nextRefRect = getBoundingClientRect(reference);
+    if (prevRefRect && !rectsAreEqual(prevRefRect, nextRefRect)) {
+      update();
+    }
+    prevRefRect = nextRefRect;
+    frameId = requestAnimationFrame(frameLoop);
+  }
+  update();
+  return () => {
+    var _resizeObserver2;
+    ancestors.forEach((ancestor) => {
+      ancestorScroll && ancestor.removeEventListener("scroll", update);
+      ancestorResize && ancestor.removeEventListener("resize", update);
+    });
+    cleanupIo == null || cleanupIo();
+    (_resizeObserver2 = resizeObserver) == null || _resizeObserver2.disconnect();
+    resizeObserver = null;
+    if (animationFrame) {
+      cancelAnimationFrame(frameId);
+    }
+  };
+}
+const offset$1 = offset$2;
+const shift$2 = shift$3;
+const flip$1 = flip$2;
+const size$1 = size$2;
+const hide$1 = hide$2;
+const arrow$3 = arrow$4;
+const limitShift$1 = limitShift$2;
+const computePosition = (reference, floating, options) => {
+  const cache = /* @__PURE__ */ new Map();
+  const mergedOptions = options != null ? options : {};
+  const platformWithCache = {
+    ...platform,
+    ...mergedOptions.platform,
+    _c: cache
+  };
+  return computePosition$1(reference, floating, {
+    ...mergedOptions,
+    platform: platformWithCache
+  });
+};
+var isClient = typeof document !== "undefined";
+var noop$1 = function noop() {
+};
+var index = isClient ? __mf_28 : noop$1;
+function deepEqual(a, b) {
+  if (a === b) {
+    return true;
+  }
+  if (typeof a !== typeof b) {
+    return false;
+  }
+  if (typeof a === "function" && a.toString() === b.toString()) {
+    return true;
+  }
+  let length;
+  let i;
+  let keys2;
+  if (a && b && typeof a === "object") {
+    if (Array.isArray(a)) {
+      length = a.length;
+      if (length !== b.length) return false;
+      for (i = length; i-- !== 0; ) {
+        if (!deepEqual(a[i], b[i])) {
+          return false;
+        }
+      }
+      return true;
+    }
+    keys2 = Object.keys(a);
+    length = keys2.length;
+    if (length !== Object.keys(b).length) {
+      return false;
+    }
+    for (i = length; i-- !== 0; ) {
+      if (!{}.hasOwnProperty.call(b, keys2[i])) {
+        return false;
+      }
+    }
+    for (i = length; i-- !== 0; ) {
+      const key = keys2[i];
+      if (key === "_owner" && a.$$typeof) {
+        continue;
+      }
+      if (!deepEqual(a[key], b[key])) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return a !== a && b !== b;
+}
+function getDPR(element) {
+  if (typeof window === "undefined") {
+    return 1;
+  }
+  const win = element.ownerDocument.defaultView || window;
+  return win.devicePixelRatio || 1;
+}
+function roundByDPR(element, value) {
+  const dpr = getDPR(element);
+  return Math.round(value * dpr) / dpr;
+}
+function useLatestRef(value) {
+  const ref = __mf_31(value);
+  index(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+function useFloating(options) {
+  if (options === void 0) {
+    options = {};
+  }
+  const {
+    placement = "bottom",
+    strategy = "absolute",
+    middleware = [],
+    platform: platform2,
+    elements: {
+      reference: externalReference,
+      floating: externalFloating
+    } = {},
+    transform = true,
+    whileElementsMounted,
+    open
+  } = options;
+  const [data, setData] = __mf_32({
+    x: 0,
+    y: 0,
+    strategy,
+    placement,
+    middlewareData: {},
+    isPositioned: false
+  });
+  const [latestMiddleware, setLatestMiddleware] = __mf_32(middleware);
+  if (!deepEqual(latestMiddleware, middleware)) {
+    setLatestMiddleware(middleware);
+  }
+  const [_reference, _setReference] = __mf_32(null);
+  const [_floating, _setFloating] = __mf_32(null);
+  const setReference = __mf_20((node) => {
+    if (node !== referenceRef.current) {
+      referenceRef.current = node;
+      _setReference(node);
+    }
+  }, []);
+  const setFloating = __mf_20((node) => {
+    if (node !== floatingRef.current) {
+      floatingRef.current = node;
+      _setFloating(node);
+    }
+  }, []);
+  const referenceEl = externalReference || _reference;
+  const floatingEl = externalFloating || _floating;
+  const referenceRef = __mf_31(null);
+  const floatingRef = __mf_31(null);
+  const dataRef = __mf_31(data);
+  const hasWhileElementsMounted = whileElementsMounted != null;
+  const whileElementsMountedRef = useLatestRef(whileElementsMounted);
+  const platformRef = useLatestRef(platform2);
+  const openRef = useLatestRef(open);
+  const update = __mf_20(() => {
+    if (!referenceRef.current || !floatingRef.current) {
+      return;
+    }
+    const config3 = {
+      placement,
+      strategy,
+      middleware: latestMiddleware
+    };
+    if (platformRef.current) {
+      config3.platform = platformRef.current;
+    }
+    computePosition(referenceRef.current, floatingRef.current, config3).then((data2) => {
+      const fullData = {
+        ...data2,
+        // The floating element's position may be recomputed while it's closed
+        // but still mounted (such as when transitioning out). To ensure
+        // `isPositioned` will be `false` initially on the next open, avoid
+        // setting it to `true` when `open === false` (must be specified).
+        isPositioned: openRef.current !== false
+      };
+      if (isMountedRef.current && !deepEqual(dataRef.current, fullData)) {
+        dataRef.current = fullData;
+        __mf_4(() => {
+          setData(fullData);
+        });
+      }
+    });
+  }, [latestMiddleware, placement, strategy, platformRef, openRef]);
+  index(() => {
+    if (open === false && dataRef.current.isPositioned) {
+      dataRef.current.isPositioned = false;
+      setData((data2) => ({
+        ...data2,
+        isPositioned: false
+      }));
+    }
+  }, [open]);
+  const isMountedRef = __mf_31(false);
+  index(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+  index(() => {
+    if (referenceEl) referenceRef.current = referenceEl;
+    if (floatingEl) floatingRef.current = floatingEl;
+    if (referenceEl && floatingEl) {
+      if (whileElementsMountedRef.current) {
+        return whileElementsMountedRef.current(referenceEl, floatingEl, update);
+      }
+      update();
+    }
+  }, [referenceEl, floatingEl, update, whileElementsMountedRef, hasWhileElementsMounted]);
+  const refs = __mf_29(() => ({
+    reference: referenceRef,
+    floating: floatingRef,
+    setReference,
+    setFloating
+  }), [setReference, setFloating]);
+  const elements = __mf_29(() => ({
+    reference: referenceEl,
+    floating: floatingEl
+  }), [referenceEl, floatingEl]);
+  const floatingStyles = __mf_29(() => {
+    const initialStyles = {
+      position: strategy,
+      left: 0,
+      top: 0
+    };
+    if (!elements.floating) {
+      return initialStyles;
+    }
+    const x = roundByDPR(elements.floating, data.x);
+    const y = roundByDPR(elements.floating, data.y);
+    if (transform) {
+      return {
+        ...initialStyles,
+        transform: "translate(" + x + "px, " + y + "px)",
+        ...getDPR(elements.floating) >= 1.5 && {
+          willChange: "transform"
+        }
+      };
+    }
+    return {
+      position: strategy,
+      left: x,
+      top: y
+    };
+  }, [strategy, transform, elements.floating, data.x, data.y]);
+  return __mf_29(() => ({
+    ...data,
+    update,
+    refs,
+    elements,
+    floatingStyles
+  }), [data, update, refs, elements, floatingStyles]);
+}
+const arrow$1 = (options) => {
+  function isRef(value) {
+    return {}.hasOwnProperty.call(value, "current");
+  }
+  return {
+    name: "arrow",
+    options,
+    fn(state) {
+      const {
+        element,
+        padding
+      } = typeof options === "function" ? options(state) : options;
+      if (element && isRef(element)) {
+        if (element.current != null) {
+          return arrow$3({
+            element: element.current,
+            padding
+          }).fn(state);
+        }
+        return {};
+      }
+      if (element) {
+        return arrow$3({
+          element,
+          padding
+        }).fn(state);
+      }
+      return {};
+    }
+  };
+};
+const offset = (options, deps) => {
+  const result = offset$1(options);
+  return {
+    name: result.name,
+    fn: result.fn,
+    options: [options, deps]
+  };
+};
+const shift$1 = (options, deps) => {
+  const result = shift$2(options);
+  return {
+    name: result.name,
+    fn: result.fn,
+    options: [options, deps]
+  };
+};
+const limitShift = (options, deps) => {
+  const result = limitShift$1(options);
+  return {
+    fn: result.fn,
+    options: [options, deps]
+  };
+};
+const flip = (options, deps) => {
+  const result = flip$1(options);
+  return {
+    name: result.name,
+    fn: result.fn,
+    options: [options, deps]
+  };
+};
+const size = (options, deps) => {
+  const result = size$1(options);
+  return {
+    name: result.name,
+    fn: result.fn,
+    options: [options, deps]
+  };
+};
+const hide = (options, deps) => {
+  const result = hide$1(options);
+  return {
+    name: result.name,
+    fn: result.fn,
+    options: [options, deps]
+  };
+};
+const arrow$2 = (options, deps) => {
+  const result = arrow$1(options);
+  return {
+    name: result.name,
+    fn: result.fn,
+    options: [options, deps]
+  };
+};
+var __defProp$i = Object.defineProperty;
+var __name$h = (target, value) => __defProp$i(target, "name", { value, configurable: true });
+function useSize(element) {
+  const [size2, setSize] = __mf_32(void 0);
+  useLayoutEffect2(() => {
+    if (element) {
+      setSize({ width: element.offsetWidth, height: element.offsetHeight });
+      let rAF = 0;
+      const resizeObserver = new ResizeObserver((entries) => {
+        if (!Array.isArray(entries)) {
+          return;
+        }
+        if (!entries.length) {
+          return;
+        }
+        const entry = entries[0];
+        window.cancelAnimationFrame(rAF);
+        rAF = window.requestAnimationFrame(() => {
+          let width;
+          let height;
+          if ("borderBoxSize" in entry) {
+            const borderSizeEntry = entry["borderBoxSize"];
+            const borderSize = Array.isArray(borderSizeEntry) ? borderSizeEntry[0] : borderSizeEntry;
+            width = borderSize["inlineSize"];
+            height = borderSize["blockSize"];
+          } else {
+            width = element.offsetWidth;
+            height = element.offsetHeight;
+          }
+          setSize({ width, height });
+        });
+      });
+      resizeObserver.observe(element, { box: "border-box" });
+      return () => {
+        window.cancelAnimationFrame(rAF);
+        resizeObserver.unobserve(element);
+      };
+    } else {
+      setSize(void 0);
+    }
+  }, [element]);
+  return size2;
+}
+__name$h(useSize, "useSize");
+var __defProp$h = Object.defineProperty;
+var __name$g = (target, value) => __defProp$h(target, "name", { value, configurable: true });
+var Sticky = {
+  Partial: "partial"
+};
+var UpdatePositionStrategy = {
+  Optimized: "optimized",
+  Always: "always"
+};
+var POPPER_NAME = "Popper";
+var [createPopperContext, createPopperScope] = /* @__PURE__ */ createContextScope(POPPER_NAME);
+var [PopperProvider, usePopperContext] = createPopperContext(POPPER_NAME);
+var Popper = /* @__PURE__ */ __name$g((props) => {
+  const { __scopePopper, children } = props;
+  const [anchor, setAnchor] = __mf_32(null);
+  const [placementState, setPlacementState] = __mf_32(void 0);
+  return /* @__PURE__ */ __mf_1$1(
+    PopperProvider,
+    {
+      scope: __scopePopper,
+      anchor,
+      onAnchorChange: setAnchor,
+      placementState,
+      setPlacementState,
+      children
+    }
+  );
+}, "Popper");
+var ANCHOR_NAME$1 = "PopperAnchor";
+var PopperAnchor = /* @__PURE__ */ __mf_14(
+  /* @__PURE__ */ __name$g(function PopperAnchor2(props, forwardedRef) {
+    const { __scopePopper, virtualRef, ...anchorProps } = props;
+    const context3 = usePopperContext(ANCHOR_NAME$1, __scopePopper);
+    const ref = __mf_31(null);
+    const onAnchorChange = context3.onAnchorChange;
+    const callbackRef = __mf_20(
+      (node) => {
+        ref.current = node;
+        if (node) {
+          onAnchorChange(node);
+        }
+      },
+      [onAnchorChange]
+    );
+    const composedRefs = useComposedRefs(forwardedRef, callbackRef);
+    const anchorRef = __mf_31(null);
+    __mf_24(() => {
+      if (!virtualRef) {
+        return;
+      }
+      const previousAnchor = anchorRef.current;
+      anchorRef.current = virtualRef.current;
+      if (previousAnchor !== anchorRef.current) {
+        onAnchorChange(anchorRef.current);
+      }
+    });
+    const sideAndAlign = context3.placementState && getSideAndAlignFromPlacement(context3.placementState);
+    const placedSide = sideAndAlign == null ? void 0 : sideAndAlign[0];
+    const placedAlign = sideAndAlign == null ? void 0 : sideAndAlign[1];
+    return virtualRef ? null : /* @__PURE__ */ __mf_1$1(
+      Primitive.div,
+      {
+        "data-radix-popper-side": placedSide,
+        "data-radix-popper-align": placedAlign,
+        ...anchorProps,
+        ref: composedRefs
+      }
+    );
+  }, "PopperAnchor")
+);
+var CONTENT_NAME$4 = "PopperContent";
+var [PopperContentProvider, useContentContext] = createPopperContext(CONTENT_NAME$4);
+var PopperContent = /* @__PURE__ */ __mf_14(
+  /* @__PURE__ */ __name$g(function PopperContent2(props, forwardedRef) {
+    var _a2, _b, _c, _d, _e2, _f, _g;
+    const {
+      __scopePopper,
+      side = "bottom",
+      sideOffset = 0,
+      align = "center",
+      alignOffset = 0,
+      arrowPadding = 0,
+      avoidCollisions = true,
+      collisionBoundary = [],
+      collisionPadding: collisionPaddingProp = 0,
+      sticky = Sticky.Partial,
+      hideWhenDetached = false,
+      updatePositionStrategy = UpdatePositionStrategy.Optimized,
+      onPlaced,
+      ...contentProps
+    } = props;
+    const context3 = usePopperContext(CONTENT_NAME$4, __scopePopper);
+    const [content, setContent2] = __mf_32(null);
+    const composedRefs = useComposedRefs(forwardedRef, setContent2);
+    const [arrow2, setArrow] = __mf_32(null);
+    const arrowSize = useSize(arrow2);
+    const arrowWidth = (arrowSize == null ? void 0 : arrowSize.width) ?? 0;
+    const arrowHeight = (arrowSize == null ? void 0 : arrowSize.height) ?? 0;
+    const desiredPlacement = side + (align !== "center" ? "-" + align : "");
+    const collisionPadding = typeof collisionPaddingProp === "number" ? collisionPaddingProp : { top: 0, right: 0, bottom: 0, left: 0, ...collisionPaddingProp };
+    const boundary = Array.isArray(collisionBoundary) ? collisionBoundary : [collisionBoundary];
+    const hasExplicitBoundaries = boundary.length > 0;
+    const detectOverflowOptions = {
+      padding: collisionPadding,
+      boundary: boundary.filter(isNotNull),
+      // with `strategy: 'fixed'`, this is the only way to get it to respect boundaries
+      altBoundary: hasExplicitBoundaries
+    };
+    const { refs, floatingStyles, placement, isPositioned, middlewareData } = useFloating({
+      // default to `fixed` strategy so users don't have to pick and we also avoid focus scroll issues
+      strategy: "fixed",
+      placement: desiredPlacement,
+      whileElementsMounted: /* @__PURE__ */ __name$g((...args) => {
+        const cleanup = autoUpdate(...args, {
+          animationFrame: updatePositionStrategy === UpdatePositionStrategy.Always
+        });
+        return cleanup;
+      }, "whileElementsMounted"),
+      elements: {
+        reference: context3.anchor
+      },
+      middleware: [
+        offset({ mainAxis: sideOffset + arrowHeight, alignmentAxis: alignOffset }),
+        avoidCollisions && shift$1({
+          mainAxis: true,
+          crossAxis: false,
+          // Spread rather than passing `limiter: undefined`, which
+          // `exactOptionalPropertyTypes` rejects for Floating UI's optional option.
+          ...sticky === Sticky.Partial ? { limiter: limitShift() } : {},
+          ...detectOverflowOptions
+        }),
+        avoidCollisions && flip({ ...detectOverflowOptions }),
+        size({
+          ...detectOverflowOptions,
+          apply: /* @__PURE__ */ __name$g(({ elements, rects, availableWidth, availableHeight }) => {
+            const { width: anchorWidth, height: anchorHeight } = rects.reference;
+            const contentStyle = elements.floating.style;
+            contentStyle.setProperty("--radix-popper-available-width", `${availableWidth}px`);
+            contentStyle.setProperty("--radix-popper-available-height", `${availableHeight}px`);
+            contentStyle.setProperty("--radix-popper-anchor-width", `${anchorWidth}px`);
+            contentStyle.setProperty("--radix-popper-anchor-height", `${anchorHeight}px`);
+          }, "apply")
+        }),
+        arrow2 && arrow$2({ element: arrow2, padding: arrowPadding }),
+        transformOrigin({ arrowWidth, arrowHeight }),
+        hideWhenDetached && // `hide` detects whether the anchor (reference) is clipped, so when
+        // no explicit `collisionBoundary` is set we omit `boundary` entirely
+        // and fall back to Floating UI's default clipping ancestors (e.g. a
+        // scrollable menu). This lets an occluded submenu hide once its anchor
+        // scrolls out of view (#3237). The collision/size middlewares
+        // deliberately keep the viewport-based default to avoid clamping
+        // content rendered inside transformed or overflow-clipping portal
+        // containers. The key is omitted rather than set to `undefined`
+        // because `exactOptionalPropertyTypes` rejects the explicit value.
+        hide(
+          hasExplicitBoundaries ? { strategy: "referenceHidden", ...detectOverflowOptions } : {
+            strategy: "referenceHidden",
+            padding: detectOverflowOptions.padding,
+            altBoundary: detectOverflowOptions.altBoundary
+          }
+        )
+      ]
+    });
+    const setPlacementState = context3.setPlacementState;
+    useLayoutEffect2(() => {
+      setPlacementState(placement);
+      return () => {
+        setPlacementState(void 0);
+      };
+    }, [placement, setPlacementState]);
+    const [placedSide, placedAlign] = getSideAndAlignFromPlacement(placement);
+    const handlePlaced = useCallbackRef$1(onPlaced);
+    useLayoutEffect2(() => {
+      if (isPositioned) {
+        handlePlaced == null ? void 0 : handlePlaced();
+      }
+    }, [isPositioned, handlePlaced]);
+    const arrowX = (_a2 = middlewareData.arrow) == null ? void 0 : _a2.x;
+    const arrowY = (_b = middlewareData.arrow) == null ? void 0 : _b.y;
+    const cannotCenterArrow = ((_c = middlewareData.arrow) == null ? void 0 : _c.centerOffset) !== 0;
+    const [contentZIndex, setContentZIndex] = __mf_32();
+    useLayoutEffect2(() => {
+      if (content) setContentZIndex(window.getComputedStyle(content).zIndex);
+    }, [content]);
+    return /* @__PURE__ */ __mf_1$1(
+      "div",
+      {
+        ref: refs.setFloating,
+        "data-radix-popper-content-wrapper": "",
+        style: {
+          ...floatingStyles,
+          transform: isPositioned ? floatingStyles.transform : "translate(0, -200%)",
+          // keep off the page when measuring
+          minWidth: "max-content",
+          zIndex: contentZIndex,
+          "--radix-popper-transform-origin": [
+            (_d = middlewareData.transformOrigin) == null ? void 0 : _d.x,
+            (_e2 = middlewareData.transformOrigin) == null ? void 0 : _e2.y
+          ].join(" "),
+          // hide the content if using the hide middleware and should be hidden
+          // set visibility to hidden and disable pointer events so the UI behaves
+          // as if the PopperContent isn't there at all
+          ...((_f = middlewareData.hide) == null ? void 0 : _f.referenceHidden) && {
+            visibility: "hidden",
+            pointerEvents: "none"
+          }
+        },
+        dir: props.dir,
+        children: /* @__PURE__ */ __mf_1$1(
+          PopperContentProvider,
+          {
+            scope: __scopePopper,
+            placedSide,
+            placedAlign,
+            onArrowChange: setArrow,
+            arrowX,
+            arrowY,
+            shouldHideArrow: cannotCenterArrow,
+            children: /* @__PURE__ */ __mf_1$1(
+              Primitive.div,
+              {
+                "data-side": placedSide,
+                "data-align": placedAlign,
+                ...contentProps,
+                ref: composedRefs,
+                style: {
+                  ...contentProps.style,
+                  // if the PopperContent hasn't been placed yet (not all
+                  // measurements done) we prevent animations so that users'
+                  // animations don't kick in too early from the wrong sides.
+                  animation: !isPositioned ? "none" : (_g = contentProps.style) == null ? void 0 : _g.animation
+                }
+              }
+            )
+          }
+        )
+      }
+    );
+  }, "PopperContent")
+);
+function isNotNull(value) {
+  return value !== null;
+}
+__name$g(isNotNull, "isNotNull");
+var transformOrigin = /* @__PURE__ */ __name$g((options) => ({
+  name: "transformOrigin",
+  options,
+  fn(data) {
+    var _a2, _b, _c;
+    const { placement, rects, middlewareData } = data;
+    const cannotCenterArrow = ((_a2 = middlewareData.arrow) == null ? void 0 : _a2.centerOffset) !== 0;
+    const isArrowHidden = cannotCenterArrow;
+    const arrowWidth = isArrowHidden ? 0 : options.arrowWidth;
+    const arrowHeight = isArrowHidden ? 0 : options.arrowHeight;
+    const [placedSide, placedAlign] = getSideAndAlignFromPlacement(placement);
+    const noArrowAlign = { start: "0%", center: "50%", end: "100%" }[placedAlign];
+    const arrowXCenter = (((_b = middlewareData.arrow) == null ? void 0 : _b.x) ?? 0) + arrowWidth / 2;
+    const arrowYCenter = (((_c = middlewareData.arrow) == null ? void 0 : _c.y) ?? 0) + arrowHeight / 2;
+    let x = "";
+    let y = "";
+    if (placedSide === "bottom") {
+      x = isArrowHidden ? noArrowAlign : `${arrowXCenter}px`;
+      y = `${-arrowHeight}px`;
+    } else if (placedSide === "top") {
+      x = isArrowHidden ? noArrowAlign : `${arrowXCenter}px`;
+      y = `${rects.floating.height + arrowHeight}px`;
+    } else if (placedSide === "right") {
+      x = `${-arrowHeight}px`;
+      y = isArrowHidden ? noArrowAlign : `${arrowYCenter}px`;
+    } else if (placedSide === "left") {
+      x = `${rects.floating.width + arrowHeight}px`;
+      y = isArrowHidden ? noArrowAlign : `${arrowYCenter}px`;
+    }
+    return { data: { x, y } };
+  }
+}), "transformOrigin");
+function getSideAndAlignFromPlacement(placement) {
+  const [side, align = "center"] = placement.split("-");
+  return [side, align];
+}
+__name$g(getSideAndAlignFromPlacement, "getSideAndAlignFromPlacement");
+var __defProp$g = Object.defineProperty;
+var __name$f = (target, value) => __defProp$g(target, "name", { value, configurable: true });
+var Portal = /* @__PURE__ */ __mf_14(
+  /* @__PURE__ */ __name$f(function Portal2(props, forwardedRef) {
+    var _a2;
+    const { container: containerProp, ...portalProps } = props;
+    const [mounted, setMounted] = __mf_32(false);
+    useLayoutEffect2(() => setMounted(true), []);
+    const container = containerProp || mounted && ((_a2 = globalThis == null ? void 0 : globalThis.document) == null ? void 0 : _a2.body);
+    return container ? __mf_1$2(/* @__PURE__ */ __mf_1$1(Primitive.div, { ...portalProps, ref: forwardedRef }), container) : null;
+  }, "Portal")
+);
+var __defProp$f = Object.defineProperty;
+var __name$e = (target, value) => __defProp$f(target, "name", { value, configurable: true });
+function useStateMachine(initialState2, machine) {
+  return __mf_30((state, event) => {
+    const nextState = machine[state][event];
+    return nextState ?? state;
+  }, initialState2);
+}
+__name$e(useStateMachine, "useStateMachine");
+var Presence = /* @__PURE__ */ __name$e((props) => {
+  const { present, children } = props;
+  const presence = usePresence(present);
+  const child = typeof children === "function" ? children({ present: presence.isPresent }) : __mf_0$1.only(children);
+  const ref = useStableComposedRefs(presence.ref, getElementRef(child));
+  const forceMount = typeof children === "function";
+  return forceMount || presence.isPresent ? __mf_9(child, { ref }) : null;
+}, "Presence");
+function usePresence(present) {
+  const [node, setNode2] = __mf_32();
+  const stylesRef = __mf_31(null);
+  const prevPresentRef = __mf_31(present);
+  const prevAnimationNameRef = __mf_31("none");
+  const mountAnimationNameRef = __mf_31(void 0);
+  const initialState2 = present ? "mounted" : "unmounted";
+  const [state, send] = useStateMachine(initialState2, {
+    mounted: {
+      UNMOUNT: "unmounted",
+      ANIMATION_OUT: "unmountSuspended"
+    },
+    unmountSuspended: {
+      MOUNT: "mounted",
+      ANIMATION_END: "unmounted"
+    },
+    unmounted: {
+      MOUNT: "mounted"
+    }
+  });
+  __mf_24(() => {
+    if (state === "mounted") {
+      prevAnimationNameRef.current = mountAnimationNameRef.current ?? getAnimationName(stylesRef.current);
+      mountAnimationNameRef.current = void 0;
+    } else {
+      prevAnimationNameRef.current = "none";
+    }
+  }, [state]);
+  useLayoutEffect2(() => {
+    const styles = stylesRef.current;
+    const wasPresent = prevPresentRef.current;
+    const hasPresentChanged = wasPresent !== present;
+    if (hasPresentChanged) {
+      const prevAnimationName = prevAnimationNameRef.current;
+      const currentAnimationName = getAnimationName(styles);
+      if (present) {
+        mountAnimationNameRef.current = currentAnimationName;
+        send("MOUNT");
+      } else if (currentAnimationName === "none" || (styles == null ? void 0 : styles.display) === "none") {
+        send("UNMOUNT");
+      } else {
+        const isAnimating = prevAnimationName !== currentAnimationName;
+        if (wasPresent && isAnimating) {
+          send("ANIMATION_OUT");
+        } else {
+          send("UNMOUNT");
+        }
+      }
+      prevPresentRef.current = present;
+    }
+  }, [present, send]);
+  useLayoutEffect2(() => {
+    if (node) {
+      let timeoutId;
+      const ownerWindow = node.ownerDocument.defaultView ?? window;
+      const handleAnimationEnd = /* @__PURE__ */ __name$e((event) => {
+        const currentAnimationName = getAnimationName(stylesRef.current);
+        const isCurrentAnimation = currentAnimationName.includes(CSS.escape(event.animationName));
+        if (event.target === node && isCurrentAnimation) {
+          send("ANIMATION_END");
+          if (!prevPresentRef.current) {
+            const currentFillMode = node.style.animationFillMode;
+            node.style.animationFillMode = "forwards";
+            timeoutId = ownerWindow.setTimeout(() => {
+              if (node.style.animationFillMode === "forwards") {
+                node.style.animationFillMode = currentFillMode;
+              }
+            });
+          }
+        }
+      }, "handleAnimationEnd");
+      const handleAnimationStart = /* @__PURE__ */ __name$e((event) => {
+        if (event.target === node) {
+          prevAnimationNameRef.current = getAnimationName(stylesRef.current);
+        }
+      }, "handleAnimationStart");
+      node.addEventListener("animationstart", handleAnimationStart);
+      node.addEventListener("animationcancel", handleAnimationEnd);
+      node.addEventListener("animationend", handleAnimationEnd);
+      return () => {
+        ownerWindow.clearTimeout(timeoutId);
+        node.removeEventListener("animationstart", handleAnimationStart);
+        node.removeEventListener("animationcancel", handleAnimationEnd);
+        node.removeEventListener("animationend", handleAnimationEnd);
+      };
+    } else {
+      send("ANIMATION_END");
+    }
+  }, [node, send]);
+  return {
+    isPresent: ["mounted", "unmountSuspended"].includes(state),
+    ref: __mf_20((node2) => {
+      if (node2) {
+        const styles = getComputedStyle(node2);
+        stylesRef.current = styles;
+        mountAnimationNameRef.current = getAnimationName(styles);
+      } else {
+        stylesRef.current = null;
+      }
+      setNode2(node2);
+    }, [])
+  };
+}
+__name$e(usePresence, "usePresence");
+function setRef(ref, value) {
+  if (typeof ref === "function") {
+    return ref(value);
+  } else if (ref !== null && ref !== void 0) {
+    ref.current = value;
+  }
+}
+__name$e(setRef, "setRef");
+function useStableComposedRefs(...refs) {
+  const refsRef = __mf_31(refs);
+  refsRef.current = refs;
+  return __mf_20((node) => {
+    const currentRefs = refsRef.current;
+    let hasCleanup = false;
+    const cleanups = currentRefs.map((ref) => {
+      const cleanup = setRef(ref, node);
+      if (!hasCleanup && typeof cleanup === "function") {
+        hasCleanup = true;
+      }
+      return cleanup;
+    });
+    if (hasCleanup) {
+      return () => {
+        for (let i = 0; i < cleanups.length; i++) {
+          const cleanup = cleanups[i];
+          if (typeof cleanup === "function") {
+            cleanup();
+          } else {
+            setRef(currentRefs[i], null);
+          }
+        }
+      };
+    }
+  }, []);
+}
+__name$e(useStableComposedRefs, "useStableComposedRefs");
+function getAnimationName(styles) {
+  return (styles == null ? void 0 : styles.animationName) || "none";
+}
+__name$e(getAnimationName, "getAnimationName");
+function getElementRef(element) {
+  var _a2, _b;
+  let getter = (_a2 = Object.getOwnPropertyDescriptor(element.props, "ref")) == null ? void 0 : _a2.get;
+  let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+  if (mayWarn) {
+    return element.ref;
+  }
+  getter = (_b = Object.getOwnPropertyDescriptor(element, "ref")) == null ? void 0 : _b.get;
+  mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+  if (mayWarn) {
+    return element.props.ref;
+  }
+  return element.props.ref || element.ref;
+}
+__name$e(getElementRef, "getElementRef");
+var __defProp$e = Object.defineProperty;
+var __name$d = (target, value) => __defProp$e(target, "name", { value, configurable: true });
+var useReactEffectEvent = React$2[" useEffectEvent ".trim().toString()];
+var useReactInsertionEffect = React$2[" useInsertionEffect ".trim().toString()];
+function useEffectEvent(callback) {
+  if (typeof useReactEffectEvent === "function") {
+    return useReactEffectEvent(callback);
+  }
+  const ref = __mf_31(() => {
+    throw new Error("Cannot call an event handler while rendering.");
+  });
+  if (typeof useReactInsertionEffect === "function") {
+    useReactInsertionEffect(() => {
+      ref.current = callback;
+    });
+  } else {
+    useLayoutEffect2(() => {
+      ref.current = callback;
+    });
+  }
+  return __mf_29(() => ((...args) => {
+    var _a2;
+    return (_a2 = ref.current) == null ? void 0 : _a2.call(ref, ...args);
+  }), []);
+}
+__name$d(useEffectEvent, "useEffectEvent");
+var __defProp$d = Object.defineProperty;
+var __name$c = (target, value) => __defProp$d(target, "name", { value, configurable: true });
+var useInsertionEffect = React$2[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
+function useControllableState({
+  prop,
+  defaultProp,
+  onChange = /* @__PURE__ */ __name$c(() => {
+  }, "onChange"),
+  caller
+}) {
+  const [uncontrolledProp, setUncontrolledProp, onChangeRef] = useUncontrolledState({
+    defaultProp,
+    onChange
+  });
+  const isControlled = prop !== void 0;
+  const value = isControlled ? prop : uncontrolledProp;
+  const setValue = __mf_20(
+    (nextValue) => {
+      var _a2;
+      if (isControlled) {
+        const value2 = isFunction$2(nextValue) ? nextValue(prop) : nextValue;
+        if (value2 !== prop) {
+          (_a2 = onChangeRef.current) == null ? void 0 : _a2.call(onChangeRef, value2);
+        }
+      } else {
+        setUncontrolledProp(nextValue);
+      }
+    },
+    [isControlled, prop, setUncontrolledProp, onChangeRef]
+  );
+  return [value, setValue];
+}
+__name$c(useControllableState, "useControllableState");
+function useUncontrolledState({
+  defaultProp,
+  onChange
+}) {
+  const [value, setValue] = __mf_32(defaultProp);
+  const prevValueRef = __mf_31(value);
+  const onChangeRef = __mf_31(onChange);
+  useInsertionEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  __mf_24(() => {
+    var _a2;
+    if (prevValueRef.current !== value) {
+      (_a2 = onChangeRef.current) == null ? void 0 : _a2.call(onChangeRef, value);
+      prevValueRef.current = value;
+    }
+  }, [value, prevValueRef]);
+  return [value, setValue, onChangeRef];
+}
+__name$c(useUncontrolledState, "useUncontrolledState");
+function isFunction$2(value) {
+  return typeof value === "function";
+}
+__name$c(isFunction$2, "isFunction");
+var SYNC_STATE = Symbol("RADIX:SYNC_STATE");
+function useControllableStateReducer(reducer, userArgs, initialArg, init5) {
+  const { prop: controlledState, defaultProp, onChange: onChangeProp, caller } = userArgs;
+  const isControlled = controlledState !== void 0;
+  const onChange = useEffectEvent(onChangeProp);
+  const args = [{ ...initialArg, state: defaultProp }];
+  if (init5) {
+    args.push(init5);
+  }
+  const [internalState, dispatch] = __mf_30(
+    (state2, action) => {
+      if (action.type === SYNC_STATE) {
+        return { ...state2, state: action.state };
+      }
+      const next = reducer(state2, action);
+      if (isControlled && !Object.is(next.state, state2.state)) {
+        onChange(next.state);
+      }
+      return next;
+    },
+    ...args
+  );
+  const uncontrolledState = internalState.state;
+  const prevValueRef = __mf_31(uncontrolledState);
+  __mf_24(() => {
+    if (prevValueRef.current !== uncontrolledState) {
+      prevValueRef.current = uncontrolledState;
+      if (!isControlled) {
+        onChange(uncontrolledState);
+      }
+    }
+  }, [uncontrolledState, prevValueRef, isControlled]);
+  const state = __mf_29(() => {
+    const isControlled2 = controlledState !== void 0;
+    if (isControlled2) {
+      return { ...internalState, state: controlledState };
+    }
+    return internalState;
+  }, [internalState, controlledState]);
+  __mf_24(() => {
+    if (isControlled && !Object.is(controlledState, internalState.state)) {
+      dispatch({ type: SYNC_STATE, state: controlledState });
+    }
+  }, [controlledState, internalState.state, isControlled]);
+  return [state, dispatch];
+}
+__name$c(useControllableStateReducer, "useControllableStateReducer");
+var getDefaultParent = function(originalTarget) {
+  if (typeof document === "undefined") {
+    return null;
+  }
+  var sampleTarget = Array.isArray(originalTarget) ? originalTarget[0] : originalTarget;
+  return sampleTarget.ownerDocument.body;
+};
+var counterMap = /* @__PURE__ */ new WeakMap();
+var uncontrolledNodes = /* @__PURE__ */ new WeakMap();
+var markerMap = {};
+var lockCount = 0;
+var unwrapHost = function(node) {
+  return node && (node.host || unwrapHost(node.parentNode));
+};
+var correctTargets = function(parent, targets) {
+  return targets.map(function(target) {
+    if (parent.contains(target)) {
+      return target;
+    }
+    var correctedTarget = unwrapHost(target);
+    if (correctedTarget && parent.contains(correctedTarget)) {
+      return correctedTarget;
+    }
+    console.error("aria-hidden", target, "in not contained inside", parent, ". Doing nothing");
+    return null;
+  }).filter(function(x) {
+    return Boolean(x);
+  });
+};
+var applyAttributeToOthers = function(originalTarget, parentNode2, markerName, controlAttribute) {
+  var targets = correctTargets(parentNode2, Array.isArray(originalTarget) ? originalTarget : [originalTarget]);
+  if (!markerMap[markerName]) {
+    markerMap[markerName] = /* @__PURE__ */ new WeakMap();
+  }
+  var markerCounter = markerMap[markerName];
+  var hiddenNodes = [];
+  var elementsToKeep = /* @__PURE__ */ new Set();
+  var elementsToStop = new Set(targets);
+  var keep = function(el) {
+    if (!el || elementsToKeep.has(el)) {
+      return;
+    }
+    elementsToKeep.add(el);
+    keep(el.parentNode);
+  };
+  targets.forEach(keep);
+  var deep = function(parent) {
+    if (!parent || elementsToStop.has(parent)) {
+      return;
+    }
+    Array.prototype.forEach.call(parent.children, function(node) {
+      if (elementsToKeep.has(node)) {
+        deep(node);
+      } else {
+        try {
+          var attr = node.getAttribute(controlAttribute);
+          var alreadyHidden = attr !== null && attr !== "false";
+          var counterValue = (counterMap.get(node) || 0) + 1;
+          var markerValue = (markerCounter.get(node) || 0) + 1;
+          counterMap.set(node, counterValue);
+          markerCounter.set(node, markerValue);
+          hiddenNodes.push(node);
+          if (counterValue === 1 && alreadyHidden) {
+            uncontrolledNodes.set(node, true);
+          }
+          if (markerValue === 1) {
+            node.setAttribute(markerName, "true");
+          }
+          if (!alreadyHidden) {
+            node.setAttribute(controlAttribute, "true");
+          }
+        } catch (e) {
+          console.error("aria-hidden: cannot operate on ", node, e);
+        }
+      }
+    });
+  };
+  deep(parentNode2);
+  elementsToKeep.clear();
+  lockCount++;
+  return function() {
+    hiddenNodes.forEach(function(node) {
+      var counterValue = counterMap.get(node) - 1;
+      var markerValue = markerCounter.get(node) - 1;
+      counterMap.set(node, counterValue);
+      markerCounter.set(node, markerValue);
+      if (!counterValue) {
+        if (!uncontrolledNodes.has(node)) {
+          node.removeAttribute(controlAttribute);
+        }
+        uncontrolledNodes.delete(node);
+      }
+      if (!markerValue) {
+        node.removeAttribute(markerName);
+      }
+    });
+    lockCount--;
+    if (!lockCount) {
+      counterMap = /* @__PURE__ */ new WeakMap();
+      counterMap = /* @__PURE__ */ new WeakMap();
+      uncontrolledNodes = /* @__PURE__ */ new WeakMap();
+      markerMap = {};
+    }
+  };
+};
+var hideOthers = function(originalTarget, parentNode2, markerName) {
+  if (markerName === void 0) {
+    markerName = "data-aria-hidden";
+  }
+  var targets = Array.from(Array.isArray(originalTarget) ? originalTarget : [originalTarget]);
+  var activeParentNode = getDefaultParent(originalTarget);
+  if (!activeParentNode) {
+    return function() {
+      return null;
+    };
+  }
+  targets.push.apply(targets, Array.from(activeParentNode.querySelectorAll("[aria-live], script")));
+  return applyAttributeToOthers(targets, activeParentNode, markerName, "aria-hidden");
+};
+var __assign = function() {
+  __assign = Object.assign || function __assign2(t) {
+    for (var s, i = 1, n = arguments.length; i < n; i++) {
+      s = arguments[i];
+      for (var p2 in s) if (Object.prototype.hasOwnProperty.call(s, p2)) t[p2] = s[p2];
+    }
+    return t;
+  };
+  return __assign.apply(this, arguments);
+};
+function __rest(s, e) {
+  var t = {};
+  for (var p2 in s) if (Object.prototype.hasOwnProperty.call(s, p2) && e.indexOf(p2) < 0)
+    t[p2] = s[p2];
+  if (s != null && typeof Object.getOwnPropertySymbols === "function")
+    for (var i = 0, p2 = Object.getOwnPropertySymbols(s); i < p2.length; i++) {
+      if (e.indexOf(p2[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p2[i]))
+        t[p2[i]] = s[p2[i]];
+    }
+  return t;
+}
+function __spreadArray(to, from2, pack) {
+  if (pack || arguments.length === 2) for (var i = 0, l = from2.length, ar; i < l; i++) {
+    if (ar || !(i in from2)) {
+      if (!ar) ar = Array.prototype.slice.call(from2, 0, i);
+      ar[i] = from2[i];
+    }
+  }
+  return to.concat(ar || Array.prototype.slice.call(from2));
+}
+typeof SuppressedError === "function" ? SuppressedError : function(error, suppressed, message2) {
+  var e = new Error(message2);
+  return e.name = "SuppressedError", e.error = error, e.suppressed = suppressed, e;
+};
+var zeroRightClassName = "right-scroll-bar-position";
+var fullWidthClassName = "width-before-scroll-bar";
+var noScrollbarsClassName = "with-scroll-bars-hidden";
+var removedBarSizeVariable = "--removed-body-scroll-bar-size";
+function assignRef(ref, value) {
+  if (typeof ref === "function") {
+    ref(value);
+  } else if (ref) {
+    ref.current = value;
+  }
+  return ref;
+}
+function useCallbackRef(initialValue2, callback) {
+  var ref = __mf_32(function() {
+    return {
+      // value
+      value: initialValue2,
+      // last callback
+      callback,
+      // "memoized" public interface
+      facade: {
+        get current() {
+          return ref.value;
+        },
+        set current(value) {
+          var last = ref.value;
+          if (last !== value) {
+            ref.value = value;
+            ref.callback(value, last);
+          }
+        }
+      }
+    };
+  })[0];
+  ref.callback = callback;
+  return ref.facade;
+}
+var useIsomorphicLayoutEffect$2 = typeof window !== "undefined" ? __mf_28 : __mf_24;
+var currentValues = /* @__PURE__ */ new WeakMap();
+function useMergeRefs(refs, defaultValue) {
+  var callbackRef = useCallbackRef(null, function(newValue2) {
+    return refs.forEach(function(ref) {
+      return assignRef(ref, newValue2);
+    });
+  });
+  useIsomorphicLayoutEffect$2(function() {
+    var oldValue = currentValues.get(callbackRef);
+    if (oldValue) {
+      var prevRefs_1 = new Set(oldValue);
+      var nextRefs_1 = new Set(refs);
+      var current_1 = callbackRef.current;
+      prevRefs_1.forEach(function(ref) {
+        if (!nextRefs_1.has(ref)) {
+          assignRef(ref, null);
+        }
+      });
+      nextRefs_1.forEach(function(ref) {
+        if (!prevRefs_1.has(ref)) {
+          assignRef(ref, current_1);
+        }
+      });
+    }
+    currentValues.set(callbackRef, refs);
+  }, [refs]);
+  return callbackRef;
+}
+function ItoI(a) {
+  return a;
+}
+function innerCreateMedium(defaults3, middleware) {
+  if (middleware === void 0) {
+    middleware = ItoI;
+  }
+  var buffer = [];
+  var assigned = false;
+  var medium = {
+    read: function() {
+      if (assigned) {
+        throw new Error("Sidecar: could not `read` from an `assigned` medium. `read` could be used only with `useMedium`.");
+      }
+      if (buffer.length) {
+        return buffer[buffer.length - 1];
+      }
+      return defaults3;
+    },
+    useMedium: function(data) {
+      var item = middleware(data, assigned);
+      buffer.push(item);
+      return function() {
+        buffer = buffer.filter(function(x) {
+          return x !== item;
+        });
+      };
+    },
+    assignSyncMedium: function(cb) {
+      assigned = true;
+      while (buffer.length) {
+        var cbs = buffer;
+        buffer = [];
+        cbs.forEach(cb);
+      }
+      buffer = {
+        push: function(x) {
+          return cb(x);
+        },
+        filter: function() {
+          return buffer;
+        }
+      };
+    },
+    assignMedium: function(cb) {
+      assigned = true;
+      var pendingQueue = [];
+      if (buffer.length) {
+        var cbs = buffer;
+        buffer = [];
+        cbs.forEach(cb);
+        pendingQueue = buffer;
+      }
+      var executeQueue = function() {
+        var cbs2 = pendingQueue;
+        pendingQueue = [];
+        cbs2.forEach(cb);
+      };
+      var cycle = function() {
+        return Promise.resolve().then(executeQueue);
+      };
+      cycle();
+      buffer = {
+        push: function(x) {
+          pendingQueue.push(x);
+          cycle();
+        },
+        filter: function(filter) {
+          pendingQueue = pendingQueue.filter(filter);
+          return buffer;
+        }
+      };
+    }
+  };
+  return medium;
+}
+function createSidecarMedium(options) {
+  if (options === void 0) {
+    options = {};
+  }
+  var medium = innerCreateMedium(null);
+  medium.options = __assign({ async: true, ssr: false }, options);
+  return medium;
+}
+var SideCar$1 = function(_a2) {
+  var sideCar = _a2.sideCar, rest = __rest(_a2, ["sideCar"]);
+  if (!sideCar) {
+    throw new Error("Sidecar: please provide `sideCar` property to import the right car");
+  }
+  var Target = sideCar.read();
+  if (!Target) {
+    throw new Error("Sidecar medium not found");
+  }
+  return __mf_11(Target, __assign({}, rest));
+};
+SideCar$1.isSideCarExport = true;
+function exportSidecar(medium, exported) {
+  medium.useMedium(exported);
+  return SideCar$1;
+}
+var effectCar = createSidecarMedium();
+var nothing = function() {
+  return;
+};
+var RemoveScroll = __mf_14(function(props, parentRef) {
+  var ref = __mf_31(null);
+  var _a2 = __mf_32({
+    onScrollCapture: nothing,
+    onWheelCapture: nothing,
+    onTouchMoveCapture: nothing
+  }), callbacks = _a2[0], setCallbacks = _a2[1];
+  var forwardProps = props.forwardProps, children = props.children, className = props.className, removeScrollBar = props.removeScrollBar, enabled = props.enabled, shards = props.shards, sideCar = props.sideCar, noRelative = props.noRelative, noIsolation = props.noIsolation, inert = props.inert, allowPinchZoom = props.allowPinchZoom, _b = props.as, Container = _b === void 0 ? "div" : _b, gapMode = props.gapMode, rest = __rest(props, ["forwardProps", "children", "className", "removeScrollBar", "enabled", "shards", "sideCar", "noRelative", "noIsolation", "inert", "allowPinchZoom", "as", "gapMode"]);
+  var SideCar2 = sideCar;
+  var containerRef = useMergeRefs([ref, parentRef]);
+  var containerProps = __assign(__assign({}, rest), callbacks);
+  return __mf_11(
+    __mf_2$1,
+    null,
+    enabled && __mf_11(SideCar2, { sideCar: effectCar, removeScrollBar, shards, noRelative, noIsolation, inert, setCallbacks, allowPinchZoom: !!allowPinchZoom, lockRef: ref, gapMode }),
+    forwardProps ? __mf_9(__mf_0$1.only(children), __assign(__assign({}, containerProps), { ref: containerRef })) : __mf_11(Container, __assign({}, containerProps, { className, ref: containerRef }), children)
+  );
+});
+RemoveScroll.defaultProps = {
+  enabled: true,
+  removeScrollBar: true,
+  inert: false
+};
+RemoveScroll.classNames = {
+  fullWidth: fullWidthClassName,
+  zeroRight: zeroRightClassName
+};
+var getNonce = function() {
+  if (typeof __webpack_nonce__ !== "undefined") {
+    return __webpack_nonce__;
+  }
+  return void 0;
+};
+function makeStyleTag() {
+  if (!document)
+    return null;
+  var tag = document.createElement("style");
+  tag.type = "text/css";
+  var nonce = getNonce();
+  if (nonce) {
+    tag.setAttribute("nonce", nonce);
+  }
+  return tag;
+}
+function injectStyles(tag, css) {
+  if (tag.styleSheet) {
+    tag.styleSheet.cssText = css;
+  } else {
+    tag.appendChild(document.createTextNode(css));
+  }
+}
+function insertStyleTag(tag) {
+  var head = document.head || document.getElementsByTagName("head")[0];
+  head.appendChild(tag);
+}
+var stylesheetSingleton = function() {
+  var counter = 0;
+  var stylesheet = null;
+  return {
+    add: function(style2) {
+      if (counter == 0) {
+        if (stylesheet = makeStyleTag()) {
+          injectStyles(stylesheet, style2);
+          insertStyleTag(stylesheet);
+        }
+      }
+      counter++;
+    },
+    remove: function() {
+      counter--;
+      if (!counter && stylesheet) {
+        stylesheet.parentNode && stylesheet.parentNode.removeChild(stylesheet);
+        stylesheet = null;
+      }
+    }
+  };
+};
+var styleHookSingleton = function() {
+  var sheet = stylesheetSingleton();
+  return function(styles, isDynamic) {
+    __mf_24(function() {
+      sheet.add(styles);
+      return function() {
+        sheet.remove();
+      };
+    }, [styles && isDynamic]);
+  };
+};
+var styleSingleton = function() {
+  var useStyle = styleHookSingleton();
+  var Sheet = function(_a2) {
+    var styles = _a2.styles, dynamic = _a2.dynamic;
+    useStyle(styles, dynamic);
+    return null;
+  };
+  return Sheet;
+};
+var zeroGap = {
+  left: 0,
+  top: 0,
+  right: 0,
+  gap: 0
+};
+var parse = function(x) {
+  return parseInt(x || "", 10) || 0;
+};
+var getOffset = function(gapMode) {
+  var cs = window.getComputedStyle(document.body);
+  var left = cs[gapMode === "padding" ? "paddingLeft" : "marginLeft"];
+  var top = cs[gapMode === "padding" ? "paddingTop" : "marginTop"];
+  var right = cs[gapMode === "padding" ? "paddingRight" : "marginRight"];
+  return [parse(left), parse(top), parse(right)];
+};
+var getGapWidth = function(gapMode) {
+  if (gapMode === void 0) {
+    gapMode = "margin";
+  }
+  if (typeof window === "undefined") {
+    return zeroGap;
+  }
+  var offsets = getOffset(gapMode);
+  var documentWidth = document.documentElement.clientWidth;
+  var windowWidth = window.innerWidth;
+  return {
+    left: offsets[0],
+    top: offsets[1],
+    right: offsets[2],
+    gap: Math.max(0, windowWidth - documentWidth + offsets[2] - offsets[0])
+  };
+};
+var Style = styleSingleton();
+var lockAttribute = "data-scroll-locked";
+var getStyles = function(_a2, allowRelative, gapMode, important) {
+  var left = _a2.left, top = _a2.top, right = _a2.right, gap = _a2.gap;
+  if (gapMode === void 0) {
+    gapMode = "margin";
+  }
+  return "\n  .".concat(noScrollbarsClassName, " {\n   overflow: hidden ").concat(important, ";\n   padding-right: ").concat(gap, "px ").concat(important, ";\n  }\n  body[").concat(lockAttribute, "] {\n    overflow: hidden ").concat(important, ";\n    overscroll-behavior: contain;\n    ").concat([
+    allowRelative && "position: relative ".concat(important, ";"),
+    gapMode === "margin" && "\n    padding-left: ".concat(left, "px;\n    padding-top: ").concat(top, "px;\n    padding-right: ").concat(right, "px;\n    margin-left:0;\n    margin-top:0;\n    margin-right: ").concat(gap, "px ").concat(important, ";\n    "),
+    gapMode === "padding" && "padding-right: ".concat(gap, "px ").concat(important, ";")
+  ].filter(Boolean).join(""), "\n  }\n  \n  .").concat(zeroRightClassName, " {\n    right: ").concat(gap, "px ").concat(important, ";\n  }\n  \n  .").concat(fullWidthClassName, " {\n    margin-right: ").concat(gap, "px ").concat(important, ";\n  }\n  \n  .").concat(zeroRightClassName, " .").concat(zeroRightClassName, " {\n    right: 0 ").concat(important, ";\n  }\n  \n  .").concat(fullWidthClassName, " .").concat(fullWidthClassName, " {\n    margin-right: 0 ").concat(important, ";\n  }\n  \n  body[").concat(lockAttribute, "] {\n    ").concat(removedBarSizeVariable, ": ").concat(gap, "px;\n  }\n");
+};
+var getCurrentUseCounter = function() {
+  var counter = parseInt(document.body.getAttribute(lockAttribute) || "0", 10);
+  return isFinite(counter) ? counter : 0;
+};
+var useLockAttribute = function() {
+  __mf_24(function() {
+    document.body.setAttribute(lockAttribute, (getCurrentUseCounter() + 1).toString());
+    return function() {
+      var newCounter = getCurrentUseCounter() - 1;
+      if (newCounter <= 0) {
+        document.body.removeAttribute(lockAttribute);
+      } else {
+        document.body.setAttribute(lockAttribute, newCounter.toString());
+      }
+    };
+  }, []);
+};
+var RemoveScrollBar = function(_a2) {
+  var noRelative = _a2.noRelative, noImportant = _a2.noImportant, _b = _a2.gapMode, gapMode = _b === void 0 ? "margin" : _b;
+  useLockAttribute();
+  var gap = __mf_29(function() {
+    return getGapWidth(gapMode);
+  }, [gapMode]);
+  return __mf_11(Style, { styles: getStyles(gap, !noRelative, gapMode, !noImportant ? "!important" : "") });
+};
+var passiveSupported = false;
+if (typeof window !== "undefined") {
+  try {
+    var options = Object.defineProperty({}, "passive", {
+      get: function() {
+        passiveSupported = true;
+        return true;
+      }
+    });
+    window.addEventListener("test", options, options);
+    window.removeEventListener("test", options, options);
+  } catch (err) {
+    passiveSupported = false;
+  }
+}
+var nonPassive = passiveSupported ? { passive: false } : false;
+var alwaysContainsScroll = function(node) {
+  return node.tagName === "TEXTAREA";
+};
+var elementCanBeScrolled = function(node, overflow) {
+  if (!(node instanceof Element)) {
+    return false;
+  }
+  var styles = window.getComputedStyle(node);
+  return (
+    // not-not-scrollable
+    styles[overflow] !== "hidden" && // contains scroll inside self
+    !(styles.overflowY === styles.overflowX && !alwaysContainsScroll(node) && styles[overflow] === "visible")
+  );
+};
+var elementCouldBeVScrolled = function(node) {
+  return elementCanBeScrolled(node, "overflowY");
+};
+var elementCouldBeHScrolled = function(node) {
+  return elementCanBeScrolled(node, "overflowX");
+};
+var locationCouldBeScrolled = function(axis, node) {
+  var ownerDocument = node.ownerDocument;
+  var current = node;
+  do {
+    if (typeof ShadowRoot !== "undefined" && current instanceof ShadowRoot) {
+      current = current.host;
+    }
+    var isScrollable = elementCouldBeScrolled(axis, current);
+    if (isScrollable) {
+      var _a2 = getScrollVariables(axis, current), scrollHeight = _a2[1], clientHeight = _a2[2];
+      if (scrollHeight > clientHeight) {
+        return true;
+      }
+    }
+    current = current.parentNode;
+  } while (current && current !== ownerDocument.body);
+  return false;
+};
+var getVScrollVariables = function(_a2) {
+  var scrollTop = _a2.scrollTop, scrollHeight = _a2.scrollHeight, clientHeight = _a2.clientHeight;
+  return [
+    scrollTop,
+    scrollHeight,
+    clientHeight
+  ];
+};
+var getHScrollVariables = function(_a2) {
+  var scrollLeft = _a2.scrollLeft, scrollWidth = _a2.scrollWidth, clientWidth = _a2.clientWidth;
+  return [
+    scrollLeft,
+    scrollWidth,
+    clientWidth
+  ];
+};
+var elementCouldBeScrolled = function(axis, node) {
+  return axis === "v" ? elementCouldBeVScrolled(node) : elementCouldBeHScrolled(node);
+};
+var getScrollVariables = function(axis, node) {
+  return axis === "v" ? getVScrollVariables(node) : getHScrollVariables(node);
+};
+var getDirectionFactor = function(axis, direction) {
+  return axis === "h" && direction === "rtl" ? -1 : 1;
+};
+var handleScroll = function(axis, endTarget, event, sourceDelta, noOverscroll) {
+  var directionFactor = getDirectionFactor(axis, window.getComputedStyle(endTarget).direction);
+  var delta = directionFactor * sourceDelta;
+  var target = event.target;
+  var targetInLock = endTarget.contains(target);
+  var shouldCancelScroll = false;
+  var isDeltaPositive = delta > 0;
+  var availableScroll = 0;
+  var availableScrollTop = 0;
+  do {
+    if (!target) {
+      break;
+    }
+    var _a2 = getScrollVariables(axis, target), position = _a2[0], scroll_1 = _a2[1], capacity = _a2[2];
+    var elementScroll = scroll_1 - capacity - directionFactor * position;
+    if (position || elementScroll) {
+      if (elementCouldBeScrolled(axis, target)) {
+        availableScroll += elementScroll;
+        availableScrollTop += position;
+      }
+    }
+    var parent_1 = target.parentNode;
+    target = parent_1 && parent_1.nodeType === Node.DOCUMENT_FRAGMENT_NODE ? parent_1.host : parent_1;
+  } while (
+    // portaled content
+    !targetInLock && target !== document.body || // self content
+    targetInLock && (endTarget.contains(target) || endTarget === target)
+  );
+  if (isDeltaPositive && (Math.abs(availableScroll) < 1 || false)) {
+    shouldCancelScroll = true;
+  } else if (!isDeltaPositive && (Math.abs(availableScrollTop) < 1 || false)) {
+    shouldCancelScroll = true;
+  }
+  return shouldCancelScroll;
+};
+var getTouchXY = function(event) {
+  return "changedTouches" in event ? [event.changedTouches[0].clientX, event.changedTouches[0].clientY] : [0, 0];
+};
+var getDeltaXY = function(event) {
+  return [event.deltaX, event.deltaY];
+};
+var extractRef = function(ref) {
+  return ref && "current" in ref ? ref.current : ref;
+};
+var deltaCompare = function(x, y) {
+  return x[0] === y[0] && x[1] === y[1];
+};
+var generateStyle = function(id) {
+  return "\n  .block-interactivity-".concat(id, " {pointer-events: none;}\n  .allow-interactivity-").concat(id, " {pointer-events: all;}\n");
+};
+var idCounter = 0;
+var lockStack = [];
+function RemoveScrollSideCar(props) {
+  var shouldPreventQueue = __mf_31([]);
+  var touchStartRef = __mf_31([0, 0]);
+  var activeAxis = __mf_31();
+  var id = __mf_32(idCounter++)[0];
+  var Style2 = __mf_32(styleSingleton)[0];
+  var lastProps = __mf_31(props);
+  __mf_24(function() {
+    lastProps.current = props;
+  }, [props]);
+  __mf_24(function() {
+    if (props.inert) {
+      document.body.classList.add("block-interactivity-".concat(id));
+      var allow_1 = __spreadArray([props.lockRef.current], (props.shards || []).map(extractRef), true).filter(Boolean);
+      allow_1.forEach(function(el) {
+        return el.classList.add("allow-interactivity-".concat(id));
+      });
+      return function() {
+        document.body.classList.remove("block-interactivity-".concat(id));
+        allow_1.forEach(function(el) {
+          return el.classList.remove("allow-interactivity-".concat(id));
+        });
+      };
+    }
+    return;
+  }, [props.inert, props.lockRef.current, props.shards]);
+  var shouldCancelEvent = __mf_20(function(event, parent) {
+    if ("touches" in event && event.touches.length === 2 || event.type === "wheel" && event.ctrlKey) {
+      return !lastProps.current.allowPinchZoom;
+    }
+    var touch = getTouchXY(event);
+    var touchStart = touchStartRef.current;
+    var deltaX = "deltaX" in event ? event.deltaX : touchStart[0] - touch[0];
+    var deltaY = "deltaY" in event ? event.deltaY : touchStart[1] - touch[1];
+    var currentAxis;
+    var target = event.target;
+    var moveDirection = Math.abs(deltaX) > Math.abs(deltaY) ? "h" : "v";
+    if ("touches" in event && moveDirection === "h" && target.type === "range") {
+      return false;
+    }
+    var selection = window.getSelection();
+    var anchorNode = selection && selection.anchorNode;
+    var isTouchingSelection = anchorNode ? anchorNode === target || anchorNode.contains(target) : false;
+    if (isTouchingSelection) {
+      return false;
+    }
+    var canBeScrolledInMainDirection = locationCouldBeScrolled(moveDirection, target);
+    if (!canBeScrolledInMainDirection) {
+      return true;
+    }
+    if (canBeScrolledInMainDirection) {
+      currentAxis = moveDirection;
+    } else {
+      currentAxis = moveDirection === "v" ? "h" : "v";
+      canBeScrolledInMainDirection = locationCouldBeScrolled(moveDirection, target);
+    }
+    if (!canBeScrolledInMainDirection) {
+      return false;
+    }
+    if (!activeAxis.current && "changedTouches" in event && (deltaX || deltaY)) {
+      activeAxis.current = currentAxis;
+    }
+    if (!currentAxis) {
+      return true;
+    }
+    var cancelingAxis = activeAxis.current || currentAxis;
+    return handleScroll(cancelingAxis, parent, event, cancelingAxis === "h" ? deltaX : deltaY);
+  }, []);
+  var shouldPrevent = __mf_20(function(_event) {
+    var event = _event;
+    if (!lockStack.length || lockStack[lockStack.length - 1] !== Style2) {
+      return;
+    }
+    var delta = "deltaY" in event ? getDeltaXY(event) : getTouchXY(event);
+    var sourceEvent = shouldPreventQueue.current.filter(function(e) {
+      return e.name === event.type && (e.target === event.target || event.target === e.shadowParent) && deltaCompare(e.delta, delta);
+    })[0];
+    if (sourceEvent && sourceEvent.should) {
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+      return;
+    }
+    if (!sourceEvent) {
+      var shardNodes = (lastProps.current.shards || []).map(extractRef).filter(Boolean).filter(function(node) {
+        return node.contains(event.target);
+      });
+      var shouldStop = shardNodes.length > 0 ? shouldCancelEvent(event, shardNodes[0]) : !lastProps.current.noIsolation;
+      if (shouldStop) {
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+      }
+    }
+  }, []);
+  var shouldCancel = __mf_20(function(name, delta, target, should) {
+    var event = { name, delta, target, should, shadowParent: getOutermostShadowParent(target) };
+    shouldPreventQueue.current.push(event);
+    setTimeout(function() {
+      shouldPreventQueue.current = shouldPreventQueue.current.filter(function(e) {
+        return e !== event;
+      });
+    }, 1);
+  }, []);
+  var scrollTouchStart = __mf_20(function(event) {
+    touchStartRef.current = getTouchXY(event);
+    activeAxis.current = void 0;
+  }, []);
+  var scrollWheel = __mf_20(function(event) {
+    shouldCancel(event.type, getDeltaXY(event), event.target, shouldCancelEvent(event, props.lockRef.current));
+  }, []);
+  var scrollTouchMove = __mf_20(function(event) {
+    shouldCancel(event.type, getTouchXY(event), event.target, shouldCancelEvent(event, props.lockRef.current));
+  }, []);
+  __mf_24(function() {
+    lockStack.push(Style2);
+    props.setCallbacks({
+      onScrollCapture: scrollWheel,
+      onWheelCapture: scrollWheel,
+      onTouchMoveCapture: scrollTouchMove
+    });
+    document.addEventListener("wheel", shouldPrevent, nonPassive);
+    document.addEventListener("touchmove", shouldPrevent, nonPassive);
+    document.addEventListener("touchstart", scrollTouchStart, nonPassive);
+    return function() {
+      lockStack = lockStack.filter(function(inst) {
+        return inst !== Style2;
+      });
+      document.removeEventListener("wheel", shouldPrevent, nonPassive);
+      document.removeEventListener("touchmove", shouldPrevent, nonPassive);
+      document.removeEventListener("touchstart", scrollTouchStart, nonPassive);
+    };
+  }, []);
+  var removeScrollBar = props.removeScrollBar, inert = props.inert;
+  return __mf_11(
+    __mf_2$1,
+    null,
+    inert ? __mf_11(Style2, { styles: generateStyle(id) }) : null,
+    removeScrollBar ? __mf_11(RemoveScrollBar, { noRelative: props.noRelative, gapMode: props.gapMode }) : null
+  );
+}
+function getOutermostShadowParent(node) {
+  var shadowParent = null;
+  while (node !== null) {
+    if (node instanceof ShadowRoot) {
+      shadowParent = node.host;
+      node = node.host;
+    }
+    node = node.parentNode;
+  }
+  return shadowParent;
+}
+const SideCar = exportSidecar(effectCar, RemoveScrollSideCar);
+var ReactRemoveScroll = __mf_14(function(props, ref) {
+  return __mf_11(RemoveScroll, __assign({}, props, { ref, sideCar: SideCar }));
+});
+ReactRemoveScroll.classNames = RemoveScroll.classNames;
+var __defProp$c = Object.defineProperty;
+var __name$b = (target, value) => __defProp$c(target, "name", { value, configurable: true });
+var POPOVER_NAME = "Popover";
+var [createPopoverContext, createPopoverScope] = /* @__PURE__ */ createContextScope(POPOVER_NAME, [
+  createPopperScope
+]);
+var usePopperScope$2 = createPopperScope();
+var [PopoverProvider, usePopoverContext] = createPopoverContext(POPOVER_NAME);
+var Popover$1 = /* @__PURE__ */ __name$b((props) => {
+  const {
+    __scopePopover,
+    children,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    modal = false
+  } = props;
+  const popperScope = usePopperScope$2(__scopePopover);
+  const triggerRef = __mf_31(null);
+  const [hasCustomAnchor, setHasCustomAnchor] = __mf_32(false);
+  const [titleCount, setTitleCount] = __mf_32(0);
+  const [descriptionCount, setDescriptionCount] = __mf_32(0);
+  const [open, setOpen] = useControllableState({
+    prop: openProp,
+    defaultProp: defaultOpen ?? false,
+    onChange: onOpenChange,
+    caller: POPOVER_NAME
+  });
+  return /* @__PURE__ */ __mf_1$1(Popper, { ...popperScope, children: /* @__PURE__ */ __mf_1$1(
+    PopoverProvider,
+    {
+      scope: __scopePopover,
+      contentId: useId(),
+      titleId: useId(),
+      descriptionId: useId(),
+      titlePresent: titleCount > 0,
+      descriptionPresent: descriptionCount > 0,
+      setTitleCount,
+      setDescriptionCount,
+      triggerRef,
+      open,
+      onOpenChange: setOpen,
+      onOpenToggle: __mf_20(() => setOpen((prevOpen) => !prevOpen), [setOpen]),
+      hasCustomAnchor,
+      onCustomAnchorAdd: __mf_20(() => setHasCustomAnchor(true), []),
+      onCustomAnchorRemove: __mf_20(() => setHasCustomAnchor(false), []),
+      modal,
+      children
+    }
+  ) });
+}, "Popover");
+var ANCHOR_NAME = "PopoverAnchor";
+var PopoverAnchor$1 = /* @__PURE__ */ __mf_14(
+  /* @__PURE__ */ __name$b(function PopoverAnchor2(props, forwardedRef) {
+    const { __scopePopover, ...anchorProps } = props;
+    const context3 = usePopoverContext(ANCHOR_NAME, __scopePopover);
+    const popperScope = usePopperScope$2(__scopePopover);
+    const { onCustomAnchorAdd, onCustomAnchorRemove } = context3;
+    __mf_24(() => {
+      onCustomAnchorAdd();
+      return () => onCustomAnchorRemove();
+    }, [onCustomAnchorAdd, onCustomAnchorRemove]);
+    return /* @__PURE__ */ __mf_1$1(PopperAnchor, { ...popperScope, ...anchorProps, ref: forwardedRef });
+  }, "PopoverAnchor")
+);
+var TRIGGER_NAME$2 = "PopoverTrigger";
+var PopoverTrigger$1 = /* @__PURE__ */ __mf_14(
+  /* @__PURE__ */ __name$b(function PopoverTrigger2(props, forwardedRef) {
+    const { __scopePopover, ...triggerProps } = props;
+    const context3 = usePopoverContext(TRIGGER_NAME$2, __scopePopover);
+    const popperScope = usePopperScope$2(__scopePopover);
+    const composedTriggerRef = useComposedRefs(forwardedRef, context3.triggerRef);
+    const trigger = /* @__PURE__ */ __mf_1$1(
+      Primitive.button,
+      {
+        type: "button",
+        "aria-haspopup": "dialog",
+        "aria-expanded": context3.open,
+        "aria-controls": context3.open ? context3.contentId : void 0,
+        "data-state": getState$1(context3.open),
+        ...triggerProps,
+        ref: composedTriggerRef,
+        onClick: composeEventHandlers(props.onClick, context3.onOpenToggle)
+      }
+    );
+    return context3.hasCustomAnchor ? trigger : /* @__PURE__ */ __mf_1$1(PopperAnchor, { asChild: true, ...popperScope, children: trigger });
+  }, "PopoverTrigger")
+);
+var PORTAL_NAME$3 = "PopoverPortal";
+var [PortalProvider$3, usePortalContext$3] = createPopoverContext(PORTAL_NAME$3, {
+  forceMount: void 0
+});
+var PopoverPortal = /* @__PURE__ */ __name$b((props) => {
+  const { __scopePopover, forceMount, children, container } = props;
+  const context3 = usePopoverContext(PORTAL_NAME$3, __scopePopover);
+  return /* @__PURE__ */ __mf_1$1(PortalProvider$3, { scope: __scopePopover, forceMount, children: /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: /* @__PURE__ */ __mf_1$1(Portal, { asChild: true, container, children }) }) });
+}, "PopoverPortal");
+var CONTENT_NAME$3 = "PopoverContent";
+var PopoverContent$1 = /* @__PURE__ */ __mf_14(
+  // blank line to reduce diff noise
+  /* @__PURE__ */ __name$b(function PopoverContent2(props, forwardedRef) {
+    const portalContext = usePortalContext$3(CONTENT_NAME$3, props.__scopePopover);
+    const { forceMount = portalContext.forceMount, ...contentProps } = props;
+    const context3 = usePopoverContext(CONTENT_NAME$3, props.__scopePopover);
+    return /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: context3.modal ? /* @__PURE__ */ __mf_1$1(PopoverContentModal, { ...contentProps, ref: forwardedRef }) : /* @__PURE__ */ __mf_1$1(PopoverContentNonModal, { ...contentProps, ref: forwardedRef }) });
+  }, "PopoverContent")
+);
+var Slot$2 = /* @__PURE__ */ createSlot("PopoverContent.RemoveScroll");
+var PopoverContentModal = /* @__PURE__ */ __mf_14(
+  // blank line to reduce diff noise
+  /* @__PURE__ */ __name$b(function PopoverContentModal2(props, forwardedRef) {
+    const context3 = usePopoverContext(CONTENT_NAME$3, props.__scopePopover);
+    const contentRef = __mf_31(null);
+    const composedRefs = useComposedRefs(forwardedRef, contentRef);
+    const isRightClickOutsideRef = __mf_31(false);
+    const { nodes: branchNodes, registry: branchRegistry } = useFocusScopeBranchRegistry$1();
+    __mf_24(() => {
+      const content = contentRef.current;
+      if (content) return hideOthers(content);
+    }, []);
+    return /* @__PURE__ */ __mf_1$1(
+      ReactRemoveScroll,
+      {
+        as: Slot$2,
+        allowPinchZoom: true,
+        shards: __mf_29(
+          () => [contentRef, ...branchNodes.map((node) => ({ current: node }))],
+          [contentRef, branchNodes]
+        ),
+        children: /* @__PURE__ */ __mf_1$1(
+          PopoverContentImpl,
+          {
+            ...props,
+            ref: composedRefs,
+            branchNodes,
+            branchRegistry,
+            trapFocus: context3.open,
+            disableOutsidePointerEvents: true,
+            onCloseAutoFocus: composeEventHandlers(props.onCloseAutoFocus, (event) => {
+              var _a2;
+              event.preventDefault();
+              if (!isRightClickOutsideRef.current) (_a2 = context3.triggerRef.current) == null ? void 0 : _a2.focus();
+            }),
+            onPointerDownOutside: composeEventHandlers(
+              props.onPointerDownOutside,
+              (event) => {
+                const originalEvent = event.detail.originalEvent;
+                const ctrlLeftClick = originalEvent.button === 0 && originalEvent.ctrlKey === true;
+                const isRightClick = originalEvent.button === 2 || ctrlLeftClick;
+                isRightClickOutsideRef.current = isRightClick;
+              },
+              { checkForDefaultPrevented: false }
+            ),
+            onFocusOutside: composeEventHandlers(
+              props.onFocusOutside,
+              (event) => event.preventDefault(),
+              { checkForDefaultPrevented: false }
+            )
+          }
+        )
+      }
+    );
+  }, "PopoverContentModal")
+);
+var PopoverContentNonModal = /* @__PURE__ */ __mf_14(
+  // blank line to reduce diff noise
+  /* @__PURE__ */ __name$b(function PopoverContentNonModal2(props, forwardedRef) {
+    const context3 = usePopoverContext(CONTENT_NAME$3, props.__scopePopover);
+    const hasInteractedOutsideRef = __mf_31(false);
+    const hasPointerDownOutsideRef = __mf_31(false);
+    return /* @__PURE__ */ __mf_1$1(
+      PopoverContentImpl,
+      {
+        ...props,
+        ref: forwardedRef,
+        trapFocus: false,
+        disableOutsidePointerEvents: false,
+        onCloseAutoFocus: (event) => {
+          var _a2, _b;
+          (_a2 = props.onCloseAutoFocus) == null ? void 0 : _a2.call(props, event);
+          if (!event.defaultPrevented) {
+            if (!hasInteractedOutsideRef.current) (_b = context3.triggerRef.current) == null ? void 0 : _b.focus();
+            event.preventDefault();
+          }
+          hasInteractedOutsideRef.current = false;
+          hasPointerDownOutsideRef.current = false;
+        },
+        onInteractOutside: (event) => {
+          var _a2, _b;
+          (_a2 = props.onInteractOutside) == null ? void 0 : _a2.call(props, event);
+          if (!event.defaultPrevented) {
+            hasInteractedOutsideRef.current = true;
+            if (event.detail.originalEvent.type === "pointerdown") {
+              hasPointerDownOutsideRef.current = true;
+            }
+          }
+          const target = event.target;
+          const targetIsTrigger = (_b = context3.triggerRef.current) == null ? void 0 : _b.contains(target);
+          if (targetIsTrigger) event.preventDefault();
+          if (event.detail.originalEvent.type === "focusin" && hasPointerDownOutsideRef.current) {
+            event.preventDefault();
+          }
+        }
+      }
+    );
+  }, "PopoverContentNonModal")
+);
+var PopoverContentImpl = /* @__PURE__ */ __mf_14(
+  // blank line to reduce diff noise
+  /* @__PURE__ */ __name$b(function PopoverContentImpl2(props, forwardedRef) {
+    const {
+      __scopePopover,
+      trapFocus,
+      onOpenAutoFocus,
+      onCloseAutoFocus,
+      disableOutsidePointerEvents,
+      onEscapeKeyDown,
+      onPointerDownOutside,
+      onFocusOutside,
+      onInteractOutside,
+      "aria-describedby": ariaDescribedby,
+      branchNodes,
+      branchRegistry,
+      ...contentProps
+    } = props;
+    const context3 = usePopoverContext(CONTENT_NAME$3, __scopePopover);
+    const popperScope = usePopperScope$2(__scopePopover);
+    const [contentNode, setContentNode] = __mf_32(null);
+    const composedRefs = useComposedRefs(forwardedRef, setContentNode);
+    useFocusScopeBranch$1(contentNode);
+    useFocusGuards();
+    return /* @__PURE__ */ __mf_1$1(FocusScopeBranchProvider$1, { registry: branchRegistry, children: /* @__PURE__ */ __mf_1$1(
+      FocusScope,
+      {
+        asChild: true,
+        loop: true,
+        trapped: trapFocus,
+        branches: branchNodes,
+        onMountAutoFocus: onOpenAutoFocus,
+        onUnmountAutoFocus: onCloseAutoFocus,
+        children: /* @__PURE__ */ __mf_1$1(
+          DismissableLayer$1,
+          {
+            asChild: true,
+            disableOutsidePointerEvents,
+            onInteractOutside,
+            onEscapeKeyDown,
+            onPointerDownOutside,
+            onFocusOutside,
+            onDismiss: () => context3.onOpenChange(false),
+            deferPointerDownOutside: true,
+            children: /* @__PURE__ */ __mf_1$1(
+              PopperContent,
+              {
+                "data-state": getState$1(context3.open),
+                role: "dialog",
+                id: context3.contentId,
+                "aria-labelledby": context3.titlePresent ? context3.titleId : void 0,
+                "aria-describedby": context3.descriptionPresent ? concatAriaDescribedby$2(ariaDescribedby, context3.descriptionId) : ariaDescribedby,
+                ...popperScope,
+                ...contentProps,
+                ref: composedRefs,
+                style: {
+                  ...contentProps.style,
+                  // re-namespace exposed content custom properties
+                  ...{
+                    "--radix-popover-content-transform-origin": "var(--radix-popper-transform-origin)",
+                    "--radix-popover-content-available-width": "var(--radix-popper-available-width)",
+                    "--radix-popover-content-available-height": "var(--radix-popper-available-height)",
+                    "--radix-popover-trigger-width": "var(--radix-popper-anchor-width)",
+                    "--radix-popover-trigger-height": "var(--radix-popper-anchor-height)"
+                  }
+                }
+              }
+            )
+          }
+        )
+      }
+    ) });
+  }, "PopoverContentImpl")
+);
+function getState$1(open) {
+  return open ? "open" : "closed";
+}
+__name$b(getState$1, "getState");
+function concatAriaDescribedby$2(...values) {
+  const ids = /* @__PURE__ */ new Set();
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    for (const id of String(value).trim().split(/\s+/)) {
+      if (id) ids.add(id);
+    }
+  }
+  return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
+}
+__name$b(concatAriaDescribedby$2, "concatAriaDescribedby");
+const DATE_FORMAT = "DD/MM/YYYY";
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const FULL_MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december"
+];
+function toIso(year, month, day) {
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return date.toISOString().slice(0, 10);
+}
+function parseDateInput(text, { shortYear = false } = {}) {
+  const typed = text.trim().toLowerCase();
+  let match2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typed);
+  if (match2) return toIso(Number(match2[1]), Number(match2[2]), Number(match2[3]));
+  match2 = /^(\d{1,2})[/.\- ](\d{1,2})[/.\- ](\d{4})$/.exec(typed) ?? /^(\d{2})(\d{2})(\d{4})$/.exec(typed) ?? (shortYear ? /^(\d{1,2})[/.\- ](\d{1,2})[/.\- ](\d{2})$/.exec(typed) : null);
+  if (match2) {
+    const year = Number(match2[3]);
+    return toIso(match2[3].length === 2 ? 2e3 + year : year, Number(match2[2]), Number(match2[1]));
+  }
+  match2 = /^(\d{1,2})[ -]([a-z]+)[ ,-]+(\d{4})$/.exec(typed);
+  if (!match2) return null;
+  const name = match2[2];
+  const month = Math.max(MONTHS.indexOf(name), FULL_MONTHS.indexOf(name));
+  return month < 0 ? null : toIso(Number(match2[3]), month + 1, Number(match2[1]));
+}
+function formatDateInput(iso) {
+  const match2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return match2 ? `${match2[3]}/${match2[2]}/${match2[1]}` : "";
+}
+function isoToDate(iso) {
+  const match2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
+  return match2 ? new Date(Number(match2[1]), Number(match2[2]) - 1, Number(match2[3])) : void 0;
+}
+function dateToIso(date) {
+  return toIso(date.getFullYear(), date.getMonth() + 1, date.getDate()) ?? "";
+}
+function tzName(timeZone, date, format2 = "long") {
+  return new Intl.DateTimeFormat("en-US", {
+    // Enforces engine to render the time. Without the option JavaScriptCore omits it.
+    hour: "numeric",
+    timeZone,
+    timeZoneName: format2
+  }).format(date).split(/\s/g).slice(2).join(" ");
+}
+const offsetFormatCache = {};
+const offsetCache = {};
+function tzOffset(timeZone, date) {
+  try {
+    const format2 = offsetFormatCache[timeZone] ||= new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      timeZoneName: "longOffset"
+    }).format;
+    const offsetStr = format2(date).split("GMT")[1];
+    if (offsetStr in offsetCache) return offsetCache[offsetStr];
+    return calcOffset(offsetStr, offsetStr.split(":"));
+  } catch {
+    if (timeZone in offsetCache) return offsetCache[timeZone];
+    const captures = timeZone == null ? void 0 : timeZone.match(offsetRe);
+    if (captures) return calcOffset(timeZone, captures.slice(1));
+    return NaN;
+  }
+}
+const offsetRe = /([+-]\d\d):?(\d\d)?/;
+function calcOffset(cacheStr, values) {
+  const hours = +(values[0] || 0);
+  const minutes = +(values[1] || 0);
+  const seconds = +(values[2] || 0) / 60;
+  return offsetCache[cacheStr] = hours * 60 + minutes > 0 ? hours * 60 + minutes + seconds : hours * 60 - minutes - seconds;
+}
+class TZDateMini extends Date {
+  //#region static
+  constructor(...args) {
+    super();
+    if (args.length > 1 && typeof args[args.length - 1] === "string") {
+      this.timeZone = args.pop();
+    }
+    this.internal = /* @__PURE__ */ new Date();
+    if (isNaN(tzOffset(this.timeZone, this))) {
+      this.setTime(NaN);
+    } else {
+      if (!args.length) {
+        this.setTime(Date.now());
+      } else if (typeof args[0] === "number" && (args.length === 1 || args.length === 2 && typeof args[1] !== "number")) {
+        this.setTime(args[0]);
+      } else if (typeof args[0] === "string") {
+        this.setTime(+new Date(args[0]));
+      } else if (args[0] instanceof Date) {
+        this.setTime(+args[0]);
+      } else {
+        this.setTime(+new Date(...args));
+        adjustToSystemTZ(this, args);
+      }
+    }
+  }
+  static tz(tz, ...args) {
+    return args.length ? new TZDateMini(...args, tz) : new TZDateMini(Date.now(), tz);
+  }
+  //#endregion
+  //#region time zone
+  withTimeZone(timeZone) {
+    return new TZDateMini(+this, timeZone);
+  }
+  getTimezoneOffset() {
+    const offset2 = -tzOffset(this.timeZone, this);
+    return offset2 > 0 ? Math.floor(offset2) : Math.ceil(offset2);
+  }
+  //#endregion
+  //#region time
+  setTime(_time) {
+    Date.prototype.setTime.apply(this, arguments);
+    syncToInternal(this);
+    return +this;
+  }
+  //#endregion
+  //#region date-fns integration
+  [Symbol.for("constructDateFrom")](date) {
+    return new TZDateMini(+new Date(date), this.timeZone);
+  }
+  //#endregion
+}
+const re = /^(get|set)(?!UTC)/;
+Object.getOwnPropertyNames(Date.prototype).forEach((method) => {
+  if (!re.test(method)) return;
+  const utcMethod = method.replace(re, "$1UTC");
+  if (!TZDateMini.prototype[utcMethod]) return;
+  if (method.startsWith("get")) {
+    TZDateMini.prototype[method] = function() {
+      return this.internal[utcMethod]();
+    };
+  } else {
+    TZDateMini.prototype[method] = function() {
+      Date.prototype[utcMethod].apply(this.internal, arguments);
+      syncFromInternal(this);
+      return +this;
+    };
+    TZDateMini.prototype[utcMethod] = function() {
+      Date.prototype[utcMethod].apply(this, arguments);
+      syncToInternal(this);
+      return +this;
+    };
+  }
+});
+function syncToInternal(date) {
+  date.internal.setTime(+date);
+  date.internal.setUTCSeconds(date.internal.getUTCSeconds() - // Round after converting minutes to seconds to avoid fractional offset
+  // precision errors from historical offsets.
+  Math.round(-tzOffset(date.timeZone, date) * 60));
+}
+function syncFromInternal(date) {
+  Date.prototype.setFullYear.call(date, date.internal.getUTCFullYear(), date.internal.getUTCMonth(), date.internal.getUTCDate());
+  Date.prototype.setHours.call(date, date.internal.getUTCHours(), date.internal.getUTCMinutes(), date.internal.getUTCSeconds(), date.internal.getUTCMilliseconds());
+  adjustToSystemTZ(date);
+}
+function adjustToSystemTZ(date, constructorArgs) {
+  const expectedInternalTime = Array.isArray(constructorArgs) ? constructorArgsToInternalTime(constructorArgs) : +date.internal;
+  const offsetWithSeconds = tzOffset(date.timeZone, date);
+  const offset2 = offsetWithSeconds > 0 ? Math.floor(offsetWithSeconds) : Math.ceil(offsetWithSeconds);
+  const prevHour = /* @__PURE__ */ new Date(+date);
+  prevHour.setUTCHours(prevHour.getUTCHours() - 1);
+  const systemOffset = -(/* @__PURE__ */ new Date(+date)).getTimezoneOffset();
+  const prevHourSystemOffset = -(/* @__PURE__ */ new Date(+prevHour)).getTimezoneOffset();
+  const systemDSTChange = systemOffset - prevHourSystemOffset;
+  let systemOffsetForDiff = systemOffset;
+  if (systemDSTChange && systemOffset !== offset2) {
+    const systemHour = Date.prototype.getHours.apply(date);
+    const expectedHour = Array.isArray(constructorArgs) ? constructorArgs[3] || 0 : date.internal.getUTCHours();
+    if (systemHour !== expectedHour) {
+      const testDate = /* @__PURE__ */ new Date(+date);
+      const testOffsetDiff = systemOffset - offset2;
+      if (testOffsetDiff) testDate.setUTCMinutes(testDate.getUTCMinutes() + testOffsetDiff);
+      const testOffsetWithSeconds = tzOffset(date.timeZone, testDate);
+      const testOffset = testOffsetWithSeconds > 0 ? Math.floor(testOffsetWithSeconds) : Math.ceil(testOffsetWithSeconds);
+      if (testOffset === offset2) systemOffsetForDiff = prevHourSystemOffset;
+    }
+  }
+  const offsetDiff = systemOffsetForDiff - offset2;
+  if (offsetDiff)
+    Date.prototype.setUTCMinutes.call(date, Date.prototype.getUTCMinutes.call(date) + offsetDiff);
+  const systemDate = /* @__PURE__ */ new Date(+date);
+  systemDate.setUTCSeconds(0);
+  const systemSecondsOffset = systemOffset > 0 ? systemDate.getSeconds() : (systemDate.getSeconds() - 60) % 60;
+  const secondsOffset = Math.round(-(tzOffset(date.timeZone, date) * 60)) % 60;
+  if (secondsOffset || systemSecondsOffset)
+    Date.prototype.setUTCSeconds.call(date, Date.prototype.getUTCSeconds.call(date) + secondsOffset + systemSecondsOffset);
+  const postOffsetWithSeconds = tzOffset(date.timeZone, date);
+  const postOffset = postOffsetWithSeconds > 0 ? Math.floor(postOffsetWithSeconds) : Math.ceil(postOffsetWithSeconds);
+  const postSystemOffset = -(/* @__PURE__ */ new Date(+date)).getTimezoneOffset();
+  const postOffsetDiff = postSystemOffset - postOffset;
+  const offsetChanged = postOffset !== offset2;
+  const postDiff = postOffsetDiff - offsetDiff;
+  const targetDSTShift = postOffset - offset2;
+  const postOffsetCandidate = expectedInternalTime - postOffset * 60 * 1e3;
+  const normalizedTargetDSTGap = targetDSTShift > 0 && targetInternalTime(date) - expectedInternalTime === targetDSTShift * 60 * 1e3 && targetInternalTime(date, postOffsetCandidate) !== expectedInternalTime;
+  if (offsetChanged && postDiff && !normalizedTargetDSTGap) {
+    Date.prototype.setUTCMinutes.call(date, Date.prototype.getUTCMinutes.call(date) + postDiff);
+    const newOffsetWithSeconds = tzOffset(date.timeZone, date);
+    const newOffset = newOffsetWithSeconds > 0 ? Math.floor(newOffsetWithSeconds) : Math.ceil(newOffsetWithSeconds);
+    const offsetChange = postOffset - newOffset;
+    if (offsetChange && postDiff < 0) {
+      Date.prototype.setUTCMinutes.call(date, Date.prototype.getUTCMinutes.call(date) + offsetChange);
+    }
+  }
+  syncToInternal(date);
+  const expectedTime = constructorArgs ? expectedInternalTime : expectedInternalTime + secondsOffset * 1e3;
+  const drift = expectedTime - +date.internal;
+  if (drift && Math.abs(drift) < 30 * 60 * 1e3) {
+    Date.prototype.setTime.call(date, +date + drift);
+    syncToInternal(date);
+  }
+}
+function constructorArgsToInternalTime(args) {
+  return Date.UTC(args[0], args.length > 1 ? args[1] : 0, args.length > 2 ? args[2] : 1, ...args.slice(3));
+}
+function targetInternalTime(date, time) {
+  const internal = new Date(time ?? +date);
+  internal.setUTCSeconds(internal.getUTCSeconds() - Math.round(-tzOffset(date.timeZone, internal) * 60));
+  return +internal;
+}
+class TZDate extends TZDateMini {
+  //#region static
+  static tz(tz, ...args) {
+    return args.length ? new TZDate(...args, tz) : new TZDate(Date.now(), tz);
+  }
+  //#endregion
+  //#region representation
+  toISOString() {
+    const [sign, hours, minutes] = this.tzComponents();
+    const tz = `${sign}${hours}:${minutes}`;
+    return this.internal.toISOString().slice(0, -1) + tz;
+  }
+  toString() {
+    return `${this.toDateString()} ${this.toTimeString()}`;
+  }
+  toDateString() {
+    const [day, date, month, year] = this.internal.toUTCString().split(" ");
+    return `${day == null ? void 0 : day.slice(0, -1)} ${month} ${date} ${year}`;
+  }
+  toTimeString() {
+    const time = this.internal.toUTCString().split(" ")[4];
+    const [sign, hours, minutes] = this.tzComponents();
+    return `${time} GMT${sign}${hours}${minutes} (${tzName(this.timeZone, this)})`;
+  }
+  toLocaleString(locales, options) {
+    return Date.prototype.toLocaleString.call(this, locales, {
+      ...options,
+      timeZone: (options == null ? void 0 : options.timeZone) || this.timeZone
+    });
+  }
+  toLocaleDateString(locales, options) {
+    return Date.prototype.toLocaleDateString.call(this, locales, {
+      ...options,
+      timeZone: (options == null ? void 0 : options.timeZone) || this.timeZone
+    });
+  }
+  toLocaleTimeString(locales, options) {
+    return Date.prototype.toLocaleTimeString.call(this, locales, {
+      ...options,
+      timeZone: (options == null ? void 0 : options.timeZone) || this.timeZone
+    });
+  }
+  //#endregion
+  //#region private
+  tzComponents() {
+    const offset2 = this.getTimezoneOffset();
+    const sign = offset2 > 0 ? "-" : "+";
+    const hours = String(Math.floor(Math.abs(offset2) / 60)).padStart(2, "0");
+    const minutes = String(Math.abs(offset2) % 60).padStart(2, "0");
+    return [sign, hours, minutes];
+  }
+  //#endregion
+  withTimeZone(timeZone) {
+    return new TZDate(+this, timeZone);
+  }
+  //#region date-fns integration
+  [Symbol.for("constructDateFrom")](date) {
+    return new TZDate(+new Date(date), this.timeZone);
+  }
+  //#endregion
+}
+const millisecondsInWeek = 6048e5;
+const millisecondsInDay = 864e5;
+const constructFromSymbol = Symbol.for("constructDateFrom");
+function constructFrom(date, value) {
+  if (typeof date === "function") return date(value);
+  if (date && typeof date === "object" && constructFromSymbol in date)
+    return date[constructFromSymbol](value);
+  if (date instanceof Date) return new date.constructor(value);
+  return new Date(value);
+}
+function toDate(argument, context3) {
+  return constructFrom(context3 || argument, argument);
+}
+function addDays(date, amount, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  if (isNaN(amount)) return constructFrom(date, NaN);
+  if (!amount) return _date;
+  _date.setDate(_date.getDate() + amount);
+  return _date;
+}
+function addMonths(date, amount, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  if (isNaN(amount)) return constructFrom(date, NaN);
+  if (!amount) {
+    return _date;
+  }
+  const dayOfMonth = _date.getDate();
+  const endOfDesiredMonth = constructFrom(date, _date.getTime());
+  endOfDesiredMonth.setMonth(_date.getMonth() + amount + 1, 0);
+  const daysInMonth = endOfDesiredMonth.getDate();
+  if (dayOfMonth >= daysInMonth) {
+    return endOfDesiredMonth;
+  } else {
+    _date.setFullYear(
+      endOfDesiredMonth.getFullYear(),
+      endOfDesiredMonth.getMonth(),
+      dayOfMonth
+    );
+    return _date;
+  }
+}
+function addWeeks(date, amount, options) {
+  return addDays(date, amount * 7, options);
+}
+function addYears(date, amount, options) {
+  return addMonths(date, amount * 12, options);
+}
+function getTimezoneOffsetInMilliseconds(date) {
+  const _date = toDate(date);
+  const utcDate = new Date(
+    Date.UTC(
+      _date.getFullYear(),
+      _date.getMonth(),
+      _date.getDate(),
+      _date.getHours(),
+      _date.getMinutes(),
+      _date.getSeconds(),
+      _date.getMilliseconds()
+    )
+  );
+  utcDate.setUTCFullYear(_date.getFullYear());
+  return +date - +utcDate;
+}
+function normalizeDates(context3, ...dates) {
+  const normalize3 = constructFrom.bind(
+    null,
+    dates.find((date) => typeof date === "object")
+  );
+  return dates.map(normalize3);
+}
+function startOfDay(date, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  _date.setHours(0, 0, 0, 0);
+  return _date;
+}
+function differenceInCalendarDays(laterDate, earlierDate, options) {
+  const [laterDate_, earlierDate_] = normalizeDates(
+    options == null ? void 0 : options.in,
+    laterDate,
+    earlierDate
+  );
+  const laterStartOfDay = startOfDay(laterDate_);
+  const earlierStartOfDay = startOfDay(earlierDate_);
+  const laterTimestamp = +laterStartOfDay - getTimezoneOffsetInMilliseconds(laterStartOfDay);
+  const earlierTimestamp = +earlierStartOfDay - getTimezoneOffsetInMilliseconds(earlierStartOfDay);
+  return Math.round((laterTimestamp - earlierTimestamp) / millisecondsInDay);
+}
+function differenceInCalendarMonths(laterDate, earlierDate, options) {
+  const [laterDate_, earlierDate_] = normalizeDates(
+    options == null ? void 0 : options.in,
+    laterDate,
+    earlierDate
+  );
+  const yearsDiff = laterDate_.getFullYear() - earlierDate_.getFullYear();
+  const monthsDiff = laterDate_.getMonth() - earlierDate_.getMonth();
+  return yearsDiff * 12 + monthsDiff;
+}
+function normalizeInterval(context3, interval) {
+  const [start, end] = normalizeDates(context3, interval.start, interval.end);
+  return { start, end };
+}
+function eachMonthOfInterval(interval, options) {
+  const { start, end } = normalizeInterval(options == null ? void 0 : options.in, interval);
+  let reversed = +start > +end;
+  const endTime = reversed ? +start : +end;
+  const date = reversed ? end : start;
+  date.setHours(0, 0, 0, 0);
+  date.setDate(1);
+  let step = 1;
+  const dates = [];
+  while (+date <= endTime) {
+    dates.push(constructFrom(start, date));
+    date.setMonth(date.getMonth() + step);
+  }
+  return reversed ? dates.reverse() : dates;
+}
+function eachYearOfInterval(interval, options) {
+  const { start, end } = normalizeInterval(options == null ? void 0 : options.in, interval);
+  let reversed = +start > +end;
+  const endTime = reversed ? +start : +end;
+  const date = reversed ? end : start;
+  date.setHours(0, 0, 0, 0);
+  date.setMonth(0, 1);
+  let step = 1;
+  const dates = [];
+  while (+date <= endTime) {
+    dates.push(constructFrom(start, date));
+    date.setFullYear(date.getFullYear() + step);
+  }
+  return reversed ? dates.reverse() : dates;
+}
+let defaultOptions = {};
+function getDefaultOptions() {
+  return defaultOptions;
+}
+function endOfWeek(date, options) {
+  var _a2, _b, _c, _d;
+  const defaultOptions2 = getDefaultOptions();
+  const weekStartsOn = (options == null ? void 0 : options.weekStartsOn) ?? ((_b = (_a2 = options == null ? void 0 : options.locale) == null ? void 0 : _a2.options) == null ? void 0 : _b.weekStartsOn) ?? defaultOptions2.weekStartsOn ?? ((_d = (_c = defaultOptions2.locale) == null ? void 0 : _c.options) == null ? void 0 : _d.weekStartsOn) ?? 0;
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const day = _date.getDay();
+  const diff = (day < weekStartsOn ? -7 : 0) + 6 - (day - weekStartsOn);
+  _date.setDate(_date.getDate() + diff);
+  _date.setHours(23, 59, 59, 999);
+  return _date;
+}
+function endOfISOWeek(date, options) {
+  return endOfWeek(date, { ...options, weekStartsOn: 1 });
+}
+function endOfMonth(date, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const month = _date.getMonth();
+  _date.setFullYear(_date.getFullYear(), month + 1, 0);
+  _date.setHours(23, 59, 59, 999);
+  return _date;
+}
+function endOfYear(date, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const year = _date.getFullYear();
+  _date.setFullYear(year + 1, 0, 0);
+  _date.setHours(23, 59, 59, 999);
+  return _date;
+}
+const formatDistanceLocale = {
+  lessThanXSeconds: {
+    one: "less than a second",
+    other: "less than {{count}} seconds"
+  },
+  xSeconds: {
+    one: "1 second",
+    other: "{{count}} seconds"
+  },
+  halfAMinute: "half a minute",
+  lessThanXMinutes: {
+    one: "less than a minute",
+    other: "less than {{count}} minutes"
+  },
+  xMinutes: {
+    one: "1 minute",
+    other: "{{count}} minutes"
+  },
+  aboutXHours: {
+    one: "about 1 hour",
+    other: "about {{count}} hours"
+  },
+  xHours: {
+    one: "1 hour",
+    other: "{{count}} hours"
+  },
+  xDays: {
+    one: "1 day",
+    other: "{{count}} days"
+  },
+  aboutXWeeks: {
+    one: "about 1 week",
+    other: "about {{count}} weeks"
+  },
+  xWeeks: {
+    one: "1 week",
+    other: "{{count}} weeks"
+  },
+  aboutXMonths: {
+    one: "about 1 month",
+    other: "about {{count}} months"
+  },
+  xMonths: {
+    one: "1 month",
+    other: "{{count}} months"
+  },
+  aboutXYears: {
+    one: "about 1 year",
+    other: "about {{count}} years"
+  },
+  xYears: {
+    one: "1 year",
+    other: "{{count}} years"
+  },
+  overXYears: {
+    one: "over 1 year",
+    other: "over {{count}} years"
+  },
+  almostXYears: {
+    one: "almost 1 year",
+    other: "almost {{count}} years"
+  }
+};
+const formatDistance = (token, count2, options) => {
+  let result;
+  const tokenValue = formatDistanceLocale[token];
+  if (typeof tokenValue === "string") {
+    result = tokenValue;
+  } else if (count2 === 1) {
+    result = tokenValue.one;
+  } else {
+    result = tokenValue.other.replace("{{count}}", count2.toString());
+  }
+  if (options == null ? void 0 : options.addSuffix) {
+    if (options.comparison && options.comparison > 0) {
+      return "in " + result;
+    } else {
+      return result + " ago";
+    }
+  }
+  return result;
+};
+function buildFormatLongFn(args) {
+  return (options = {}) => {
+    const width = options.width ? String(options.width) : args.defaultWidth;
+    const format2 = args.formats[width] || args.formats[args.defaultWidth];
+    return format2;
+  };
+}
+const dateFormats = {
+  full: "EEEE, MMMM do, y",
+  long: "MMMM do, y",
+  medium: "MMM d, y",
+  short: "MM/dd/yyyy"
+};
+const timeFormats = {
+  full: "h:mm:ss a zzzz",
+  long: "h:mm:ss a z",
+  medium: "h:mm:ss a",
+  short: "h:mm a"
+};
+const dateTimeFormats = {
+  full: "{{date}} 'at' {{time}}",
+  long: "{{date}} 'at' {{time}}",
+  medium: "{{date}}, {{time}}",
+  short: "{{date}}, {{time}}"
+};
+const formatLong = {
+  date: buildFormatLongFn({
+    formats: dateFormats,
+    defaultWidth: "full"
+  }),
+  time: buildFormatLongFn({
+    formats: timeFormats,
+    defaultWidth: "full"
+  }),
+  dateTime: buildFormatLongFn({
+    formats: dateTimeFormats,
+    defaultWidth: "full"
+  })
+};
+const formatRelativeLocale = {
+  lastWeek: "'last' eeee 'at' p",
+  yesterday: "'yesterday at' p",
+  today: "'today at' p",
+  tomorrow: "'tomorrow at' p",
+  nextWeek: "eeee 'at' p",
+  other: "P"
+};
+const formatRelative = (token, _date, _baseDate, _options) => formatRelativeLocale[token];
+function buildLocalizeFn(args) {
+  return (value, options) => {
+    const context3 = (options == null ? void 0 : options.context) ? String(options.context) : "standalone";
+    let valuesArray;
+    if (context3 === "formatting" && args.formattingValues) {
+      const defaultWidth = args.defaultFormattingWidth || args.defaultWidth;
+      const width = (options == null ? void 0 : options.width) ? String(options.width) : defaultWidth;
+      valuesArray = args.formattingValues[width] || args.formattingValues[defaultWidth];
+    } else {
+      const defaultWidth = args.defaultWidth;
+      const width = (options == null ? void 0 : options.width) ? String(options.width) : args.defaultWidth;
+      valuesArray = args.values[width] || args.values[defaultWidth];
+    }
+    const index2 = args.argumentCallback ? args.argumentCallback(value) : value;
+    return valuesArray[index2];
+  };
+}
+const eraValues = {
+  narrow: ["B", "A"],
+  abbreviated: ["BC", "AD"],
+  wide: ["Before Christ", "Anno Domini"]
+};
+const quarterValues = {
+  narrow: ["1", "2", "3", "4"],
+  abbreviated: ["Q1", "Q2", "Q3", "Q4"],
+  wide: ["1st quarter", "2nd quarter", "3rd quarter", "4th quarter"]
+};
+const monthValues = {
+  narrow: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
+  abbreviated: [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  wide: [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ]
+};
+const dayValues = {
+  narrow: ["S", "M", "T", "W", "T", "F", "S"],
+  short: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+  abbreviated: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  wide: [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday"
+  ]
+};
+const dayPeriodValues = {
+  narrow: {
+    am: "a",
+    pm: "p",
+    midnight: "mi",
+    noon: "n",
+    morning: "morning",
+    afternoon: "afternoon",
+    evening: "evening",
+    night: "night"
+  },
+  abbreviated: {
+    am: "AM",
+    pm: "PM",
+    midnight: "midnight",
+    noon: "noon",
+    morning: "morning",
+    afternoon: "afternoon",
+    evening: "evening",
+    night: "night"
+  },
+  wide: {
+    am: "a.m.",
+    pm: "p.m.",
+    midnight: "midnight",
+    noon: "noon",
+    morning: "morning",
+    afternoon: "afternoon",
+    evening: "evening",
+    night: "night"
+  }
+};
+const formattingDayPeriodValues = {
+  narrow: {
+    am: "a",
+    pm: "p",
+    midnight: "mi",
+    noon: "n",
+    morning: "in the morning",
+    afternoon: "in the afternoon",
+    evening: "in the evening",
+    night: "at night"
+  },
+  abbreviated: {
+    am: "AM",
+    pm: "PM",
+    midnight: "midnight",
+    noon: "noon",
+    morning: "in the morning",
+    afternoon: "in the afternoon",
+    evening: "in the evening",
+    night: "at night"
+  },
+  wide: {
+    am: "a.m.",
+    pm: "p.m.",
+    midnight: "midnight",
+    noon: "noon",
+    morning: "in the morning",
+    afternoon: "in the afternoon",
+    evening: "in the evening",
+    night: "at night"
+  }
+};
+const ordinalNumber = (dirtyNumber, _options) => {
+  const number = Number(dirtyNumber);
+  const rem100 = number % 100;
+  if (rem100 > 20 || rem100 < 10) {
+    switch (rem100 % 10) {
+      case 1:
+        return number + "st";
+      case 2:
+        return number + "nd";
+      case 3:
+        return number + "rd";
+    }
+  }
+  return number + "th";
+};
+const localize = {
+  ordinalNumber,
+  era: buildLocalizeFn({
+    values: eraValues,
+    defaultWidth: "wide"
+  }),
+  quarter: buildLocalizeFn({
+    values: quarterValues,
+    defaultWidth: "wide",
+    argumentCallback: (quarter) => quarter - 1
+  }),
+  month: buildLocalizeFn({
+    values: monthValues,
+    defaultWidth: "wide"
+  }),
+  day: buildLocalizeFn({
+    values: dayValues,
+    defaultWidth: "wide"
+  }),
+  dayPeriod: buildLocalizeFn({
+    values: dayPeriodValues,
+    defaultWidth: "wide",
+    formattingValues: formattingDayPeriodValues,
+    defaultFormattingWidth: "wide"
+  })
+};
+function buildMatchFn(args) {
+  return (string, options = {}) => {
+    const width = options.width;
+    const matchPattern = width && args.matchPatterns[width] || args.matchPatterns[args.defaultMatchWidth];
+    const matchResult = string.match(matchPattern);
+    if (!matchResult) {
+      return null;
+    }
+    const matchedString = matchResult[0];
+    const parsePatterns = width && args.parsePatterns[width] || args.parsePatterns[args.defaultParseWidth];
+    const key = Array.isArray(parsePatterns) ? findIndex(parsePatterns, (pattern) => pattern.test(matchedString)) : (
+      // [TODO] -- I challenge you to fix the type
+      findKey(parsePatterns, (pattern) => pattern.test(matchedString))
+    );
+    let value;
+    value = args.valueCallback ? args.valueCallback(key) : key;
+    value = options.valueCallback ? (
+      // [TODO] -- I challenge you to fix the type
+      options.valueCallback(value)
+    ) : value;
+    const rest = string.slice(matchedString.length);
+    return { value, rest };
+  };
+}
+function findKey(object, predicate) {
+  for (const key in object) {
+    if (Object.prototype.hasOwnProperty.call(object, key) && predicate(object[key])) {
+      return key;
+    }
+  }
+  return void 0;
+}
+function findIndex(array, predicate) {
+  for (let key = 0; key < array.length; key++) {
+    if (predicate(array[key])) {
+      return key;
+    }
+  }
+  return void 0;
+}
+function buildMatchPatternFn(args) {
+  return (string, options = {}) => {
+    const matchResult = string.match(args.matchPattern);
+    if (!matchResult) return null;
+    const matchedString = matchResult[0];
+    const parseResult = string.match(args.parsePattern);
+    if (!parseResult) return null;
+    let value = args.valueCallback ? args.valueCallback(parseResult[0]) : parseResult[0];
+    value = options.valueCallback ? options.valueCallback(value) : value;
+    const rest = string.slice(matchedString.length);
+    return { value, rest };
+  };
+}
+const matchOrdinalNumberPattern = /^(\d+)(th|st|nd|rd)?/i;
+const parseOrdinalNumberPattern = /\d+/i;
+const matchEraPatterns = {
+  narrow: /^(b|a)/i,
+  abbreviated: /^(b\.?\s?c\.?|b\.?\s?c\.?\s?e\.?|a\.?\s?d\.?|c\.?\s?e\.?)/i,
+  wide: /^(before christ|before common era|anno domini|common era)/i
+};
+const parseEraPatterns = {
+  any: [/^b/i, /^(a|c)/i]
+};
+const matchQuarterPatterns = {
+  narrow: /^[1234]/i,
+  abbreviated: /^q[1234]/i,
+  wide: /^[1234](th|st|nd|rd)? quarter/i
+};
+const parseQuarterPatterns = {
+  any: [/1/i, /2/i, /3/i, /4/i]
+};
+const matchMonthPatterns = {
+  narrow: /^[jfmasond]/i,
+  abbreviated: /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i,
+  wide: /^(january|february|march|april|may|june|july|august|september|october|november|december)/i
+};
+const parseMonthPatterns = {
+  narrow: [
+    /^j/i,
+    /^f/i,
+    /^m/i,
+    /^a/i,
+    /^m/i,
+    /^j/i,
+    /^j/i,
+    /^a/i,
+    /^s/i,
+    /^o/i,
+    /^n/i,
+    /^d/i
+  ],
+  any: [
+    /^ja/i,
+    /^f/i,
+    /^mar/i,
+    /^ap/i,
+    /^may/i,
+    /^jun/i,
+    /^jul/i,
+    /^au/i,
+    /^s/i,
+    /^o/i,
+    /^n/i,
+    /^d/i
+  ]
+};
+const matchDayPatterns = {
+  narrow: /^[smtwf]/i,
+  short: /^(su|mo|tu|we|th|fr|sa)/i,
+  abbreviated: /^(sun|mon|tue|wed|thu|fri|sat)/i,
+  wide: /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)/i
+};
+const parseDayPatterns = {
+  narrow: [/^s/i, /^m/i, /^t/i, /^w/i, /^t/i, /^f/i, /^s/i],
+  any: [/^su/i, /^m/i, /^tu/i, /^w/i, /^th/i, /^f/i, /^sa/i]
+};
+const matchDayPeriodPatterns = {
+  narrow: /^(a|p|mi|n|(in the|at) (morning|afternoon|evening|night))/i,
+  any: /^([ap]\.?\s?m\.?|midnight|noon|(in the|at) (morning|afternoon|evening|night))/i
+};
+const parseDayPeriodPatterns = {
+  any: {
+    am: /^a/i,
+    pm: /^p/i,
+    midnight: /^mi/i,
+    noon: /^no/i,
+    morning: /morning/i,
+    afternoon: /afternoon/i,
+    evening: /evening/i,
+    night: /night/i
+  }
+};
+const match = {
+  ordinalNumber: buildMatchPatternFn({
+    matchPattern: matchOrdinalNumberPattern,
+    parsePattern: parseOrdinalNumberPattern,
+    valueCallback: (value) => parseInt(value, 10)
+  }),
+  era: buildMatchFn({
+    matchPatterns: matchEraPatterns,
+    defaultMatchWidth: "wide",
+    parsePatterns: parseEraPatterns,
+    defaultParseWidth: "any"
+  }),
+  quarter: buildMatchFn({
+    matchPatterns: matchQuarterPatterns,
+    defaultMatchWidth: "wide",
+    parsePatterns: parseQuarterPatterns,
+    defaultParseWidth: "any",
+    valueCallback: (index2) => index2 + 1
+  }),
+  month: buildMatchFn({
+    matchPatterns: matchMonthPatterns,
+    defaultMatchWidth: "wide",
+    parsePatterns: parseMonthPatterns,
+    defaultParseWidth: "any"
+  }),
+  day: buildMatchFn({
+    matchPatterns: matchDayPatterns,
+    defaultMatchWidth: "wide",
+    parsePatterns: parseDayPatterns,
+    defaultParseWidth: "any"
+  }),
+  dayPeriod: buildMatchFn({
+    matchPatterns: matchDayPeriodPatterns,
+    defaultMatchWidth: "any",
+    parsePatterns: parseDayPeriodPatterns,
+    defaultParseWidth: "any"
+  })
+};
+const enUS$1 = {
+  code: "en-US",
+  formatDistance,
+  formatLong,
+  formatRelative,
+  localize,
+  match,
+  options: {
+    weekStartsOn: 0,
+    firstWeekContainsDate: 1
+  }
+};
+function startOfYear(date, options) {
+  const date_ = toDate(date, options == null ? void 0 : options.in);
+  date_.setFullYear(date_.getFullYear(), 0, 1);
+  date_.setHours(0, 0, 0, 0);
+  return date_;
+}
+function getDayOfYear(date, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const diff = differenceInCalendarDays(_date, startOfYear(_date));
+  const dayOfYear = diff + 1;
+  return dayOfYear;
+}
+function startOfWeek(date, options) {
+  var _a2, _b, _c, _d;
+  const defaultOptions2 = getDefaultOptions();
+  const weekStartsOn = (options == null ? void 0 : options.weekStartsOn) ?? ((_b = (_a2 = options == null ? void 0 : options.locale) == null ? void 0 : _a2.options) == null ? void 0 : _b.weekStartsOn) ?? defaultOptions2.weekStartsOn ?? ((_d = (_c = defaultOptions2.locale) == null ? void 0 : _c.options) == null ? void 0 : _d.weekStartsOn) ?? 0;
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const day = _date.getDay();
+  const diff = (day < weekStartsOn ? 7 : 0) + day - weekStartsOn;
+  _date.setDate(_date.getDate() - diff);
+  _date.setHours(0, 0, 0, 0);
+  return _date;
+}
+function startOfISOWeek(date, options) {
+  return startOfWeek(date, { ...options, weekStartsOn: 1 });
+}
+function getISOWeekYear(date, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const year = _date.getFullYear();
+  const fourthOfJanuaryOfNextYear = constructFrom(_date, 0);
+  fourthOfJanuaryOfNextYear.setFullYear(year + 1, 0, 4);
+  fourthOfJanuaryOfNextYear.setHours(0, 0, 0, 0);
+  const startOfNextYear = startOfISOWeek(fourthOfJanuaryOfNextYear);
+  const fourthOfJanuaryOfThisYear = constructFrom(_date, 0);
+  fourthOfJanuaryOfThisYear.setFullYear(year, 0, 4);
+  fourthOfJanuaryOfThisYear.setHours(0, 0, 0, 0);
+  const startOfThisYear = startOfISOWeek(fourthOfJanuaryOfThisYear);
+  if (_date.getTime() >= startOfNextYear.getTime()) {
+    return year + 1;
+  } else if (_date.getTime() >= startOfThisYear.getTime()) {
+    return year;
+  } else {
+    return year - 1;
+  }
+}
+function startOfISOWeekYear(date, options) {
+  const year = getISOWeekYear(date, options);
+  const fourthOfJanuary = constructFrom(date, 0);
+  fourthOfJanuary.setFullYear(year, 0, 4);
+  fourthOfJanuary.setHours(0, 0, 0, 0);
+  return startOfISOWeek(fourthOfJanuary);
+}
+function getISOWeek(date, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const diff = +startOfISOWeek(_date) - +startOfISOWeekYear(_date);
+  return Math.round(diff / millisecondsInWeek) + 1;
+}
+function getWeekYear(date, options) {
+  var _a2, _b, _c, _d;
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const year = _date.getFullYear();
+  const defaultOptions2 = getDefaultOptions();
+  const firstWeekContainsDate = (options == null ? void 0 : options.firstWeekContainsDate) ?? ((_b = (_a2 = options == null ? void 0 : options.locale) == null ? void 0 : _a2.options) == null ? void 0 : _b.firstWeekContainsDate) ?? defaultOptions2.firstWeekContainsDate ?? ((_d = (_c = defaultOptions2.locale) == null ? void 0 : _c.options) == null ? void 0 : _d.firstWeekContainsDate) ?? 1;
+  const firstWeekOfNextYear = constructFrom((options == null ? void 0 : options.in) || date, 0);
+  firstWeekOfNextYear.setFullYear(year + 1, 0, firstWeekContainsDate);
+  firstWeekOfNextYear.setHours(0, 0, 0, 0);
+  const startOfNextYear = startOfWeek(firstWeekOfNextYear, options);
+  const firstWeekOfThisYear = constructFrom((options == null ? void 0 : options.in) || date, 0);
+  firstWeekOfThisYear.setFullYear(year, 0, firstWeekContainsDate);
+  firstWeekOfThisYear.setHours(0, 0, 0, 0);
+  const startOfThisYear = startOfWeek(firstWeekOfThisYear, options);
+  if (+_date >= +startOfNextYear) {
+    return year + 1;
+  } else if (+_date >= +startOfThisYear) {
+    return year;
+  } else {
+    return year - 1;
+  }
+}
+function startOfWeekYear(date, options) {
+  var _a2, _b, _c, _d;
+  const defaultOptions2 = getDefaultOptions();
+  const firstWeekContainsDate = (options == null ? void 0 : options.firstWeekContainsDate) ?? ((_b = (_a2 = options == null ? void 0 : options.locale) == null ? void 0 : _a2.options) == null ? void 0 : _b.firstWeekContainsDate) ?? defaultOptions2.firstWeekContainsDate ?? ((_d = (_c = defaultOptions2.locale) == null ? void 0 : _c.options) == null ? void 0 : _d.firstWeekContainsDate) ?? 1;
+  const year = getWeekYear(date, options);
+  const firstWeek = constructFrom((options == null ? void 0 : options.in) || date, 0);
+  firstWeek.setFullYear(year, 0, firstWeekContainsDate);
+  firstWeek.setHours(0, 0, 0, 0);
+  const _date = startOfWeek(firstWeek, options);
+  return _date;
+}
+function getWeek(date, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const diff = +startOfWeek(_date, options) - +startOfWeekYear(_date, options);
+  return Math.round(diff / millisecondsInWeek) + 1;
+}
+function addLeadingZeros(number, targetLength) {
+  const sign = number < 0 ? "-" : "";
+  const output = Math.abs(number).toString().padStart(targetLength, "0");
+  return sign + output;
+}
+const lightFormatters = {
+  // Year
+  y(date, token) {
+    const signedYear = date.getFullYear();
+    const year = signedYear > 0 ? signedYear : 1 - signedYear;
+    return addLeadingZeros(token === "yy" ? year % 100 : year, token.length);
+  },
+  // Month
+  M(date, token) {
+    const month = date.getMonth();
+    return token === "M" ? String(month + 1) : addLeadingZeros(month + 1, 2);
+  },
+  // Day of the month
+  d(date, token) {
+    return addLeadingZeros(date.getDate(), token.length);
+  },
+  // AM or PM
+  a(date, token) {
+    const dayPeriodEnumValue = date.getHours() / 12 >= 1 ? "pm" : "am";
+    switch (token) {
+      case "a":
+      case "aa":
+        return dayPeriodEnumValue.toUpperCase();
+      case "aaa":
+        return dayPeriodEnumValue;
+      case "aaaaa":
+        return dayPeriodEnumValue[0];
+      case "aaaa":
+      default:
+        return dayPeriodEnumValue === "am" ? "a.m." : "p.m.";
+    }
+  },
+  // Hour [1-12]
+  h(date, token) {
+    return addLeadingZeros(date.getHours() % 12 || 12, token.length);
+  },
+  // Hour [0-23]
+  H(date, token) {
+    return addLeadingZeros(date.getHours(), token.length);
+  },
+  // Minute
+  m(date, token) {
+    return addLeadingZeros(date.getMinutes(), token.length);
+  },
+  // Second
+  s(date, token) {
+    return addLeadingZeros(date.getSeconds(), token.length);
+  },
+  // Fraction of second
+  S(date, token) {
+    const numberOfDigits = token.length;
+    const milliseconds = date.getMilliseconds();
+    const fractionalSeconds = Math.trunc(
+      milliseconds * Math.pow(10, numberOfDigits - 3)
+    );
+    return addLeadingZeros(fractionalSeconds, token.length);
+  }
+};
+const dayPeriodEnum = {
+  midnight: "midnight",
+  noon: "noon",
+  morning: "morning",
+  afternoon: "afternoon",
+  evening: "evening",
+  night: "night"
+};
+const formatters = {
+  // Era
+  G: function(date, token, localize2) {
+    const era = date.getFullYear() > 0 ? 1 : 0;
+    switch (token) {
+      // AD, BC
+      case "G":
+      case "GG":
+      case "GGG":
+        return localize2.era(era, { width: "abbreviated" });
+      // A, B
+      case "GGGGG":
+        return localize2.era(era, { width: "narrow" });
+      // Anno Domini, Before Christ
+      case "GGGG":
+      default:
+        return localize2.era(era, { width: "wide" });
+    }
+  },
+  // Year
+  y: function(date, token, localize2) {
+    if (token === "yo") {
+      const signedYear = date.getFullYear();
+      const year = signedYear > 0 ? signedYear : 1 - signedYear;
+      return localize2.ordinalNumber(year, { unit: "year" });
+    }
+    return lightFormatters.y(date, token);
+  },
+  // Local week-numbering year
+  Y: function(date, token, localize2, options) {
+    const signedWeekYear = getWeekYear(date, options);
+    const weekYear = signedWeekYear > 0 ? signedWeekYear : 1 - signedWeekYear;
+    if (token === "YY") {
+      const twoDigitYear = weekYear % 100;
+      return addLeadingZeros(twoDigitYear, 2);
+    }
+    if (token === "Yo") {
+      return localize2.ordinalNumber(weekYear, { unit: "year" });
+    }
+    return addLeadingZeros(weekYear, token.length);
+  },
+  // ISO week-numbering year
+  R: function(date, token) {
+    const isoWeekYear = getISOWeekYear(date);
+    return addLeadingZeros(isoWeekYear, token.length);
+  },
+  // Extended year. This is a single number designating the year of this calendar system.
+  // The main difference between `y` and `u` localizers are B.C. years:
+  // | Year | `y` | `u` |
+  // |------|-----|-----|
+  // | AC 1 |   1 |   1 |
+  // | BC 1 |   1 |   0 |
+  // | BC 2 |   2 |  -1 |
+  // Also `yy` always returns the last two digits of a year,
+  // while `uu` pads single digit years to 2 characters and returns other years unchanged.
+  u: function(date, token) {
+    const year = date.getFullYear();
+    return addLeadingZeros(year, token.length);
+  },
+  // Quarter
+  Q: function(date, token, localize2) {
+    const quarter = Math.ceil((date.getMonth() + 1) / 3);
+    switch (token) {
+      // 1, 2, 3, 4
+      case "Q":
+        return String(quarter);
+      // 01, 02, 03, 04
+      case "QQ":
+        return addLeadingZeros(quarter, 2);
+      // 1st, 2nd, 3rd, 4th
+      case "Qo":
+        return localize2.ordinalNumber(quarter, { unit: "quarter" });
+      // Q1, Q2, Q3, Q4
+      case "QQQ":
+        return localize2.quarter(quarter, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // 1, 2, 3, 4 (narrow quarter; could be not numerical)
+      case "QQQQQ":
+        return localize2.quarter(quarter, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // 1st quarter, 2nd quarter, ...
+      case "QQQQ":
+      default:
+        return localize2.quarter(quarter, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // Stand-alone quarter
+  q: function(date, token, localize2) {
+    const quarter = Math.ceil((date.getMonth() + 1) / 3);
+    switch (token) {
+      // 1, 2, 3, 4
+      case "q":
+        return String(quarter);
+      // 01, 02, 03, 04
+      case "qq":
+        return addLeadingZeros(quarter, 2);
+      // 1st, 2nd, 3rd, 4th
+      case "qo":
+        return localize2.ordinalNumber(quarter, { unit: "quarter" });
+      // Q1, Q2, Q3, Q4
+      case "qqq":
+        return localize2.quarter(quarter, {
+          width: "abbreviated",
+          context: "standalone"
+        });
+      // 1, 2, 3, 4 (narrow quarter; could be not numerical)
+      case "qqqqq":
+        return localize2.quarter(quarter, {
+          width: "narrow",
+          context: "standalone"
+        });
+      // 1st quarter, 2nd quarter, ...
+      case "qqqq":
+      default:
+        return localize2.quarter(quarter, {
+          width: "wide",
+          context: "standalone"
+        });
+    }
+  },
+  // Month
+  M: function(date, token, localize2) {
+    const month = date.getMonth();
+    switch (token) {
+      case "M":
+      case "MM":
+        return lightFormatters.M(date, token);
+      // 1st, 2nd, ..., 12th
+      case "Mo":
+        return localize2.ordinalNumber(month + 1, { unit: "month" });
+      // Jan, Feb, ..., Dec
+      case "MMM":
+        return localize2.month(month, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // J, F, ..., D
+      case "MMMMM":
+        return localize2.month(month, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // January, February, ..., December
+      case "MMMM":
+      default:
+        return localize2.month(month, { width: "wide", context: "formatting" });
+    }
+  },
+  // Stand-alone month
+  L: function(date, token, localize2) {
+    const month = date.getMonth();
+    switch (token) {
+      // 1, 2, ..., 12
+      case "L":
+        return String(month + 1);
+      // 01, 02, ..., 12
+      case "LL":
+        return addLeadingZeros(month + 1, 2);
+      // 1st, 2nd, ..., 12th
+      case "Lo":
+        return localize2.ordinalNumber(month + 1, { unit: "month" });
+      // Jan, Feb, ..., Dec
+      case "LLL":
+        return localize2.month(month, {
+          width: "abbreviated",
+          context: "standalone"
+        });
+      // J, F, ..., D
+      case "LLLLL":
+        return localize2.month(month, {
+          width: "narrow",
+          context: "standalone"
+        });
+      // January, February, ..., December
+      case "LLLL":
+      default:
+        return localize2.month(month, { width: "wide", context: "standalone" });
+    }
+  },
+  // Local week of year
+  w: function(date, token, localize2, options) {
+    const week = getWeek(date, options);
+    if (token === "wo") {
+      return localize2.ordinalNumber(week, { unit: "week" });
+    }
+    return addLeadingZeros(week, token.length);
+  },
+  // ISO week of year
+  I: function(date, token, localize2) {
+    const isoWeek = getISOWeek(date);
+    if (token === "Io") {
+      return localize2.ordinalNumber(isoWeek, { unit: "week" });
+    }
+    return addLeadingZeros(isoWeek, token.length);
+  },
+  // Day of the month
+  d: function(date, token, localize2) {
+    if (token === "do") {
+      return localize2.ordinalNumber(date.getDate(), { unit: "date" });
+    }
+    return lightFormatters.d(date, token);
+  },
+  // Day of year
+  D: function(date, token, localize2) {
+    const dayOfYear = getDayOfYear(date);
+    if (token === "Do") {
+      return localize2.ordinalNumber(dayOfYear, { unit: "dayOfYear" });
+    }
+    return addLeadingZeros(dayOfYear, token.length);
+  },
+  // Day of week
+  E: function(date, token, localize2) {
+    const dayOfWeek = date.getDay();
+    switch (token) {
+      // Tue
+      case "E":
+      case "EE":
+      case "EEE":
+        return localize2.day(dayOfWeek, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // T
+      case "EEEEE":
+        return localize2.day(dayOfWeek, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // Tu
+      case "EEEEEE":
+        return localize2.day(dayOfWeek, {
+          width: "short",
+          context: "formatting"
+        });
+      // Tuesday
+      case "EEEE":
+      default:
+        return localize2.day(dayOfWeek, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // Local day of week
+  e: function(date, token, localize2, options) {
+    const dayOfWeek = date.getDay();
+    const localDayOfWeek = (dayOfWeek - options.weekStartsOn + 8) % 7 || 7;
+    switch (token) {
+      // Numerical value (Nth day of week with current locale or weekStartsOn)
+      case "e":
+        return String(localDayOfWeek);
+      // Padded numerical value
+      case "ee":
+        return addLeadingZeros(localDayOfWeek, 2);
+      // 1st, 2nd, ..., 7th
+      case "eo":
+        return localize2.ordinalNumber(localDayOfWeek, { unit: "day" });
+      case "eee":
+        return localize2.day(dayOfWeek, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // T
+      case "eeeee":
+        return localize2.day(dayOfWeek, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // Tu
+      case "eeeeee":
+        return localize2.day(dayOfWeek, {
+          width: "short",
+          context: "formatting"
+        });
+      // Tuesday
+      case "eeee":
+      default:
+        return localize2.day(dayOfWeek, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // Stand-alone local day of week
+  c: function(date, token, localize2, options) {
+    const dayOfWeek = date.getDay();
+    const localDayOfWeek = (dayOfWeek - options.weekStartsOn + 8) % 7 || 7;
+    switch (token) {
+      // Numerical value (same as in `e`)
+      case "c":
+        return String(localDayOfWeek);
+      // Padded numerical value
+      case "cc":
+        return addLeadingZeros(localDayOfWeek, token.length);
+      // 1st, 2nd, ..., 7th
+      case "co":
+        return localize2.ordinalNumber(localDayOfWeek, { unit: "day" });
+      case "ccc":
+        return localize2.day(dayOfWeek, {
+          width: "abbreviated",
+          context: "standalone"
+        });
+      // T
+      case "ccccc":
+        return localize2.day(dayOfWeek, {
+          width: "narrow",
+          context: "standalone"
+        });
+      // Tu
+      case "cccccc":
+        return localize2.day(dayOfWeek, {
+          width: "short",
+          context: "standalone"
+        });
+      // Tuesday
+      case "cccc":
+      default:
+        return localize2.day(dayOfWeek, {
+          width: "wide",
+          context: "standalone"
+        });
+    }
+  },
+  // ISO day of week
+  i: function(date, token, localize2) {
+    const dayOfWeek = date.getDay();
+    const isoDayOfWeek = dayOfWeek === 0 ? 7 : dayOfWeek;
+    switch (token) {
+      // 2
+      case "i":
+        return String(isoDayOfWeek);
+      // 02
+      case "ii":
+        return addLeadingZeros(isoDayOfWeek, token.length);
+      // 2nd
+      case "io":
+        return localize2.ordinalNumber(isoDayOfWeek, { unit: "day" });
+      // Tue
+      case "iii":
+        return localize2.day(dayOfWeek, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      // T
+      case "iiiii":
+        return localize2.day(dayOfWeek, {
+          width: "narrow",
+          context: "formatting"
+        });
+      // Tu
+      case "iiiiii":
+        return localize2.day(dayOfWeek, {
+          width: "short",
+          context: "formatting"
+        });
+      // Tuesday
+      case "iiii":
+      default:
+        return localize2.day(dayOfWeek, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // AM or PM
+  a: function(date, token, localize2) {
+    const hours = date.getHours();
+    const dayPeriodEnumValue = hours / 12 >= 1 ? "pm" : "am";
+    switch (token) {
+      case "a":
+      case "aa":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      case "aaa":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        }).toLowerCase();
+      case "aaaaa":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "narrow",
+          context: "formatting"
+        });
+      case "aaaa":
+      default:
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // AM, PM, midnight, noon
+  b: function(date, token, localize2) {
+    const hours = date.getHours();
+    let dayPeriodEnumValue;
+    if (hours === 12) {
+      dayPeriodEnumValue = dayPeriodEnum.noon;
+    } else if (hours === 0) {
+      dayPeriodEnumValue = dayPeriodEnum.midnight;
+    } else {
+      dayPeriodEnumValue = hours / 12 >= 1 ? "pm" : "am";
+    }
+    switch (token) {
+      case "b":
+      case "bb":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      case "bbb":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        }).toLowerCase();
+      case "bbbbb":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "narrow",
+          context: "formatting"
+        });
+      case "bbbb":
+      default:
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // in the morning, in the afternoon, in the evening, at night
+  B: function(date, token, localize2) {
+    const hours = date.getHours();
+    let dayPeriodEnumValue;
+    if (hours >= 17) {
+      dayPeriodEnumValue = dayPeriodEnum.evening;
+    } else if (hours >= 12) {
+      dayPeriodEnumValue = dayPeriodEnum.afternoon;
+    } else if (hours >= 4) {
+      dayPeriodEnumValue = dayPeriodEnum.morning;
+    } else {
+      dayPeriodEnumValue = dayPeriodEnum.night;
+    }
+    switch (token) {
+      case "B":
+      case "BB":
+      case "BBB":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "abbreviated",
+          context: "formatting"
+        });
+      case "BBBBB":
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "narrow",
+          context: "formatting"
+        });
+      case "BBBB":
+      default:
+        return localize2.dayPeriod(dayPeriodEnumValue, {
+          width: "wide",
+          context: "formatting"
+        });
+    }
+  },
+  // Hour [1-12]
+  h: function(date, token, localize2) {
+    if (token === "ho") {
+      let hours = date.getHours() % 12;
+      if (hours === 0) hours = 12;
+      return localize2.ordinalNumber(hours, { unit: "hour" });
+    }
+    return lightFormatters.h(date, token);
+  },
+  // Hour [0-23]
+  H: function(date, token, localize2) {
+    if (token === "Ho") {
+      return localize2.ordinalNumber(date.getHours(), { unit: "hour" });
+    }
+    return lightFormatters.H(date, token);
+  },
+  // Hour [0-11]
+  K: function(date, token, localize2) {
+    const hours = date.getHours() % 12;
+    if (token === "Ko") {
+      return localize2.ordinalNumber(hours, { unit: "hour" });
+    }
+    return addLeadingZeros(hours, token.length);
+  },
+  // Hour [1-24]
+  k: function(date, token, localize2) {
+    let hours = date.getHours();
+    if (hours === 0) hours = 24;
+    if (token === "ko") {
+      return localize2.ordinalNumber(hours, { unit: "hour" });
+    }
+    return addLeadingZeros(hours, token.length);
+  },
+  // Minute
+  m: function(date, token, localize2) {
+    if (token === "mo") {
+      return localize2.ordinalNumber(date.getMinutes(), { unit: "minute" });
+    }
+    return lightFormatters.m(date, token);
+  },
+  // Second
+  s: function(date, token, localize2) {
+    if (token === "so") {
+      return localize2.ordinalNumber(date.getSeconds(), { unit: "second" });
+    }
+    return lightFormatters.s(date, token);
+  },
+  // Fraction of second
+  S: function(date, token) {
+    return lightFormatters.S(date, token);
+  },
+  // Timezone (ISO-8601. If offset is 0, output is always `'Z'`)
+  X: function(date, token, _localize) {
+    const timezoneOffset = date.getTimezoneOffset();
+    if (timezoneOffset === 0) {
+      return "Z";
+    }
+    switch (token) {
+      // Hours and optional minutes
+      case "X":
+        return formatTimezoneWithOptionalMinutes(timezoneOffset);
+      // Hours, minutes and optional seconds without `:` delimiter
+      // Note: neither ISO-8601 nor JavaScript supports seconds in timezone offsets
+      // so this token always has the same output as `XX`
+      case "XXXX":
+      case "XX":
+        return formatTimezone(timezoneOffset);
+      // Hours, minutes and optional seconds with `:` delimiter
+      // Note: neither ISO-8601 nor JavaScript supports seconds in timezone offsets
+      // so this token always has the same output as `XXX`
+      case "XXXXX":
+      case "XXX":
+      // Hours and minutes with `:` delimiter
+      default:
+        return formatTimezone(timezoneOffset, ":");
+    }
+  },
+  // Timezone (ISO-8601. If offset is 0, output is `'+00:00'` or equivalent)
+  x: function(date, token, _localize) {
+    const timezoneOffset = date.getTimezoneOffset();
+    switch (token) {
+      // Hours and optional minutes
+      case "x":
+        return formatTimezoneWithOptionalMinutes(timezoneOffset);
+      // Hours, minutes and optional seconds without `:` delimiter
+      // Note: neither ISO-8601 nor JavaScript supports seconds in timezone offsets
+      // so this token always has the same output as `xx`
+      case "xxxx":
+      case "xx":
+        return formatTimezone(timezoneOffset);
+      // Hours, minutes and optional seconds with `:` delimiter
+      // Note: neither ISO-8601 nor JavaScript supports seconds in timezone offsets
+      // so this token always has the same output as `xxx`
+      case "xxxxx":
+      case "xxx":
+      // Hours and minutes with `:` delimiter
+      default:
+        return formatTimezone(timezoneOffset, ":");
+    }
+  },
+  // Timezone (GMT)
+  O: function(date, token, _localize) {
+    const timezoneOffset = date.getTimezoneOffset();
+    switch (token) {
+      // Short
+      case "O":
+      case "OO":
+      case "OOO":
+        return "GMT" + formatTimezoneShort(timezoneOffset, ":");
+      // Long
+      case "OOOO":
+      default:
+        return "GMT" + formatTimezone(timezoneOffset, ":");
+    }
+  },
+  // Timezone (specific non-location)
+  z: function(date, token, _localize) {
+    const timezoneOffset = date.getTimezoneOffset();
+    switch (token) {
+      // Short
+      case "z":
+      case "zz":
+      case "zzz":
+        return "GMT" + formatTimezoneShort(timezoneOffset, ":");
+      // Long
+      case "zzzz":
+      default:
+        return "GMT" + formatTimezone(timezoneOffset, ":");
+    }
+  },
+  // Seconds timestamp
+  t: function(date, token, _localize) {
+    const timestamp = Math.trunc(+date / 1e3);
+    return addLeadingZeros(timestamp, token.length);
+  },
+  // Milliseconds timestamp
+  T: function(date, token, _localize) {
+    return addLeadingZeros(+date, token.length);
+  }
+};
+function formatTimezoneShort(offset2, delimiter = "") {
+  const sign = offset2 > 0 ? "-" : "+";
+  const absOffset = Math.abs(offset2);
+  const hours = Math.trunc(absOffset / 60);
+  const minutes = absOffset % 60;
+  if (minutes === 0) {
+    return sign + String(hours);
+  }
+  return sign + String(hours) + delimiter + addLeadingZeros(minutes, 2);
+}
+function formatTimezoneWithOptionalMinutes(offset2, delimiter) {
+  if (offset2 % 60 === 0) {
+    const sign = offset2 > 0 ? "-" : "+";
+    return sign + addLeadingZeros(Math.abs(offset2) / 60, 2);
+  }
+  return formatTimezone(offset2, delimiter);
+}
+function formatTimezone(offset2, delimiter = "") {
+  const sign = offset2 > 0 ? "-" : "+";
+  const absOffset = Math.abs(offset2);
+  const hours = addLeadingZeros(Math.trunc(absOffset / 60), 2);
+  const minutes = addLeadingZeros(absOffset % 60, 2);
+  return sign + hours + delimiter + minutes;
+}
+const dateLongFormatter = (pattern, formatLong2) => {
+  switch (pattern) {
+    case "P":
+      return formatLong2.date({ width: "short" });
+    case "PP":
+      return formatLong2.date({ width: "medium" });
+    case "PPP":
+      return formatLong2.date({ width: "long" });
+    case "PPPP":
+    default:
+      return formatLong2.date({ width: "full" });
+  }
+};
+const timeLongFormatter = (pattern, formatLong2) => {
+  switch (pattern) {
+    case "p":
+      return formatLong2.time({ width: "short" });
+    case "pp":
+      return formatLong2.time({ width: "medium" });
+    case "ppp":
+      return formatLong2.time({ width: "long" });
+    case "pppp":
+    default:
+      return formatLong2.time({ width: "full" });
+  }
+};
+const dateTimeLongFormatter = (pattern, formatLong2) => {
+  const matchResult = pattern.match(/(P+)(p+)?/) || [];
+  const datePattern = matchResult[1];
+  const timePattern = matchResult[2];
+  if (!timePattern) {
+    return dateLongFormatter(pattern, formatLong2);
+  }
+  let dateTimeFormat;
+  switch (datePattern) {
+    case "P":
+      dateTimeFormat = formatLong2.dateTime({ width: "short" });
+      break;
+    case "PP":
+      dateTimeFormat = formatLong2.dateTime({ width: "medium" });
+      break;
+    case "PPP":
+      dateTimeFormat = formatLong2.dateTime({ width: "long" });
+      break;
+    case "PPPP":
+    default:
+      dateTimeFormat = formatLong2.dateTime({ width: "full" });
+      break;
+  }
+  return dateTimeFormat.replace("{{date}}", dateLongFormatter(datePattern, formatLong2)).replace("{{time}}", timeLongFormatter(timePattern, formatLong2));
+};
+const longFormatters = {
+  p: timeLongFormatter,
+  P: dateTimeLongFormatter
+};
+const dayOfYearTokenRE = /^D+$/;
+const weekYearTokenRE = /^Y+$/;
+const throwTokens = ["D", "DD", "YY", "YYYY"];
+function isProtectedDayOfYearToken(token) {
+  return dayOfYearTokenRE.test(token);
+}
+function isProtectedWeekYearToken(token) {
+  return weekYearTokenRE.test(token);
+}
+function warnOrThrowProtectedError(token, format2, input) {
+  const _message = message(token, format2, input);
+  console.warn(_message);
+  if (throwTokens.includes(token)) throw new RangeError(_message);
+}
+function message(token, format2, input) {
+  const subject = token[0] === "Y" ? "years" : "days of the month";
+  return `Use \`${token.toLowerCase()}\` instead of \`${token}\` (in \`${format2}\`) for formatting ${subject} to the input \`${input}\`; see: https://github.com/date-fns/date-fns/blob/master/docs/unicodeTokens.md`;
+}
+function isDate(value) {
+  return value instanceof Date || typeof value === "object" && Object.prototype.toString.call(value) === "[object Date]";
+}
+function isValid(date) {
+  return !(!isDate(date) && typeof date !== "number" || isNaN(+toDate(date)));
+}
+const formattingTokensRegExp = /[yYQqMLwIdDecihHKkms]o|(\w)\1*|''|'(''|[^'])+('|$)|./g;
+const longFormattingTokensRegExp = /P+p+|P+|p+|''|'(''|[^'])+('|$)|./g;
+const escapedStringRegExp = /^'([^]*?)'?$/;
+const doubleQuoteRegExp = /''/g;
+const unescapedLatinCharacterRegExp = /[a-zA-Z]/;
+function format(date, formatStr, options) {
+  var _a2, _b, _c, _d, _e2, _f, _g, _h;
+  const defaultOptions2 = getDefaultOptions();
+  const locale = (options == null ? void 0 : options.locale) ?? defaultOptions2.locale ?? enUS$1;
+  const firstWeekContainsDate = (options == null ? void 0 : options.firstWeekContainsDate) ?? ((_b = (_a2 = options == null ? void 0 : options.locale) == null ? void 0 : _a2.options) == null ? void 0 : _b.firstWeekContainsDate) ?? defaultOptions2.firstWeekContainsDate ?? ((_d = (_c = defaultOptions2.locale) == null ? void 0 : _c.options) == null ? void 0 : _d.firstWeekContainsDate) ?? 1;
+  const weekStartsOn = (options == null ? void 0 : options.weekStartsOn) ?? ((_f = (_e2 = options == null ? void 0 : options.locale) == null ? void 0 : _e2.options) == null ? void 0 : _f.weekStartsOn) ?? defaultOptions2.weekStartsOn ?? ((_h = (_g = defaultOptions2.locale) == null ? void 0 : _g.options) == null ? void 0 : _h.weekStartsOn) ?? 0;
+  const originalDate = toDate(date, options == null ? void 0 : options.in);
+  if (!isValid(originalDate)) {
+    throw new RangeError("Invalid time value");
+  }
+  let parts = formatStr.match(longFormattingTokensRegExp).map((substring) => {
+    const firstCharacter = substring[0];
+    if (firstCharacter === "p" || firstCharacter === "P") {
+      const longFormatter = longFormatters[firstCharacter];
+      return longFormatter(substring, locale.formatLong);
+    }
+    return substring;
+  }).join("").match(formattingTokensRegExp).map((substring) => {
+    if (substring === "''") {
+      return { isToken: false, value: "'" };
+    }
+    const firstCharacter = substring[0];
+    if (firstCharacter === "'") {
+      return { isToken: false, value: cleanEscapedString(substring) };
+    }
+    if (formatters[firstCharacter]) {
+      return { isToken: true, value: substring };
+    }
+    if (firstCharacter.match(unescapedLatinCharacterRegExp)) {
+      throw new RangeError(
+        "Format string contains an unescaped latin alphabet character `" + firstCharacter + "`"
+      );
+    }
+    return { isToken: false, value: substring };
+  });
+  if (locale.localize.preprocessor) {
+    parts = locale.localize.preprocessor(originalDate, parts);
+  }
+  const formatterOptions = {
+    firstWeekContainsDate,
+    weekStartsOn,
+    locale
+  };
+  return parts.map((part) => {
+    if (!part.isToken) return part.value;
+    const token = part.value;
+    if (!(options == null ? void 0 : options.useAdditionalWeekYearTokens) && isProtectedWeekYearToken(token) || !(options == null ? void 0 : options.useAdditionalDayOfYearTokens) && isProtectedDayOfYearToken(token)) {
+      warnOrThrowProtectedError(token, formatStr, String(date));
+    }
+    const formatter = formatters[token[0]];
+    return formatter(originalDate, token, locale.localize, formatterOptions);
+  }).join("");
+}
+function cleanEscapedString(input) {
+  const matched = input.match(escapedStringRegExp);
+  if (!matched) {
+    return input;
+  }
+  return matched[1].replace(doubleQuoteRegExp, "'");
+}
+function getMonth(date, options) {
+  return toDate(date, options == null ? void 0 : options.in).getMonth();
+}
+function getYear(date, options) {
+  return toDate(date, options == null ? void 0 : options.in).getFullYear();
+}
+function isAfter(date, dateToCompare) {
+  return +toDate(date) > +toDate(dateToCompare);
+}
+function isBefore(date, dateToCompare) {
+  return +toDate(date) < +toDate(dateToCompare);
+}
+function isSameDay(laterDate, earlierDate, options) {
+  const [dateLeft_, dateRight_] = normalizeDates(
+    options == null ? void 0 : options.in,
+    laterDate,
+    earlierDate
+  );
+  return +startOfDay(dateLeft_) === +startOfDay(dateRight_);
+}
+function isSameMonth(laterDate, earlierDate, options) {
+  const [laterDate_, earlierDate_] = normalizeDates(
+    options == null ? void 0 : options.in,
+    laterDate,
+    earlierDate
+  );
+  return laterDate_.getFullYear() === earlierDate_.getFullYear() && laterDate_.getMonth() === earlierDate_.getMonth();
+}
+function isSameYear(laterDate, earlierDate, options) {
+  const [laterDate_, earlierDate_] = normalizeDates(
+    options == null ? void 0 : options.in,
+    laterDate,
+    earlierDate
+  );
+  return laterDate_.getFullYear() === earlierDate_.getFullYear();
+}
+function max(dates, options) {
+  let result;
+  let context3 = options == null ? void 0 : options.in;
+  dates.forEach((date) => {
+    if (!context3 && typeof date === "object")
+      context3 = constructFrom.bind(null, date);
+    const date_ = toDate(date, context3);
+    if (!result || result < date_ || isNaN(+date_)) result = date_;
+  });
+  return constructFrom(context3, result || NaN);
+}
+function min(dates, options) {
+  let result;
+  let context3 = options == null ? void 0 : options.in;
+  dates.forEach((date) => {
+    if (!context3 && typeof date === "object")
+      context3 = constructFrom.bind(null, date);
+    const date_ = toDate(date, context3);
+    if (!result || result > date_ || isNaN(+date_)) result = date_;
+  });
+  return constructFrom(context3, result || NaN);
+}
+function getDaysInMonth(date, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const year = _date.getFullYear();
+  const monthIndex = _date.getMonth();
+  const lastDayOfMonth = constructFrom(_date, 0);
+  lastDayOfMonth.setFullYear(year, monthIndex + 1, 0);
+  lastDayOfMonth.setHours(0, 0, 0, 0);
+  return lastDayOfMonth.getDate();
+}
+function setMonth(date, month, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  const year = _date.getFullYear();
+  const day = _date.getDate();
+  const midMonth = constructFrom(date, 0);
+  midMonth.setFullYear(year, month, 15);
+  midMonth.setHours(0, 0, 0, 0);
+  const daysInMonth = getDaysInMonth(midMonth);
+  _date.setMonth(month, Math.min(day, daysInMonth));
+  return _date;
+}
+function setYear(date, year, options) {
+  const date_ = toDate(date, options == null ? void 0 : options.in);
+  if (isNaN(+date_)) return constructFrom(date, NaN);
+  date_.setFullYear(year);
+  return date_;
+}
+function startOfMonth(date, options) {
+  const _date = toDate(date, options == null ? void 0 : options.in);
+  _date.setDate(1);
+  _date.setHours(0, 0, 0, 0);
+  return _date;
+}
+const FIVE_WEEKS = 5;
+const FOUR_WEEKS = 4;
+function getBroadcastWeeksInMonth(month, dateLib) {
+  const firstDayOfMonth = dateLib.startOfMonth(month);
+  const firstDayOfWeek = firstDayOfMonth.getDay() > 0 ? firstDayOfMonth.getDay() : 7;
+  const broadcastStartDate = dateLib.addDays(firstDayOfMonth, -firstDayOfWeek + 1);
+  const lastDateOfLastWeek = dateLib.addDays(broadcastStartDate, FIVE_WEEKS * 7 - 1);
+  const numberOfWeeks = dateLib.getMonth(month) === dateLib.getMonth(lastDateOfLastWeek) ? FIVE_WEEKS : FOUR_WEEKS;
+  return numberOfWeeks;
+}
+function startOfBroadcastWeek(date, dateLib) {
+  const firstOfMonth = dateLib.startOfMonth(date);
+  const dayOfWeek = firstOfMonth.getDay();
+  if (dayOfWeek === 1) {
+    return firstOfMonth;
+  } else if (dayOfWeek === 0) {
+    return dateLib.addDays(firstOfMonth, -1 * 6);
+  } else {
+    return dateLib.addDays(firstOfMonth, -1 * (dayOfWeek - 1));
+  }
+}
+function endOfBroadcastWeek(date, dateLib) {
+  const startDate = startOfBroadcastWeek(date, dateLib);
+  const numberOfWeeks = getBroadcastWeeksInMonth(date, dateLib);
+  const endDate = dateLib.addDays(startDate, numberOfWeeks * 7 - 1);
+  return endDate;
+}
+const enUS = {
+  ...enUS$1,
+  labels: {
+    labelDayButton: (date, modifiers2, options, dateLib) => {
+      let formatDate;
+      if (dateLib && typeof dateLib.format === "function") {
+        formatDate = dateLib.format.bind(dateLib);
+      } else {
+        formatDate = (d, pattern) => format(d, pattern, { locale: enUS$1, ...options });
+      }
+      let label = formatDate(date, "PPPP");
+      if (modifiers2.today)
+        label = `Today, ${label}`;
+      if (modifiers2.selected)
+        label = `${label}, selected`;
+      return label;
+    },
+    labelMonthDropdown: "Choose the Month",
+    labelNext: "Go to the Next Month",
+    labelPrevious: "Go to the Previous Month",
+    labelWeekNumber: (weekNumber) => `Week ${weekNumber}`,
+    labelYearDropdown: "Choose the Year",
+    labelGrid: (date, options, dateLib) => {
+      let formatDate;
+      if (dateLib && typeof dateLib.format === "function") {
+        formatDate = dateLib.format.bind(dateLib);
+      } else {
+        formatDate = (d, pattern) => format(d, pattern, { locale: enUS$1, ...options });
+      }
+      return formatDate(date, "LLLL yyyy");
+    },
+    labelGridcell: (date, modifiers2, options, dateLib) => {
+      let formatDate;
+      if (dateLib && typeof dateLib.format === "function") {
+        formatDate = dateLib.format.bind(dateLib);
+      } else {
+        formatDate = (d, pattern) => format(d, pattern, { locale: enUS$1, ...options });
+      }
+      let label = formatDate(date, "PPPP");
+      if (modifiers2 == null ? void 0 : modifiers2.today) {
+        label = `Today, ${label}`;
+      }
+      return label;
+    },
+    labelNav: "Navigation bar",
+    labelWeekNumberHeader: "Week Number",
+    labelWeekday: (date, options, dateLib) => {
+      let formatDate;
+      if (dateLib && typeof dateLib.format === "function") {
+        formatDate = dateLib.format.bind(dateLib);
+      } else {
+        formatDate = (d, pattern) => format(d, pattern, { locale: enUS$1, ...options });
+      }
+      return formatDate(date, "cccc");
+    }
+  }
+};
+class DateLib {
+  /**
+   * Creates an instance of `DateLib`.
+   *
+   * @param options Configuration options for the date library.
+   * @param overrides Custom overrides for the date library functions.
+   */
+  constructor(options, overrides) {
+    this.today = () => {
+      var _a2;
+      if ((_a2 = this.overrides) == null ? void 0 : _a2.today) {
+        return this.overrides.today();
+      }
+      if (this.options.timeZone) {
+        return TZDate.tz(this.options.timeZone);
+      }
+      const DateCtor = this.options.Date ?? Date;
+      return new DateCtor();
+    };
+    this.newDate = (year, monthIndex, date) => {
+      var _a2;
+      if ((_a2 = this.overrides) == null ? void 0 : _a2.newDate) {
+        return this.overrides.newDate(year, monthIndex, date);
+      }
+      if (this.options.timeZone) {
+        return new TZDate(year, monthIndex, date, this.options.timeZone);
+      }
+      return new Date(year, monthIndex, date);
+    };
+    this.addDays = (date, amount) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.addDays) ? this.overrides.addDays(date, amount) : addDays(date, amount);
+    };
+    this.addMonths = (date, amount) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.addMonths) ? this.overrides.addMonths(date, amount) : addMonths(date, amount);
+    };
+    this.addWeeks = (date, amount) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.addWeeks) ? this.overrides.addWeeks(date, amount) : addWeeks(date, amount);
+    };
+    this.addYears = (date, amount) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.addYears) ? this.overrides.addYears(date, amount) : addYears(date, amount);
+    };
+    this.differenceInCalendarDays = (dateLeft, dateRight) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.differenceInCalendarDays) ? this.overrides.differenceInCalendarDays(dateLeft, dateRight) : differenceInCalendarDays(dateLeft, dateRight);
+    };
+    this.differenceInCalendarMonths = (dateLeft, dateRight) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.differenceInCalendarMonths) ? this.overrides.differenceInCalendarMonths(dateLeft, dateRight) : differenceInCalendarMonths(dateLeft, dateRight);
+    };
+    this.eachMonthOfInterval = (interval) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.eachMonthOfInterval) ? this.overrides.eachMonthOfInterval(interval) : eachMonthOfInterval(interval);
+    };
+    this.eachYearOfInterval = (interval) => {
+      var _a2;
+      const years = ((_a2 = this.overrides) == null ? void 0 : _a2.eachYearOfInterval) ? this.overrides.eachYearOfInterval(interval) : eachYearOfInterval(interval);
+      const uniqueYears = new Set(years.map((d) => this.getYear(d)));
+      if (uniqueYears.size === years.length) {
+        return years;
+      }
+      const yearsArray = [];
+      uniqueYears.forEach((y) => {
+        yearsArray.push(new Date(y, 0, 1));
+      });
+      return yearsArray;
+    };
+    this.endOfBroadcastWeek = (date) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.endOfBroadcastWeek) ? this.overrides.endOfBroadcastWeek(date) : endOfBroadcastWeek(date, this);
+    };
+    this.endOfISOWeek = (date) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.endOfISOWeek) ? this.overrides.endOfISOWeek(date) : endOfISOWeek(date);
+    };
+    this.endOfMonth = (date) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.endOfMonth) ? this.overrides.endOfMonth(date) : endOfMonth(date);
+    };
+    this.endOfWeek = (date, options2) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.endOfWeek) ? this.overrides.endOfWeek(date, options2 ?? this.options) : endOfWeek(date, this.options);
+    };
+    this.endOfYear = (date) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.endOfYear) ? this.overrides.endOfYear(date) : endOfYear(date);
+    };
+    this.format = (date, formatStr, _options) => {
+      var _a2;
+      const formatted = ((_a2 = this.overrides) == null ? void 0 : _a2.format) ? this.overrides.format(date, formatStr, this.options) : format(date, formatStr, this.options);
+      if (this.options.numerals && this.options.numerals !== "latn") {
+        return this.replaceDigits(formatted);
+      }
+      return formatted;
+    };
+    this.getISOWeek = (date) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.getISOWeek) ? this.overrides.getISOWeek(date) : getISOWeek(date);
+    };
+    this.getMonth = (date, _options) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.getMonth) ? this.overrides.getMonth(date, this.options) : getMonth(date, this.options);
+    };
+    this.getYear = (date, _options) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.getYear) ? this.overrides.getYear(date, this.options) : getYear(date, this.options);
+    };
+    this.getWeek = (date, _options) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.getWeek) ? this.overrides.getWeek(date, this.options) : getWeek(date, this.options);
+    };
+    this.isAfter = (date, dateToCompare) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.isAfter) ? this.overrides.isAfter(date, dateToCompare) : isAfter(date, dateToCompare);
+    };
+    this.isBefore = (date, dateToCompare) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.isBefore) ? this.overrides.isBefore(date, dateToCompare) : isBefore(date, dateToCompare);
+    };
+    this.isDate = (value) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.isDate) ? this.overrides.isDate(value) : isDate(value);
+    };
+    this.isSameDay = (dateLeft, dateRight) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.isSameDay) ? this.overrides.isSameDay(dateLeft, dateRight) : isSameDay(dateLeft, dateRight);
+    };
+    this.isSameMonth = (dateLeft, dateRight) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.isSameMonth) ? this.overrides.isSameMonth(dateLeft, dateRight) : isSameMonth(dateLeft, dateRight);
+    };
+    this.isSameYear = (dateLeft, dateRight) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.isSameYear) ? this.overrides.isSameYear(dateLeft, dateRight) : isSameYear(dateLeft, dateRight);
+    };
+    this.max = (dates) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.max) ? this.overrides.max(dates) : max(dates);
+    };
+    this.min = (dates) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.min) ? this.overrides.min(dates) : min(dates);
+    };
+    this.setMonth = (date, month) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.setMonth) ? this.overrides.setMonth(date, month) : setMonth(date, month);
+    };
+    this.setYear = (date, year) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.setYear) ? this.overrides.setYear(date, year) : setYear(date, year);
+    };
+    this.startOfBroadcastWeek = (date, _dateLib) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.startOfBroadcastWeek) ? this.overrides.startOfBroadcastWeek(date, this) : startOfBroadcastWeek(date, this);
+    };
+    this.startOfDay = (date) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.startOfDay) ? this.overrides.startOfDay(date) : startOfDay(date);
+    };
+    this.startOfISOWeek = (date) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.startOfISOWeek) ? this.overrides.startOfISOWeek(date) : startOfISOWeek(date);
+    };
+    this.startOfMonth = (date) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.startOfMonth) ? this.overrides.startOfMonth(date) : startOfMonth(date);
+    };
+    this.startOfWeek = (date, _options) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.startOfWeek) ? this.overrides.startOfWeek(date, this.options) : startOfWeek(date, this.options);
+    };
+    this.startOfYear = (date) => {
+      var _a2;
+      return ((_a2 = this.overrides) == null ? void 0 : _a2.startOfYear) ? this.overrides.startOfYear(date) : startOfYear(date);
+    };
+    this.options = { locale: enUS, ...options };
+    this.overrides = overrides;
+  }
+  /**
+   * Generates a mapping of Arabic digits (0-9) to the target numbering system
+   * digits.
+   *
+   * @since 9.5.0
+   * @returns A record mapping Arabic digits to the target numerals.
+   */
+  getDigitMap() {
+    const { numerals = "latn" } = this.options;
+    const formatter = new Intl.NumberFormat("en-US", {
+      numberingSystem: numerals
+    });
+    const digitMap = {};
+    for (let i = 0; i < 10; i++) {
+      digitMap[i.toString()] = formatter.format(i);
+    }
+    return digitMap;
+  }
+  /**
+   * Replaces Arabic digits in a string with the target numbering system digits.
+   *
+   * @since 9.5.0
+   * @param input The string containing Arabic digits.
+   * @returns The string with digits replaced.
+   */
+  replaceDigits(input) {
+    const digitMap = this.getDigitMap();
+    return input.replace(/\d/g, (digit) => digitMap[digit] || digit);
+  }
+  /**
+   * Formats a number using the configured numbering system.
+   *
+   * @since 9.5.0
+   * @param value The number to format.
+   * @returns The formatted number as a string.
+   */
+  formatNumber(value) {
+    return this.replaceDigits(value.toString());
+  }
+  /**
+   * Returns the preferred ordering for month and year labels for the current
+   * locale.
+   */
+  getMonthYearOrder() {
+    var _a2;
+    const code = (_a2 = this.options.locale) == null ? void 0 : _a2.code;
+    if (!code) {
+      return "month-first";
+    }
+    return DateLib.yearFirstLocales.has(code) ? "year-first" : "month-first";
+  }
+  /**
+   * Formats the month/year pair respecting locale conventions.
+   *
+   * @since 9.11.0
+   */
+  formatMonthYear(date) {
+    const { locale, timeZone, numerals } = this.options;
+    const localeCode = locale == null ? void 0 : locale.code;
+    if (localeCode && DateLib.yearFirstLocales.has(localeCode)) {
+      try {
+        const intl = new Intl.DateTimeFormat(localeCode, {
+          month: "long",
+          year: "numeric",
+          timeZone,
+          numberingSystem: numerals
+        });
+        const formatted = intl.format(date);
+        return formatted;
+      } catch {
+      }
+    }
+    const pattern = this.getMonthYearOrder() === "year-first" ? "y LLLL" : "LLLL y";
+    return this.format(date, pattern);
+  }
+}
+DateLib.yearFirstLocales = /* @__PURE__ */ new Set([
+  "eu",
+  "hu",
+  "ja",
+  "ja-Hira",
+  "ja-JP",
+  "ko",
+  "ko-KR",
+  "lt",
+  "lt-LT",
+  "lv",
+  "lv-LV",
+  "mn",
+  "mn-MN",
+  "zh",
+  "zh-CN",
+  "zh-HK",
+  "zh-TW"
+]);
+const defaultDateLib = new DateLib();
+class CalendarDay {
+  constructor(date, displayMonth, dateLib = defaultDateLib) {
+    this.date = date;
+    this.displayMonth = displayMonth;
+    this.outside = Boolean(displayMonth && !dateLib.isSameMonth(date, displayMonth));
+    this.dateLib = dateLib;
+    this.isoDate = dateLib.format(date, "yyyy-MM-dd");
+    this.displayMonthId = dateLib.format(displayMonth, "yyyy-MM");
+    this.dateMonthId = dateLib.format(date, "yyyy-MM");
+  }
+  /**
+   * Checks if this day is equal to another `CalendarDay`, considering both the
+   * date and the displayed month.
+   *
+   * @param day The `CalendarDay` to compare with.
+   * @returns `true` if the days are equal, otherwise `false`.
+   */
+  isEqualTo(day) {
+    return this.dateLib.isSameDay(day.date, this.date) && this.dateLib.isSameMonth(day.displayMonth, this.displayMonth);
+  }
+}
+class CalendarMonth {
+  constructor(month, weeks) {
+    this.date = month;
+    this.weeks = weeks;
+  }
+}
+class CalendarWeek {
+  constructor(weekNumber, days) {
+    this.days = days;
+    this.weekNumber = weekNumber;
+  }
+}
+function CaptionLabel(props) {
+  return __mf_default.createElement("span", { ...props });
+}
+function Chevron$1(props) {
+  const { size: size2 = 24, orientation = "left", className, style: style2 } = props;
+  return __mf_default.createElement(
+    "svg",
+    { className, style: style2, width: size2, height: size2, viewBox: "0 0 24 24" },
+    orientation === "up" && __mf_default.createElement("polygon", { points: "6.77 17 12.5 11.43 18.24 17 20 15.28 12.5 8 5 15.28" }),
+    orientation === "down" && __mf_default.createElement("polygon", { points: "6.77 8 12.5 13.57 18.24 8 20 9.72 12.5 17 5 9.72" }),
+    orientation === "left" && __mf_default.createElement("polygon", { points: "16 18.112 9.81111111 12 16 5.87733333 14.0888889 4 6 12 14.0888889 20" }),
+    orientation === "right" && __mf_default.createElement("polygon", { points: "8 18.112 14.18888889 12 8 5.87733333 9.91111111 4 18 12 9.91111111 20" })
+  );
+}
+function Day(props) {
+  const { day, modifiers: modifiers2, ...tdProps } = props;
+  return __mf_default.createElement("td", { ...tdProps });
+}
+function DayButton(props) {
+  const { day, modifiers: modifiers2, ...buttonProps } = props;
+  const ref = __mf_default.useRef(null);
+  __mf_default.useEffect(() => {
+    var _a2;
+    if (modifiers2.focused)
+      (_a2 = ref.current) == null ? void 0 : _a2.focus();
+  }, [modifiers2.focused]);
+  return __mf_default.createElement("button", { ref, ...buttonProps });
+}
+var UI;
+(function(UI2) {
+  UI2["Root"] = "root";
+  UI2["Chevron"] = "chevron";
+  UI2["Day"] = "day";
+  UI2["DayButton"] = "day_button";
+  UI2["CaptionLabel"] = "caption_label";
+  UI2["Dropdowns"] = "dropdowns";
+  UI2["Dropdown"] = "dropdown";
+  UI2["DropdownRoot"] = "dropdown_root";
+  UI2["Footer"] = "footer";
+  UI2["MonthGrid"] = "month_grid";
+  UI2["MonthCaption"] = "month_caption";
+  UI2["MonthsDropdown"] = "months_dropdown";
+  UI2["Month"] = "month";
+  UI2["Months"] = "months";
+  UI2["Nav"] = "nav";
+  UI2["NextMonthButton"] = "button_next";
+  UI2["PreviousMonthButton"] = "button_previous";
+  UI2["Week"] = "week";
+  UI2["Weeks"] = "weeks";
+  UI2["Weekday"] = "weekday";
+  UI2["Weekdays"] = "weekdays";
+  UI2["WeekNumber"] = "week_number";
+  UI2["WeekNumberHeader"] = "week_number_header";
+  UI2["YearsDropdown"] = "years_dropdown";
+})(UI || (UI = {}));
+var DayFlag;
+(function(DayFlag2) {
+  DayFlag2["disabled"] = "disabled";
+  DayFlag2["hidden"] = "hidden";
+  DayFlag2["outside"] = "outside";
+  DayFlag2["focused"] = "focused";
+  DayFlag2["today"] = "today";
+})(DayFlag || (DayFlag = {}));
+var SelectionState;
+(function(SelectionState2) {
+  SelectionState2["range_end"] = "range_end";
+  SelectionState2["range_middle"] = "range_middle";
+  SelectionState2["range_start"] = "range_start";
+  SelectionState2["selected"] = "selected";
+})(SelectionState || (SelectionState = {}));
+var Animation$1;
+(function(Animation2) {
+  Animation2["weeks_before_enter"] = "weeks_before_enter";
+  Animation2["weeks_before_exit"] = "weeks_before_exit";
+  Animation2["weeks_after_enter"] = "weeks_after_enter";
+  Animation2["weeks_after_exit"] = "weeks_after_exit";
+  Animation2["caption_after_enter"] = "caption_after_enter";
+  Animation2["caption_after_exit"] = "caption_after_exit";
+  Animation2["caption_before_enter"] = "caption_before_enter";
+  Animation2["caption_before_exit"] = "caption_before_exit";
+})(Animation$1 || (Animation$1 = {}));
+const dayPickerContext = __mf_10(void 0);
+function useDayPicker() {
+  const context3 = __mf_21(dayPickerContext);
+  if (context3 === void 0) {
+    throw new Error("useDayPicker() must be used within a custom component.");
+  }
+  return context3;
+}
+function Dropdown(props) {
+  const { options, className, ...selectProps } = props;
+  const { classNames: classNames2, components: components2, styles } = useDayPicker();
+  const cssClassSelect = [classNames2[UI.Dropdown], className].join(" ");
+  const selectedOption = options == null ? void 0 : options.find(({ value }) => value === selectProps.value);
+  return __mf_default.createElement(
+    "span",
+    { "data-disabled": selectProps.disabled, className: classNames2[UI.DropdownRoot], style: styles == null ? void 0 : styles[UI.DropdownRoot] },
+    __mf_default.createElement(components2.Select, { className: cssClassSelect, ...selectProps }, options == null ? void 0 : options.map(({ value, label, disabled }) => __mf_default.createElement(components2.Option, { key: value, value, disabled }, label))),
+    __mf_default.createElement(
+      "span",
+      { className: classNames2[UI.CaptionLabel], style: styles == null ? void 0 : styles[UI.CaptionLabel], "aria-hidden": true },
+      selectedOption == null ? void 0 : selectedOption.label,
+      __mf_default.createElement(components2.Chevron, { orientation: "down", size: 18, className: classNames2[UI.Chevron], style: styles == null ? void 0 : styles[UI.Chevron] })
+    )
+  );
+}
+function DropdownNav(props) {
+  return __mf_default.createElement("div", { ...props });
+}
+function Footer(props) {
+  return __mf_default.createElement("div", { ...props });
+}
+function Month(props) {
+  const { calendarMonth, displayIndex, ...divProps } = props;
+  return __mf_default.createElement("div", { ...divProps }, props.children);
+}
+function MonthCaption(props) {
+  const { calendarMonth, displayIndex, ...divProps } = props;
+  return __mf_default.createElement("div", { ...divProps });
+}
+function MonthGrid(props) {
+  return __mf_default.createElement("table", { ...props });
+}
+function Months(props) {
+  return __mf_default.createElement("div", { ...props });
+}
+function MonthsDropdown(props) {
+  const { components: components2 } = useDayPicker();
+  return __mf_default.createElement(components2.Dropdown, { ...props });
+}
+function Nav(props) {
+  const { onPreviousClick, onNextClick, previousMonth, nextMonth, ...navProps } = props;
+  const { components: components2, classNames: classNames2, styles, labels: { labelPrevious: labelPrevious2, labelNext: labelNext2 } } = useDayPicker();
+  const handleNextClick = __mf_20((e) => {
+    if (nextMonth) {
+      onNextClick == null ? void 0 : onNextClick(e);
+    }
+  }, [nextMonth, onNextClick]);
+  const handlePreviousClick = __mf_20((e) => {
+    if (previousMonth) {
+      onPreviousClick == null ? void 0 : onPreviousClick(e);
+    }
+  }, [previousMonth, onPreviousClick]);
+  return __mf_default.createElement(
+    "nav",
+    { ...navProps },
+    __mf_default.createElement(
+      components2.PreviousMonthButton,
+      { type: "button", className: classNames2[UI.PreviousMonthButton], style: styles == null ? void 0 : styles[UI.PreviousMonthButton], tabIndex: previousMonth ? void 0 : -1, "aria-disabled": previousMonth ? void 0 : true, "aria-label": labelPrevious2(previousMonth), onClick: handlePreviousClick },
+      __mf_default.createElement(components2.Chevron, { disabled: previousMonth ? void 0 : true, className: classNames2[UI.Chevron], style: styles == null ? void 0 : styles[UI.Chevron], orientation: "left" })
+    ),
+    __mf_default.createElement(
+      components2.NextMonthButton,
+      { type: "button", className: classNames2[UI.NextMonthButton], style: styles == null ? void 0 : styles[UI.NextMonthButton], tabIndex: nextMonth ? void 0 : -1, "aria-disabled": nextMonth ? void 0 : true, "aria-label": labelNext2(nextMonth), onClick: handleNextClick },
+      __mf_default.createElement(components2.Chevron, { disabled: nextMonth ? void 0 : true, orientation: "right", className: classNames2[UI.Chevron], style: styles == null ? void 0 : styles[UI.Chevron] })
+    )
+  );
+}
+function NextMonthButton(props) {
+  return __mf_default.createElement("button", { ...props });
+}
+function Option(props) {
+  return __mf_default.createElement("option", { ...props });
+}
+function PreviousMonthButton(props) {
+  return __mf_default.createElement("button", { ...props });
+}
+function Root(props) {
+  const { rootRef, ...rest } = props;
+  return __mf_default.createElement("div", { ...rest, ref: rootRef });
+}
+function Select$2(props) {
+  return __mf_default.createElement("select", { ...props });
+}
+function Week(props) {
+  const { week, ...trProps } = props;
+  return __mf_default.createElement("tr", { ...trProps });
+}
+function Weekday(props) {
+  return __mf_default.createElement("th", { ...props });
+}
+function Weekdays(props) {
+  return __mf_default.createElement(
+    "thead",
+    { "aria-hidden": true },
+    __mf_default.createElement("tr", { ...props })
+  );
+}
+function WeekNumber(props) {
+  const { week, ...thProps } = props;
+  return __mf_default.createElement("th", { ...thProps });
+}
+function WeekNumberHeader(props) {
+  return __mf_default.createElement("th", { ...props });
+}
+function Weeks(props) {
+  return __mf_default.createElement("tbody", { ...props });
+}
+function YearsDropdown(props) {
+  const { components: components2 } = useDayPicker();
+  return __mf_default.createElement(components2.Dropdown, { ...props });
+}
+const components$1 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  CaptionLabel,
+  Chevron: Chevron$1,
+  Day,
+  DayButton,
+  Dropdown,
+  DropdownNav,
+  Footer,
+  Month,
+  MonthCaption,
+  MonthGrid,
+  Months,
+  MonthsDropdown,
+  Nav,
+  NextMonthButton,
+  Option,
+  PreviousMonthButton,
+  Root,
+  Select: Select$2,
+  Week,
+  WeekNumber,
+  WeekNumberHeader,
+  Weekday,
+  Weekdays,
+  Weeks,
+  YearsDropdown
+}, Symbol.toStringTag, { value: "Module" }));
+function rangeIncludesDate(range, date, excludeEnds = false, dateLib = defaultDateLib) {
+  let { from: from2, to } = range;
+  const { differenceInCalendarDays: differenceInCalendarDays2, isSameDay: isSameDay2 } = dateLib;
+  if (from2 && to) {
+    const isRangeInverted = differenceInCalendarDays2(to, from2) < 0;
+    if (isRangeInverted) {
+      [from2, to] = [to, from2];
+    }
+    const isInRange = differenceInCalendarDays2(date, from2) >= (excludeEnds ? 1 : 0) && differenceInCalendarDays2(to, date) >= (excludeEnds ? 1 : 0);
+    return isInRange;
+  }
+  if (!excludeEnds && to) {
+    return isSameDay2(to, date);
+  }
+  if (!excludeEnds && from2) {
+    return isSameDay2(from2, date);
+  }
+  return false;
+}
+function isDateInterval(matcher) {
+  return Boolean(matcher && typeof matcher === "object" && "before" in matcher && "after" in matcher);
+}
+function isDateRange(value) {
+  return Boolean(value && typeof value === "object" && "from" in value);
+}
+function isDateAfterType(value) {
+  return Boolean(value && typeof value === "object" && "after" in value);
+}
+function isDateBeforeType(value) {
+  return Boolean(value && typeof value === "object" && "before" in value);
+}
+function isDayOfWeekType(value) {
+  return Boolean(value && typeof value === "object" && "dayOfWeek" in value);
+}
+function isDatesArray(value, dateLib) {
+  return Array.isArray(value) && value.every(dateLib.isDate);
+}
+function dateMatchModifiers(date, matchers, dateLib = defaultDateLib) {
+  const matchersArr = !Array.isArray(matchers) ? [matchers] : matchers;
+  const { isSameDay: isSameDay2, differenceInCalendarDays: differenceInCalendarDays2, isAfter: isAfter2 } = dateLib;
+  return matchersArr.some((matcher) => {
+    if (typeof matcher === "boolean") {
+      return matcher;
+    }
+    if (dateLib.isDate(matcher)) {
+      return isSameDay2(date, matcher);
+    }
+    if (isDatesArray(matcher, dateLib)) {
+      return matcher.some((matcherDate) => isSameDay2(date, matcherDate));
+    }
+    if (isDateRange(matcher)) {
+      return rangeIncludesDate(matcher, date, false, dateLib);
+    }
+    if (isDayOfWeekType(matcher)) {
+      if (!Array.isArray(matcher.dayOfWeek)) {
+        return matcher.dayOfWeek === date.getDay();
+      }
+      return matcher.dayOfWeek.includes(date.getDay());
+    }
+    if (isDateInterval(matcher)) {
+      const diffBefore = differenceInCalendarDays2(matcher.before, date);
+      const diffAfter = differenceInCalendarDays2(matcher.after, date);
+      const isDayBefore = diffBefore > 0;
+      const isDayAfter = diffAfter < 0;
+      const isClosedInterval = isAfter2(matcher.before, matcher.after);
+      if (isClosedInterval) {
+        return isDayAfter && isDayBefore;
+      } else {
+        return isDayBefore || isDayAfter;
+      }
+    }
+    if (isDateAfterType(matcher)) {
+      return differenceInCalendarDays2(date, matcher.after) > 0;
+    }
+    if (isDateBeforeType(matcher)) {
+      return differenceInCalendarDays2(matcher.before, date) > 0;
+    }
+    if (typeof matcher === "function") {
+      return matcher(date);
+    }
+    return false;
+  });
+}
+function createGetModifiers(days, props, navStart, navEnd, dateLib) {
+  const { disabled, hidden, modifiers: modifiers2, showOutsideDays, broadcastCalendar, today = dateLib.today() } = props;
+  const { isSameDay: isSameDay2, isSameMonth: isSameMonth2, startOfMonth: startOfMonth2, isBefore: isBefore2, endOfMonth: endOfMonth2, isAfter: isAfter2 } = dateLib;
+  const computedNavStart = navStart && startOfMonth2(navStart);
+  const computedNavEnd = navEnd && endOfMonth2(navEnd);
+  const internalModifiersMap = {
+    [DayFlag.focused]: [],
+    [DayFlag.outside]: [],
+    [DayFlag.disabled]: [],
+    [DayFlag.hidden]: [],
+    [DayFlag.today]: []
+  };
+  const customModifiersMap = {};
+  for (const day of days) {
+    const { date, displayMonth } = day;
+    const isOutside = Boolean(displayMonth && !isSameMonth2(date, displayMonth));
+    const isBeforeNavStart = Boolean(computedNavStart && isBefore2(date, computedNavStart));
+    const isAfterNavEnd = Boolean(computedNavEnd && isAfter2(date, computedNavEnd));
+    const isDisabled = Boolean(disabled && dateMatchModifiers(date, disabled, dateLib));
+    const isHidden2 = Boolean(hidden && dateMatchModifiers(date, hidden, dateLib)) || isBeforeNavStart || isAfterNavEnd || // Broadcast calendar will show outside days as default
+    !broadcastCalendar && !showOutsideDays && isOutside || broadcastCalendar && showOutsideDays === false && isOutside;
+    const isToday = isSameDay2(date, today);
+    if (isOutside)
+      internalModifiersMap.outside.push(day);
+    if (isDisabled)
+      internalModifiersMap.disabled.push(day);
+    if (isHidden2)
+      internalModifiersMap.hidden.push(day);
+    if (isToday)
+      internalModifiersMap.today.push(day);
+    if (modifiers2) {
+      Object.keys(modifiers2).forEach((name) => {
+        const modifierValue = modifiers2 == null ? void 0 : modifiers2[name];
+        const isMatch = modifierValue ? dateMatchModifiers(date, modifierValue, dateLib) : false;
+        if (!isMatch)
+          return;
+        if (customModifiersMap[name]) {
+          customModifiersMap[name].push(day);
+        } else {
+          customModifiersMap[name] = [day];
+        }
+      });
+    }
+  }
+  return (day) => {
+    const dayFlags = {
+      [DayFlag.focused]: false,
+      [DayFlag.disabled]: false,
+      [DayFlag.hidden]: false,
+      [DayFlag.outside]: false,
+      [DayFlag.today]: false
+    };
+    const customModifiers = {};
+    for (const name in internalModifiersMap) {
+      const days2 = internalModifiersMap[name];
+      dayFlags[name] = days2.some((d) => d === day);
+    }
+    for (const name in customModifiersMap) {
+      customModifiers[name] = customModifiersMap[name].some((d) => d === day);
+    }
+    return {
+      ...dayFlags,
+      // custom modifiers should override all the previous ones
+      ...customModifiers
+    };
+  };
+}
+function getClassNamesForModifiers(modifiers2, classNames2, modifiersClassNames = {}) {
+  const modifierClassNames = Object.entries(modifiers2).filter(([, active]) => active === true).reduce((previousValue, [key]) => {
+    if (modifiersClassNames[key]) {
+      previousValue.push(modifiersClassNames[key]);
+    } else if (classNames2[DayFlag[key]]) {
+      previousValue.push(classNames2[DayFlag[key]]);
+    } else if (classNames2[SelectionState[key]]) {
+      previousValue.push(classNames2[SelectionState[key]]);
+    }
+    return previousValue;
+  }, [classNames2[UI.Day]]);
+  return modifierClassNames;
+}
+function getComponents(customComponents) {
+  return {
+    ...components$1,
+    ...customComponents
+  };
+}
+function getDataAttributes(props) {
+  const dataAttributes = {
+    "data-mode": props.mode ?? void 0,
+    "data-required": "required" in props ? props.required : void 0,
+    "data-multiple-months": props.numberOfMonths && props.numberOfMonths > 1 || void 0,
+    "data-week-numbers": props.showWeekNumber || void 0,
+    "data-broadcast-calendar": props.broadcastCalendar || void 0,
+    "data-nav-layout": props.navLayout || void 0
+  };
+  Object.entries(props).forEach(([key, val]) => {
+    if (key.startsWith("data-")) {
+      dataAttributes[key] = val;
+    }
+  });
+  return dataAttributes;
+}
+function getDefaultClassNames() {
+  const classNames2 = {};
+  for (const key in UI) {
+    classNames2[UI[key]] = `rdp-${UI[key]}`;
+  }
+  for (const key in DayFlag) {
+    classNames2[DayFlag[key]] = `rdp-${DayFlag[key]}`;
+  }
+  for (const key in SelectionState) {
+    classNames2[SelectionState[key]] = `rdp-${SelectionState[key]}`;
+  }
+  for (const key in Animation$1) {
+    classNames2[Animation$1[key]] = `rdp-${Animation$1[key]}`;
+  }
+  return classNames2;
+}
+function formatCaption(month, options, dateLib) {
+  const lib = dateLib ?? new DateLib(options);
+  return lib.formatMonthYear(month);
+}
+function formatDay(date, options, dateLib) {
+  return (dateLib ?? new DateLib(options)).format(date, "d");
+}
+function formatMonthDropdown(month, dateLib = defaultDateLib) {
+  return dateLib.format(month, "LLLL");
+}
+function formatWeekdayName(weekday, options, dateLib) {
+  return (dateLib ?? new DateLib(options)).format(weekday, "cccccc");
+}
+function formatWeekNumber(weekNumber, dateLib = defaultDateLib) {
+  if (weekNumber < 10) {
+    return dateLib.formatNumber(`0${weekNumber.toLocaleString()}`);
+  }
+  return dateLib.formatNumber(`${weekNumber.toLocaleString()}`);
+}
+function formatWeekNumberHeader() {
+  return ``;
+}
+function formatYearDropdown(year, dateLib = defaultDateLib) {
+  return dateLib.format(year, "yyyy");
+}
+const defaultFormatters = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  formatCaption,
+  formatDay,
+  formatMonthDropdown,
+  formatWeekNumber,
+  formatWeekNumberHeader,
+  formatWeekdayName,
+  formatYearDropdown
+}, Symbol.toStringTag, { value: "Module" }));
+function getFormatters(customFormatters) {
+  return {
+    ...defaultFormatters,
+    ...customFormatters
+  };
+}
+function labelDayButton(date, modifiers2, options, dateLib) {
+  let label = (dateLib ?? new DateLib(options)).format(date, "PPPP");
+  if (modifiers2.today)
+    label = `Today, ${label}`;
+  if (modifiers2.selected)
+    label = `${label}, selected`;
+  return label;
+}
+function labelGrid(date, options, dateLib) {
+  const lib = dateLib ?? new DateLib(options);
+  return lib.formatMonthYear(date);
+}
+function labelGridcell(date, modifiers2, options, dateLib) {
+  let label = (dateLib ?? new DateLib(options)).format(date, "PPPP");
+  if (modifiers2 == null ? void 0 : modifiers2.today) {
+    label = `Today, ${label}`;
+  }
+  return label;
+}
+function labelMonthDropdown(_options) {
+  return "Choose the Month";
+}
+function labelNav() {
+  return "";
+}
+const defaultLabel = "Go to the Next Month";
+function labelNext(_month, _options) {
+  return defaultLabel;
+}
+function labelPrevious(_month) {
+  return "Go to the Previous Month";
+}
+function labelWeekday(date, options, dateLib) {
+  return (dateLib ?? new DateLib(options)).format(date, "cccc");
+}
+function labelWeekNumber(weekNumber, _options) {
+  return `Week ${weekNumber}`;
+}
+function labelWeekNumberHeader(_options) {
+  return "Week Number";
+}
+function labelYearDropdown(_options) {
+  return "Choose the Year";
+}
+const defaultLabels = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  __proto__: null,
+  labelDayButton,
+  labelGrid,
+  labelGridcell,
+  labelMonthDropdown,
+  labelNav,
+  labelNext,
+  labelPrevious,
+  labelWeekNumber,
+  labelWeekNumberHeader,
+  labelWeekday,
+  labelYearDropdown
+}, Symbol.toStringTag, { value: "Module" }));
+const resolveLabel = (defaultLabel2, customLabel, localeLabel) => {
+  if (customLabel)
+    return customLabel;
+  if (localeLabel) {
+    return typeof localeLabel === "function" ? localeLabel : (..._args) => localeLabel;
+  }
+  return defaultLabel2;
+};
+function getLabels(customLabels, options) {
+  var _a2;
+  const localeLabels = ((_a2 = options.locale) == null ? void 0 : _a2.labels) ?? {};
+  return {
+    ...defaultLabels,
+    ...customLabels ?? {},
+    labelDayButton: resolveLabel(labelDayButton, customLabels == null ? void 0 : customLabels.labelDayButton, localeLabels.labelDayButton),
+    labelMonthDropdown: resolveLabel(labelMonthDropdown, customLabels == null ? void 0 : customLabels.labelMonthDropdown, localeLabels.labelMonthDropdown),
+    labelNext: resolveLabel(labelNext, customLabels == null ? void 0 : customLabels.labelNext, localeLabels.labelNext),
+    labelPrevious: resolveLabel(labelPrevious, customLabels == null ? void 0 : customLabels.labelPrevious, localeLabels.labelPrevious),
+    labelWeekNumber: resolveLabel(labelWeekNumber, customLabels == null ? void 0 : customLabels.labelWeekNumber, localeLabels.labelWeekNumber),
+    labelYearDropdown: resolveLabel(labelYearDropdown, customLabels == null ? void 0 : customLabels.labelYearDropdown, localeLabels.labelYearDropdown),
+    labelGrid: resolveLabel(labelGrid, customLabels == null ? void 0 : customLabels.labelGrid, localeLabels.labelGrid),
+    labelGridcell: resolveLabel(labelGridcell, customLabels == null ? void 0 : customLabels.labelGridcell, localeLabels.labelGridcell),
+    labelNav: resolveLabel(labelNav, customLabels == null ? void 0 : customLabels.labelNav, localeLabels.labelNav),
+    labelWeekNumberHeader: resolveLabel(labelWeekNumberHeader, customLabels == null ? void 0 : customLabels.labelWeekNumberHeader, localeLabels.labelWeekNumberHeader),
+    labelWeekday: resolveLabel(labelWeekday, customLabels == null ? void 0 : customLabels.labelWeekday, localeLabels.labelWeekday)
+  };
+}
+function getMonthOptions(displayMonth, navStart, navEnd, formatters2, dateLib) {
+  const { startOfMonth: startOfMonth2, startOfYear: startOfYear2, endOfYear: endOfYear2, eachMonthOfInterval: eachMonthOfInterval2, getMonth: getMonth2 } = dateLib;
+  const months = eachMonthOfInterval2({
+    start: startOfYear2(displayMonth),
+    end: endOfYear2(displayMonth)
+  });
+  const options = months.map((month) => {
+    const label = formatters2.formatMonthDropdown(month, dateLib);
+    const value = getMonth2(month);
+    const disabled = navStart && month < startOfMonth2(navStart) || navEnd && month > startOfMonth2(navEnd) || false;
+    return { value, label, disabled };
+  });
+  return options;
+}
+function getStyleForModifiers(dayModifiers, styles = {}, modifiersStyles = {}) {
+  let style2 = { ...styles == null ? void 0 : styles[UI.Day] };
+  Object.entries(dayModifiers).filter(([, active]) => active === true).forEach(([modifier]) => {
+    style2 = {
+      ...style2,
+      ...modifiersStyles == null ? void 0 : modifiersStyles[modifier]
+    };
+  });
+  return style2;
+}
+function getWeekdays(dateLib, ISOWeek, broadcastCalendar, today) {
+  const referenceToday = today ?? dateLib.today();
+  const start = broadcastCalendar ? dateLib.startOfBroadcastWeek(referenceToday, dateLib) : ISOWeek ? dateLib.startOfISOWeek(referenceToday) : dateLib.startOfWeek(referenceToday);
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const day = dateLib.addDays(start, i);
+    days.push(day);
+  }
+  return days;
+}
+function getYearOptions(navStart, navEnd, formatters2, dateLib, reverse = false) {
+  if (!navStart)
+    return void 0;
+  if (!navEnd)
+    return void 0;
+  const { startOfYear: startOfYear2, endOfYear: endOfYear2, eachYearOfInterval: eachYearOfInterval2, getYear: getYear2 } = dateLib;
+  const firstNavYear = startOfYear2(navStart);
+  const lastNavYear = endOfYear2(navEnd);
+  const years = eachYearOfInterval2({ start: firstNavYear, end: lastNavYear });
+  if (reverse)
+    years.reverse();
+  return years.map((year) => {
+    const label = formatters2.formatYearDropdown(year, dateLib);
+    return {
+      value: getYear2(year),
+      label,
+      disabled: false
+    };
+  });
+}
+function createNoonOverrides(timeZone, options = {}) {
+  var _a2;
+  const { weekStartsOn, locale } = options;
+  const fallbackWeekStartsOn = weekStartsOn ?? ((_a2 = locale == null ? void 0 : locale.options) == null ? void 0 : _a2.weekStartsOn) ?? 0;
+  const toNoonTZDate = (date) => {
+    const normalizedDate = typeof date === "number" || typeof date === "string" ? new Date(date) : date;
+    return new TZDate(normalizedDate.getFullYear(), normalizedDate.getMonth(), normalizedDate.getDate(), 12, 0, 0, timeZone);
+  };
+  const toCalendarDate = (date) => {
+    const zoned = toNoonTZDate(date);
+    return new Date(zoned.getFullYear(), zoned.getMonth(), zoned.getDate(), 0, 0, 0, 0);
+  };
+  return {
+    today: () => {
+      return toNoonTZDate(TZDate.tz(timeZone));
+    },
+    newDate: (year, monthIndex, date) => {
+      return new TZDate(year, monthIndex, date, 12, 0, 0, timeZone);
+    },
+    startOfDay: (date) => {
+      return toNoonTZDate(date);
+    },
+    startOfWeek: (date, options2) => {
+      const base2 = toNoonTZDate(date);
+      const weekStartsOnValue = (options2 == null ? void 0 : options2.weekStartsOn) ?? fallbackWeekStartsOn;
+      const diff = (base2.getDay() - weekStartsOnValue + 7) % 7;
+      base2.setDate(base2.getDate() - diff);
+      return base2;
+    },
+    startOfISOWeek: (date) => {
+      const base2 = toNoonTZDate(date);
+      const diff = (base2.getDay() - 1 + 7) % 7;
+      base2.setDate(base2.getDate() - diff);
+      return base2;
+    },
+    startOfMonth: (date) => {
+      const base2 = toNoonTZDate(date);
+      base2.setDate(1);
+      return base2;
+    },
+    startOfYear: (date) => {
+      const base2 = toNoonTZDate(date);
+      base2.setMonth(0, 1);
+      return base2;
+    },
+    endOfWeek: (date, options2) => {
+      const base2 = toNoonTZDate(date);
+      const weekStartsOnValue = (options2 == null ? void 0 : options2.weekStartsOn) ?? fallbackWeekStartsOn;
+      const endDow = (weekStartsOnValue + 6) % 7;
+      const diff = (endDow - base2.getDay() + 7) % 7;
+      base2.setDate(base2.getDate() + diff);
+      return base2;
+    },
+    endOfISOWeek: (date) => {
+      const base2 = toNoonTZDate(date);
+      const diff = (7 - base2.getDay()) % 7;
+      base2.setDate(base2.getDate() + diff);
+      return base2;
+    },
+    endOfMonth: (date) => {
+      const base2 = toNoonTZDate(date);
+      base2.setMonth(base2.getMonth() + 1, 0);
+      return base2;
+    },
+    endOfYear: (date) => {
+      const base2 = toNoonTZDate(date);
+      base2.setMonth(11, 31);
+      return base2;
+    },
+    eachMonthOfInterval: (interval) => {
+      const start = toNoonTZDate(interval.start);
+      const end = toNoonTZDate(interval.end);
+      const result = [];
+      const cursor = new TZDate(start.getFullYear(), start.getMonth(), 1, 12, 0, 0, timeZone);
+      const endKey = end.getFullYear() * 12 + end.getMonth();
+      while (cursor.getFullYear() * 12 + cursor.getMonth() <= endKey) {
+        result.push(new TZDate(cursor, timeZone));
+        cursor.setMonth(cursor.getMonth() + 1, 1);
+      }
+      return result;
+    },
+    // Normalize to noon once before arithmetic (avoid DST/midnight edge cases),
+    // mutate the same TZDate, and return it.
+    addDays: (date, amount) => {
+      const base2 = toNoonTZDate(date);
+      base2.setDate(base2.getDate() + amount);
+      return base2;
+    },
+    addWeeks: (date, amount) => {
+      const base2 = toNoonTZDate(date);
+      base2.setDate(base2.getDate() + amount * 7);
+      return base2;
+    },
+    addMonths: (date, amount) => {
+      const base2 = toNoonTZDate(date);
+      base2.setMonth(base2.getMonth() + amount);
+      return base2;
+    },
+    addYears: (date, amount) => {
+      const base2 = toNoonTZDate(date);
+      base2.setFullYear(base2.getFullYear() + amount);
+      return base2;
+    },
+    eachYearOfInterval: (interval) => {
+      const start = toNoonTZDate(interval.start);
+      const end = toNoonTZDate(interval.end);
+      const years = [];
+      const cursor = new TZDate(start.getFullYear(), 0, 1, 12, 0, 0, timeZone);
+      while (cursor.getFullYear() <= end.getFullYear()) {
+        years.push(new TZDate(cursor, timeZone));
+        cursor.setFullYear(cursor.getFullYear() + 1, 0, 1);
+      }
+      return years;
+    },
+    getWeek: (date, options2) => {
+      var _a3;
+      const base2 = toCalendarDate(date);
+      return getWeek(base2, {
+        weekStartsOn: (options2 == null ? void 0 : options2.weekStartsOn) ?? fallbackWeekStartsOn,
+        firstWeekContainsDate: (options2 == null ? void 0 : options2.firstWeekContainsDate) ?? ((_a3 = locale == null ? void 0 : locale.options) == null ? void 0 : _a3.firstWeekContainsDate) ?? 1
+      });
+    },
+    getISOWeek: (date) => {
+      const base2 = toCalendarDate(date);
+      return getISOWeek(base2);
+    },
+    differenceInCalendarDays: (dateLeft, dateRight) => {
+      const left = toCalendarDate(dateLeft);
+      const right = toCalendarDate(dateRight);
+      return differenceInCalendarDays(left, right);
+    },
+    differenceInCalendarMonths: (dateLeft, dateRight) => {
+      const left = toCalendarDate(dateLeft);
+      const right = toCalendarDate(dateRight);
+      return differenceInCalendarMonths(left, right);
+    }
+  };
+}
+const useIsomorphicLayoutEffect$1 = typeof document !== "undefined" ? __mf_28 : __mf_24;
+const asHtmlElement = (element) => {
+  if (element instanceof HTMLElement)
+    return element;
+  return null;
+};
+const queryMonthEls = (element) => [
+  ...element.querySelectorAll("[data-animated-month]") ?? []
+];
+const queryMonthEl = (element) => asHtmlElement(element.querySelector("[data-animated-month]"));
+const queryCaptionEl = (element) => asHtmlElement(element.querySelector("[data-animated-caption]"));
+const queryWeeksEl = (element) => asHtmlElement(element.querySelector("[data-animated-weeks]"));
+const queryNavEl = (element) => asHtmlElement(element.querySelector("[data-animated-nav]"));
+const queryWeekdaysEl = (element) => asHtmlElement(element.querySelector("[data-animated-weekdays]"));
+function useAnimation(rootElRef, enabled, { classNames: classNames2, months, focused, dateLib }) {
+  const previousRootElSnapshotRef = __mf_31(null);
+  const previousMonthsRef = __mf_31(months);
+  const animatingRef = __mf_31(false);
+  useIsomorphicLayoutEffect$1(() => {
+    const previousMonths = previousMonthsRef.current;
+    previousMonthsRef.current = months;
+    if (!enabled || !rootElRef.current || // safety check because the ref can be set to anything by consumers
+    !(rootElRef.current instanceof HTMLElement) || // validation required for the animation to work as expected
+    months.length === 0 || previousMonths.length === 0 || months.length !== previousMonths.length) {
+      return;
+    }
+    const isSameMonth2 = dateLib.isSameMonth(months[0].date, previousMonths[0].date);
+    const isAfterPreviousMonth = dateLib.isAfter(months[0].date, previousMonths[0].date);
+    const captionAnimationClass = isAfterPreviousMonth ? classNames2[Animation$1.caption_after_enter] : classNames2[Animation$1.caption_before_enter];
+    const weeksAnimationClass = isAfterPreviousMonth ? classNames2[Animation$1.weeks_after_enter] : classNames2[Animation$1.weeks_before_enter];
+    const previousRootElSnapshot = previousRootElSnapshotRef.current;
+    const rootElSnapshot = rootElRef.current.cloneNode(true);
+    if (rootElSnapshot instanceof HTMLElement) {
+      const currentMonthElsSnapshot = queryMonthEls(rootElSnapshot);
+      currentMonthElsSnapshot.forEach((currentMonthElSnapshot) => {
+        if (!(currentMonthElSnapshot instanceof HTMLElement))
+          return;
+        const previousMonthElSnapshot = queryMonthEl(currentMonthElSnapshot);
+        if (previousMonthElSnapshot && currentMonthElSnapshot.contains(previousMonthElSnapshot)) {
+          currentMonthElSnapshot.removeChild(previousMonthElSnapshot);
+        }
+        const captionEl = queryCaptionEl(currentMonthElSnapshot);
+        if (captionEl) {
+          captionEl.classList.remove(captionAnimationClass);
+        }
+        const weeksEl = queryWeeksEl(currentMonthElSnapshot);
+        if (weeksEl) {
+          weeksEl.classList.remove(weeksAnimationClass);
+        }
+      });
+      previousRootElSnapshotRef.current = rootElSnapshot;
+    } else {
+      previousRootElSnapshotRef.current = null;
+    }
+    if (animatingRef.current || isSameMonth2 || // skip animation if a day is focused because it can cause issues to the animation and is better for a11y
+    focused) {
+      return;
+    }
+    const previousMonthEls = previousRootElSnapshot instanceof HTMLElement ? queryMonthEls(previousRootElSnapshot) : [];
+    const currentMonthEls = queryMonthEls(rootElRef.current);
+    if ((currentMonthEls == null ? void 0 : currentMonthEls.every((el) => el instanceof HTMLElement)) && (previousMonthEls == null ? void 0 : previousMonthEls.every((el) => el instanceof HTMLElement))) {
+      animatingRef.current = true;
+      rootElRef.current.style.isolation = "isolate";
+      const navEl = queryNavEl(rootElRef.current);
+      if (navEl) {
+        navEl.style.zIndex = "1";
+      }
+      currentMonthEls.forEach((currentMonthEl, index2) => {
+        const previousMonthEl = previousMonthEls[index2];
+        if (!previousMonthEl) {
+          return;
+        }
+        currentMonthEl.style.position = "relative";
+        currentMonthEl.style.overflow = "hidden";
+        const captionEl = queryCaptionEl(currentMonthEl);
+        if (captionEl) {
+          captionEl.classList.add(captionAnimationClass);
+        }
+        const weeksEl = queryWeeksEl(currentMonthEl);
+        if (weeksEl) {
+          weeksEl.classList.add(weeksAnimationClass);
+        }
+        const cleanUp = () => {
+          animatingRef.current = false;
+          if (rootElRef.current) {
+            rootElRef.current.style.isolation = "";
+          }
+          if (navEl) {
+            navEl.style.zIndex = "";
+          }
+          if (captionEl) {
+            captionEl.classList.remove(captionAnimationClass);
+          }
+          if (weeksEl) {
+            weeksEl.classList.remove(weeksAnimationClass);
+          }
+          currentMonthEl.style.position = "";
+          currentMonthEl.style.overflow = "";
+          if (currentMonthEl.contains(previousMonthEl)) {
+            currentMonthEl.removeChild(previousMonthEl);
+          }
+        };
+        previousMonthEl.style.pointerEvents = "none";
+        previousMonthEl.style.position = "absolute";
+        previousMonthEl.style.overflow = "hidden";
+        previousMonthEl.setAttribute("aria-hidden", "true");
+        const previousWeekdaysEl = queryWeekdaysEl(previousMonthEl);
+        if (previousWeekdaysEl) {
+          previousWeekdaysEl.style.opacity = "0";
+        }
+        const previousCaptionEl = queryCaptionEl(previousMonthEl);
+        if (previousCaptionEl) {
+          previousCaptionEl.classList.add(isAfterPreviousMonth ? classNames2[Animation$1.caption_before_exit] : classNames2[Animation$1.caption_after_exit]);
+          previousCaptionEl.addEventListener("animationend", cleanUp);
+        }
+        const previousWeeksEl = queryWeeksEl(previousMonthEl);
+        if (previousWeeksEl) {
+          previousWeeksEl.classList.add(isAfterPreviousMonth ? classNames2[Animation$1.weeks_before_exit] : classNames2[Animation$1.weeks_after_exit]);
+        }
+        currentMonthEl.insertBefore(previousMonthEl, currentMonthEl.firstChild);
+      });
+    }
+  });
+}
+function getDates(displayMonths, maxDate, props, dateLib) {
+  const firstMonth = displayMonths[0];
+  const lastMonth = displayMonths[displayMonths.length - 1];
+  const { ISOWeek, fixedWeeks, broadcastCalendar } = props ?? {};
+  const { addDays: addDays2, differenceInCalendarDays: differenceInCalendarDays2, differenceInCalendarMonths: differenceInCalendarMonths2, endOfBroadcastWeek: endOfBroadcastWeek2, endOfISOWeek: endOfISOWeek2, endOfMonth: endOfMonth2, endOfWeek: endOfWeek2, isAfter: isAfter2, startOfBroadcastWeek: startOfBroadcastWeek2, startOfISOWeek: startOfISOWeek2, startOfWeek: startOfWeek2 } = dateLib;
+  const startWeekFirstDate = broadcastCalendar ? startOfBroadcastWeek2(firstMonth, dateLib) : ISOWeek ? startOfISOWeek2(firstMonth) : startOfWeek2(firstMonth);
+  const displayMonthsWeekEnd = broadcastCalendar ? endOfBroadcastWeek2(lastMonth) : ISOWeek ? endOfISOWeek2(endOfMonth2(lastMonth)) : endOfWeek2(endOfMonth2(lastMonth));
+  const constraintWeekEnd = maxDate && (broadcastCalendar ? endOfBroadcastWeek2(maxDate) : ISOWeek ? endOfISOWeek2(maxDate) : endOfWeek2(maxDate));
+  const gridEndDate = constraintWeekEnd && isAfter2(displayMonthsWeekEnd, constraintWeekEnd) ? constraintWeekEnd : displayMonthsWeekEnd;
+  const nOfDays = differenceInCalendarDays2(gridEndDate, startWeekFirstDate);
+  const nOfMonths = differenceInCalendarMonths2(lastMonth, firstMonth) + 1;
+  const dates = [];
+  for (let i = 0; i <= nOfDays; i++) {
+    const date = addDays2(startWeekFirstDate, i);
+    dates.push(date);
+  }
+  const nrOfDaysWithFixedWeeks = broadcastCalendar ? 35 : 42;
+  const extraDates = nrOfDaysWithFixedWeeks * nOfMonths;
+  if (fixedWeeks && dates.length < extraDates) {
+    const daysToAdd = extraDates - dates.length;
+    for (let i = 0; i < daysToAdd; i++) {
+      const date = addDays2(dates[dates.length - 1], 1);
+      dates.push(date);
+    }
+  }
+  return dates;
+}
+function getDays(calendarMonths) {
+  const initialDays = [];
+  return calendarMonths.reduce((days, month) => {
+    const weekDays = month.weeks.reduce((weekDays2, week) => {
+      return weekDays2.concat(week.days.slice());
+    }, initialDays.slice());
+    return days.concat(weekDays.slice());
+  }, initialDays.slice());
+}
+function getDisplayMonths(firstDisplayedMonth, calendarEndMonth, props, dateLib) {
+  const { numberOfMonths = 1 } = props;
+  const months = [];
+  for (let i = 0; i < numberOfMonths; i++) {
+    const month = dateLib.addMonths(firstDisplayedMonth, i);
+    if (calendarEndMonth && month > calendarEndMonth) {
+      break;
+    }
+    months.push(month);
+  }
+  return months;
+}
+function getInitialMonth(props, navStart, navEnd, dateLib) {
+  const { month, defaultMonth, today = dateLib.today(), numberOfMonths = 1 } = props;
+  let initialMonth = month || defaultMonth || today;
+  const { differenceInCalendarMonths: differenceInCalendarMonths2, addMonths: addMonths2, startOfMonth: startOfMonth2 } = dateLib;
+  if (navEnd && differenceInCalendarMonths2(navEnd, initialMonth) < numberOfMonths - 1) {
+    const offset2 = -1 * (numberOfMonths - 1);
+    initialMonth = addMonths2(navEnd, offset2);
+  }
+  if (navStart && differenceInCalendarMonths2(initialMonth, navStart) < 0) {
+    initialMonth = navStart;
+  }
+  return startOfMonth2(initialMonth);
+}
+function getMonths(displayMonths, dates, props, dateLib) {
+  const { addDays: addDays2, endOfBroadcastWeek: endOfBroadcastWeek2, endOfISOWeek: endOfISOWeek2, endOfMonth: endOfMonth2, endOfWeek: endOfWeek2, getISOWeek: getISOWeek2, getWeek: getWeek2, startOfBroadcastWeek: startOfBroadcastWeek2, startOfISOWeek: startOfISOWeek2, startOfWeek: startOfWeek2 } = dateLib;
+  const dayPickerMonths = displayMonths.reduce((months, month) => {
+    const firstDateOfFirstWeek = props.broadcastCalendar ? startOfBroadcastWeek2(month, dateLib) : props.ISOWeek ? startOfISOWeek2(month) : startOfWeek2(month);
+    const lastDateOfLastWeek = props.broadcastCalendar ? endOfBroadcastWeek2(month) : props.ISOWeek ? endOfISOWeek2(endOfMonth2(month)) : endOfWeek2(endOfMonth2(month));
+    const monthDates = dates.filter((date) => {
+      return date >= firstDateOfFirstWeek && date <= lastDateOfLastWeek;
+    });
+    const nrOfDaysWithFixedWeeks = props.broadcastCalendar ? 35 : 42;
+    if (props.fixedWeeks && monthDates.length < nrOfDaysWithFixedWeeks) {
+      const extraDates = dates.filter((date) => {
+        const daysToAdd = nrOfDaysWithFixedWeeks - monthDates.length;
+        return date > lastDateOfLastWeek && date <= addDays2(lastDateOfLastWeek, daysToAdd);
+      });
+      monthDates.push(...extraDates);
+    }
+    const weeks = monthDates.reduce((weeks2, date) => {
+      const weekNumber = props.ISOWeek ? getISOWeek2(date) : getWeek2(date);
+      const week = weeks2.find((week2) => week2.weekNumber === weekNumber);
+      const day = new CalendarDay(date, month, dateLib);
+      if (!week) {
+        weeks2.push(new CalendarWeek(weekNumber, [day]));
+      } else {
+        week.days.push(day);
+      }
+      return weeks2;
+    }, []);
+    const dayPickerMonth = new CalendarMonth(month, weeks);
+    months.push(dayPickerMonth);
+    return months;
+  }, []);
+  if (!props.reverseMonths) {
+    return dayPickerMonths;
+  } else {
+    return dayPickerMonths.reverse();
+  }
+}
+function getNavMonths(props, dateLib) {
+  let { startMonth, endMonth } = props;
+  const { startOfYear: startOfYear2, startOfDay: startOfDay2, startOfMonth: startOfMonth2, endOfMonth: endOfMonth2, addYears: addYears2, endOfYear: endOfYear2, today } = dateLib;
+  const hasYearDropdown = props.captionLayout === "dropdown" || props.captionLayout === "dropdown-years";
+  if (startMonth) {
+    startMonth = startOfMonth2(startMonth);
+  } else if (!startMonth && hasYearDropdown) {
+    startMonth = startOfYear2(addYears2(props.today ?? today(), -100));
+  }
+  if (endMonth) {
+    endMonth = endOfMonth2(endMonth);
+  } else if (!endMonth && hasYearDropdown) {
+    endMonth = endOfYear2(props.today ?? today());
+  }
+  return [
+    startMonth ? startOfDay2(startMonth) : startMonth,
+    endMonth ? startOfDay2(endMonth) : endMonth
+  ];
+}
+function getNextMonth(firstDisplayedMonth, calendarEndMonth, options, dateLib) {
+  if (options.disableNavigation) {
+    return void 0;
+  }
+  const { pagedNavigation, numberOfMonths = 1 } = options;
+  const { startOfMonth: startOfMonth2, addMonths: addMonths2, differenceInCalendarMonths: differenceInCalendarMonths2 } = dateLib;
+  const offset2 = pagedNavigation ? numberOfMonths : 1;
+  const month = startOfMonth2(firstDisplayedMonth);
+  if (!calendarEndMonth) {
+    return addMonths2(month, offset2);
+  }
+  const monthsDiff = differenceInCalendarMonths2(calendarEndMonth, firstDisplayedMonth);
+  if (monthsDiff < numberOfMonths) {
+    return void 0;
+  }
+  return addMonths2(month, offset2);
+}
+function getPreviousMonth(firstDisplayedMonth, calendarStartMonth, options, dateLib) {
+  if (options.disableNavigation) {
+    return void 0;
+  }
+  const { pagedNavigation, numberOfMonths } = options;
+  const { startOfMonth: startOfMonth2, addMonths: addMonths2, differenceInCalendarMonths: differenceInCalendarMonths2 } = dateLib;
+  const offset2 = pagedNavigation ? numberOfMonths ?? 1 : 1;
+  const month = startOfMonth2(firstDisplayedMonth);
+  if (!calendarStartMonth) {
+    return addMonths2(month, -offset2);
+  }
+  const monthsDiff = differenceInCalendarMonths2(month, calendarStartMonth);
+  if (monthsDiff <= 0) {
+    return void 0;
+  }
+  return addMonths2(month, -offset2);
+}
+function getWeeks(months) {
+  const initialWeeks = [];
+  return months.reduce((weeks, month) => {
+    return weeks.concat(month.weeks.slice());
+  }, initialWeeks.slice());
+}
+function useControlledValue(defaultValue, controlledValue) {
+  const [uncontrolledValue, setValue] = __mf_32(defaultValue);
+  const value = controlledValue === void 0 ? uncontrolledValue : controlledValue;
+  return [value, setValue];
+}
+function useCalendar(props, dateLib) {
+  var _a2;
+  const [navStart, navEnd] = getNavMonths(props, dateLib);
+  const { startOfMonth: startOfMonth2, endOfMonth: endOfMonth2 } = dateLib;
+  const initialMonth = getInitialMonth(props, navStart, navEnd, dateLib);
+  const [firstMonth, setFirstMonth] = useControlledValue(
+    initialMonth,
+    // initialMonth is always computed from props.month if provided
+    props.month ? initialMonth : void 0
+  );
+  __mf_24(() => {
+    const newInitialMonth = getInitialMonth(props, navStart, navEnd, dateLib);
+    setFirstMonth(newInitialMonth);
+  }, [props.timeZone]);
+  const { months, weeks, days, previousMonth, nextMonth } = __mf_29(() => {
+    const displayMonths = getDisplayMonths(firstMonth, navEnd, { numberOfMonths: props.numberOfMonths }, dateLib);
+    const dates = getDates(displayMonths, props.endMonth ? endOfMonth2(props.endMonth) : void 0, {
+      ISOWeek: props.ISOWeek,
+      fixedWeeks: props.fixedWeeks,
+      broadcastCalendar: props.broadcastCalendar
+    }, dateLib);
+    const months2 = getMonths(displayMonths, dates, {
+      broadcastCalendar: props.broadcastCalendar,
+      fixedWeeks: props.fixedWeeks,
+      ISOWeek: props.ISOWeek,
+      reverseMonths: props.reverseMonths
+    }, dateLib);
+    const weeks2 = getWeeks(months2);
+    const days2 = getDays(months2);
+    const previousMonth2 = getPreviousMonth(firstMonth, navStart, props, dateLib);
+    const nextMonth2 = getNextMonth(firstMonth, navEnd, props, dateLib);
+    return {
+      months: months2,
+      weeks: weeks2,
+      days: days2,
+      previousMonth: previousMonth2,
+      nextMonth: nextMonth2
+    };
+  }, [
+    dateLib,
+    firstMonth.getTime(),
+    navEnd == null ? void 0 : navEnd.getTime(),
+    navStart == null ? void 0 : navStart.getTime(),
+    props.disableNavigation,
+    props.broadcastCalendar,
+    (_a2 = props.endMonth) == null ? void 0 : _a2.getTime(),
+    props.fixedWeeks,
+    props.ISOWeek,
+    props.numberOfMonths,
+    props.pagedNavigation,
+    props.reverseMonths
+  ]);
+  const { disableNavigation, onMonthChange } = props;
+  const isDayInCalendar = (day) => weeks.some((week) => week.days.some((d) => d.isEqualTo(day)));
+  const goToMonth = (date) => {
+    if (disableNavigation) {
+      return;
+    }
+    let newMonth = startOfMonth2(date);
+    if (navStart && newMonth < startOfMonth2(navStart)) {
+      newMonth = startOfMonth2(navStart);
+    }
+    if (navEnd && newMonth > startOfMonth2(navEnd)) {
+      newMonth = startOfMonth2(navEnd);
+    }
+    setFirstMonth(newMonth);
+    onMonthChange == null ? void 0 : onMonthChange(newMonth);
+  };
+  const goToDay = (day) => {
+    if (isDayInCalendar(day)) {
+      return;
+    }
+    goToMonth(day.displayMonth);
+  };
+  const calendar = {
+    months,
+    weeks,
+    days,
+    navStart,
+    navEnd,
+    previousMonth,
+    nextMonth,
+    goToMonth,
+    goToDay
+  };
+  return calendar;
+}
+var FocusTargetPriority;
+(function(FocusTargetPriority2) {
+  FocusTargetPriority2[FocusTargetPriority2["Today"] = 0] = "Today";
+  FocusTargetPriority2[FocusTargetPriority2["Selected"] = 1] = "Selected";
+  FocusTargetPriority2[FocusTargetPriority2["LastFocused"] = 2] = "LastFocused";
+  FocusTargetPriority2[FocusTargetPriority2["FocusedModifier"] = 3] = "FocusedModifier";
+})(FocusTargetPriority || (FocusTargetPriority = {}));
+function isFocusableDay(modifiers2) {
+  return !modifiers2[DayFlag.disabled] && !modifiers2[DayFlag.hidden] && !modifiers2[DayFlag.outside];
+}
+function calculateFocusTarget(days, getModifiers, isSelected, lastFocused) {
+  let focusTarget;
+  let foundFocusTargetPriority = -1;
+  for (const day of days) {
+    const modifiers2 = getModifiers(day);
+    if (isFocusableDay(modifiers2)) {
+      if (modifiers2[DayFlag.focused] && foundFocusTargetPriority < FocusTargetPriority.FocusedModifier) {
+        focusTarget = day;
+        foundFocusTargetPriority = FocusTargetPriority.FocusedModifier;
+      } else if ((lastFocused == null ? void 0 : lastFocused.isEqualTo(day)) && foundFocusTargetPriority < FocusTargetPriority.LastFocused) {
+        focusTarget = day;
+        foundFocusTargetPriority = FocusTargetPriority.LastFocused;
+      } else if (isSelected(day.date) && foundFocusTargetPriority < FocusTargetPriority.Selected) {
+        focusTarget = day;
+        foundFocusTargetPriority = FocusTargetPriority.Selected;
+      } else if (modifiers2[DayFlag.today] && foundFocusTargetPriority < FocusTargetPriority.Today) {
+        focusTarget = day;
+        foundFocusTargetPriority = FocusTargetPriority.Today;
+      }
+    }
+  }
+  if (!focusTarget) {
+    focusTarget = days.find((day) => isFocusableDay(getModifiers(day)));
+  }
+  return focusTarget;
+}
+function getFocusableDate(moveBy, moveDir, refDate, navStart, navEnd, props, dateLib) {
+  const useISOWeek = props.ISOWeek || props.broadcastCalendar;
+  const { addDays: addDays2, addMonths: addMonths2, addWeeks: addWeeks2, addYears: addYears2, endOfISOWeek: endOfISOWeek2, endOfWeek: endOfWeek2, max: max2, min: min2, startOfISOWeek: startOfISOWeek2, startOfWeek: startOfWeek2 } = dateLib;
+  const moveFns = {
+    day: addDays2,
+    week: addWeeks2,
+    month: addMonths2,
+    year: addYears2,
+    startOfWeek: (date) => useISOWeek ? startOfISOWeek2(date) : startOfWeek2(date),
+    endOfWeek: (date) => useISOWeek ? endOfISOWeek2(date) : endOfWeek2(date)
+  };
+  let focusableDate = moveFns[moveBy](refDate, moveDir === "after" ? 1 : -1);
+  if (moveDir === "before" && navStart) {
+    focusableDate = max2([navStart, focusableDate]);
+  } else if (moveDir === "after" && navEnd) {
+    focusableDate = min2([navEnd, focusableDate]);
+  }
+  return focusableDate;
+}
+function getNextFocus(moveBy, moveDir, refDay, calendarStartMonth, calendarEndMonth, props, dateLib, attempt = 0) {
+  if (attempt > 365) {
+    return void 0;
+  }
+  const navStart = props.broadcastCalendar && props.showOutsideDays === false && moveBy === "startOfWeek" ? dateLib.startOfMonth(refDay.displayMonth) : calendarStartMonth;
+  const focusableDate = getFocusableDate(moveBy, moveDir, refDay.date, navStart, calendarEndMonth, props, dateLib);
+  const isDisabled = Boolean(props.disabled && dateMatchModifiers(focusableDate, props.disabled, dateLib));
+  const isHidden2 = Boolean(props.hidden && dateMatchModifiers(focusableDate, props.hidden, dateLib));
+  const targetMonth = props.broadcastCalendar && (moveBy === "startOfWeek" || moveBy === "endOfWeek") ? refDay.displayMonth : focusableDate;
+  const focusDay = new CalendarDay(focusableDate, targetMonth, dateLib);
+  if (!isDisabled && !isHidden2) {
+    return focusDay;
+  }
+  return getNextFocus(moveBy, moveDir, focusDay, calendarStartMonth, calendarEndMonth, props, dateLib, attempt + 1);
+}
+function useFocus(props, calendar, getModifiers, isSelected, dateLib) {
+  const { autoFocus } = props;
+  const [lastFocused, setLastFocused] = __mf_32();
+  const focusTarget = calculateFocusTarget(calendar.days, getModifiers, isSelected || (() => false), lastFocused);
+  const [focusedDay, setFocused] = __mf_32(autoFocus ? focusTarget : void 0);
+  __mf_24(() => {
+    if (!focusedDay || !focusTarget)
+      return;
+    const isFocusedDayDisplayed = calendar.days.some((day) => day.isEqualTo(focusedDay));
+    if (!isFocusedDayDisplayed) {
+      setFocused(focusTarget);
+    }
+  }, [calendar.days, focusedDay, focusTarget]);
+  const blur2 = () => {
+    setLastFocused(focusedDay);
+    setFocused(void 0);
+  };
+  const moveFocus = (moveBy, moveDir) => {
+    if (!focusedDay)
+      return;
+    let nextFocus = getNextFocus(moveBy, moveDir, focusedDay, calendar.navStart, calendar.navEnd, props, dateLib);
+    if (!nextFocus)
+      return;
+    if (props.broadcastCalendar && props.showOutsideDays !== false && (moveBy === "day" || moveBy === "week")) {
+      const { date } = nextFocus;
+      const matches2 = calendar.days.filter((day) => dateLib.isSameDay(day.date, date));
+      const renderedDay = matches2.find((day) => dateLib.isSameMonth(day.displayMonth, focusedDay.displayMonth)) ?? matches2[0];
+      if (renderedDay) {
+        setFocused(renderedDay);
+        return;
+      }
+      const month = dateLib.startOfMonth(date);
+      if (dateLib.isAfter(date, dateLib.endOfBroadcastWeek(month))) {
+        nextFocus = new CalendarDay(date, dateLib.addMonths(month, 1), dateLib);
+      }
+    }
+    if (props.disableNavigation) {
+      const isNextInCalendar = calendar.days.some((day) => day.isEqualTo(nextFocus));
+      if (!isNextInCalendar) {
+        return;
+      }
+    }
+    calendar.goToDay(nextFocus);
+    setFocused(nextFocus);
+  };
+  const isFocusTarget = (day) => {
+    return Boolean(focusTarget == null ? void 0 : focusTarget.isEqualTo(day));
+  };
+  const useFocus2 = {
+    isFocusTarget,
+    setFocused,
+    focused: focusedDay,
+    blur: blur2,
+    moveFocus
+  };
+  return useFocus2;
+}
+function useMulti(props, dateLib) {
+  const { selected: initiallySelected, required, onSelect } = props;
+  const [internallySelected, setSelected] = useControlledValue(initiallySelected, onSelect ? initiallySelected : void 0);
+  const selected = !onSelect ? internallySelected : initiallySelected;
+  const { isSameDay: isSameDay2 } = dateLib;
+  const isSelected = (date) => {
+    return (selected == null ? void 0 : selected.some((d) => isSameDay2(d, date))) ?? false;
+  };
+  const { min: min2, max: max2 } = props;
+  const select = (triggerDate, modifiers2, e) => {
+    let newDates = [...selected ?? []];
+    if (isSelected(triggerDate)) {
+      if ((selected == null ? void 0 : selected.length) === min2) {
+        return;
+      }
+      if (required && (selected == null ? void 0 : selected.length) === 1) {
+        return;
+      }
+      newDates = selected == null ? void 0 : selected.filter((d) => !isSameDay2(d, triggerDate));
+    } else {
+      if ((selected == null ? void 0 : selected.length) === max2) {
+        newDates = [triggerDate];
+      } else {
+        newDates = [...newDates, triggerDate];
+      }
+    }
+    if (!onSelect) {
+      setSelected(newDates);
+    }
+    onSelect == null ? void 0 : onSelect(newDates, triggerDate, modifiers2, e);
+    return newDates;
+  };
+  return {
+    selected,
+    select,
+    isSelected
+  };
+}
+function addToRange(date, initialRange, min2 = 0, max2 = 0, required = false, dateLib = defaultDateLib) {
+  const { from: from2, to } = initialRange || {};
+  const { isSameDay: isSameDay2, isAfter: isAfter2, isBefore: isBefore2 } = dateLib;
+  let range;
+  if (!from2 && !to) {
+    range = { from: date, to: min2 > 0 ? void 0 : date };
+  } else if (from2 && !to) {
+    if (isSameDay2(from2, date)) {
+      if (min2 === 0) {
+        range = { from: from2, to: date };
+      } else if (required) {
+        range = { from: from2, to: void 0 };
+      } else {
+        range = void 0;
+      }
+    } else if (isBefore2(date, from2)) {
+      range = { from: date, to: from2 };
+    } else {
+      range = { from: from2, to: date };
+    }
+  } else if (from2 && to) {
+    if (isSameDay2(from2, date) && isSameDay2(to, date)) {
+      if (required) {
+        range = { from: from2, to };
+      } else {
+        range = void 0;
+      }
+    } else if (isSameDay2(from2, date)) {
+      range = { from: from2, to: min2 > 0 ? void 0 : date };
+    } else if (isSameDay2(to, date)) {
+      range = { from: date, to: min2 > 0 ? void 0 : date };
+    } else if (isBefore2(date, from2)) {
+      range = { from: date, to };
+    } else if (isAfter2(date, from2)) {
+      range = { from: from2, to: date };
+    } else if (isAfter2(date, to)) {
+      range = { from: from2, to: date };
+    } else {
+      throw new Error("Invalid range");
+    }
+  }
+  if ((range == null ? void 0 : range.from) && (range == null ? void 0 : range.to)) {
+    const diff = dateLib.differenceInCalendarDays(range.to, range.from);
+    if (max2 > 0 && diff > max2) {
+      range = { from: date, to: void 0 };
+    } else if (min2 > 1 && diff < min2) {
+      range = { from: date, to: void 0 };
+    }
+  }
+  return range;
+}
+function rangeContainsDayOfWeek(range, dayOfWeek, dateLib = defaultDateLib) {
+  const dayOfWeekArr = !Array.isArray(dayOfWeek) ? [dayOfWeek] : dayOfWeek;
+  let date = range.from;
+  const totalDays = dateLib.differenceInCalendarDays(range.to, range.from);
+  const totalDaysLimit = Math.min(totalDays, 6);
+  for (let i = 0; i <= totalDaysLimit; i++) {
+    if (dayOfWeekArr.includes(date.getDay())) {
+      return true;
+    }
+    date = dateLib.addDays(date, 1);
+  }
+  return false;
+}
+function rangeOverlaps(rangeLeft, rangeRight, dateLib = defaultDateLib) {
+  return rangeIncludesDate(rangeLeft, rangeRight.from, false, dateLib) || rangeIncludesDate(rangeLeft, rangeRight.to, false, dateLib) || rangeIncludesDate(rangeRight, rangeLeft.from, false, dateLib) || rangeIncludesDate(rangeRight, rangeLeft.to, false, dateLib);
+}
+function rangeContainsModifiers(range, modifiers2, dateLib = defaultDateLib) {
+  const matchers = Array.isArray(modifiers2) ? modifiers2 : [modifiers2];
+  const nonFunctionMatchers = matchers.filter((matcher) => typeof matcher !== "function");
+  const nonFunctionMatchersResult = nonFunctionMatchers.some((matcher) => {
+    if (typeof matcher === "boolean")
+      return matcher;
+    if (dateLib.isDate(matcher)) {
+      return rangeIncludesDate(range, matcher, false, dateLib);
+    }
+    if (isDatesArray(matcher, dateLib)) {
+      return matcher.some((date) => rangeIncludesDate(range, date, false, dateLib));
+    }
+    if (isDateRange(matcher)) {
+      if (matcher.from && matcher.to) {
+        return rangeOverlaps(range, { from: matcher.from, to: matcher.to }, dateLib);
+      }
+      return false;
+    }
+    if (isDayOfWeekType(matcher)) {
+      return rangeContainsDayOfWeek(range, matcher.dayOfWeek, dateLib);
+    }
+    if (isDateInterval(matcher)) {
+      const isClosedInterval = dateLib.isAfter(matcher.before, matcher.after);
+      if (isClosedInterval) {
+        return rangeOverlaps(range, {
+          from: dateLib.addDays(matcher.after, 1),
+          to: dateLib.addDays(matcher.before, -1)
+        }, dateLib);
+      }
+      return dateMatchModifiers(range.from, matcher, dateLib) || dateMatchModifiers(range.to, matcher, dateLib);
+    }
+    if (isDateAfterType(matcher) || isDateBeforeType(matcher)) {
+      return dateMatchModifiers(range.from, matcher, dateLib) || dateMatchModifiers(range.to, matcher, dateLib);
+    }
+    return false;
+  });
+  if (nonFunctionMatchersResult) {
+    return true;
+  }
+  const functionMatchers = matchers.filter((matcher) => typeof matcher === "function");
+  if (functionMatchers.length) {
+    let date = range.from;
+    const totalDays = dateLib.differenceInCalendarDays(range.to, range.from);
+    for (let i = 0; i <= totalDays; i++) {
+      if (functionMatchers.some((matcher) => matcher(date))) {
+        return true;
+      }
+      date = dateLib.addDays(date, 1);
+    }
+  }
+  return false;
+}
+function useRange(props, dateLib) {
+  const { disabled, excludeDisabled, resetOnSelect, selected: initiallySelected, required, onSelect } = props;
+  const [internallySelected, setSelected] = useControlledValue(initiallySelected, onSelect ? initiallySelected : void 0);
+  const selected = !onSelect ? internallySelected : initiallySelected;
+  const isSelected = (date) => selected && rangeIncludesDate(selected, date, false, dateLib);
+  const select = (triggerDate, modifiers2, e) => {
+    const { min: min2, max: max2 } = props;
+    let newRange;
+    if (triggerDate) {
+      const selectedFrom = selected == null ? void 0 : selected.from;
+      const selectedTo = selected == null ? void 0 : selected.to;
+      const hasFullRange = !!selectedFrom && !!selectedTo;
+      const isClickingSingleDayRange = !!selectedFrom && !!selectedTo && dateLib.isSameDay(selectedFrom, selectedTo) && dateLib.isSameDay(triggerDate, selectedFrom);
+      if (resetOnSelect && (hasFullRange || !(selected == null ? void 0 : selected.from))) {
+        if (!required && isClickingSingleDayRange) {
+          newRange = void 0;
+        } else {
+          newRange = { from: triggerDate, to: void 0 };
+        }
+      } else {
+        newRange = addToRange(triggerDate, selected, min2, max2, required, dateLib);
+      }
+    }
+    if (excludeDisabled && disabled && (newRange == null ? void 0 : newRange.from) && newRange.to) {
+      if (rangeContainsModifiers({ from: newRange.from, to: newRange.to }, disabled, dateLib)) {
+        newRange.from = triggerDate;
+        newRange.to = void 0;
+      }
+    }
+    if (!onSelect) {
+      setSelected(newRange);
+    }
+    onSelect == null ? void 0 : onSelect(newRange, triggerDate, modifiers2, e);
+    return newRange;
+  };
+  return {
+    selected,
+    select,
+    isSelected
+  };
+}
+function useSingle(props, dateLib) {
+  const { selected: initiallySelected, required, onSelect } = props;
+  const [internallySelected, setSelected] = useControlledValue(initiallySelected, onSelect ? initiallySelected : void 0);
+  const selected = !onSelect ? internallySelected : initiallySelected;
+  const { isSameDay: isSameDay2 } = dateLib;
+  const isSelected = (compareDate) => {
+    return selected ? isSameDay2(selected, compareDate) : false;
+  };
+  const select = (triggerDate, modifiers2, e) => {
+    let newDate = triggerDate;
+    if (!required && selected && selected && isSameDay2(triggerDate, selected)) {
+      newDate = void 0;
+    }
+    if (!onSelect) {
+      setSelected(newDate);
+    }
+    if (required) {
+      onSelect == null ? void 0 : onSelect(newDate, triggerDate, modifiers2, e);
+    } else {
+      onSelect == null ? void 0 : onSelect(newDate, triggerDate, modifiers2, e);
+    }
+    return newDate;
+  };
+  return {
+    selected,
+    select,
+    isSelected
+  };
+}
+function useSelection(props, dateLib) {
+  const single = useSingle(props, dateLib);
+  const multi = useMulti(props, dateLib);
+  const range = useRange(props, dateLib);
+  switch (props.mode) {
+    case "single":
+      return single;
+    case "multiple":
+      return multi;
+    case "range":
+      return range;
+    default:
+      return void 0;
+  }
+}
+function toTimeZone(date, timeZone) {
+  if (date instanceof TZDate && date.timeZone === timeZone) {
+    return date;
+  }
+  return new TZDate(date, timeZone);
+}
+function toZoneNoon(date, timeZone, noonSafe) {
+  return toTimeZone(date, timeZone);
+}
+function convertMatcher(matcher, timeZone, noonSafe) {
+  if (typeof matcher === "boolean" || typeof matcher === "function") {
+    return matcher;
+  }
+  if (matcher instanceof Date) {
+    return toZoneNoon(matcher, timeZone);
+  }
+  if (Array.isArray(matcher)) {
+    return matcher.map((value) => value instanceof Date ? toZoneNoon(value, timeZone) : value);
+  }
+  if (isDateRange(matcher)) {
+    return {
+      ...matcher,
+      from: matcher.from ? toTimeZone(matcher.from, timeZone) : matcher.from,
+      to: matcher.to ? toTimeZone(matcher.to, timeZone) : matcher.to
+    };
+  }
+  if (isDateInterval(matcher)) {
+    return {
+      before: toZoneNoon(matcher.before, timeZone),
+      after: toZoneNoon(matcher.after, timeZone)
+    };
+  }
+  if (isDateAfterType(matcher)) {
+    return {
+      after: toZoneNoon(matcher.after, timeZone)
+    };
+  }
+  if (isDateBeforeType(matcher)) {
+    return {
+      before: toZoneNoon(matcher.before, timeZone)
+    };
+  }
+  return matcher;
+}
+function convertMatchersToTimeZone(matchers, timeZone, noonSafe) {
+  if (!matchers) {
+    return matchers;
+  }
+  if (Array.isArray(matchers)) {
+    return matchers.map((matcher) => convertMatcher(matcher, timeZone));
+  }
+  return convertMatcher(matchers, timeZone);
+}
+function DayPicker(initialProps) {
+  var _a2;
+  let props = initialProps;
+  const timeZone = props.timeZone;
+  if (timeZone) {
+    props = {
+      ...initialProps,
+      timeZone
+    };
+    if (props.today) {
+      props.today = toTimeZone(props.today, timeZone);
+    }
+    if (props.month) {
+      props.month = toTimeZone(props.month, timeZone);
+    }
+    if (props.defaultMonth) {
+      props.defaultMonth = toTimeZone(props.defaultMonth, timeZone);
+    }
+    if (props.startMonth) {
+      props.startMonth = toTimeZone(props.startMonth, timeZone);
+    }
+    if (props.endMonth) {
+      props.endMonth = toTimeZone(props.endMonth, timeZone);
+    }
+    if (props.mode === "single" && props.selected) {
+      props.selected = toTimeZone(props.selected, timeZone);
+    } else if (props.mode === "multiple" && props.selected) {
+      props.selected = (_a2 = props.selected) == null ? void 0 : _a2.map((date) => toTimeZone(date, timeZone));
+    } else if (props.mode === "range" && props.selected) {
+      props.selected = {
+        from: props.selected.from ? toTimeZone(props.selected.from, timeZone) : props.selected.from,
+        to: props.selected.to ? toTimeZone(props.selected.to, timeZone) : props.selected.to
+      };
+    }
+    if (props.disabled !== void 0) {
+      props.disabled = convertMatchersToTimeZone(props.disabled, timeZone);
+    }
+    if (props.hidden !== void 0) {
+      props.hidden = convertMatchersToTimeZone(props.hidden, timeZone);
+    }
+    if (props.modifiers) {
+      const nextModifiers = {};
+      Object.keys(props.modifiers).forEach((key) => {
+        var _a3;
+        nextModifiers[key] = convertMatchersToTimeZone((_a3 = props.modifiers) == null ? void 0 : _a3[key], timeZone);
+      });
+      props.modifiers = nextModifiers;
+    }
+  }
+  const { components: components2, formatters: formatters2, labels: labels2, dateLib, locale, classNames: classNames2 } = __mf_29(() => {
+    const locale2 = { ...enUS, ...props.locale };
+    const weekStartsOn = props.broadcastCalendar ? 1 : props.weekStartsOn;
+    const noonOverrides = props.noonSafe && props.timeZone ? createNoonOverrides(props.timeZone, {
+      weekStartsOn,
+      locale: locale2
+    }) : void 0;
+    const overrides = props.dateLib && noonOverrides ? { ...noonOverrides, ...props.dateLib } : props.dateLib ?? noonOverrides;
+    const dateLib2 = new DateLib({
+      locale: locale2,
+      weekStartsOn,
+      firstWeekContainsDate: props.firstWeekContainsDate,
+      useAdditionalWeekYearTokens: props.useAdditionalWeekYearTokens,
+      useAdditionalDayOfYearTokens: props.useAdditionalDayOfYearTokens,
+      timeZone: props.timeZone,
+      numerals: props.numerals
+    }, overrides);
+    return {
+      dateLib: dateLib2,
+      components: getComponents(props.components),
+      formatters: getFormatters(props.formatters),
+      labels: getLabels(props.labels, dateLib2.options),
+      locale: locale2,
+      classNames: { ...getDefaultClassNames(), ...props.classNames }
+    };
+  }, [
+    props.locale,
+    props.broadcastCalendar,
+    props.weekStartsOn,
+    props.firstWeekContainsDate,
+    props.useAdditionalWeekYearTokens,
+    props.useAdditionalDayOfYearTokens,
+    props.timeZone,
+    props.numerals,
+    props.dateLib,
+    props.noonSafe,
+    props.components,
+    props.formatters,
+    props.labels,
+    props.classNames
+  ]);
+  if (!props.today) {
+    props = { ...props, today: dateLib.today() };
+  }
+  const { captionLayout, mode, navLayout, numberOfMonths = 1, onDayBlur, onDayClick, onDayFocus, onDayKeyDown, onDayMouseEnter, onDayMouseLeave, onNextClick, onPrevClick, showWeekNumber, styles } = props;
+  const { formatCaption: formatCaption2, formatDay: formatDay2, formatMonthDropdown: formatMonthDropdown2, formatWeekNumber: formatWeekNumber2, formatWeekNumberHeader: formatWeekNumberHeader2, formatWeekdayName: formatWeekdayName2, formatYearDropdown: formatYearDropdown2 } = formatters2;
+  const calendar = useCalendar(props, dateLib);
+  const { days, months, navStart, navEnd, previousMonth, nextMonth, goToMonth } = calendar;
+  const getModifiers = createGetModifiers(days, props, navStart, navEnd, dateLib);
+  const { isSelected, select, selected: selectedValue } = useSelection(props, dateLib) ?? {};
+  const { blur: blur2, focused, isFocusTarget, moveFocus, setFocused } = useFocus(props, calendar, getModifiers, isSelected ?? (() => false), dateLib);
+  const { labelDayButton: labelDayButton2, labelGridcell: labelGridcell2, labelGrid: labelGrid2, labelMonthDropdown: labelMonthDropdown2, labelNav: labelNav2, labelPrevious: labelPrevious2, labelNext: labelNext2, labelWeekday: labelWeekday2, labelWeekNumber: labelWeekNumber2, labelWeekNumberHeader: labelWeekNumberHeader2, labelYearDropdown: labelYearDropdown2 } = labels2;
+  const weekdays = __mf_29(() => getWeekdays(dateLib, props.ISOWeek, props.broadcastCalendar, props.today), [dateLib, props.ISOWeek, props.broadcastCalendar, props.today]);
+  const isInteractive = mode !== void 0 || onDayClick !== void 0;
+  const handlePreviousClick = __mf_20(() => {
+    if (!previousMonth)
+      return;
+    goToMonth(previousMonth);
+    onPrevClick == null ? void 0 : onPrevClick(previousMonth);
+  }, [previousMonth, goToMonth, onPrevClick]);
+  const handleNextClick = __mf_20(() => {
+    if (!nextMonth)
+      return;
+    goToMonth(nextMonth);
+    onNextClick == null ? void 0 : onNextClick(nextMonth);
+  }, [goToMonth, nextMonth, onNextClick]);
+  const handleDayClick = __mf_20((day, m2) => (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setFocused(day);
+    if (m2.disabled) {
+      return;
+    }
+    select == null ? void 0 : select(day.date, m2, e);
+    onDayClick == null ? void 0 : onDayClick(day.date, m2, e);
+  }, [select, onDayClick, setFocused]);
+  const handleDayFocus = __mf_20((day, m2) => (e) => {
+    setFocused(day);
+    onDayFocus == null ? void 0 : onDayFocus(day.date, m2, e);
+  }, [onDayFocus, setFocused]);
+  const handleDayBlur = __mf_20((day, m2) => (e) => {
+    blur2();
+    onDayBlur == null ? void 0 : onDayBlur(day.date, m2, e);
+  }, [blur2, onDayBlur]);
+  const handleDayKeyDown = __mf_20((day, modifiers2) => (e) => {
+    const keyMap = {
+      ArrowLeft: [
+        e.shiftKey ? "month" : "day",
+        props.dir === "rtl" ? "after" : "before"
+      ],
+      ArrowRight: [
+        e.shiftKey ? "month" : "day",
+        props.dir === "rtl" ? "before" : "after"
+      ],
+      ArrowDown: [e.shiftKey ? "year" : "week", "after"],
+      ArrowUp: [e.shiftKey ? "year" : "week", "before"],
+      PageUp: [e.shiftKey ? "year" : "month", "before"],
+      PageDown: [e.shiftKey ? "year" : "month", "after"],
+      Home: ["startOfWeek", "before"],
+      End: ["endOfWeek", "after"]
+    };
+    if (keyMap[e.key]) {
+      e.preventDefault();
+      e.stopPropagation();
+      const [moveBy, moveDir] = keyMap[e.key];
+      moveFocus(moveBy, moveDir);
+    }
+    onDayKeyDown == null ? void 0 : onDayKeyDown(day.date, modifiers2, e);
+  }, [moveFocus, onDayKeyDown, props.dir]);
+  const handleDayMouseEnter = __mf_20((day, modifiers2) => (e) => {
+    onDayMouseEnter == null ? void 0 : onDayMouseEnter(day.date, modifiers2, e);
+  }, [onDayMouseEnter]);
+  const handleDayMouseLeave = __mf_20((day, modifiers2) => (e) => {
+    onDayMouseLeave == null ? void 0 : onDayMouseLeave(day.date, modifiers2, e);
+  }, [onDayMouseLeave]);
+  const handleMonthChange = __mf_20((date, monthOffset) => (e) => {
+    const selectedMonth = Number(e.target.value);
+    const month = dateLib.setMonth(dateLib.startOfMonth(date), selectedMonth);
+    goToMonth(dateLib.addMonths(month, -monthOffset));
+  }, [dateLib, goToMonth]);
+  const handleYearChange = __mf_20((date, monthOffset) => (e) => {
+    const selectedYear = Number(e.target.value);
+    const month = dateLib.setYear(dateLib.startOfMonth(date), selectedYear);
+    goToMonth(dateLib.addMonths(month, -monthOffset));
+  }, [dateLib, goToMonth]);
+  const { className, style: style2 } = __mf_29(() => ({
+    className: [classNames2[UI.Root], props.className].filter(Boolean).join(" "),
+    style: { ...styles == null ? void 0 : styles[UI.Root], ...props.style }
+  }), [classNames2, props.className, props.style, styles]);
+  const dataAttributes = getDataAttributes(props);
+  const getDropdownStyle = (dropdown) => {
+    const dropdownStyle = styles == null ? void 0 : styles[UI.Dropdown];
+    const specificDropdownStyle = styles == null ? void 0 : styles[dropdown];
+    if (!dropdownStyle && !specificDropdownStyle) {
+      return void 0;
+    }
+    return {
+      ...dropdownStyle,
+      ...specificDropdownStyle
+    };
+  };
+  const rootElRef = __mf_31(null);
+  useAnimation(rootElRef, Boolean(props.animate), {
+    classNames: classNames2,
+    months,
+    focused,
+    dateLib
+  });
+  const contextValue = {
+    dayPickerProps: props,
+    selected: selectedValue,
+    select,
+    isSelected,
+    months,
+    nextMonth,
+    previousMonth,
+    goToMonth,
+    getModifiers,
+    components: components2,
+    classNames: classNames2,
+    styles,
+    labels: labels2,
+    formatters: formatters2
+  };
+  return __mf_default.createElement(
+    dayPickerContext.Provider,
+    { value: contextValue },
+    __mf_default.createElement(
+      components2.Root,
+      { rootRef: props.animate ? rootElRef : void 0, className, style: style2, dir: props.dir, id: props.id, lang: props.lang ?? locale.code, nonce: props.nonce, title: props.title, role: props.role, "aria-label": props["aria-label"], "aria-labelledby": props["aria-labelledby"], ...dataAttributes },
+      __mf_default.createElement(
+        components2.Months,
+        { className: classNames2[UI.Months], style: styles == null ? void 0 : styles[UI.Months] },
+        !props.hideNavigation && !navLayout && __mf_default.createElement(components2.Nav, { "data-animated-nav": props.animate ? "true" : void 0, className: classNames2[UI.Nav], style: styles == null ? void 0 : styles[UI.Nav], "aria-label": labelNav2(), onPreviousClick: handlePreviousClick, onNextClick: handleNextClick, previousMonth, nextMonth }),
+        months.map((calendarMonth, displayIndex) => {
+          const monthOffset = props.reverseMonths ? months.length - 1 - displayIndex : displayIndex;
+          return __mf_default.createElement(
+            components2.Month,
+            {
+              "data-animated-month": props.animate ? "true" : void 0,
+              className: classNames2[UI.Month],
+              style: styles == null ? void 0 : styles[UI.Month],
+              // biome-ignore lint/suspicious/noArrayIndexKey: breaks animation
+              key: displayIndex,
+              displayIndex,
+              calendarMonth
+            },
+            navLayout === "around" && !props.hideNavigation && displayIndex === 0 && __mf_default.createElement(
+              components2.PreviousMonthButton,
+              { type: "button", className: classNames2[UI.PreviousMonthButton], style: styles == null ? void 0 : styles[UI.PreviousMonthButton], tabIndex: previousMonth ? void 0 : -1, "aria-disabled": previousMonth ? void 0 : true, "aria-label": labelPrevious2(previousMonth), onClick: handlePreviousClick, "data-animated-button": props.animate ? "true" : void 0 },
+              __mf_default.createElement(components2.Chevron, { disabled: previousMonth ? void 0 : true, className: classNames2[UI.Chevron], style: styles == null ? void 0 : styles[UI.Chevron], orientation: props.dir === "rtl" ? "right" : "left" })
+            ),
+            __mf_default.createElement(components2.MonthCaption, { "data-animated-caption": props.animate ? "true" : void 0, className: classNames2[UI.MonthCaption], style: styles == null ? void 0 : styles[UI.MonthCaption], calendarMonth, displayIndex }, (captionLayout == null ? void 0 : captionLayout.startsWith("dropdown")) ? __mf_default.createElement(
+              components2.DropdownNav,
+              { className: classNames2[UI.Dropdowns], style: styles == null ? void 0 : styles[UI.Dropdowns] },
+              (() => {
+                const monthControl = captionLayout === "dropdown" || captionLayout === "dropdown-months" ? __mf_default.createElement(components2.MonthsDropdown, { key: "month", className: classNames2[UI.MonthsDropdown], "aria-label": labelMonthDropdown2(), disabled: Boolean(props.disableNavigation), onChange: handleMonthChange(calendarMonth.date, monthOffset), options: getMonthOptions(calendarMonth.date, navStart, navEnd, formatters2, dateLib), style: getDropdownStyle(UI.MonthsDropdown), value: dateLib.getMonth(calendarMonth.date) }) : __mf_default.createElement("span", { key: "month" }, formatMonthDropdown2(calendarMonth.date, dateLib));
+                const yearControl = captionLayout === "dropdown" || captionLayout === "dropdown-years" ? __mf_default.createElement(components2.YearsDropdown, { key: "year", className: classNames2[UI.YearsDropdown], "aria-label": labelYearDropdown2(dateLib.options), disabled: Boolean(props.disableNavigation), onChange: handleYearChange(calendarMonth.date, monthOffset), options: getYearOptions(navStart, navEnd, formatters2, dateLib, Boolean(props.reverseYears)), style: getDropdownStyle(UI.YearsDropdown), value: dateLib.getYear(calendarMonth.date) }) : __mf_default.createElement("span", { key: "year" }, formatYearDropdown2(calendarMonth.date, dateLib));
+                const controls = dateLib.getMonthYearOrder() === "year-first" ? [yearControl, monthControl] : [monthControl, yearControl];
+                return controls;
+              })(),
+              __mf_default.createElement("span", { role: "status", "aria-live": "polite", style: {
+                border: 0,
+                clip: "rect(0 0 0 0)",
+                height: "1px",
+                margin: "-1px",
+                overflow: "hidden",
+                padding: 0,
+                position: "absolute",
+                width: "1px",
+                whiteSpace: "nowrap",
+                wordWrap: "normal"
+              } }, formatCaption2(calendarMonth.date, dateLib.options, dateLib))
+            ) : __mf_default.createElement(components2.CaptionLabel, { className: classNames2[UI.CaptionLabel], style: styles == null ? void 0 : styles[UI.CaptionLabel], role: "status", "aria-live": "polite" }, formatCaption2(calendarMonth.date, dateLib.options, dateLib))),
+            navLayout === "around" && !props.hideNavigation && displayIndex === numberOfMonths - 1 && __mf_default.createElement(
+              components2.NextMonthButton,
+              { type: "button", className: classNames2[UI.NextMonthButton], style: styles == null ? void 0 : styles[UI.NextMonthButton], tabIndex: nextMonth ? void 0 : -1, "aria-disabled": nextMonth ? void 0 : true, "aria-label": labelNext2(nextMonth), onClick: handleNextClick, "data-animated-button": props.animate ? "true" : void 0 },
+              __mf_default.createElement(components2.Chevron, { disabled: nextMonth ? void 0 : true, className: classNames2[UI.Chevron], style: styles == null ? void 0 : styles[UI.Chevron], orientation: props.dir === "rtl" ? "left" : "right" })
+            ),
+            displayIndex === numberOfMonths - 1 && navLayout === "after" && !props.hideNavigation && __mf_default.createElement(components2.Nav, { "data-animated-nav": props.animate ? "true" : void 0, className: classNames2[UI.Nav], style: styles == null ? void 0 : styles[UI.Nav], "aria-label": labelNav2(), onPreviousClick: handlePreviousClick, onNextClick: handleNextClick, previousMonth, nextMonth }),
+            __mf_default.createElement(
+              components2.MonthGrid,
+              { role: "grid", "aria-multiselectable": mode === "multiple" || mode === "range", "aria-label": labelGrid2(calendarMonth.date, dateLib.options, dateLib) || void 0, className: classNames2[UI.MonthGrid], style: styles == null ? void 0 : styles[UI.MonthGrid] },
+              !props.hideWeekdays && __mf_default.createElement(
+                components2.Weekdays,
+                { "data-animated-weekdays": props.animate ? "true" : void 0, className: classNames2[UI.Weekdays], style: styles == null ? void 0 : styles[UI.Weekdays] },
+                showWeekNumber && __mf_default.createElement(components2.WeekNumberHeader, { "aria-label": labelWeekNumberHeader2(dateLib.options), className: classNames2[UI.WeekNumberHeader], style: styles == null ? void 0 : styles[UI.WeekNumberHeader], scope: "col" }, formatWeekNumberHeader2()),
+                weekdays.map((weekday) => __mf_default.createElement(components2.Weekday, { "aria-label": labelWeekday2(weekday, dateLib.options, dateLib), className: classNames2[UI.Weekday], key: String(weekday), style: styles == null ? void 0 : styles[UI.Weekday], scope: "col" }, formatWeekdayName2(weekday, dateLib.options, dateLib)))
+              ),
+              __mf_default.createElement(components2.Weeks, { "data-animated-weeks": props.animate ? "true" : void 0, className: classNames2[UI.Weeks], style: styles == null ? void 0 : styles[UI.Weeks] }, calendarMonth.weeks.map((week) => {
+                return __mf_default.createElement(
+                  components2.Week,
+                  { className: classNames2[UI.Week], key: week.weekNumber, style: styles == null ? void 0 : styles[UI.Week], week },
+                  showWeekNumber && __mf_default.createElement(components2.WeekNumber, { week, style: styles == null ? void 0 : styles[UI.WeekNumber], "aria-label": labelWeekNumber2(week.weekNumber, {
+                    locale
+                  }), className: classNames2[UI.WeekNumber], scope: "row", role: "rowheader" }, formatWeekNumber2(week.weekNumber, dateLib)),
+                  week.days.map((day) => {
+                    const { date } = day;
+                    const modifiers2 = getModifiers(day);
+                    modifiers2[DayFlag.focused] = !modifiers2.hidden && Boolean(focused == null ? void 0 : focused.isEqualTo(day));
+                    modifiers2[SelectionState.selected] = (isSelected == null ? void 0 : isSelected(date)) || modifiers2.selected;
+                    if (isDateRange(selectedValue)) {
+                      const { from: from2, to } = selectedValue;
+                      modifiers2[SelectionState.range_start] = Boolean(from2 && to && dateLib.isSameDay(date, from2));
+                      modifiers2[SelectionState.range_end] = Boolean(from2 && to && dateLib.isSameDay(date, to));
+                      modifiers2[SelectionState.range_middle] = rangeIncludesDate(selectedValue, date, true, dateLib);
+                    }
+                    const style3 = getStyleForModifiers(modifiers2, styles, props.modifiersStyles);
+                    const className2 = getClassNamesForModifiers(modifiers2, classNames2, props.modifiersClassNames);
+                    const ariaLabel = !isInteractive && !modifiers2.hidden ? labelGridcell2(date, modifiers2, dateLib.options, dateLib) : void 0;
+                    return __mf_default.createElement(components2.Day, { key: `${day.isoDate}_${day.displayMonthId}`, day, modifiers: modifiers2, className: className2.join(" "), style: style3, role: "gridcell", "aria-selected": modifiers2.selected || void 0, "aria-label": ariaLabel, "data-day": day.isoDate, "data-month": day.outside ? day.dateMonthId : void 0, "data-selected": modifiers2.selected || void 0, "data-disabled": modifiers2.disabled || void 0, "data-hidden": modifiers2.hidden || void 0, "data-outside": day.outside || void 0, "data-focused": modifiers2.focused || void 0, "data-today": modifiers2.today || void 0 }, !modifiers2.hidden && isInteractive ? __mf_default.createElement(components2.DayButton, { className: classNames2[UI.DayButton], style: styles == null ? void 0 : styles[UI.DayButton], type: "button", day, modifiers: modifiers2, disabled: !modifiers2.focused && modifiers2.disabled || void 0, "aria-disabled": modifiers2.focused && modifiers2.disabled || void 0, tabIndex: isFocusTarget(day) ? 0 : -1, "aria-label": labelDayButton2(date, modifiers2, dateLib.options, dateLib), onClick: handleDayClick(day, modifiers2), onBlur: handleDayBlur(day, modifiers2), onFocus: handleDayFocus(day, modifiers2), onKeyDown: handleDayKeyDown(day, modifiers2), onMouseEnter: handleDayMouseEnter(day, modifiers2), onMouseLeave: handleDayMouseLeave(day, modifiers2) }, formatDay2(date, dateLib.options, dateLib)) : !modifiers2.hidden && formatDay2(day.date, dateLib.options, dateLib));
+                  })
+                );
+              }))
+            )
+          );
+        })
+      ),
+      props.footer && __mf_default.createElement(components2.Footer, { className: classNames2[UI.Footer], style: styles == null ? void 0 : styles[UI.Footer], role: "status", "aria-live": "polite" }, props.footer)
+    )
+  );
+}
+function Chevron({ orientation, className }) {
+  return /* @__PURE__ */ __mf_1$1(
+    Icon,
+    {
+      icon: orientation === "down" ? ChevronDownIcon : ChevronRightIcon,
+      size: 16,
+      "aria-hidden": "true",
+      className: cn(orientation === "left" && "rotate-180", className)
+    }
+  );
+}
+const components = { Chevron };
+const dayName = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const labels = {
+  labelDayButton: (date, { today, selected }) => [today && "Today", dayName.format(date), selected && "selected"].filter(Boolean).join(", ")
+};
+const navButton = "flex size-7 cursor-pointer items-center justify-center rounded-control text-neutral-700 outline-none hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500/40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 dark:text-foreground dark:hover:bg-muted";
+const classNames = {
+  root: "text-p-sm text-foreground",
+  months: "relative",
+  month: "space-y-2",
+  month_caption: "flex h-7 items-center pe-16",
+  dropdowns: "flex items-center gap-1",
+  dropdown_root: "relative rounded-control hover:bg-neutral-100 has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-brand-500/40 dark:hover:bg-muted",
+  dropdown: "absolute inset-0 w-full cursor-pointer opacity-0",
+  caption_label: "flex h-7 items-center gap-1 px-2 font-medium",
+  nav: "absolute end-0 top-0 z-10 flex gap-1",
+  button_previous: navButton,
+  button_next: navButton,
+  month_grid: "border-collapse",
+  weekday: "size-8 text-p-xs font-normal text-muted-foreground",
+  day: "p-0 text-center",
+  day_button: "flex size-8 cursor-pointer items-center justify-center rounded-control border border-transparent outline-none hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-not-allowed disabled:bg-transparent disabled:opacity-40 dark:hover:bg-muted",
+  outside: "text-muted-foreground",
+  today: "[&>button]:border-brand-500",
+  selected: "[&>button]:bg-brand-600 [&>button]:font-medium [&>button]:text-white [&>button]:hover:bg-brand-700"
+};
+function DateFieldCalendar({ value, min: min2, max: max2, onSelect }) {
+  const selected = isoToDate(value);
+  const from2 = isoToDate(min2);
+  const to = isoToDate(max2);
+  const today = /* @__PURE__ */ new Date();
+  const nearest = from2 && from2 > today ? from2 : to && to < today ? to : today;
+  const shown = selected ?? nearest;
+  const firstYear = Math.min(today.getFullYear() - 20, shown.getFullYear());
+  const lastYear = Math.max(today.getFullYear() + 10, shown.getFullYear());
+  return /* @__PURE__ */ __mf_1$1(
+    DayPicker,
+    {
+      mode: "single",
+      required: true,
+      autoFocus: true,
+      showOutsideDays: true,
+      weekStartsOn: 1,
+      captionLayout: "dropdown",
+      selected,
+      defaultMonth: shown,
+      startMonth: from2 && from2 <= shown ? from2 : new Date(firstYear, 0),
+      endMonth: to && to >= shown ? to : new Date(lastYear, 11),
+      disabled: [...from2 ? [{ before: from2 }] : [], ...to ? [{ after: to }] : []],
+      components,
+      labels,
+      classNames,
+      onSelect: (date) => onSelect(dateToIso(date))
+    }
+  );
+}
+const UNREADABLE = `Enter a date as ${DATE_FORMAT}.`;
 const DateFieldBase = __mf_14(function DateFieldBase2({
   value,
   onChange,
-  type = "date",
   min: min2,
   max: max2,
   disabled,
   readOnly,
   required,
-  size: size2 = "default",
-  className,
   id,
-  hideIcon = false,
-  onBlur,
-  onFocus,
-  onKeyDown,
-  autoFocus,
-  placeholder,
   ariaLabel,
   ariaLabelledBy,
   ariaDescribedBy,
-  invalid = false
+  calendarLabel = "Open calendar",
+  invalid = false,
+  error
 }, ref) {
-  const heightClass = size2 === "sm" ? "h-8" : "h-10";
-  const paddingClass = size2 === "sm" ? "px-2" : "px-3.5";
-  const gapClass = size2 === "sm" ? "gap-1.5" : "gap-2.5";
-  const iconSize = size2 === "sm" ? 14 : 16;
-  return /* @__PURE__ */ __mf_2(
-    "div",
-    {
-      className: cn(
-        "relative flex items-center bg-white border border-neutral-200 rounded-card",
-        // A read-only date can't be changed: it takes no click (which would focus it or open the picker) and shows
-        // no focus ring.
-        readOnly ? "pointer-events-none" : "focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500/20",
-        heightClass,
-        paddingClass,
-        gapClass,
-        disabled && "opacity-50 pointer-events-none",
-        className
-      ),
-      children: [
-        !hideIcon && /* @__PURE__ */ __mf_1$1(Icon, { icon: CalendarIcon, size: iconSize, className: "text-neutral-500 shrink-0" }),
-        /* @__PURE__ */ __mf_1$1(
-          "input",
+  const errorId = __mf_25();
+  const [open, setOpen] = __mf_32(false);
+  const [text, setText] = __mf_32(() => formatDateInput(value));
+  const [known, setKnown] = __mf_32(value);
+  const [left, setLeft] = __mf_32(false);
+  const sentIssue = __mf_31(void 0);
+  const committed = __mf_31(value);
+  if (value !== known) {
+    setKnown(value);
+    setText(formatDateInput(value));
+    committed.current = value;
+    sentIssue.current = void 0;
+  }
+  const unreadable = Boolean(text.trim()) && !parseDateInput(text, { shortYear: left });
+  const message2 = left && unreadable ? UNREADABLE : unreadable ? void 0 : error;
+  function send(nextText, trigger) {
+    const date = parseDateInput(nextText, { shortYear: trigger === "commit" }) ?? "";
+    const issue = nextText.trim() && !date ? UNREADABLE : void 0;
+    setText(trigger === "commit" && date ? formatDateInput(date) : nextText);
+    setLeft(trigger === "commit");
+    const state = issue ? `unreadable: ${nextText}` : date;
+    const unchanged = trigger === "commit" ? state === committed.current : date === known && issue === sentIssue.current;
+    if (unchanged) return;
+    if (trigger === "commit") committed.current = state;
+    sentIssue.current = issue;
+    setKnown(date);
+    onChange(date, issue ? { trigger, issue } : { trigger });
+  }
+  return /* @__PURE__ */ __mf_2(Popover$1, { open, onOpenChange: setOpen, children: [
+    /* @__PURE__ */ __mf_2("div", { className: "min-w-0", children: [
+      /* @__PURE__ */ __mf_1$1(PopoverAnchor$1, { asChild: true, children: /* @__PURE__ */ __mf_2(
+        "div",
+        {
+          "data-slot": "date-field",
+          className: cn(
+            "relative flex h-control items-center gap-1 rounded-card border border-neutral-200 bg-background px-1",
+            // A read-only date can't be changed: it takes no click (which would focus it) and shows no focus ring.
+            readOnly ? "pointer-events-none" : "focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500/20",
+            (invalid || message2) && "border-danger-500",
+            disabled && "pointer-events-none opacity-50"
+          ),
+          children: [
+            /* @__PURE__ */ __mf_1$1(
+              PopoverTrigger$1,
+              {
+                type: "button",
+                "aria-label": calendarLabel,
+                disabled: disabled || readOnly,
+                className: "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-chip text-neutral-500 outline-none hover:bg-neutral-100 hover:text-neutral-700 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:hover:bg-muted dark:hover:text-foreground",
+                children: /* @__PURE__ */ __mf_1$1(Icon, { icon: CalendarIcon, size: 14, "aria-hidden": "true" })
+              }
+            ),
+            /* @__PURE__ */ __mf_1$1(
+              "input",
+              {
+                ref,
+                id,
+                type: "text",
+                autoComplete: "off",
+                value: text,
+                placeholder: DATE_FORMAT,
+                "aria-label": ariaLabel,
+                "aria-labelledby": ariaLabelledBy,
+                "aria-describedby": cn(ariaDescribedBy, message2 && errorId) || void 0,
+                "aria-invalid": invalid || Boolean(message2) || void 0,
+                disabled,
+                readOnly,
+                tabIndex: readOnly ? -1 : void 0,
+                required,
+                className: cn(
+                  "min-w-0 flex-1 bg-transparent text-p-sm font-normal text-neutral-700 outline-none placeholder:text-neutral-500 dark:text-foreground",
+                  readOnly && "caret-transparent"
+                ),
+                onChange: (event) => send(event.currentTarget.value, "input"),
+                onBlur: () => {
+                  if (!readOnly) send(text, "commit");
+                },
+                onKeyDown: (event) => {
+                  if (readOnly || event.nativeEvent.isComposing) return;
+                  if (event.key === "Enter") send(text, "commit");
+                  if (event.key === "ArrowDown" && event.altKey) {
+                    event.preventDefault();
+                    setOpen(true);
+                  }
+                }
+              }
+            )
+          ]
+        }
+      ) }),
+      /* @__PURE__ */ __mf_1$1("p", { id: errorId, "aria-live": "polite", className: "mt-1.5 text-p-xs text-danger-600 empty:hidden", children: message2 })
+    ] }),
+    /* @__PURE__ */ __mf_1$1(PopoverPortal, { children: /* @__PURE__ */ __mf_1$1(
+      PopoverContent$1,
+      {
+        "data-slot": "popover-content",
+        "aria-label": "Choose a date",
+        align: "start",
+        sideOffset: 4,
+        collisionPadding: 8,
+        onOpenAutoFocus: (event) => event.preventDefault(),
+        className: "z-50 rounded-card border border-border bg-popover p-3 text-popover-foreground shadow-popover outline-none",
+        children: /* @__PURE__ */ __mf_1$1(
+          DateFieldCalendar,
           {
-            ref,
-            id,
-            type,
             value,
-            onChange: (e) => onChange(e.target.value),
-            onBlur,
-            onFocus,
-            onKeyDown,
-            autoFocus,
-            placeholder,
-            "aria-label": ariaLabel,
-            "aria-labelledby": ariaLabelledBy,
-            "aria-describedby": ariaDescribedBy,
-            "aria-invalid": invalid || void 0,
             min: min2,
             max: max2,
-            disabled,
-            readOnly,
-            tabIndex: readOnly ? -1 : void 0,
-            required,
-            className: cn(
-              "flex-1 min-w-0 bg-transparent text-p-sm text-neutral-700 leading-[20px] outline-none font-normal",
-              readOnly && "caret-transparent",
-              // The native picker indicator spans the whole field, so a click anywhere opens it.
-              "[&::-webkit-calendar-picker-indicator]:absolute",
-              "[&::-webkit-calendar-picker-indicator]:inset-0",
-              "[&::-webkit-calendar-picker-indicator]:w-full",
-              "[&::-webkit-calendar-picker-indicator]:h-full",
-              "[&::-webkit-calendar-picker-indicator]:opacity-0",
-              "[&::-webkit-calendar-picker-indicator]:cursor-pointer",
-              // Some Chromium builds add up/down spinners on date inputs — kill them.
-              "[&::-webkit-inner-spin-button]:hidden",
-              "[&::-webkit-clear-button]:hidden"
-            )
+            onSelect: (date) => {
+              send(formatDateInput(date), "commit");
+              setOpen(false);
+            }
           }
         )
-      ]
-    }
-  );
+      }
+    ) })
+  ] });
 });
 const DateFieldValueSchema = Type.Union([IsoDateString, Type.Literal("")]);
 const DateFieldPropsSchema = fieldProps(DateFieldValueSchema, {
-  min: Type.Optional(IsoDateString),
-  max: Type.Optional(IsoDateString)
+  min: Type.Optional(Type.String({ format: "date", description: "Earliest date allowed, YYYY-MM-DD." })),
+  max: Type.Optional(Type.String({ format: "date", description: "Latest date allowed, YYYY-MM-DD." }))
 });
 const dateFieldMeta = {
-  description: "One calendar date.",
+  description: "One calendar date: the user types it (DD/MM/YYYY) or picks it from a calendar.",
   whenToUse: 'A single date such as a due date or an "as on" date. For a start and an end date use one DateRangeFields (or DateRange with presets), not two DateFields.',
   whenNotToUse: "Not for a start and an end date (DateRangeFields, or DateRange with presets).",
   answer: 'The date as YYYY-MM-DD, or "" when none is picked.',
@@ -8834,17 +17722,14 @@ const DateField = defineComponent({
   propsSchema: DateFieldPropsSchema,
   valueSchema: DateFieldValueSchema,
   meta: dateFieldMeta,
-  validateValue: (value, { min: min2, max: max2 }) => {
-    if (!value) return [];
-    if (min2 && value < min2) return [{ path: "/", message: `Choose ${min2} or later.` }];
-    if (max2 && value > max2) return [{ path: "/", message: `Choose ${max2} or earlier.` }];
-    return [];
+  validateValue: (value, props) => {
+    const message2 = dateBoundsIssue(value, props);
+    return message2 ? [{ path: "/", message: message2 }] : [];
   },
   render: function DateFieldView({ props, ctx }) {
     const { label, description, required, disabled, readOnly, min: min2, max: max2 } = props;
     const id = __mf_25();
     const [value, setValue] = __mf_32(props.value ?? "");
-    const committed = __mf_31(value);
     return /* @__PURE__ */ __mf_1$1(
       FieldFrame,
       {
@@ -8858,7 +17743,6 @@ const DateField = defineComponent({
           DateFieldBase,
           {
             id,
-            size: "sm",
             value,
             min: min2,
             max: max2,
@@ -8867,15 +17751,10 @@ const DateField = defineComponent({
             readOnly,
             ariaLabelledBy: readOnly && label ? `${id}-label` : void 0,
             ariaDescribedBy: description ? `${id}-description` : void 0,
-            onChange: (next) => {
-              if (readOnly) return;
+            error: dateBoundsIssue(value, { min: min2, max: max2 }),
+            onChange: (next, { trigger, issue }) => {
               setValue(next);
-              ctx.emit(next, "input");
-            },
-            onBlur: () => {
-              if (committed.current === value) return;
-              committed.current = value;
-              ctx.emit(value, "commit");
+              ctx.emit(next, trigger, issue ? [{ path: "/", message: issue }] : void 0);
             }
           }
         )
@@ -8903,12 +17782,12 @@ const EmailMessage = defineComponent({
   propsSchema: EmailMessagePropsSchema,
   meta: emailMessageMeta,
   render: function EmailMessageView({ props }) {
-    const { subject, senderName, senderEmail, received, message } = props;
+    const { subject, senderName, senderEmail, received, message: message2 } = props;
     const byline = [senderName, senderEmail, received].filter(Boolean).join(" · ");
     return /* @__PURE__ */ __mf_2("article", { "aria-label": subject, className: "flex min-w-0 flex-col gap-2 text-p-sm text-foreground", children: [
-      /* @__PURE__ */ __mf_1$1("h3", { className: "font-medium break-words", children: subject }),
-      byline && /* @__PURE__ */ __mf_1$1("p", { className: "break-words text-muted-foreground", children: byline }),
-      /* @__PURE__ */ __mf_1$1("p", { className: "break-words whitespace-pre-line", children: message })
+      /* @__PURE__ */ __mf_1$1("h3", { className: "text-label break-words", children: subject }),
+      byline && /* @__PURE__ */ __mf_1$1("p", { className: "text-description text-muted-foreground break-words", children: byline }),
+      /* @__PURE__ */ __mf_1$1("p", { className: "break-words whitespace-pre-line", children: message2 })
     ] });
   }
 });
@@ -8999,16 +17878,18 @@ function acceptsFile(file, accept) {
     (token) => token.startsWith(".") ? name.endsWith(token) : token.endsWith("/*") ? type.startsWith(token.slice(0, -1)) : type === token
   );
 }
-function acceptHint(accept, maxSize) {
-  const types = accept == null ? void 0 : accept.split(",").map((token) => token.trim()).filter(Boolean).map((token) => token.startsWith(".") ? token.slice(1).toUpperCase() : token).join(", ");
-  const size2 = maxSize ? `up to ${formatBytes(maxSize)}` : "";
-  return [types, size2].filter(Boolean).join(" ");
+function acceptHint(accept, maxSize, multiple = false) {
+  const names = (accept ?? "").split(",").map((token) => token.trim()).filter(Boolean).map((token) => token.startsWith(".") ? token.slice(1).toUpperCase() : token);
+  const types = names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names.join("");
+  const size2 = maxSize ? `Up to ${formatBytes(maxSize)}${multiple ? " each" : ""}` : "";
+  return [types, size2].filter(Boolean).join(" · ");
 }
 function checkFiles(files, { accept, maxSize }) {
   const problems = [];
   const ok = files.filter((file) => {
     if (!acceptsFile(file, accept)) problems.push(`${file.name} is not an accepted file type.`);
-    else if (maxSize && file.size > maxSize) problems.push(`${file.name} is larger than ${formatBytes(maxSize)}.`);
+    else if (maxSize && file.size > maxSize)
+      problems.push(`${file.name} is too large. Choose a file up to ${formatBytes(maxSize)}.`);
     else return true;
     return false;
   });
@@ -9019,7 +17900,8 @@ function FileDropTargetBase({
   description,
   accept,
   multiple,
-  disabled,
+  disabled: off,
+  busy,
   required,
   invalid,
   onFiles,
@@ -9030,6 +17912,7 @@ function FileDropTargetBase({
   "aria-labelledby": labelledBy,
   "aria-describedby": describedBy
 }) {
+  const disabled = off || busy;
   const [dragging, setDragging] = __mf_32(false);
   const uid = __mf_25();
   const named = Boolean(ariaLabel || labelledBy);
@@ -9044,14 +17927,17 @@ function FileDropTargetBase({
     "div",
     {
       "data-slot": "file-drop-target",
+      role: "group",
+      "aria-disabled": busy || void 0,
+      "aria-busy": busy || void 0,
       "data-dragging": dragging || void 0,
       className: cn(
         "relative flex min-h-[58px] w-full min-w-0 items-center gap-2 rounded-control border border-dashed border-border bg-background px-3 py-2 text-start text-p-sm font-normal text-neutral-700 transition-colors dark:text-foreground",
         "hover:bg-neutral-50 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-500/40 dark:hover:bg-muted",
         "data-dragging:border-brand-500 data-dragging:bg-brand-50 dark:data-dragging:bg-brand-700/20",
-        invalid && "border-danger-500",
-        // No fade: the text names the input, so it must keep its contrast.
-        disabled && "cursor-not-allowed bg-neutral-50 hover:bg-neutral-50 dark:hover:bg-muted",
+        // No fade when disabled: the text names the input, so it must keep its contrast. Busy is brief, and fades.
+        busy && "opacity-50",
+        off && "cursor-not-allowed bg-neutral-50 hover:bg-neutral-50 dark:hover:bg-muted",
         className
       ),
       onDragEnter: over,
@@ -9103,8 +17989,8 @@ function requestHeaders(headers) {
   return Object.fromEntries(Object.entries(headers).filter(([name]) => name.toLowerCase() !== "content-type"));
 }
 class UploadError extends Error {
-  constructor(message, shown) {
-    super(message);
+  constructor(message2, shown) {
+    super(message2);
     this.shown = shown;
     this.name = "UploadError";
   }
@@ -9228,10 +18114,10 @@ const FileDropTarget = defineComponent({
     });
     const [rejected, setRejected] = __mf_32(null);
     const problem = rejected ?? failure;
-    const hint = description ?? acceptHint(accept, maxSize);
+    const hint = description ?? acceptHint(accept, maxSize, allowMultiple);
     function pick(list) {
-      const { ok, problem: message } = checkFiles(list, { accept, maxSize });
-      setRejected(message);
+      const { ok, problem: message2 } = checkFiles(list, { accept, maxSize });
+      setRejected(message2);
       if (!ok.length) return;
       const picked = allowMultiple ? ok : ok.slice(0, 1);
       const items = picked.map(itemFor);
@@ -9274,6 +18160,1015 @@ function checkDownloadUrl({ downloadUrl }) {
   const problem = downloadUrl === void 0 ? null : fileLinkProblem(downloadUrl);
   return problem ? { path: "/downloadUrl", message: `"downloadUrl" ${problem}` } : null;
 }
+var __defProp$b = Object.defineProperty;
+var __name$a = (target, value) => __defProp$b(target, "name", { value, configurable: true });
+var CONTEXT_UPDATE = "dismissableLayer.update";
+var POINTER_DOWN_OUTSIDE = "dismissableLayer.pointerDownOutside";
+var FOCUS_OUTSIDE = "dismissableLayer.focusOutside";
+var originalBodyPointerEvents;
+var DismissableLayerContext = __mf_10({
+  layers: /* @__PURE__ */ new Set(),
+  layersWithOutsidePointerEventsDisabled: /* @__PURE__ */ new Set(),
+  branches: /* @__PURE__ */ new Set(),
+  // Outside elements that belong to a layer's own dismiss affordance (eg, a
+  // dialog overlay). Pressing them should dismiss the layer regardless of
+  // whether or not they stop propagation.
+  //
+  // See https://github.com/radix-ui/primitives/issues/3346
+  dismissableSurfaces: /* @__PURE__ */ new Set()
+});
+var DismissableLayer = /* @__PURE__ */ __mf_14(
+  // blank line to reduce diff noise
+  /* @__PURE__ */ __name$a(function DismissableLayer22(props, forwardedRef) {
+    const {
+      disableOutsidePointerEvents = false,
+      deferPointerDownOutside = false,
+      onEscapeKeyDown,
+      onPointerDownOutside,
+      onFocusOutside,
+      onInteractOutside,
+      onDismiss,
+      ...layerProps
+    } = props;
+    const context3 = __mf_21(DismissableLayerContext);
+    const [node, setNode2] = __mf_32(null);
+    const ownerDocument = (node == null ? void 0 : node.ownerDocument) ?? (globalThis == null ? void 0 : globalThis.document);
+    const [, force] = __mf_32({});
+    const composedRefs = useComposedRefs(forwardedRef, setNode2);
+    const layers = Array.from(context3.layers);
+    const [highestLayerWithOutsidePointerEventsDisabled] = [
+      ...context3.layersWithOutsidePointerEventsDisabled
+    ].slice(-1);
+    const highestLayerWithOutsidePointerEventsDisabledIndex = highestLayerWithOutsidePointerEventsDisabled ? layers.indexOf(highestLayerWithOutsidePointerEventsDisabled) : -1;
+    const index2 = node ? layers.indexOf(node) : -1;
+    const isBodyPointerEventsDisabled = context3.layersWithOutsidePointerEventsDisabled.size > 0;
+    const isPointerEventsEnabled = index2 >= highestLayerWithOutsidePointerEventsDisabledIndex;
+    const isDeferredPointerDownOutsideRef = __mf_31(false);
+    const pointerDownOutside = usePointerDownOutside(
+      (event) => {
+        onPointerDownOutside == null ? void 0 : onPointerDownOutside(event);
+        onInteractOutside == null ? void 0 : onInteractOutside(event);
+        if (!event.defaultPrevented) onDismiss == null ? void 0 : onDismiss();
+      },
+      {
+        ownerDocument,
+        deferPointerDownOutside,
+        isDeferredPointerDownOutsideRef,
+        dismissableSurfaces: context3.dismissableSurfaces,
+        shouldHandlePointerDownOutside: __mf_20(
+          (target) => {
+            if (!(target instanceof Node)) {
+              return false;
+            }
+            const isPointerDownOnBranch = [...context3.branches].some(
+              (branch) => branch.contains(target)
+            );
+            return isPointerEventsEnabled && !isPointerDownOnBranch;
+          },
+          [context3.branches, isPointerEventsEnabled]
+        )
+      }
+    );
+    const focusOutside = useFocusOutside((event) => {
+      if (deferPointerDownOutside && isDeferredPointerDownOutsideRef.current) {
+        return;
+      }
+      const target = event.target;
+      const isFocusInBranch = [...context3.branches].some((branch) => branch.contains(target));
+      if (isFocusInBranch) return;
+      onFocusOutside == null ? void 0 : onFocusOutside(event);
+      onInteractOutside == null ? void 0 : onInteractOutside(event);
+      if (!event.defaultPrevented) onDismiss == null ? void 0 : onDismiss();
+    }, ownerDocument);
+    const isHighestLayer = node ? index2 === layers.length - 1 : false;
+    const handleKeyDown2 = useCallbackRef$1((event) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+      onEscapeKeyDown == null ? void 0 : onEscapeKeyDown(event);
+      if (!event.defaultPrevented && onDismiss) {
+        event.preventDefault();
+        onDismiss();
+      }
+    });
+    __mf_24(() => {
+      if (!isHighestLayer) {
+        return;
+      }
+      ownerDocument.addEventListener("keydown", handleKeyDown2, { capture: true });
+      return () => ownerDocument.removeEventListener("keydown", handleKeyDown2, { capture: true });
+    }, [ownerDocument, isHighestLayer, handleKeyDown2]);
+    __mf_24(() => {
+      if (!node) return;
+      if (disableOutsidePointerEvents) {
+        if (context3.layersWithOutsidePointerEventsDisabled.size === 0) {
+          originalBodyPointerEvents = ownerDocument.body.style.pointerEvents;
+          ownerDocument.body.style.pointerEvents = "none";
+        }
+        context3.layersWithOutsidePointerEventsDisabled.add(node);
+      }
+      context3.layers.add(node);
+      dispatchUpdate();
+      return () => {
+        if (disableOutsidePointerEvents) {
+          context3.layersWithOutsidePointerEventsDisabled.delete(node);
+          if (context3.layersWithOutsidePointerEventsDisabled.size === 0) {
+            ownerDocument.body.style.pointerEvents = originalBodyPointerEvents;
+          }
+        }
+      };
+    }, [node, ownerDocument, disableOutsidePointerEvents, context3]);
+    __mf_24(() => {
+      return () => {
+        if (!node) return;
+        context3.layers.delete(node);
+        context3.layersWithOutsidePointerEventsDisabled.delete(node);
+        dispatchUpdate();
+      };
+    }, [node, context3]);
+    __mf_24(() => {
+      const handleUpdate = /* @__PURE__ */ __name$a(() => force({}), "handleUpdate");
+      document.addEventListener(CONTEXT_UPDATE, handleUpdate);
+      return () => document.removeEventListener(CONTEXT_UPDATE, handleUpdate);
+    }, []);
+    return /* @__PURE__ */ __mf_1$1(
+      Primitive.div,
+      {
+        ...layerProps,
+        ref: composedRefs,
+        style: {
+          pointerEvents: isBodyPointerEventsDisabled ? isPointerEventsEnabled ? "auto" : "none" : void 0,
+          ...props.style
+        },
+        onFocusCapture: composeEventHandlers(props.onFocusCapture, focusOutside.onFocusCapture),
+        onBlurCapture: composeEventHandlers(props.onBlurCapture, focusOutside.onBlurCapture),
+        onPointerDownCapture: composeEventHandlers(
+          props.onPointerDownCapture,
+          pointerDownOutside.onPointerDownCapture
+        )
+      }
+    );
+  }, "DismissableLayer")
+);
+function useDismissableLayerSurface() {
+  const context3 = __mf_21(DismissableLayerContext);
+  const [node, setNode2] = __mf_32(null);
+  __mf_24(() => {
+    if (!node) {
+      return;
+    }
+    context3.dismissableSurfaces.add(node);
+    return () => {
+      context3.dismissableSurfaces.delete(node);
+    };
+  }, [node, context3.dismissableSurfaces]);
+  return setNode2;
+}
+__name$a(useDismissableLayerSurface, "useDismissableLayerSurface");
+var IS_TRUE = /* @__PURE__ */ __name$a(() => true, "IS_TRUE");
+function usePointerDownOutside(onPointerDownOutside, args) {
+  const {
+    ownerDocument = globalThis == null ? void 0 : globalThis.document,
+    deferPointerDownOutside = false,
+    isDeferredPointerDownOutsideRef,
+    dismissableSurfaces,
+    shouldHandlePointerDownOutside = IS_TRUE
+  } = args;
+  const handlePointerDownOutside = useCallbackRef$1(onPointerDownOutside);
+  const isPointerInsideReactTreeRef = __mf_31(false);
+  const isPointerDownOutsideRef = __mf_31(false);
+  const interceptedOutsideInteractionEventsRef = __mf_31(/* @__PURE__ */ new Map());
+  const handleClickRef = __mf_31(() => {
+  });
+  __mf_24(() => {
+    function resetOutsideInteraction() {
+      isPointerDownOutsideRef.current = false;
+      isDeferredPointerDownOutsideRef.current = false;
+      interceptedOutsideInteractionEventsRef.current.clear();
+    }
+    __name$a(resetOutsideInteraction, "resetOutsideInteraction");
+    function isOutsideInteractionIntercepted() {
+      return Array.from(interceptedOutsideInteractionEventsRef.current.values()).some(Boolean);
+    }
+    __name$a(isOutsideInteractionIntercepted, "isOutsideInteractionIntercepted");
+    function handleInteractionCapture(event) {
+      if (!isPointerDownOutsideRef.current) {
+        return;
+      }
+      const target = event.target;
+      const isDismissableSurface = target instanceof Node && [...dismissableSurfaces].some((surface) => surface.contains(target));
+      if (!isDismissableSurface) {
+        interceptedOutsideInteractionEventsRef.current.set(event.type, true);
+      }
+      if (event.type === "click") {
+        window.setTimeout(() => {
+          if (isPointerDownOutsideRef.current) {
+            handleClickRef.current();
+          }
+        }, 0);
+      }
+    }
+    __name$a(handleInteractionCapture, "handleInteractionCapture");
+    function handleInteractionBubble(event) {
+      if (isPointerDownOutsideRef.current) {
+        interceptedOutsideInteractionEventsRef.current.set(event.type, false);
+      }
+    }
+    __name$a(handleInteractionBubble, "handleInteractionBubble");
+    const handlePointerDown = /* @__PURE__ */ __name$a((event) => {
+      if (event.target && !isPointerInsideReactTreeRef.current) {
+        let handleAndDispatchPointerDownOutsideEvent2 = function() {
+          ownerDocument.removeEventListener("click", handleClickRef.current);
+          const wasOutsideInteractionIntercepted = isOutsideInteractionIntercepted();
+          resetOutsideInteraction();
+          if (!wasOutsideInteractionIntercepted) {
+            handleAndDispatchCustomEvent(
+              POINTER_DOWN_OUTSIDE,
+              handlePointerDownOutside,
+              eventDetail,
+              { discrete: true }
+            );
+          }
+        };
+        __name$a(handleAndDispatchPointerDownOutsideEvent2, "handleAndDispatchPointerDownOutsideEvent");
+        if (!shouldHandlePointerDownOutside(event.target)) {
+          ownerDocument.removeEventListener("click", handleClickRef.current);
+          resetOutsideInteraction();
+          isPointerInsideReactTreeRef.current = false;
+          return;
+        }
+        const eventDetail = { originalEvent: event };
+        isPointerDownOutsideRef.current = true;
+        isDeferredPointerDownOutsideRef.current = deferPointerDownOutside && event.button === 0;
+        interceptedOutsideInteractionEventsRef.current.clear();
+        if (!deferPointerDownOutside || event.button !== 0) {
+          handleAndDispatchPointerDownOutsideEvent2();
+        } else {
+          ownerDocument.removeEventListener("click", handleClickRef.current);
+          handleClickRef.current = handleAndDispatchPointerDownOutsideEvent2;
+          ownerDocument.addEventListener("click", handleClickRef.current, { once: true });
+        }
+      } else {
+        ownerDocument.removeEventListener("click", handleClickRef.current);
+        resetOutsideInteraction();
+      }
+      isPointerInsideReactTreeRef.current = false;
+    }, "handlePointerDown");
+    const outsideInteractionEvents = [
+      "pointerup",
+      "mousedown",
+      "mouseup",
+      "touchstart",
+      "touchend",
+      "click"
+    ];
+    for (const eventName of outsideInteractionEvents) {
+      ownerDocument.addEventListener(eventName, handleInteractionCapture, true);
+      ownerDocument.addEventListener(eventName, handleInteractionBubble);
+    }
+    const timerId = window.setTimeout(() => {
+      ownerDocument.addEventListener("pointerdown", handlePointerDown);
+    }, 0);
+    return () => {
+      window.clearTimeout(timerId);
+      ownerDocument.removeEventListener("pointerdown", handlePointerDown);
+      ownerDocument.removeEventListener("click", handleClickRef.current);
+      for (const eventName of outsideInteractionEvents) {
+        ownerDocument.removeEventListener(eventName, handleInteractionCapture, true);
+        ownerDocument.removeEventListener(eventName, handleInteractionBubble);
+      }
+    };
+  }, [
+    ownerDocument,
+    handlePointerDownOutside,
+    deferPointerDownOutside,
+    isDeferredPointerDownOutsideRef,
+    dismissableSurfaces,
+    shouldHandlePointerDownOutside
+  ]);
+  return {
+    // ensures we check React component tree (not just DOM tree)
+    onPointerDownCapture: /* @__PURE__ */ __name$a(() => isPointerInsideReactTreeRef.current = true, "onPointerDownCapture")
+  };
+}
+__name$a(usePointerDownOutside, "usePointerDownOutside");
+function useFocusOutside(onFocusOutside, ownerDocument = globalThis == null ? void 0 : globalThis.document) {
+  const handleFocusOutside = useCallbackRef$1(onFocusOutside);
+  const isFocusInsideReactTreeRef = __mf_31(false);
+  __mf_24(() => {
+    const handleFocus = /* @__PURE__ */ __name$a((event) => {
+      if (event.target && !isFocusInsideReactTreeRef.current) {
+        const eventDetail = { originalEvent: event };
+        handleAndDispatchCustomEvent(FOCUS_OUTSIDE, handleFocusOutside, eventDetail, {
+          discrete: false
+        });
+      }
+    }, "handleFocus");
+    ownerDocument.addEventListener("focusin", handleFocus);
+    return () => ownerDocument.removeEventListener("focusin", handleFocus);
+  }, [ownerDocument, handleFocusOutside]);
+  return {
+    onFocusCapture: /* @__PURE__ */ __name$a(() => isFocusInsideReactTreeRef.current = true, "onFocusCapture"),
+    onBlurCapture: /* @__PURE__ */ __name$a(() => isFocusInsideReactTreeRef.current = false, "onBlurCapture")
+  };
+}
+__name$a(useFocusOutside, "useFocusOutside");
+function dispatchUpdate() {
+  const event = new CustomEvent(CONTEXT_UPDATE);
+  document.dispatchEvent(event);
+}
+__name$a(dispatchUpdate, "dispatchUpdate");
+function handleAndDispatchCustomEvent(name, handler, detail, { discrete }) {
+  const target = detail.originalEvent.target;
+  const event = new CustomEvent(name, { bubbles: false, cancelable: true, detail });
+  if (handler) target.addEventListener(name, handler, { once: true });
+  if (discrete) {
+    dispatchDiscreteCustomEvent(target, event);
+  } else {
+    target.dispatchEvent(event);
+  }
+}
+__name$a(handleAndDispatchCustomEvent, "handleAndDispatchCustomEvent");
+var __defProp$a = Object.defineProperty;
+var __name$9 = (target, value) => __defProp$a(target, "name", { value, configurable: true });
+var FocusScopeBranchContext = __mf_10(null);
+function FocusScopeBranchProvider({ registry, children }) {
+  if (!registry) {
+    return children;
+  }
+  return /* @__PURE__ */ __mf_1$1(FocusScopeBranchContext.Provider, { value: registry, children });
+}
+__name$9(FocusScopeBranchProvider, "FocusScopeBranchProvider");
+function useFocusScopeBranchRegistry() {
+  const [nodes, setNodes] = __mf_32([]);
+  const registry = __mf_29(
+    () => ({
+      add: /* @__PURE__ */ __name$9((node) => setNodes((prev) => prev.includes(node) ? prev : [...prev, node]), "add"),
+      remove: /* @__PURE__ */ __name$9((node) => setNodes((prev) => prev.filter((current) => current !== node)), "remove")
+    }),
+    []
+  );
+  return { nodes, registry };
+}
+__name$9(useFocusScopeBranchRegistry, "useFocusScopeBranchRegistry");
+function useFocusScopeBranch(node) {
+  const registry = __mf_21(FocusScopeBranchContext);
+  __mf_24(() => {
+    if (!node || !registry) return;
+    registry.add(node);
+    return () => registry.remove(node);
+  }, [node, registry]);
+}
+__name$9(useFocusScopeBranch, "useFocusScopeBranch");
+function focusFirst(candidates, { select = false } = {}) {
+  const previouslyFocusedElement = document.activeElement;
+  for (const candidate of candidates) {
+    focus$1(candidate, { select });
+    if (document.activeElement !== previouslyFocusedElement) return;
+  }
+}
+__name$9(focusFirst, "focusFirst");
+function getTabbableEdges(container) {
+  const candidates = getTabbableCandidates(container);
+  const first2 = findVisible(candidates, container);
+  const last = findVisible(candidates.reverse(), container);
+  return [first2, last];
+}
+__name$9(getTabbableEdges, "getTabbableEdges");
+function getTabbableCandidates(container) {
+  const nodes = [];
+  const document2 = container.ownerDocument;
+  const walker = document2.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, {
+    acceptNode: /* @__PURE__ */ __name$9((node) => {
+      const isHiddenInput = node.tagName === "INPUT" && node.type === "hidden";
+      if (node.disabled || node.hidden || isHiddenInput) {
+        return NodeFilter.FILTER_SKIP;
+      }
+      return node.tabIndex >= 0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    }, "acceptNode")
+  });
+  while (walker.nextNode()) {
+    nodes.push(walker.currentNode);
+  }
+  return nodes;
+}
+__name$9(getTabbableCandidates, "getTabbableCandidates");
+function findVisible(elements, container) {
+  const canUseCheckVisibility = typeof container.checkVisibility === "function" && container.checkVisibility({ checkVisibilityCSS: true });
+  for (const element of elements) {
+    const hidden = canUseCheckVisibility ? !element.checkVisibility({ checkVisibilityCSS: true }) : isHidden(element, { upTo: container });
+    if (!hidden) {
+      return element;
+    }
+  }
+}
+__name$9(findVisible, "findVisible");
+function isHidden(node, { upTo }) {
+  if (getComputedStyle(node).visibility === "hidden") return true;
+  while (node) {
+    if (upTo !== void 0 && node === upTo) return false;
+    if (getComputedStyle(node).display === "none") return true;
+    node = node.parentElement;
+  }
+  return false;
+}
+__name$9(isHidden, "isHidden");
+function isSelectableInput(element) {
+  return element.tagName === "INPUT" && typeof element.select === "function";
+}
+__name$9(isSelectableInput, "isSelectableInput");
+function focus$1(element, { select = false } = {}) {
+  if (element && element.focus) {
+    const ownerDocument = element.ownerDocument ?? document;
+    const previouslyFocusedElement = ownerDocument.activeElement;
+    element.focus({ preventScroll: true });
+    if (element !== previouslyFocusedElement && isSelectableInput(element) && select)
+      element.select();
+  }
+}
+__name$9(focus$1, "focus");
+function createFocusScopesStack() {
+  let stack = [];
+  return {
+    add(focusScope) {
+      const activeFocusScope = stack[0];
+      if (focusScope !== activeFocusScope) {
+        activeFocusScope == null ? void 0 : activeFocusScope.pause();
+      }
+      stack = arrayRemove(stack, focusScope);
+      stack.unshift(focusScope);
+    },
+    remove(focusScope) {
+      var _a2;
+      stack = arrayRemove(stack, focusScope);
+      (_a2 = stack[0]) == null ? void 0 : _a2.resume();
+    }
+  };
+}
+__name$9(createFocusScopesStack, "createFocusScopesStack");
+function arrayRemove(array, item) {
+  const updatedArray = [...array];
+  const index2 = updatedArray.indexOf(item);
+  if (index2 !== -1) {
+    updatedArray.splice(index2, 1);
+  }
+  return updatedArray;
+}
+__name$9(arrayRemove, "arrayRemove");
+function removeLinks(items) {
+  return items.filter((item) => item.tagName !== "A");
+}
+__name$9(removeLinks, "removeLinks");
+var __defProp$9 = Object.defineProperty;
+var __name$8 = (target, value) => __defProp$9(target, "name", { value, configurable: true });
+var VISUALLY_HIDDEN_STYLES = Object.freeze({
+  // See: https://github.com/twbs/bootstrap/blob/main/scss/mixins/_visually-hidden.scss
+  position: "absolute",
+  border: 0,
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: "hidden",
+  clip: "rect(0, 0, 0, 0)",
+  whiteSpace: "nowrap",
+  wordWrap: "normal"
+});
+var VisuallyHidden = /* @__PURE__ */ __mf_14(
+  /* @__PURE__ */ __name$8(function VisuallyHidden2(props, forwardedRef) {
+    return /* @__PURE__ */ __mf_1$1(
+      Primitive.span,
+      {
+        ...props,
+        ref: forwardedRef,
+        style: { ...VISUALLY_HIDDEN_STYLES, ...props.style }
+      }
+    );
+  }, "VisuallyHidden")
+);
+var __defProp$8 = Object.defineProperty;
+var __name$7 = (target, value) => __defProp$8(target, "name", { value, configurable: true });
+var [createTooltipContext, createTooltipScope] = /* @__PURE__ */ createContextScope("Tooltip", [
+  createPopperScope
+]);
+var usePopperScope$1 = createPopperScope();
+var PROVIDER_NAME = "TooltipProvider";
+var DEFAULT_DELAY_DURATION = 700;
+var TOOLTIP_OPEN = "tooltip.open";
+var [TooltipProviderContextProvider, useTooltipProviderContext] = createTooltipContext(PROVIDER_NAME);
+var TooltipProvider = /* @__PURE__ */ __name$7((props) => {
+  const {
+    __scopeTooltip,
+    delayDuration = DEFAULT_DELAY_DURATION,
+    skipDelayDuration = 300,
+    disableHoverableContent = false,
+    children
+  } = props;
+  const isOpenDelayedRef = __mf_31(true);
+  const isPointerInTransitRef = __mf_31(false);
+  const skipDelayTimerRef = __mf_31(0);
+  __mf_24(() => {
+    const skipDelayTimer = skipDelayTimerRef.current;
+    return () => window.clearTimeout(skipDelayTimer);
+  }, []);
+  return /* @__PURE__ */ __mf_1$1(
+    TooltipProviderContextProvider,
+    {
+      scope: __scopeTooltip,
+      isOpenDelayedRef,
+      delayDuration,
+      onOpen: __mf_20(() => {
+        if (skipDelayDuration <= 0) return;
+        window.clearTimeout(skipDelayTimerRef.current);
+        isOpenDelayedRef.current = false;
+      }, [skipDelayDuration]),
+      onClose: __mf_20(() => {
+        if (skipDelayDuration <= 0) return;
+        window.clearTimeout(skipDelayTimerRef.current);
+        skipDelayTimerRef.current = window.setTimeout(
+          () => isOpenDelayedRef.current = true,
+          skipDelayDuration
+        );
+      }, [skipDelayDuration]),
+      isPointerInTransitRef,
+      onPointerInTransitChange: __mf_20((inTransit) => {
+        isPointerInTransitRef.current = inTransit;
+      }, []),
+      disableHoverableContent,
+      children
+    }
+  );
+}, "TooltipProvider");
+var TOOLTIP_NAME = "Tooltip";
+var [TooltipContextProvider, useTooltipContext] = createTooltipContext(TOOLTIP_NAME);
+var Tooltip = /* @__PURE__ */ __name$7((props) => {
+  const {
+    __scopeTooltip,
+    children,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    disableHoverableContent: disableHoverableContentProp,
+    delayDuration: delayDurationProp
+  } = props;
+  const providerContext = useTooltipProviderContext(TOOLTIP_NAME, props.__scopeTooltip);
+  const popperScope = usePopperScope$1(__scopeTooltip);
+  const [trigger, setTrigger] = __mf_32(null);
+  const [contentIdState, setContentId] = __mf_32(void 0);
+  const generatedContentId = useId();
+  const openTimerRef = __mf_31(0);
+  const disableHoverableContent = disableHoverableContentProp ?? providerContext.disableHoverableContent;
+  const delayDuration = delayDurationProp ?? providerContext.delayDuration;
+  const wasOpenDelayedRef = __mf_31(false);
+  const [open, setOpen] = useControllableState({
+    prop: openProp,
+    defaultProp: defaultOpen ?? false,
+    onChange: /* @__PURE__ */ __name$7((open2) => {
+      if (open2) {
+        providerContext.onOpen();
+        document.dispatchEvent(new CustomEvent(TOOLTIP_OPEN));
+      } else {
+        providerContext.onClose();
+      }
+      onOpenChange == null ? void 0 : onOpenChange(open2);
+    }, "onChange"),
+    caller: TOOLTIP_NAME
+  });
+  const stateAttribute = __mf_29(() => {
+    return open ? wasOpenDelayedRef.current ? "delayed-open" : "instant-open" : "closed";
+  }, [open]);
+  const handleOpen = __mf_20(() => {
+    window.clearTimeout(openTimerRef.current);
+    openTimerRef.current = 0;
+    wasOpenDelayedRef.current = false;
+    setOpen(true);
+  }, [setOpen]);
+  const handleClose = __mf_20(() => {
+    window.clearTimeout(openTimerRef.current);
+    openTimerRef.current = 0;
+    setOpen(false);
+  }, [setOpen]);
+  const handleDelayedOpen = __mf_20(() => {
+    window.clearTimeout(openTimerRef.current);
+    openTimerRef.current = window.setTimeout(() => {
+      wasOpenDelayedRef.current = true;
+      setOpen(true);
+      openTimerRef.current = 0;
+    }, delayDuration);
+  }, [delayDuration, setOpen]);
+  __mf_24(() => {
+    return () => {
+      if (openTimerRef.current) {
+        window.clearTimeout(openTimerRef.current);
+        openTimerRef.current = 0;
+      }
+    };
+  }, []);
+  const contentId = contentIdState ?? generatedContentId;
+  return /* @__PURE__ */ __mf_1$1(Popper, { ...popperScope, children: /* @__PURE__ */ __mf_1$1(
+    TooltipContextProvider,
+    {
+      scope: __scopeTooltip,
+      contentId,
+      setContentId,
+      open,
+      stateAttribute,
+      trigger,
+      onTriggerChange: setTrigger,
+      onTriggerEnter: __mf_20(() => {
+        if (providerContext.isOpenDelayedRef.current) handleDelayedOpen();
+        else handleOpen();
+      }, [providerContext.isOpenDelayedRef, handleDelayedOpen, handleOpen]),
+      onTriggerLeave: __mf_20(() => {
+        if (disableHoverableContent) {
+          handleClose();
+        } else {
+          window.clearTimeout(openTimerRef.current);
+          openTimerRef.current = 0;
+        }
+      }, [handleClose, disableHoverableContent]),
+      onOpen: handleOpen,
+      onClose: handleClose,
+      disableHoverableContent,
+      children
+    }
+  ) });
+}, "Tooltip");
+var TRIGGER_NAME$1 = "TooltipTrigger";
+var TooltipTrigger = /* @__PURE__ */ __mf_14(
+  /* @__PURE__ */ __name$7(function TooltipTrigger2(props, forwardedRef) {
+    const { __scopeTooltip, "aria-describedby": ariaDescribedby, ...triggerProps } = props;
+    const context3 = useTooltipContext(TRIGGER_NAME$1, __scopeTooltip);
+    const providerContext = useTooltipProviderContext(TRIGGER_NAME$1, __scopeTooltip);
+    const popperScope = usePopperScope$1(__scopeTooltip);
+    const ref = __mf_31(null);
+    const composedRefs = useComposedRefs(forwardedRef, ref, context3.onTriggerChange);
+    const isPointerDownRef = __mf_31(false);
+    const hasPointerMoveOpenedRef = __mf_31(false);
+    const handlePointerUp = __mf_20(() => isPointerDownRef.current = false, []);
+    __mf_24(() => {
+      return () => document.removeEventListener("pointerup", handlePointerUp);
+    }, [handlePointerUp]);
+    return /* @__PURE__ */ __mf_1$1(PopperAnchor, { asChild: true, ...popperScope, children: /* @__PURE__ */ __mf_1$1(
+      Primitive.button,
+      {
+        "aria-describedby": context3.open ? concatAriaDescribedby$1(ariaDescribedby, context3.contentId) : ariaDescribedby,
+        "data-state": context3.stateAttribute,
+        ...triggerProps,
+        ref: composedRefs,
+        onPointerMove: composeEventHandlers(props.onPointerMove, (event) => {
+          if (event.pointerType === "touch") return;
+          if (!hasPointerMoveOpenedRef.current && !providerContext.isPointerInTransitRef.current) {
+            context3.onTriggerEnter();
+            hasPointerMoveOpenedRef.current = true;
+          }
+        }),
+        onPointerLeave: composeEventHandlers(props.onPointerLeave, () => {
+          context3.onTriggerLeave();
+          hasPointerMoveOpenedRef.current = false;
+        }),
+        onPointerDown: composeEventHandlers(props.onPointerDown, () => {
+          if (context3.open) {
+            context3.onClose();
+          }
+          isPointerDownRef.current = true;
+          document.addEventListener("pointerup", handlePointerUp, { once: true });
+        }),
+        onFocus: composeEventHandlers(props.onFocus, () => {
+          if (!isPointerDownRef.current) context3.onOpen();
+        }),
+        onBlur: composeEventHandlers(props.onBlur, context3.onClose),
+        onClick: composeEventHandlers(props.onClick, context3.onClose)
+      }
+    ) });
+  }, "TooltipTrigger")
+);
+var PORTAL_NAME$2 = "TooltipPortal";
+var [PortalProvider$2, usePortalContext$2] = createTooltipContext(PORTAL_NAME$2, {
+  forceMount: void 0
+});
+var TooltipPortal = /* @__PURE__ */ __name$7((props) => {
+  const { __scopeTooltip, forceMount, children, container } = props;
+  const context3 = useTooltipContext(PORTAL_NAME$2, __scopeTooltip);
+  return /* @__PURE__ */ __mf_1$1(PortalProvider$2, { scope: __scopeTooltip, forceMount, children: /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: /* @__PURE__ */ __mf_1$1(Portal, { asChild: true, container, children }) }) });
+}, "TooltipPortal");
+var CONTENT_NAME$2 = "TooltipContent";
+var TooltipContent = /* @__PURE__ */ __mf_14(
+  /* @__PURE__ */ __name$7(function TooltipContent2(props, forwardedRef) {
+    const portalContext = usePortalContext$2(CONTENT_NAME$2, props.__scopeTooltip);
+    const { forceMount = portalContext.forceMount, side = "top", ...contentProps } = props;
+    const context3 = useTooltipContext(CONTENT_NAME$2, props.__scopeTooltip);
+    return /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: context3.disableHoverableContent ? /* @__PURE__ */ __mf_1$1(TooltipContentImpl, { side, ...contentProps, ref: forwardedRef }) : /* @__PURE__ */ __mf_1$1(TooltipContentHoverable, { side, ...contentProps, ref: forwardedRef }) });
+  }, "TooltipContent")
+);
+var TooltipContentHoverable = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$7(function TooltipContentHoverable2(props, forwardedRef) {
+  const context3 = useTooltipContext(CONTENT_NAME$2, props.__scopeTooltip);
+  const providerContext = useTooltipProviderContext(CONTENT_NAME$2, props.__scopeTooltip);
+  const ref = __mf_31(null);
+  const composedRefs = useComposedRefs(forwardedRef, ref);
+  const [pointerGraceArea, setPointerGraceArea] = __mf_32(null);
+  const { trigger, onClose } = context3;
+  const content = ref.current;
+  const { onPointerInTransitChange } = providerContext;
+  const handleRemoveGraceArea = __mf_20(() => {
+    setPointerGraceArea(null);
+    onPointerInTransitChange(false);
+  }, [onPointerInTransitChange]);
+  const handleCreateGraceArea = __mf_20(
+    (event, hoverTarget) => {
+      const currentTarget = event.currentTarget;
+      const exitPoint = { x: event.clientX, y: event.clientY };
+      const exitSide = getExitSideFromRect(exitPoint, currentTarget.getBoundingClientRect());
+      const paddedExitPoints = getPaddedExitPoints(exitPoint, exitSide);
+      const hoverTargetPoints = getPointsFromRect(hoverTarget.getBoundingClientRect());
+      const graceArea = getHull([...paddedExitPoints, ...hoverTargetPoints]);
+      setPointerGraceArea(graceArea);
+      onPointerInTransitChange(true);
+    },
+    [onPointerInTransitChange]
+  );
+  __mf_24(() => {
+    return () => handleRemoveGraceArea();
+  }, [handleRemoveGraceArea]);
+  __mf_24(() => {
+    if (trigger && content) {
+      const handleTriggerLeave = /* @__PURE__ */ __name$7((event) => handleCreateGraceArea(event, content), "handleTriggerLeave");
+      const handleContentLeave = /* @__PURE__ */ __name$7((event) => handleCreateGraceArea(event, trigger), "handleContentLeave");
+      trigger.addEventListener("pointerleave", handleTriggerLeave);
+      content.addEventListener("pointerleave", handleContentLeave);
+      return () => {
+        trigger.removeEventListener("pointerleave", handleTriggerLeave);
+        content.removeEventListener("pointerleave", handleContentLeave);
+      };
+    }
+  }, [trigger, content, handleCreateGraceArea, handleRemoveGraceArea]);
+  __mf_24(() => {
+    if (pointerGraceArea) {
+      const handleTrackPointerGrace = /* @__PURE__ */ __name$7((event) => {
+        const target = event.target;
+        const pointerPosition = { x: event.clientX, y: event.clientY };
+        const hasEnteredTarget = (trigger == null ? void 0 : trigger.contains(target)) || (content == null ? void 0 : content.contains(target));
+        const isPointerOutsideGraceArea = !isPointInPolygon(pointerPosition, pointerGraceArea);
+        if (hasEnteredTarget) {
+          handleRemoveGraceArea();
+        } else if (isPointerOutsideGraceArea) {
+          handleRemoveGraceArea();
+          onClose();
+        }
+      }, "handleTrackPointerGrace");
+      document.addEventListener("pointermove", handleTrackPointerGrace);
+      return () => document.removeEventListener("pointermove", handleTrackPointerGrace);
+    }
+  }, [trigger, content, pointerGraceArea, onClose, handleRemoveGraceArea]);
+  return /* @__PURE__ */ __mf_1$1(TooltipContentImpl, { ...props, ref: composedRefs });
+}, "TooltipContentHoverable"));
+var Slottable = /* @__PURE__ */ createSlottable("TooltipContent");
+var TooltipContentImpl = /* @__PURE__ */ __mf_14(
+  // blank line to reduce diff noise
+  /* @__PURE__ */ __name$7(function TooltipContentImpl2(props, forwardedRef) {
+    const {
+      __scopeTooltip,
+      children,
+      "aria-label": ariaLabel,
+      id: idProp,
+      onEscapeKeyDown,
+      onPointerDownOutside,
+      ...contentProps
+    } = props;
+    const context3 = useTooltipContext(CONTENT_NAME$2, __scopeTooltip);
+    const popperScope = usePopperScope$1(__scopeTooltip);
+    const { onClose } = context3;
+    const [contentNode, setContentNode] = __mf_32(null);
+    const composedRefs = useComposedRefs(forwardedRef, setContentNode);
+    useFocusScopeBranch(contentNode);
+    __mf_24(() => {
+      document.addEventListener(TOOLTIP_OPEN, onClose);
+      return () => document.removeEventListener(TOOLTIP_OPEN, onClose);
+    }, [onClose]);
+    __mf_24(() => {
+      if (context3.trigger) {
+        const handleScroll2 = /* @__PURE__ */ __name$7((event) => {
+          if (event.target instanceof Node && event.target.contains(context3.trigger)) {
+            onClose();
+          }
+        }, "handleScroll");
+        window.addEventListener("scroll", handleScroll2, { capture: true });
+        return () => window.removeEventListener("scroll", handleScroll2, { capture: true });
+      }
+    }, [context3.trigger, onClose]);
+    const { setContentId } = context3;
+    useLayoutEffect2(() => {
+      setContentId(idProp);
+      return () => {
+        setContentId(void 0);
+      };
+    }, [idProp, setContentId]);
+    return /* @__PURE__ */ __mf_1$1(
+      DismissableLayer,
+      {
+        asChild: true,
+        disableOutsidePointerEvents: false,
+        onEscapeKeyDown,
+        onPointerDownOutside,
+        onFocusOutside: (event) => event.preventDefault(),
+        onDismiss: onClose,
+        children: /* @__PURE__ */ __mf_2(
+          PopperContent,
+          {
+            "data-state": context3.stateAttribute,
+            role: ariaLabel ? void 0 : "tooltip",
+            id: ariaLabel ? void 0 : context3.contentId,
+            ...popperScope,
+            ...contentProps,
+            ref: composedRefs,
+            style: {
+              ...contentProps.style,
+              // re-namespace exposed content custom properties
+              ...{
+                "--radix-tooltip-content-transform-origin": "var(--radix-popper-transform-origin)",
+                "--radix-tooltip-content-available-width": "var(--radix-popper-available-width)",
+                "--radix-tooltip-content-available-height": "var(--radix-popper-available-height)",
+                "--radix-tooltip-trigger-width": "var(--radix-popper-anchor-width)",
+                "--radix-tooltip-trigger-height": "var(--radix-popper-anchor-height)"
+              }
+            },
+            children: [
+              /* @__PURE__ */ __mf_1$1(Slottable, { children }),
+              ariaLabel ? /* @__PURE__ */ __mf_1$1(VisuallyHidden, { id: context3.contentId, role: "tooltip", children: ariaLabel }) : null
+            ]
+          }
+        )
+      }
+    );
+  }, "TooltipContentImpl")
+);
+function getExitSideFromRect(point, rect) {
+  const top = Math.abs(rect.top - point.y);
+  const bottom = Math.abs(rect.bottom - point.y);
+  const right = Math.abs(rect.right - point.x);
+  const left = Math.abs(rect.left - point.x);
+  switch (Math.min(top, bottom, right, left)) {
+    case left:
+      return "left";
+    case right:
+      return "right";
+    case top:
+      return "top";
+    case bottom:
+      return "bottom";
+    default:
+      throw new Error("unreachable");
+  }
+}
+__name$7(getExitSideFromRect, "getExitSideFromRect");
+function getPaddedExitPoints(exitPoint, exitSide, padding = 5) {
+  const paddedExitPoints = [];
+  switch (exitSide) {
+    case "top":
+      paddedExitPoints.push(
+        { x: exitPoint.x - padding, y: exitPoint.y + padding },
+        { x: exitPoint.x + padding, y: exitPoint.y + padding }
+      );
+      break;
+    case "bottom":
+      paddedExitPoints.push(
+        { x: exitPoint.x - padding, y: exitPoint.y - padding },
+        { x: exitPoint.x + padding, y: exitPoint.y - padding }
+      );
+      break;
+    case "left":
+      paddedExitPoints.push(
+        { x: exitPoint.x + padding, y: exitPoint.y - padding },
+        { x: exitPoint.x + padding, y: exitPoint.y + padding }
+      );
+      break;
+    case "right":
+      paddedExitPoints.push(
+        { x: exitPoint.x - padding, y: exitPoint.y - padding },
+        { x: exitPoint.x - padding, y: exitPoint.y + padding }
+      );
+      break;
+  }
+  return paddedExitPoints;
+}
+__name$7(getPaddedExitPoints, "getPaddedExitPoints");
+function getPointsFromRect(rect) {
+  const { top, right, bottom, left } = rect;
+  return [
+    { x: left, y: top },
+    { x: right, y: top },
+    { x: right, y: bottom },
+    { x: left, y: bottom }
+  ];
+}
+__name$7(getPointsFromRect, "getPointsFromRect");
+function isPointInPolygon(point, polygon) {
+  const { x, y } = point;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const ii = polygon[i];
+    const jj = polygon[j];
+    const xi = ii.x;
+    const yi = ii.y;
+    const xj = jj.x;
+    const yj = jj.y;
+    const intersect = yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+__name$7(isPointInPolygon, "isPointInPolygon");
+function getHull(points) {
+  const newPoints = points.slice();
+  newPoints.sort((a, b) => {
+    if (a.x < b.x) return -1;
+    else if (a.x > b.x) return 1;
+    else if (a.y < b.y) return -1;
+    else if (a.y > b.y) return 1;
+    else return 0;
+  });
+  return getHullPresorted(newPoints);
+}
+__name$7(getHull, "getHull");
+function getHullPresorted(points) {
+  if (points.length <= 1) return points.slice();
+  const upperHull = [];
+  for (let i = 0; i < points.length; i++) {
+    const p2 = points[i];
+    while (upperHull.length >= 2) {
+      const q = upperHull[upperHull.length - 1];
+      const r2 = upperHull[upperHull.length - 2];
+      if ((q.x - r2.x) * (p2.y - r2.y) >= (q.y - r2.y) * (p2.x - r2.x)) upperHull.pop();
+      else break;
+    }
+    upperHull.push(p2);
+  }
+  upperHull.pop();
+  const lowerHull = [];
+  for (let i = points.length - 1; i >= 0; i--) {
+    const p2 = points[i];
+    while (lowerHull.length >= 2) {
+      const q = lowerHull[lowerHull.length - 1];
+      const r2 = lowerHull[lowerHull.length - 2];
+      if ((q.x - r2.x) * (p2.y - r2.y) >= (q.y - r2.y) * (p2.x - r2.x)) lowerHull.pop();
+      else break;
+    }
+    lowerHull.push(p2);
+  }
+  lowerHull.pop();
+  if (upperHull.length === 1 && lowerHull.length === 1 && upperHull[0].x === lowerHull[0].x && upperHull[0].y === lowerHull[0].y) {
+    return upperHull;
+  } else {
+    return upperHull.concat(lowerHull);
+  }
+}
+__name$7(getHullPresorted, "getHullPresorted");
+function concatAriaDescribedby$1(...values) {
+  const ids = /* @__PURE__ */ new Set();
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    for (const id of String(value).trim().split(/\s+/)) {
+      if (id) ids.add(id);
+    }
+  }
+  return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
+}
+__name$7(concatAriaDescribedby$1, "concatAriaDescribedby");
+function splitFileName(name) {
+  const match2 = /^(.+)(\.[A-Za-z0-9]{1,8})$/.exec(name);
+  return match2 ? [match2[1], match2[2]] : [name, ""];
+}
+function FileNameText({ name, stemRef, className }) {
+  const [stem, extension] = splitFileName(name);
+  return /* @__PURE__ */ __mf_2("span", { "data-file-name": true, className, children: [
+    /* @__PURE__ */ __mf_1$1("span", { className: "sr-only", children: name }),
+    /* @__PURE__ */ __mf_2("span", { "aria-hidden": "true", className: "flex min-w-0", children: [
+      /* @__PURE__ */ __mf_1$1("span", { ref: stemRef, "data-file-stem": "", className: "truncate", children: stem }),
+      extension && /* @__PURE__ */ __mf_1$1("span", { className: "shrink-0", children: extension })
+    ] })
+  ] });
+}
+function FileNameTooltip({ name, stemRef, children }) {
+  const [open, setOpen] = __mf_32(false);
+  function change(next) {
+    const stem = stemRef.current;
+    setOpen(next && Boolean(stem && stem.scrollWidth > stem.clientWidth));
+  }
+  return /* @__PURE__ */ __mf_1$1(TooltipProvider, { delayDuration: 200, children: /* @__PURE__ */ __mf_2(Tooltip, { open, onOpenChange: change, children: [
+    /* @__PURE__ */ __mf_1$1(TooltipTrigger, { asChild: true, children }),
+    /* @__PURE__ */ __mf_1$1(TooltipPortal, { children: /* @__PURE__ */ __mf_1$1(
+      TooltipContent,
+      {
+        "data-slot": "file-name-tooltip",
+        side: "top",
+        sideOffset: 4,
+        collisionPadding: 8,
+        className: "z-50 max-w-[320px] rounded-control border border-transparent bg-neutral-1000 px-2 py-1 text-p-xs text-white shadow-popover wrap-anywhere dark:border-border",
+        children: name
+      }
+    ) })
+  ] }) });
+}
 function FileTileBase({
   name,
   details,
@@ -9283,6 +19178,7 @@ function FileTileBase({
   onOpen,
   className
 }) {
+  const stemRef = __mf_31(null);
   const open = onOpen ? { onClick: onOpen, "aria-haspopup": "dialog" } : null;
   const openClass = "cursor-pointer text-start outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 [&:hover_[data-file-name]]:underline";
   const download = downloadUrl && /* @__PURE__ */ __mf_1$1(
@@ -9297,7 +19193,7 @@ function FileTileBase({
   );
   if (appearance === "chip") {
     const controls = download || actions;
-    return /* @__PURE__ */ __mf_2("span", { "data-slot": "file-tile", className: cn("inline-flex h-7 max-w-full text-p-sm", className), children: [
+    return /* @__PURE__ */ __mf_1$1(FileNameTooltip, { name, stemRef, children: /* @__PURE__ */ __mf_2("span", { "data-slot": "file-tile", className: cn("inline-flex h-7 max-w-[min(100%,320px)] text-p-sm", className), children: [
       /* @__PURE__ */ __mf_2(
         FilePart,
         {
@@ -9309,7 +19205,14 @@ function FileTileBase({
           ),
           children: [
             /* @__PURE__ */ __mf_1$1(Icon, { icon: FileIcon, size: 16, "aria-hidden": "true", className: "shrink-0 text-neutral-700" }),
-            /* @__PURE__ */ __mf_1$1("span", { "data-file-name": true, className: "truncate text-neutral-700 dark:text-foreground", children: name }),
+            /* @__PURE__ */ __mf_1$1(
+              FileNameText,
+              {
+                name,
+                stemRef,
+                className: "relative min-w-0 text-neutral-700 dark:text-foreground"
+              }
+            ),
             details && /* @__PURE__ */ __mf_1$1("span", { className: "shrink-0 text-muted-foreground", children: details })
           ]
         }
@@ -9318,15 +19221,14 @@ function FileTileBase({
         actions,
         download
       ] })
-    ] });
+    ] }) });
   }
-  return /* @__PURE__ */ __mf_2(
+  return /* @__PURE__ */ __mf_1$1(FileNameTooltip, { name, stemRef, children: /* @__PURE__ */ __mf_2(
     "div",
     {
       "data-slot": "file-tile",
       className: cn(
-        "flex min-w-0 items-center gap-3 border border-border bg-background p-2",
-        appearance === "tile" ? "inline-flex rounded-card shadow-card" : "w-full rounded-control",
+        "flex w-[320px] max-w-full min-w-0 items-center gap-3 rounded-card border border-border bg-background p-2 shadow-card",
         className
       ),
       children: [
@@ -9338,8 +19240,8 @@ function FileTileBase({
             children: [
               /* @__PURE__ */ __mf_1$1("span", { className: "flex size-8 shrink-0 items-center justify-center rounded-control border border-neutral-100 bg-neutral-50 text-neutral-700 dark:border-border dark:bg-muted dark:text-foreground", children: /* @__PURE__ */ __mf_1$1(Icon, { icon: FileIcon, size: 16, "aria-hidden": "true" }) }),
               /* @__PURE__ */ __mf_2("span", { className: "min-w-0 flex-1", children: [
-                /* @__PURE__ */ __mf_1$1("span", { "data-file-name": true, className: "block truncate text-p-sm text-foreground", children: name }),
-                details && /* @__PURE__ */ __mf_1$1("span", { className: "block text-p-xs text-muted-foreground", children: details })
+                /* @__PURE__ */ __mf_1$1(FileNameText, { name, stemRef, className: "relative block text-p-sm text-foreground" }),
+                details && /* @__PURE__ */ __mf_1$1("span", { className: "block truncate text-p-xs text-muted-foreground", children: details })
               ] })
             ]
           }
@@ -9350,7 +19252,7 @@ function FileTileBase({
         ] })
       ]
     }
-  );
+  ) });
 }
 function FilePart({ open, className, children }) {
   return open ? /* @__PURE__ */ __mf_2("button", { type: "button", ...open, className, children: [
@@ -9360,10 +19262,10 @@ function FilePart({ open, className, children }) {
 }
 const FileTilePropsSchema = displayProps({
   name: Type.String({ minLength: 1, description: 'File name, e.g. "project-data.csv".' }),
-  details: Type.Optional(Type.String({ description: 'Muted text beside the name, e.g. "12 records" or "37 B".' })),
+  details: Type.Optional(Type.String({ description: 'Muted text beside the name, e.g. "482 KB | 1,208 rows".' })),
   appearance: Type.Optional(
     Type.Union([Type.Literal("tile"), Type.Literal("chip")], {
-      description: '"tile" (default): a card with an icon and the details under the name. "chip": one compact line.'
+      description: '"tile" (default): a 320px card with an icon and the details under the name. "chip": one compact line.'
     })
   ),
   downloadUrl: Type.Optional(
@@ -9411,7 +19313,7 @@ const InputBase = __mf_14(function InputBase2({ className, type, ...props }, ref
       type,
       "data-slot": "input",
       className: cn(
-        "flex h-9 w-full min-w-0 rounded-control border border-neutral-200 bg-background px-3 py-1 text-p-sm text-foreground outline-none transition-[border-color,box-shadow]",
+        "flex h-control w-full min-w-0 rounded-control border border-neutral-200 bg-background px-3 py-1 text-p-sm text-foreground outline-none transition-[border-color,box-shadow]",
         "placeholder:text-neutral-400 selection:bg-brand-500 selection:text-white",
         "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-l-md file:font-medium file:text-neutral-700",
         "focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20",
@@ -9425,6 +19327,16 @@ const InputBase = __mf_14(function InputBase2({ className, type, ...props }, ref
     }
   );
 });
+const EMAIL$1 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+function inputIssues(value, inputType) {
+  if (!value.trim()) return [];
+  if (inputType === "email" && !EMAIL$1.test(value.trim()))
+    return [{ path: "/", message: "Enter a valid email address." }];
+  if (inputType === "number" && Number.isNaN(Number(value))) return [{ path: "/", message: "Enter a number." }];
+  if (inputType === "time" && !TIME.test(value)) return [{ path: "/", message: "Enter a time as HH:mm." }];
+  return [];
+}
 const InputValueSchema = Type.String();
 const InputPropsSchema = fieldProps(InputValueSchema, {
   inputType: Type.Optional(
@@ -9459,8 +19371,6 @@ const inputMeta = {
   width: "compact",
   llm: true
 };
-const EMAIL$1 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const Input = defineComponent({
   name: "Input",
   tier: "atom",
@@ -9468,14 +19378,7 @@ const Input = defineComponent({
   propsSchema: InputPropsSchema,
   valueSchema: InputValueSchema,
   meta: inputMeta,
-  validateValue: (value, { inputType }) => {
-    if (!value.trim()) return [];
-    if (inputType === "email" && !EMAIL$1.test(value.trim()))
-      return [{ path: "/", message: "Enter a valid email address." }];
-    if (inputType === "number" && Number.isNaN(Number(value))) return [{ path: "/", message: "Enter a number." }];
-    if (inputType === "time" && !TIME.test(value)) return [{ path: "/", message: "Enter a time as HH:mm." }];
-    return [];
-  },
+  validateValue: (value, { inputType }) => inputIssues(value, inputType),
   render: function InputView({ props, ctx }) {
     const { label, description, required, disabled, readOnly, inputType = "text", placeholder, maxLength } = props;
     const id = __mf_25();
@@ -9567,53 +19470,15 @@ const Label$1 = defineComponent({
   meta: labelMeta,
   render: function LabelView({ props }) {
     return /* @__PURE__ */ __mf_2("div", { className: "min-w-0 space-y-0.5", children: [
-      /* @__PURE__ */ __mf_1$1("p", { className: "text-p-sm font-medium text-neutral-700 dark:text-foreground", children: props.label }),
-      props.description && /* @__PURE__ */ __mf_1$1("p", { className: "text-p-xs text-muted-foreground", children: props.description })
+      /* @__PURE__ */ __mf_1$1("p", { className: "text-label text-foreground", children: props.label }),
+      props.description && /* @__PURE__ */ __mf_1$1("p", { className: "text-description text-muted-foreground", children: props.description })
     ] });
   }
 });
-var __defProp$m = Object.defineProperty;
-var __name$l = (target, value) => __defProp$m(target, "name", { value, configurable: true });
-var NODES = [
-  "a",
-  "button",
-  "div",
-  "form",
-  "h2",
-  "h3",
-  "img",
-  "input",
-  "label",
-  "li",
-  "nav",
-  "ol",
-  "p",
-  "select",
-  "span",
-  "svg",
-  "ul"
-];
-var Primitive = NODES.reduce((primitive, node) => {
-  const Slot2 = /* @__PURE__ */ createSlot(`Primitive.${node}`);
-  const Node3 = __mf_14((props, forwardedRef) => {
-    const { asChild, ...primitiveProps } = props;
-    const Comp = asChild ? Slot2 : node;
-    if (typeof window !== "undefined") {
-      window[Symbol.for("radix-ui")] = true;
-    }
-    return /* @__PURE__ */ __mf_1$1(Comp, { ...primitiveProps, ref: forwardedRef });
-  });
-  Node3.displayName = `Primitive.${node}`;
-  return { ...primitive, [node]: Node3 };
-}, {});
-function dispatchDiscreteCustomEvent(target, event) {
-  if (target) __mf_4(() => target.dispatchEvent(event));
-}
-__name$l(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
-var __defProp$l = Object.defineProperty;
-var __name$k = (target, value) => __defProp$l(target, "name", { value, configurable: true });
+var __defProp$7 = Object.defineProperty;
+var __name$6 = (target, value) => __defProp$7(target, "name", { value, configurable: true });
 var Label = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$k(function Label2(props, forwardedRef) {
+  /* @__PURE__ */ __name$6(function Label2(props, forwardedRef) {
     return /* @__PURE__ */ __mf_1$1(
       Primitive.label,
       {
@@ -9636,7 +19501,7 @@ function LabelBase({ className, ...props }) {
     {
       "data-slot": "label",
       className: cn(
-        "flex items-center gap-2 text-p-sm font-normal text-neutral-700 select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        "flex items-center gap-2 text-label text-foreground select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         className
       ),
       ...props
@@ -9694,8 +19559,8 @@ var _config = {
   return (_installScope = _merge(scope, _globals)) && gsap;
 }, _missingPlugin = function _missingPlugin2(property, value) {
   return console.warn("Invalid property", property, "set to", value, "Missing plugin? gsap.registerPlugin()");
-}, _warn = function _warn2(message, suppress) {
-  return !suppress && console.warn(message);
+}, _warn = function _warn2(message2, suppress) {
+  return !suppress && console.warn(message2);
 }, _addGlobal = function _addGlobal2(name, obj) {
   return name && (_globals[name] = obj) && _installScope && (_installScope[name] = obj) || _globals;
 }, _emptyFunc = function _emptyFunc2() {
@@ -9798,8 +19663,8 @@ var _config = {
   }
   return vars;
 }, _arraysMatch = function _arraysMatch2(a1, a2) {
-  var i = a1.length, match = i === a2.length;
-  while (match && i-- && a1[i] === a2[i]) {
+  var i = a1.length, match2 = i === a2.length;
+  while (match2 && i-- && a1[i] === a2[i]) {
   }
   return i < 0;
 }, _addLinkedListItem = function _addLinkedListItem2(parent, child, firstProp, lastProp, sortBy) {
@@ -10005,8 +19870,8 @@ var _config = {
   endTime: _emptyFunc,
   totalDuration: _emptyFunc
 }, _parsePosition = function _parsePosition2(animation, position, percentAnimation) {
-  var labels = animation.labels, recent = animation._recent || _zeroPosition, clippedDuration = animation.duration() >= _bigNum$1 ? recent.endTime(false) : animation._dur, i, offset2, isPercent2;
-  if (_isString(position) && (isNaN(position) || position in labels)) {
+  var labels2 = animation.labels, recent = animation._recent || _zeroPosition, clippedDuration = animation.duration() >= _bigNum$1 ? recent.endTime(false) : animation._dur, i, offset2, isPercent2;
+  if (_isString(position) && (isNaN(position) || position in labels2)) {
     offset2 = position.charAt(0);
     isPercent2 = position.substr(-1) === "%";
     i = position.indexOf("=");
@@ -10015,8 +19880,8 @@ var _config = {
       return (offset2 === "<" ? recent._start : recent.endTime(recent._repeat >= 0)) + (parseFloat(position.substr(1)) || 0) * (isPercent2 ? (i < 0 ? recent : percentAnimation).totalDuration() / 100 : 1);
     }
     if (i < 0) {
-      position in labels || (labels[position] = clippedDuration);
-      return labels[position];
+      position in labels2 || (labels2[position] = clippedDuration);
+      return labels2[position];
     }
     offset2 = parseFloat(position.charAt(i - 1) + position.substr(i + 1));
     if (isPercent2 && percentAnimation) {
@@ -10046,7 +19911,7 @@ var _config = {
   return value < min2 ? min2 : value > max2 ? max2 : value;
 }, getUnit = function getUnit2(value, v) {
   return !_isString(value) || !(v = _unitExp.exec(value)) ? "" : v[1];
-}, clamp$2 = function clamp(min2, max2, value) {
+}, clamp$1 = function clamp(min2, max2, value) {
   return _conditionalReturn(value, function(v) {
     return _clamp(min2, max2, v);
   });
@@ -10197,8 +20062,8 @@ var _config = {
     return min2 + (value2 > range ? total - value2 : value2);
   });
 }, _replaceRandom = function _replaceRandom2(s) {
-  return s.replace(_randomExp, function(match) {
-    var arIndex = match.indexOf("[") + 1, values = match.substring(arIndex || 7, arIndex ? match.indexOf("]") : match.length - 1).split(_commaDelimExp);
+  return s.replace(_randomExp, function(match2) {
+    var arIndex = match2.indexOf("[") + 1, values = match2.substring(arIndex || 7, arIndex ? match2.indexOf("]") : match2.length - 1).split(_commaDelimExp);
     return random(arIndex ? values : +values[0], arIndex ? 0 : +values[1], +values[2] || 1e-5);
   });
 }, mapRange = function mapRange2(inMin, inMax, outMin, outMax, value) {
@@ -10248,9 +20113,9 @@ var _config = {
   }
   return _conditionalReturn(progress, func);
 }, _getLabelInDirection = function _getLabelInDirection2(timeline2, fromTime, backward) {
-  var labels = timeline2.labels, min2 = _bigNum$1, p2, distance, label;
-  for (p2 in labels) {
-    distance = labels[p2] - fromTime;
+  var labels2 = timeline2.labels, min2 = _bigNum$1, p2, distance, label;
+  for (p2 in labels2) {
+    distance = labels2[p2] - fromTime;
     if (distance < 0 === !!backward && distance && min2 > (distance = Math.abs(distance))) {
       label = p2;
       min2 = distance;
@@ -11324,7 +21189,7 @@ var Timeline = /* @__PURE__ */ (function(_Animation) {
     if (ignoreBeforeTime === void 0) {
       ignoreBeforeTime = 0;
     }
-    var child = this._first, labels = this.labels, p2;
+    var child = this._first, labels2 = this.labels, p2;
     amount = _roundPrecise(amount);
     while (child) {
       if (child._start >= ignoreBeforeTime) {
@@ -11334,9 +21199,9 @@ var Timeline = /* @__PURE__ */ (function(_Animation) {
       child = child._next;
     }
     if (adjustLabels) {
-      for (p2 in labels) {
-        if (labels[p2] >= ignoreBeforeTime) {
-          labels[p2] += amount;
+      for (p2 in labels2) {
+        if (labels2[p2] >= ignoreBeforeTime) {
+          labels2[p2] += amount;
         }
       }
     }
@@ -12164,12 +22029,12 @@ var _media = [], _listeners = {}, _emptyArray = [], _lastMediaTime = 0, _context
   if (time - _lastMediaTime > 2) {
     _dispatch("matchMediaInit");
     _media.forEach(function(c) {
-      var queries = c.queries, conditions = c.conditions, match, p2, anyMatch, toggled;
+      var queries = c.queries, conditions = c.conditions, match2, p2, anyMatch, toggled;
       for (p2 in queries) {
-        match = _win$1.matchMedia(queries[p2]).matches;
-        match && (anyMatch = 1);
-        if (match !== conditions[p2]) {
-          conditions[p2] = match;
+        match2 = _win$1.matchMedia(queries[p2]).matches;
+        match2 && (anyMatch = 1);
+        if (match2 !== conditions[p2]) {
+          conditions[p2] = match2;
           toggled = 1;
         }
       }
@@ -12361,11 +22226,11 @@ var _gsap = {
   },
   getProperty: function getProperty(target, property, unit, uncache) {
     _isString(target) && (target = toArray(target)[0]);
-    var getter = _getCache(target || {}).get, format = unit ? _passThrough : _numericIfPossible;
+    var getter = _getCache(target || {}).get, format2 = unit ? _passThrough : _numericIfPossible;
     unit === "native" && (unit = "");
     return !target ? target : !property ? function(property2, unit2, uncache2) {
-      return format((_plugins[property2] && _plugins[property2].get || getter)(target, property2, unit2, uncache2));
-    } : format((_plugins[property] && _plugins[property].get || getter)(target, property, unit, uncache));
+      return format2((_plugins[property2] && _plugins[property2].get || getter)(target, property2, unit2, uncache2));
+    } : format2((_plugins[property] && _plugins[property].get || getter)(target, property, unit, uncache));
   },
   quickSetter: function quickSetter(target, property, unit) {
     target = toArray(target);
@@ -12487,7 +22352,7 @@ var _gsap = {
     snap,
     normalize: normalize$1,
     getUnit,
-    clamp: clamp$2,
+    clamp: clamp$1,
     splitColor,
     toArray,
     selector,
@@ -13874,7 +23739,7 @@ function moveRadioSelection(event) {
   next.click();
 }
 const RadioGroupValueSchema = Type.String();
-const RadioGroupPropsSchema = fieldProps(RadioGroupValueSchema, {
+const RadioGroupPropsSchema = choiceFieldProps(RadioGroupValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 2, description: "Two or more choices, in the order shown." })
 });
 const radioGroupMeta = {
@@ -13963,173 +23828,29 @@ const RadioGroup = defineComponent({
     );
   }
 });
-var __defProp$k = Object.defineProperty;
-var __name$j = (target, value) => __defProp$k(target, "name", { value, configurable: true });
-function clamp$1(value, [min2, max2]) {
+var __defProp$6 = Object.defineProperty;
+var __name$5 = (target, value) => __defProp$6(target, "name", { value, configurable: true });
+function clamp2(value, [min2, max2]) {
   return Math.min(max2, Math.max(min2, value));
 }
-__name$j(clamp$1, "clamp");
-var __defProp$j = Object.defineProperty;
-var __name$i = (target, value) => __defProp$j(target, "name", { value, configurable: true });
-var canUseDOM = !!(typeof window !== "undefined" && window.document && window.document.createElement);
-function composeEventHandlers(originalEventHandler, ourEventHandler, { checkForDefaultPrevented = true } = {}) {
-  return /* @__PURE__ */ __name$i(function handleEvent(event) {
-    originalEventHandler == null ? void 0 : originalEventHandler(event);
-    if (checkForDefaultPrevented === false || !event || !event.defaultPrevented) {
-      return ourEventHandler == null ? void 0 : ourEventHandler(event);
-    }
-  }, "handleEvent");
-}
-__name$i(composeEventHandlers, "composeEventHandlers");
-function getOwnerWindow(element) {
-  var _a2;
-  if (!canUseDOM) {
-    throw new Error("Cannot access window outside of the DOM");
-  }
-  return ((_a2 = element == null ? void 0 : element.ownerDocument) == null ? void 0 : _a2.defaultView) ?? window;
-}
-__name$i(getOwnerWindow, "getOwnerWindow");
-function getOwnerDocument(element) {
-  if (!canUseDOM) {
-    throw new Error("Cannot access document outside of the DOM");
-  }
-  return (element == null ? void 0 : element.ownerDocument) ?? document;
-}
-__name$i(getOwnerDocument, "getOwnerDocument");
-function getActiveElement(node, activeDescendant = false) {
-  const { activeElement } = getOwnerDocument(node);
-  if (!(activeElement == null ? void 0 : activeElement.nodeName)) {
-    return null;
-  }
-  if (isFrame(activeElement) && activeElement.contentDocument) {
-    return getActiveElement(activeElement.contentDocument.body, activeDescendant);
-  }
-  if (activeDescendant) {
-    const id = activeElement.getAttribute("aria-activedescendant");
-    if (id) {
-      const element = getOwnerDocument(activeElement).getElementById(id);
-      if (element) {
-        return element;
-      }
-    }
-  }
-  return activeElement;
-}
-__name$i(getActiveElement, "getActiveElement");
-function isFrame(element) {
-  return element.tagName === "IFRAME";
-}
-__name$i(isFrame, "isFrame");
-var __defProp$i = Object.defineProperty;
-var __name$h = (target, value) => __defProp$i(target, "name", { value, configurable: true });
-// @__NO_SIDE_EFFECTS__
-function createContext2(rootComponentName, defaultContext) {
-  const Context2 = __mf_10(defaultContext);
-  Context2.displayName = rootComponentName + "Context";
-  const Provider = /* @__PURE__ */ __name$h((props) => {
-    const { children, ...context3 } = props;
-    const value = __mf_29(() => context3, Object.values(context3));
-    return /* @__PURE__ */ __mf_1$1(Context2.Provider, { value, children });
-  }, "Provider");
-  Provider.displayName = rootComponentName + "Provider";
-  function useContext2(consumerName, options = {}) {
-    const { optional = false } = options;
-    const context3 = __mf_21(Context2);
-    if (context3) return context3;
-    if (defaultContext !== void 0) return defaultContext;
-    if (optional) return void 0;
-    throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
-  }
-  __name$h(useContext2, "useContext");
-  return [Provider, useContext2];
-}
-__name$h(createContext2, "createContext");
-// @__NO_SIDE_EFFECTS__
-function createContextScope(scopeName, createContextScopeDeps = []) {
-  let defaultContexts = [];
-  function createContext3(rootComponentName, defaultContext) {
-    const BaseContext = __mf_10(defaultContext);
-    BaseContext.displayName = rootComponentName + "Context";
-    const index2 = defaultContexts.length;
-    defaultContexts = [...defaultContexts, defaultContext];
-    const Provider = /* @__PURE__ */ __name$h((props) => {
-      var _a2;
-      const { scope, children, ...context3 } = props;
-      const Context2 = ((_a2 = scope == null ? void 0 : scope[scopeName]) == null ? void 0 : _a2[index2]) || BaseContext;
-      const value = __mf_29(() => context3, Object.values(context3));
-      return /* @__PURE__ */ __mf_1$1(Context2.Provider, { value, children });
-    }, "Provider");
-    Provider.displayName = rootComponentName + "Provider";
-    function useContext2(consumerName, scope, options = {}) {
-      var _a2;
-      const { optional = false } = options;
-      const Context2 = ((_a2 = scope == null ? void 0 : scope[scopeName]) == null ? void 0 : _a2[index2]) || BaseContext;
-      const context3 = __mf_21(Context2);
-      if (context3) return context3;
-      if (defaultContext !== void 0) return defaultContext;
-      if (optional) return void 0;
-      throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
-    }
-    __name$h(useContext2, "useContext");
-    return [Provider, useContext2];
-  }
-  __name$h(createContext3, "createContext");
-  const createScope = /* @__PURE__ */ __name$h(() => {
-    const scopeContexts = defaultContexts.map((defaultContext) => {
-      return __mf_10(defaultContext);
-    });
-    return /* @__PURE__ */ __name$h(function useScope(scope) {
-      const contexts = (scope == null ? void 0 : scope[scopeName]) || scopeContexts;
-      return __mf_29(
-        () => ({ [`__scope${scopeName}`]: { ...scope, [scopeName]: contexts } }),
-        [scope, contexts]
-      );
-    }, "useScope");
-  }, "createScope");
-  createScope.scopeName = scopeName;
-  return [createContext3, composeContextScopes(createScope, ...createContextScopeDeps)];
-}
-__name$h(createContextScope, "createContextScope");
-function composeContextScopes(...scopes) {
-  const baseScope = scopes[0];
-  if (scopes.length === 1) return baseScope;
-  const createScope = /* @__PURE__ */ __name$h(() => {
-    const scopeHooks = scopes.map((createScope2) => ({
-      useScope: createScope2(),
-      scopeName: createScope2.scopeName
-    }));
-    return /* @__PURE__ */ __name$h(function useComposedScopes(overrideScopes) {
-      const nextScopes = scopeHooks.reduce((nextScopes2, { useScope, scopeName }) => {
-        const scopeProps = useScope(overrideScopes);
-        const currentScope = scopeProps[`__scope${scopeName}`];
-        return { ...nextScopes2, ...currentScope };
-      }, {});
-      return __mf_29(() => ({ [`__scope${baseScope.scopeName}`]: nextScopes }), [nextScopes]);
-    }, "useComposedScopes");
-  }, "createScope");
-  createScope.scopeName = baseScope.scopeName;
-  return createScope;
-}
-__name$h(composeContextScopes, "composeContextScopes");
-var useLayoutEffect2 = (globalThis == null ? void 0 : globalThis.document) ? __mf_28 : () => {
-};
-var __defProp$h = Object.defineProperty;
-var __name$g = (target, value) => __defProp$h(target, "name", { value, configurable: true });
+__name$5(clamp2, "clamp");
+var __defProp$5 = Object.defineProperty;
+var __name$4 = (target, value) => __defProp$5(target, "name", { value, configurable: true });
 // @__NO_SIDE_EFFECTS__
 function createCollection(name) {
-  const PROVIDER_NAME = name + "CollectionProvider";
-  const [createCollectionContext, createCollectionScope2] = /* @__PURE__ */ createContextScope(PROVIDER_NAME);
+  const PROVIDER_NAME2 = name + "CollectionProvider";
+  const [createCollectionContext, createCollectionScope2] = /* @__PURE__ */ createContextScope(PROVIDER_NAME2);
   const [CollectionProviderImpl, useCollectionContext] = createCollectionContext(
-    PROVIDER_NAME,
+    PROVIDER_NAME2,
     { collectionRef: { current: null }, itemMap: /* @__PURE__ */ new Map() }
   );
-  const CollectionProvider = /* @__PURE__ */ __name$g((props) => {
+  const CollectionProvider = /* @__PURE__ */ __name$4((props) => {
     const { scope, children } = props;
     const ref = __mf_31(null);
     const itemMap = __mf_31(/* @__PURE__ */ new Map()).current;
     return /* @__PURE__ */ __mf_1$1(CollectionProviderImpl, { scope, itemMap, collectionRef: ref, children });
   }, "CollectionProvider");
-  CollectionProvider.displayName = PROVIDER_NAME;
+  CollectionProvider.displayName = PROVIDER_NAME2;
   const COLLECTION_SLOT_NAME = name + "CollectionSlot";
   const CollectionSlotImpl = /* @__PURE__ */ createSlot(COLLECTION_SLOT_NAME);
   const CollectionSlot = __mf_14(
@@ -14172,14 +23893,14 @@ function createCollection(name) {
     }, [context3.collectionRef, context3.itemMap]);
     return getItems;
   }
-  __name$g(useCollection2, "useCollection");
+  __name$4(useCollection2, "useCollection");
   return [
     { Provider: CollectionProvider, Slot: CollectionSlot, ItemSlot: CollectionItemSlot },
     useCollection2,
     createCollectionScope2
   ];
 }
-__name$g(createCollection, "createCollection");
+__name$4(createCollection, "createCollection");
 var __instanciated = /* @__PURE__ */ new WeakMap();
 var OrderedDict = (_a = class extends Map {
   constructor(entries) {
@@ -14478,7 +24199,7 @@ var OrderedDict = (_a = class extends Map {
     }
     return false;
   }
-}, _keys = new WeakMap(), __name$g(_a, "OrderedDict"), _a);
+}, _keys = new WeakMap(), __name$4(_a, "OrderedDict"), _a);
 function at(array, index2) {
   if ("at" in Array.prototype) {
     return Array.prototype.at.call(array, index2);
@@ -14486,36 +24207,36 @@ function at(array, index2) {
   const actualIndex = toSafeIndex(array, index2);
   return actualIndex === -1 ? void 0 : array[actualIndex];
 }
-__name$g(at, "at");
+__name$4(at, "at");
 function toSafeIndex(array, index2) {
   const length = array.length;
   const relativeIndex = toSafeInteger(index2);
   const actualIndex = relativeIndex >= 0 ? relativeIndex : length + relativeIndex;
   return actualIndex < 0 || actualIndex >= length ? -1 : actualIndex;
 }
-__name$g(toSafeIndex, "toSafeIndex");
+__name$4(toSafeIndex, "toSafeIndex");
 function toSafeInteger(number) {
   return number !== number || number === 0 ? 0 : Math.trunc(number);
 }
-__name$g(toSafeInteger, "toSafeInteger");
+__name$4(toSafeInteger, "toSafeInteger");
 // @__NO_SIDE_EFFECTS__
 function createCollection2(name) {
-  const PROVIDER_NAME = name + "CollectionProvider";
-  const [createCollectionContext, createCollectionScope2] = /* @__PURE__ */ createContextScope(PROVIDER_NAME);
-  const [CollectionStableContextProvider, useStableCollectionContext] = createCollectionContext(PROVIDER_NAME);
+  const PROVIDER_NAME2 = name + "CollectionProvider";
+  const [createCollectionContext, createCollectionScope2] = /* @__PURE__ */ createContextScope(PROVIDER_NAME2);
+  const [CollectionStableContextProvider, useStableCollectionContext] = createCollectionContext(PROVIDER_NAME2);
   CollectionStableContextProvider.displayName = name + "CollectionStableContextProvider";
-  const [CollectionStatefulContextProvider, useStatefulCollectionContext] = createCollectionContext(PROVIDER_NAME);
+  const [CollectionStatefulContextProvider, useStatefulCollectionContext] = createCollectionContext(PROVIDER_NAME2);
   CollectionStatefulContextProvider.displayName = name + "CollectionStatefulContextProvider";
-  const CollectionProvider = /* @__PURE__ */ __name$g(({ state, ...props }) => {
+  const CollectionProvider = /* @__PURE__ */ __name$4(({ state, ...props }) => {
     return state ? /* @__PURE__ */ __mf_1$1(CollectionProviderImpl, { ...props, state }) : /* @__PURE__ */ __mf_1$1(CollectionInit, { ...props });
   }, "CollectionProvider");
-  CollectionProvider.displayName = PROVIDER_NAME;
-  const CollectionInit = /* @__PURE__ */ __name$g((props) => {
+  CollectionProvider.displayName = PROVIDER_NAME2;
+  const CollectionInit = /* @__PURE__ */ __name$4((props) => {
     const state = useInitCollection();
     return /* @__PURE__ */ __mf_1$1(CollectionProviderImpl, { ...props, state });
   }, "CollectionInit");
   CollectionInit.displayName = name + "CollectionInit";
-  const CollectionProviderImpl = /* @__PURE__ */ __name$g((props) => {
+  const CollectionProviderImpl = /* @__PURE__ */ __name$4((props) => {
     const { scope, children, state } = props;
     const ref = __mf_31(null);
     const [collectionElement, setCollectionElement] = __mf_32(
@@ -14664,17 +24385,17 @@ function createCollection2(name) {
   function useInitCollection() {
     return __mf_32(new OrderedDict());
   }
-  __name$g(useInitCollection, "useInitCollection");
+  __name$4(useInitCollection, "useInitCollection");
   function useCollection2(scope) {
     const { collection } = useStatefulCollectionContext(name + "CollectionConsumer", scope);
     return collection;
   }
-  __name$g(useCollection2, "useCollection");
+  __name$4(useCollection2, "useCollection");
   function useGetCollection(scope) {
     const { getCollection } = useStableCollectionContext(name + "CollectionConsumer", scope);
     return getCollection;
   }
-  __name$g(useGetCollection, "useGetCollection");
+  __name$4(useGetCollection, "useGetCollection");
   const functions = {
     createCollectionScope: createCollectionScope2,
     useCollection: useCollection2,
@@ -14686,7 +24407,7 @@ function createCollection2(name) {
     functions
   ];
 }
-__name$g(createCollection2, "createCollection");
+__name$4(createCollection2, "createCollection");
 function shallowEqual(a, b) {
   if (a === b) return true;
   if (typeof a !== "object" || typeof b !== "object") return false;
@@ -14700,11 +24421,11 @@ function shallowEqual(a, b) {
   }
   return true;
 }
-__name$g(shallowEqual, "shallowEqual");
+__name$4(shallowEqual, "shallowEqual");
 function isElementPreceding(a, b) {
   return !!(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING);
 }
-__name$g(isElementPreceding, "isElementPreceding");
+__name$4(isElementPreceding, "isElementPreceding");
 function isInDocumentOrder(dict) {
   let previous;
   for (const element of dict.keys()) {
@@ -14718,11 +24439,11 @@ function isInDocumentOrder(dict) {
   }
   return true;
 }
-__name$g(isInDocumentOrder, "isInDocumentOrder");
+__name$4(isInDocumentOrder, "isInDocumentOrder");
 function sortByDocumentPosition(a, b) {
   return !a[1].element || !b[1].element ? 0 : isElementPreceding(a[1].element, b[1].element) ? -1 : 1;
 }
-__name$g(sortByDocumentPosition, "sortByDocumentPosition");
+__name$4(sortByDocumentPosition, "sortByDocumentPosition");
 function getChildListObserver(callback) {
   const observer = new MutationObserver((mutationsList) => {
     for (const mutation of mutationsList) {
@@ -14734,9 +24455,9 @@ function getChildListObserver(callback) {
   });
   return observer;
 }
-__name$g(getChildListObserver, "getChildListObserver");
-var __defProp$g = Object.defineProperty;
-var __name$f = (target, value) => __defProp$g(target, "name", { value, configurable: true });
+__name$4(getChildListObserver, "getChildListObserver");
+var __defProp$4 = Object.defineProperty;
+var __name$3 = (target, value) => __defProp$4(target, "name", { value, configurable: true });
 var Direction$1 = {
   LTR: "ltr"
 };
@@ -14745,4009 +24466,9 @@ function useDirection(localDir) {
   const globalDir = __mf_21(DirectionContext);
   return localDir || globalDir || Direction$1.LTR;
 }
-__name$f(useDirection, "useDirection");
-var __defProp$f = Object.defineProperty;
-var __name$e = (target, value) => __defProp$f(target, "name", { value, configurable: true });
-var useReactInsertionEffect$1 = React$2[" useInsertionEffect ".trim().toString()];
-function useCallbackRef$1(callback) {
-  const callbackRef = __mf_31(callback);
-  if (typeof useReactInsertionEffect$1 === "function") {
-    useReactInsertionEffect$1(() => {
-      callbackRef.current = callback;
-    });
-  } else {
-    useLayoutEffect2(() => {
-      callbackRef.current = callback;
-    });
-  }
-  return __mf_29(() => ((...args) => {
-    var _a2;
-    return (_a2 = callbackRef.current) == null ? void 0 : _a2.call(callbackRef, ...args);
-  }), []);
-}
-__name$e(useCallbackRef$1, "useCallbackRef");
-var __defProp$e = Object.defineProperty;
-var __name$d = (target, value) => __defProp$e(target, "name", { value, configurable: true });
-var CONTEXT_UPDATE = "dismissableLayer.update";
-var POINTER_DOWN_OUTSIDE = "dismissableLayer.pointerDownOutside";
-var FOCUS_OUTSIDE = "dismissableLayer.focusOutside";
-var originalBodyPointerEvents;
-var DismissableLayerContext = __mf_10({
-  layers: /* @__PURE__ */ new Set(),
-  layersWithOutsidePointerEventsDisabled: /* @__PURE__ */ new Set(),
-  branches: /* @__PURE__ */ new Set(),
-  // Outside elements that belong to a layer's own dismiss affordance (eg, a
-  // dialog overlay). Pressing them should dismiss the layer regardless of
-  // whether or not they stop propagation.
-  //
-  // See https://github.com/radix-ui/primitives/issues/3346
-  dismissableSurfaces: /* @__PURE__ */ new Set()
-});
-var DismissableLayer = /* @__PURE__ */ __mf_14(
-  // blank line to reduce diff noise
-  /* @__PURE__ */ __name$d(function DismissableLayer2(props, forwardedRef) {
-    const {
-      disableOutsidePointerEvents = false,
-      deferPointerDownOutside = false,
-      onEscapeKeyDown,
-      onPointerDownOutside,
-      onFocusOutside,
-      onInteractOutside,
-      onDismiss,
-      ...layerProps
-    } = props;
-    const context3 = __mf_21(DismissableLayerContext);
-    const [node, setNode2] = __mf_32(null);
-    const ownerDocument = (node == null ? void 0 : node.ownerDocument) ?? (globalThis == null ? void 0 : globalThis.document);
-    const [, force] = __mf_32({});
-    const composedRefs = useComposedRefs(forwardedRef, setNode2);
-    const layers = Array.from(context3.layers);
-    const [highestLayerWithOutsidePointerEventsDisabled] = [
-      ...context3.layersWithOutsidePointerEventsDisabled
-    ].slice(-1);
-    const highestLayerWithOutsidePointerEventsDisabledIndex = highestLayerWithOutsidePointerEventsDisabled ? layers.indexOf(highestLayerWithOutsidePointerEventsDisabled) : -1;
-    const index2 = node ? layers.indexOf(node) : -1;
-    const isBodyPointerEventsDisabled = context3.layersWithOutsidePointerEventsDisabled.size > 0;
-    const isPointerEventsEnabled = index2 >= highestLayerWithOutsidePointerEventsDisabledIndex;
-    const isDeferredPointerDownOutsideRef = __mf_31(false);
-    const pointerDownOutside = usePointerDownOutside(
-      (event) => {
-        onPointerDownOutside == null ? void 0 : onPointerDownOutside(event);
-        onInteractOutside == null ? void 0 : onInteractOutside(event);
-        if (!event.defaultPrevented) onDismiss == null ? void 0 : onDismiss();
-      },
-      {
-        ownerDocument,
-        deferPointerDownOutside,
-        isDeferredPointerDownOutsideRef,
-        dismissableSurfaces: context3.dismissableSurfaces,
-        shouldHandlePointerDownOutside: __mf_20(
-          (target) => {
-            if (!(target instanceof Node)) {
-              return false;
-            }
-            const isPointerDownOnBranch = [...context3.branches].some(
-              (branch) => branch.contains(target)
-            );
-            return isPointerEventsEnabled && !isPointerDownOnBranch;
-          },
-          [context3.branches, isPointerEventsEnabled]
-        )
-      }
-    );
-    const focusOutside = useFocusOutside((event) => {
-      if (deferPointerDownOutside && isDeferredPointerDownOutsideRef.current) {
-        return;
-      }
-      const target = event.target;
-      const isFocusInBranch = [...context3.branches].some((branch) => branch.contains(target));
-      if (isFocusInBranch) return;
-      onFocusOutside == null ? void 0 : onFocusOutside(event);
-      onInteractOutside == null ? void 0 : onInteractOutside(event);
-      if (!event.defaultPrevented) onDismiss == null ? void 0 : onDismiss();
-    }, ownerDocument);
-    const isHighestLayer = node ? index2 === layers.length - 1 : false;
-    const handleKeyDown2 = useCallbackRef$1((event) => {
-      if (event.key !== "Escape") {
-        return;
-      }
-      onEscapeKeyDown == null ? void 0 : onEscapeKeyDown(event);
-      if (!event.defaultPrevented && onDismiss) {
-        event.preventDefault();
-        onDismiss();
-      }
-    });
-    __mf_24(() => {
-      if (!isHighestLayer) {
-        return;
-      }
-      ownerDocument.addEventListener("keydown", handleKeyDown2, { capture: true });
-      return () => ownerDocument.removeEventListener("keydown", handleKeyDown2, { capture: true });
-    }, [ownerDocument, isHighestLayer, handleKeyDown2]);
-    __mf_24(() => {
-      if (!node) return;
-      if (disableOutsidePointerEvents) {
-        if (context3.layersWithOutsidePointerEventsDisabled.size === 0) {
-          originalBodyPointerEvents = ownerDocument.body.style.pointerEvents;
-          ownerDocument.body.style.pointerEvents = "none";
-        }
-        context3.layersWithOutsidePointerEventsDisabled.add(node);
-      }
-      context3.layers.add(node);
-      dispatchUpdate();
-      return () => {
-        if (disableOutsidePointerEvents) {
-          context3.layersWithOutsidePointerEventsDisabled.delete(node);
-          if (context3.layersWithOutsidePointerEventsDisabled.size === 0) {
-            ownerDocument.body.style.pointerEvents = originalBodyPointerEvents;
-          }
-        }
-      };
-    }, [node, ownerDocument, disableOutsidePointerEvents, context3]);
-    __mf_24(() => {
-      return () => {
-        if (!node) return;
-        context3.layers.delete(node);
-        context3.layersWithOutsidePointerEventsDisabled.delete(node);
-        dispatchUpdate();
-      };
-    }, [node, context3]);
-    __mf_24(() => {
-      const handleUpdate = /* @__PURE__ */ __name$d(() => force({}), "handleUpdate");
-      document.addEventListener(CONTEXT_UPDATE, handleUpdate);
-      return () => document.removeEventListener(CONTEXT_UPDATE, handleUpdate);
-    }, []);
-    return /* @__PURE__ */ __mf_1$1(
-      Primitive.div,
-      {
-        ...layerProps,
-        ref: composedRefs,
-        style: {
-          pointerEvents: isBodyPointerEventsDisabled ? isPointerEventsEnabled ? "auto" : "none" : void 0,
-          ...props.style
-        },
-        onFocusCapture: composeEventHandlers(props.onFocusCapture, focusOutside.onFocusCapture),
-        onBlurCapture: composeEventHandlers(props.onBlurCapture, focusOutside.onBlurCapture),
-        onPointerDownCapture: composeEventHandlers(
-          props.onPointerDownCapture,
-          pointerDownOutside.onPointerDownCapture
-        )
-      }
-    );
-  }, "DismissableLayer")
-);
-function useDismissableLayerSurface() {
-  const context3 = __mf_21(DismissableLayerContext);
-  const [node, setNode2] = __mf_32(null);
-  __mf_24(() => {
-    if (!node) {
-      return;
-    }
-    context3.dismissableSurfaces.add(node);
-    return () => {
-      context3.dismissableSurfaces.delete(node);
-    };
-  }, [node, context3.dismissableSurfaces]);
-  return setNode2;
-}
-__name$d(useDismissableLayerSurface, "useDismissableLayerSurface");
-var IS_TRUE = /* @__PURE__ */ __name$d(() => true, "IS_TRUE");
-function usePointerDownOutside(onPointerDownOutside, args) {
-  const {
-    ownerDocument = globalThis == null ? void 0 : globalThis.document,
-    deferPointerDownOutside = false,
-    isDeferredPointerDownOutsideRef,
-    dismissableSurfaces,
-    shouldHandlePointerDownOutside = IS_TRUE
-  } = args;
-  const handlePointerDownOutside = useCallbackRef$1(onPointerDownOutside);
-  const isPointerInsideReactTreeRef = __mf_31(false);
-  const isPointerDownOutsideRef = __mf_31(false);
-  const interceptedOutsideInteractionEventsRef = __mf_31(/* @__PURE__ */ new Map());
-  const handleClickRef = __mf_31(() => {
-  });
-  __mf_24(() => {
-    function resetOutsideInteraction() {
-      isPointerDownOutsideRef.current = false;
-      isDeferredPointerDownOutsideRef.current = false;
-      interceptedOutsideInteractionEventsRef.current.clear();
-    }
-    __name$d(resetOutsideInteraction, "resetOutsideInteraction");
-    function isOutsideInteractionIntercepted() {
-      return Array.from(interceptedOutsideInteractionEventsRef.current.values()).some(Boolean);
-    }
-    __name$d(isOutsideInteractionIntercepted, "isOutsideInteractionIntercepted");
-    function handleInteractionCapture(event) {
-      if (!isPointerDownOutsideRef.current) {
-        return;
-      }
-      const target = event.target;
-      const isDismissableSurface = target instanceof Node && [...dismissableSurfaces].some((surface) => surface.contains(target));
-      if (!isDismissableSurface) {
-        interceptedOutsideInteractionEventsRef.current.set(event.type, true);
-      }
-      if (event.type === "click") {
-        window.setTimeout(() => {
-          if (isPointerDownOutsideRef.current) {
-            handleClickRef.current();
-          }
-        }, 0);
-      }
-    }
-    __name$d(handleInteractionCapture, "handleInteractionCapture");
-    function handleInteractionBubble(event) {
-      if (isPointerDownOutsideRef.current) {
-        interceptedOutsideInteractionEventsRef.current.set(event.type, false);
-      }
-    }
-    __name$d(handleInteractionBubble, "handleInteractionBubble");
-    const handlePointerDown = /* @__PURE__ */ __name$d((event) => {
-      if (event.target && !isPointerInsideReactTreeRef.current) {
-        let handleAndDispatchPointerDownOutsideEvent2 = function() {
-          ownerDocument.removeEventListener("click", handleClickRef.current);
-          const wasOutsideInteractionIntercepted = isOutsideInteractionIntercepted();
-          resetOutsideInteraction();
-          if (!wasOutsideInteractionIntercepted) {
-            handleAndDispatchCustomEvent(
-              POINTER_DOWN_OUTSIDE,
-              handlePointerDownOutside,
-              eventDetail,
-              { discrete: true }
-            );
-          }
-        };
-        __name$d(handleAndDispatchPointerDownOutsideEvent2, "handleAndDispatchPointerDownOutsideEvent");
-        if (!shouldHandlePointerDownOutside(event.target)) {
-          ownerDocument.removeEventListener("click", handleClickRef.current);
-          resetOutsideInteraction();
-          isPointerInsideReactTreeRef.current = false;
-          return;
-        }
-        const eventDetail = { originalEvent: event };
-        isPointerDownOutsideRef.current = true;
-        isDeferredPointerDownOutsideRef.current = deferPointerDownOutside && event.button === 0;
-        interceptedOutsideInteractionEventsRef.current.clear();
-        if (!deferPointerDownOutside || event.button !== 0) {
-          handleAndDispatchPointerDownOutsideEvent2();
-        } else {
-          ownerDocument.removeEventListener("click", handleClickRef.current);
-          handleClickRef.current = handleAndDispatchPointerDownOutsideEvent2;
-          ownerDocument.addEventListener("click", handleClickRef.current, { once: true });
-        }
-      } else {
-        ownerDocument.removeEventListener("click", handleClickRef.current);
-        resetOutsideInteraction();
-      }
-      isPointerInsideReactTreeRef.current = false;
-    }, "handlePointerDown");
-    const outsideInteractionEvents = [
-      "pointerup",
-      "mousedown",
-      "mouseup",
-      "touchstart",
-      "touchend",
-      "click"
-    ];
-    for (const eventName of outsideInteractionEvents) {
-      ownerDocument.addEventListener(eventName, handleInteractionCapture, true);
-      ownerDocument.addEventListener(eventName, handleInteractionBubble);
-    }
-    const timerId = window.setTimeout(() => {
-      ownerDocument.addEventListener("pointerdown", handlePointerDown);
-    }, 0);
-    return () => {
-      window.clearTimeout(timerId);
-      ownerDocument.removeEventListener("pointerdown", handlePointerDown);
-      ownerDocument.removeEventListener("click", handleClickRef.current);
-      for (const eventName of outsideInteractionEvents) {
-        ownerDocument.removeEventListener(eventName, handleInteractionCapture, true);
-        ownerDocument.removeEventListener(eventName, handleInteractionBubble);
-      }
-    };
-  }, [
-    ownerDocument,
-    handlePointerDownOutside,
-    deferPointerDownOutside,
-    isDeferredPointerDownOutsideRef,
-    dismissableSurfaces,
-    shouldHandlePointerDownOutside
-  ]);
-  return {
-    // ensures we check React component tree (not just DOM tree)
-    onPointerDownCapture: /* @__PURE__ */ __name$d(() => isPointerInsideReactTreeRef.current = true, "onPointerDownCapture")
-  };
-}
-__name$d(usePointerDownOutside, "usePointerDownOutside");
-function useFocusOutside(onFocusOutside, ownerDocument = globalThis == null ? void 0 : globalThis.document) {
-  const handleFocusOutside = useCallbackRef$1(onFocusOutside);
-  const isFocusInsideReactTreeRef = __mf_31(false);
-  __mf_24(() => {
-    const handleFocus = /* @__PURE__ */ __name$d((event) => {
-      if (event.target && !isFocusInsideReactTreeRef.current) {
-        const eventDetail = { originalEvent: event };
-        handleAndDispatchCustomEvent(FOCUS_OUTSIDE, handleFocusOutside, eventDetail, {
-          discrete: false
-        });
-      }
-    }, "handleFocus");
-    ownerDocument.addEventListener("focusin", handleFocus);
-    return () => ownerDocument.removeEventListener("focusin", handleFocus);
-  }, [ownerDocument, handleFocusOutside]);
-  return {
-    onFocusCapture: /* @__PURE__ */ __name$d(() => isFocusInsideReactTreeRef.current = true, "onFocusCapture"),
-    onBlurCapture: /* @__PURE__ */ __name$d(() => isFocusInsideReactTreeRef.current = false, "onBlurCapture")
-  };
-}
-__name$d(useFocusOutside, "useFocusOutside");
-function dispatchUpdate() {
-  const event = new CustomEvent(CONTEXT_UPDATE);
-  document.dispatchEvent(event);
-}
-__name$d(dispatchUpdate, "dispatchUpdate");
-function handleAndDispatchCustomEvent(name, handler, detail, { discrete }) {
-  const target = detail.originalEvent.target;
-  const event = new CustomEvent(name, { bubbles: false, cancelable: true, detail });
-  if (handler) target.addEventListener(name, handler, { once: true });
-  if (discrete) {
-    dispatchDiscreteCustomEvent(target, event);
-  } else {
-    target.dispatchEvent(event);
-  }
-}
-__name$d(handleAndDispatchCustomEvent, "handleAndDispatchCustomEvent");
-var __defProp$d = Object.defineProperty;
-var __name$c = (target, value) => __defProp$d(target, "name", { value, configurable: true });
-var count$1 = 0;
-var guards = null;
-function FocusGuards(props) {
-  useFocusGuards();
-  return props.children;
-}
-__name$c(FocusGuards, "FocusGuards");
-function useFocusGuards() {
-  __mf_24(() => {
-    if (!guards) {
-      guards = { start: createFocusGuard(), end: createFocusGuard() };
-    }
-    const { start, end } = guards;
-    if (document.body.firstElementChild !== start) {
-      document.body.insertAdjacentElement("afterbegin", start);
-    }
-    if (document.body.lastElementChild !== end) {
-      document.body.insertAdjacentElement("beforeend", end);
-    }
-    count$1++;
-    return () => {
-      if (count$1 === 1) {
-        guards == null ? void 0 : guards.start.remove();
-        guards == null ? void 0 : guards.end.remove();
-        guards = null;
-      }
-      count$1 = Math.max(0, count$1 - 1);
-    };
-  }, []);
-}
-__name$c(useFocusGuards, "useFocusGuards");
-function createFocusGuard() {
-  const element = document.createElement("span");
-  element.setAttribute("data-radix-focus-guard", "");
-  element.tabIndex = 0;
-  element.style.outline = "none";
-  element.style.opacity = "0";
-  element.style.position = "fixed";
-  element.style.pointerEvents = "none";
-  return element;
-}
-__name$c(createFocusGuard, "createFocusGuard");
-var __defProp$c = Object.defineProperty;
-var __name$b = (target, value) => __defProp$c(target, "name", { value, configurable: true });
-var AUTOFOCUS_ON_MOUNT = "focusScope.autoFocusOnMount";
-var AUTOFOCUS_ON_UNMOUNT = "focusScope.autoFocusOnUnmount";
-var EVENT_OPTIONS = { bubbles: false, cancelable: true };
-var FocusScope = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$b(function FocusScope2(props, forwardedRef) {
-    const {
-      loop = false,
-      trapped = false,
-      branches,
-      onMountAutoFocus: onMountAutoFocusProp,
-      onUnmountAutoFocus: onUnmountAutoFocusProp,
-      ...scopeProps
-    } = props;
-    const [container, setContainer] = __mf_32(null);
-    const onMountAutoFocus = useCallbackRef$1(onMountAutoFocusProp);
-    const onUnmountAutoFocus = useCallbackRef$1(onUnmountAutoFocusProp);
-    const lastFocusedElementRef = __mf_31(null);
-    const composedRefs = useComposedRefs(forwardedRef, setContainer);
-    const branchesRef = __mf_31(branches);
-    __mf_24(() => {
-      branchesRef.current = branches;
-    });
-    const isTargetInScope = __mf_20(
-      (target) => {
-        var _a2;
-        if (!target) return false;
-        if (container == null ? void 0 : container.contains(target)) return true;
-        return Boolean((_a2 = branchesRef.current) == null ? void 0 : _a2.some((branch) => branch.contains(target)));
-      },
-      [container]
-    );
-    const focusScope = __mf_31({
-      paused: false,
-      pause() {
-        this.paused = true;
-      },
-      resume() {
-        this.paused = false;
-      }
-    }).current;
-    __mf_24(() => {
-      if (trapped) {
-        let handleFocusIn2 = function(event) {
-          if (focusScope.paused || !container) return;
-          const target = event.target;
-          if (isTargetInScope(target)) {
-            lastFocusedElementRef.current = target;
-          } else {
-            focus$1(lastFocusedElementRef.current, { select: true });
-          }
-        }, handleFocusOut2 = function(event) {
-          if (focusScope.paused || !container) return;
-          const relatedTarget = event.relatedTarget;
-          if (relatedTarget === null) return;
-          if (!isTargetInScope(relatedTarget)) {
-            focus$1(lastFocusedElementRef.current, { select: true });
-          }
-        }, handleMutations2 = function(mutations) {
-          const focusedElement = document.activeElement;
-          if (focusedElement !== document.body) return;
-          for (const mutation of mutations) {
-            if (mutation.removedNodes.length > 0) focus$1(container);
-          }
-        };
-        __name$b(handleFocusIn2, "handleFocusIn");
-        __name$b(handleFocusOut2, "handleFocusOut");
-        __name$b(handleMutations2, "handleMutations");
-        document.addEventListener("focusin", handleFocusIn2);
-        document.addEventListener("focusout", handleFocusOut2);
-        const mutationObserver = new MutationObserver(handleMutations2);
-        if (container) mutationObserver.observe(container, { childList: true, subtree: true });
-        return () => {
-          document.removeEventListener("focusin", handleFocusIn2);
-          document.removeEventListener("focusout", handleFocusOut2);
-          mutationObserver.disconnect();
-        };
-      }
-    }, [trapped, container, focusScope.paused, isTargetInScope]);
-    __mf_24(() => {
-      if (container) {
-        focusScopesStack.add(focusScope);
-        const previouslyFocusedElement = document.activeElement;
-        const hasFocusedCandidate = container.contains(previouslyFocusedElement);
-        if (!hasFocusedCandidate) {
-          const mountEvent = new CustomEvent(AUTOFOCUS_ON_MOUNT, EVENT_OPTIONS);
-          container.addEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
-          container.dispatchEvent(mountEvent);
-          if (!mountEvent.defaultPrevented) {
-            focusFirst(removeLinks(getTabbableCandidates(container)), { select: true });
-            if (document.activeElement === previouslyFocusedElement) {
-              focus$1(container);
-            }
-          }
-        }
-        return () => {
-          container.removeEventListener(AUTOFOCUS_ON_MOUNT, onMountAutoFocus);
-          const ownerDocument = container.ownerDocument;
-          const UnmountEvent = CustomEvent;
-          setTimeout(() => {
-            const unmountEvent = new UnmountEvent(AUTOFOCUS_ON_UNMOUNT, EVENT_OPTIONS);
-            container.addEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
-            container.dispatchEvent(unmountEvent);
-            if (!unmountEvent.defaultPrevented) {
-              focus$1(previouslyFocusedElement ?? ownerDocument.body, { select: true });
-            }
-            container.removeEventListener(AUTOFOCUS_ON_UNMOUNT, onUnmountAutoFocus);
-            focusScopesStack.remove(focusScope);
-          }, 0);
-        };
-      }
-    }, [container, onMountAutoFocus, onUnmountAutoFocus, focusScope]);
-    const handleKeyDown2 = __mf_20(
-      (event) => {
-        if (!loop && !trapped) return;
-        if (focusScope.paused) return;
-        const isTabKey = event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey;
-        const focusedElement = document.activeElement;
-        if (isTabKey && focusedElement) {
-          const container2 = event.currentTarget;
-          const [first2, last] = getTabbableEdges(container2);
-          const hasTabbableElementsInside = first2 && last;
-          if (!hasTabbableElementsInside) {
-            if (focusedElement === container2) event.preventDefault();
-          } else {
-            if (!event.shiftKey && focusedElement === last) {
-              event.preventDefault();
-              if (loop) focus$1(first2, { select: true });
-            } else if (event.shiftKey && focusedElement === first2) {
-              event.preventDefault();
-              if (loop) focus$1(last, { select: true });
-            }
-          }
-        }
-      },
-      [loop, trapped, focusScope.paused]
-    );
-    return /* @__PURE__ */ __mf_1$1(Primitive.div, { tabIndex: -1, ...scopeProps, ref: composedRefs, onKeyDown: handleKeyDown2 });
-  }, "FocusScope")
-);
-var FocusScopeBranchContext = __mf_10(null);
-function FocusScopeBranchProvider({ registry, children }) {
-  if (!registry) {
-    return children;
-  }
-  return /* @__PURE__ */ __mf_1$1(FocusScopeBranchContext.Provider, { value: registry, children });
-}
-__name$b(FocusScopeBranchProvider, "FocusScopeBranchProvider");
-function useFocusScopeBranchRegistry() {
-  const [nodes, setNodes] = __mf_32([]);
-  const registry = __mf_29(
-    () => ({
-      add: /* @__PURE__ */ __name$b((node) => setNodes((prev) => prev.includes(node) ? prev : [...prev, node]), "add"),
-      remove: /* @__PURE__ */ __name$b((node) => setNodes((prev) => prev.filter((current) => current !== node)), "remove")
-    }),
-    []
-  );
-  return { nodes, registry };
-}
-__name$b(useFocusScopeBranchRegistry, "useFocusScopeBranchRegistry");
-function useFocusScopeBranch(node) {
-  const registry = __mf_21(FocusScopeBranchContext);
-  __mf_24(() => {
-    if (!node || !registry) return;
-    registry.add(node);
-    return () => registry.remove(node);
-  }, [node, registry]);
-}
-__name$b(useFocusScopeBranch, "useFocusScopeBranch");
-function focusFirst(candidates, { select = false } = {}) {
-  const previouslyFocusedElement = document.activeElement;
-  for (const candidate of candidates) {
-    focus$1(candidate, { select });
-    if (document.activeElement !== previouslyFocusedElement) return;
-  }
-}
-__name$b(focusFirst, "focusFirst");
-function getTabbableEdges(container) {
-  const candidates = getTabbableCandidates(container);
-  const first2 = findVisible(candidates, container);
-  const last = findVisible(candidates.reverse(), container);
-  return [first2, last];
-}
-__name$b(getTabbableEdges, "getTabbableEdges");
-function getTabbableCandidates(container) {
-  const nodes = [];
-  const document2 = container.ownerDocument;
-  const walker = document2.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, {
-    acceptNode: /* @__PURE__ */ __name$b((node) => {
-      const isHiddenInput = node.tagName === "INPUT" && node.type === "hidden";
-      if (node.disabled || node.hidden || isHiddenInput) {
-        return NodeFilter.FILTER_SKIP;
-      }
-      return node.tabIndex >= 0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
-    }, "acceptNode")
-  });
-  while (walker.nextNode()) {
-    nodes.push(walker.currentNode);
-  }
-  return nodes;
-}
-__name$b(getTabbableCandidates, "getTabbableCandidates");
-function findVisible(elements, container) {
-  const canUseCheckVisibility = typeof container.checkVisibility === "function" && container.checkVisibility({ checkVisibilityCSS: true });
-  for (const element of elements) {
-    const hidden = canUseCheckVisibility ? !element.checkVisibility({ checkVisibilityCSS: true }) : isHidden(element, { upTo: container });
-    if (!hidden) {
-      return element;
-    }
-  }
-}
-__name$b(findVisible, "findVisible");
-function isHidden(node, { upTo }) {
-  if (getComputedStyle(node).visibility === "hidden") return true;
-  while (node) {
-    if (upTo !== void 0 && node === upTo) return false;
-    if (getComputedStyle(node).display === "none") return true;
-    node = node.parentElement;
-  }
-  return false;
-}
-__name$b(isHidden, "isHidden");
-function isSelectableInput(element) {
-  return element.tagName === "INPUT" && typeof element.select === "function";
-}
-__name$b(isSelectableInput, "isSelectableInput");
-function focus$1(element, { select = false } = {}) {
-  if (element && element.focus) {
-    const ownerDocument = element.ownerDocument ?? document;
-    const previouslyFocusedElement = ownerDocument.activeElement;
-    element.focus({ preventScroll: true });
-    if (element !== previouslyFocusedElement && isSelectableInput(element) && select)
-      element.select();
-  }
-}
-__name$b(focus$1, "focus");
-var focusScopesStack = createFocusScopesStack();
-function createFocusScopesStack() {
-  let stack = [];
-  return {
-    add(focusScope) {
-      const activeFocusScope = stack[0];
-      if (focusScope !== activeFocusScope) {
-        activeFocusScope == null ? void 0 : activeFocusScope.pause();
-      }
-      stack = arrayRemove(stack, focusScope);
-      stack.unshift(focusScope);
-    },
-    remove(focusScope) {
-      var _a2;
-      stack = arrayRemove(stack, focusScope);
-      (_a2 = stack[0]) == null ? void 0 : _a2.resume();
-    }
-  };
-}
-__name$b(createFocusScopesStack, "createFocusScopesStack");
-function arrayRemove(array, item) {
-  const updatedArray = [...array];
-  const index2 = updatedArray.indexOf(item);
-  if (index2 !== -1) {
-    updatedArray.splice(index2, 1);
-  }
-  return updatedArray;
-}
-__name$b(arrayRemove, "arrayRemove");
-function removeLinks(items) {
-  return items.filter((item) => item.tagName !== "A");
-}
-__name$b(removeLinks, "removeLinks");
-var __defProp$b = Object.defineProperty;
-var __name$a = (target, value) => __defProp$b(target, "name", { value, configurable: true });
-var useReactId = React$2[" useId ".trim().toString()] || (() => void 0);
-var count = 0;
-function useId(deterministicId) {
-  const [id, setId] = __mf_32(useReactId());
-  useLayoutEffect2(() => {
-    if (!deterministicId) setId((reactId) => reactId ?? String(count++));
-  }, [deterministicId]);
-  return deterministicId || (id ? `radix-${id}` : "");
-}
-__name$a(useId, "useId");
-const sides = ["top", "right", "bottom", "left"];
-const min = Math.min;
-const max = Math.max;
-const round = Math.round;
-const floor = Math.floor;
-const createCoords = (v) => ({
-  x: v,
-  y: v
-});
-const oppositeSideMap = {
-  left: "right",
-  right: "left",
-  bottom: "top",
-  top: "bottom"
-};
-function clamp2(start, value, end) {
-  return max(start, min(value, end));
-}
-function evaluate(value, param) {
-  return typeof value === "function" ? value(param) : value;
-}
-function getSide$1(placement) {
-  return placement.split("-")[0];
-}
-function getAlignment(placement) {
-  return placement.split("-")[1];
-}
-function getOppositeAxis(axis) {
-  return axis === "x" ? "y" : "x";
-}
-function getAxisLength(axis) {
-  return axis === "y" ? "height" : "width";
-}
-function getSideAxis(placement) {
-  const firstChar = placement[0];
-  return firstChar === "t" || firstChar === "b" ? "y" : "x";
-}
-function getAlignmentAxis(placement) {
-  return getOppositeAxis(getSideAxis(placement));
-}
-function getAlignmentSides(placement, rects, rtl) {
-  if (rtl === void 0) {
-    rtl = false;
-  }
-  const alignment = getAlignment(placement);
-  const alignmentAxis = getAlignmentAxis(placement);
-  const length = getAxisLength(alignmentAxis);
-  let mainAlignmentSide = alignmentAxis === "x" ? alignment === (rtl ? "end" : "start") ? "right" : "left" : alignment === "start" ? "bottom" : "top";
-  if (rects.reference[length] > rects.floating[length]) {
-    mainAlignmentSide = getOppositePlacement(mainAlignmentSide);
-  }
-  return [mainAlignmentSide, getOppositePlacement(mainAlignmentSide)];
-}
-function getExpandedPlacements(placement) {
-  const oppositePlacement = getOppositePlacement(placement);
-  return [getOppositeAlignmentPlacement(placement), oppositePlacement, getOppositeAlignmentPlacement(oppositePlacement)];
-}
-function getOppositeAlignmentPlacement(placement) {
-  return placement.includes("start") ? placement.replace("start", "end") : placement.replace("end", "start");
-}
-const lrPlacement = ["left", "right"];
-const rlPlacement = ["right", "left"];
-const tbPlacement = ["top", "bottom"];
-const btPlacement = ["bottom", "top"];
-function getSideList(side, isStart, rtl) {
-  switch (side) {
-    case "top":
-    case "bottom":
-      if (rtl) return isStart ? rlPlacement : lrPlacement;
-      return isStart ? lrPlacement : rlPlacement;
-    case "left":
-    case "right":
-      return isStart ? tbPlacement : btPlacement;
-    default:
-      return [];
-  }
-}
-function getOppositeAxisPlacements(placement, flipAlignment, direction, rtl) {
-  const alignment = getAlignment(placement);
-  let list = getSideList(getSide$1(placement), direction === "start", rtl);
-  if (alignment) {
-    list = list.map((side) => side + "-" + alignment);
-    if (flipAlignment) {
-      list = list.concat(list.map(getOppositeAlignmentPlacement));
-    }
-  }
-  return list;
-}
-function getOppositePlacement(placement) {
-  const side = getSide$1(placement);
-  return oppositeSideMap[side] + placement.slice(side.length);
-}
-function expandPaddingObject(padding) {
-  var _padding$top, _padding$right, _padding$bottom, _padding$left;
-  return {
-    top: (_padding$top = padding.top) != null ? _padding$top : 0,
-    right: (_padding$right = padding.right) != null ? _padding$right : 0,
-    bottom: (_padding$bottom = padding.bottom) != null ? _padding$bottom : 0,
-    left: (_padding$left = padding.left) != null ? _padding$left : 0
-  };
-}
-function getPaddingObject(padding) {
-  return typeof padding !== "number" ? expandPaddingObject(padding) : {
-    top: padding,
-    right: padding,
-    bottom: padding,
-    left: padding
-  };
-}
-function rectToClientRect(rect) {
-  const {
-    x,
-    y,
-    width,
-    height
-  } = rect;
-  return {
-    width,
-    height,
-    top: y,
-    left: x,
-    right: x + width,
-    bottom: y + height,
-    x,
-    y
-  };
-}
-function computeCoordsFromPlacement(_ref, placement, rtl) {
-  let {
-    reference,
-    floating
-  } = _ref;
-  const sideAxis = getSideAxis(placement);
-  const alignmentAxis = getAlignmentAxis(placement);
-  const alignLength = getAxisLength(alignmentAxis);
-  const side = getSide$1(placement);
-  const isVertical = sideAxis === "y";
-  const commonX = reference.x + reference.width / 2 - floating.width / 2;
-  const commonY = reference.y + reference.height / 2 - floating.height / 2;
-  const commonAlign = reference[alignLength] / 2 - floating[alignLength] / 2;
-  let coords;
-  switch (side) {
-    case "top":
-      coords = {
-        x: commonX,
-        y: reference.y - floating.height
-      };
-      break;
-    case "bottom":
-      coords = {
-        x: commonX,
-        y: reference.y + reference.height
-      };
-      break;
-    case "right":
-      coords = {
-        x: reference.x + reference.width,
-        y: commonY
-      };
-      break;
-    case "left":
-      coords = {
-        x: reference.x - floating.width,
-        y: commonY
-      };
-      break;
-    default:
-      coords = {
-        x: reference.x,
-        y: reference.y
-      };
-  }
-  const alignment = getAlignment(placement);
-  if (alignment) {
-    coords[alignmentAxis] += commonAlign * (alignment === "end" ? 1 : -1) * (rtl && isVertical ? -1 : 1);
-  }
-  return coords;
-}
-async function detectOverflow(state, options) {
-  var _await$platform$isEle;
-  if (options === void 0) {
-    options = {};
-  }
-  const {
-    x,
-    y,
-    platform: platform2,
-    rects,
-    elements,
-    strategy
-  } = state;
-  const {
-    boundary = "clippingAncestors",
-    rootBoundary = "viewport",
-    elementContext = "floating",
-    altBoundary = false,
-    padding = 0
-  } = evaluate(options, state);
-  const paddingObject = getPaddingObject(padding);
-  const altContext = elementContext === "floating" ? "reference" : "floating";
-  const element = elements[altBoundary ? altContext : elementContext];
-  const clippingClientRect = rectToClientRect(await platform2.getClippingRect({
-    element: ((_await$platform$isEle = await (platform2.isElement == null ? void 0 : platform2.isElement(element))) != null ? _await$platform$isEle : true) ? element : element.contextElement || await (platform2.getDocumentElement == null ? void 0 : platform2.getDocumentElement(elements.floating)),
-    boundary,
-    rootBoundary,
-    strategy
-  }));
-  const rect = elementContext === "floating" ? {
-    x,
-    y,
-    width: rects.floating.width,
-    height: rects.floating.height
-  } : rects.reference;
-  const offsetParent = await (platform2.getOffsetParent == null ? void 0 : platform2.getOffsetParent(elements.floating));
-  const offsetScale = await (platform2.isElement == null ? void 0 : platform2.isElement(offsetParent)) && await (platform2.getScale == null ? void 0 : platform2.getScale(offsetParent)) || {
-    x: 1,
-    y: 1
-  };
-  const elementClientRect = rectToClientRect(platform2.convertOffsetParentRelativeRectToViewportRelativeRect ? await platform2.convertOffsetParentRelativeRectToViewportRelativeRect({
-    elements,
-    rect,
-    offsetParent,
-    strategy
-  }) : rect);
-  return {
-    top: (clippingClientRect.top - elementClientRect.top + paddingObject.top) / offsetScale.y,
-    bottom: (elementClientRect.bottom - clippingClientRect.bottom + paddingObject.bottom) / offsetScale.y,
-    left: (clippingClientRect.left - elementClientRect.left + paddingObject.left) / offsetScale.x,
-    right: (elementClientRect.right - clippingClientRect.right + paddingObject.right) / offsetScale.x
-  };
-}
-const MAX_RESET_COUNT = 50;
-const computePosition$1 = async (reference, floating, config3) => {
-  const {
-    placement = "bottom",
-    strategy = "absolute",
-    middleware = [],
-    platform: platform2
-  } = config3;
-  const platformWithDetectOverflow = platform2.detectOverflow ? platform2 : {
-    ...platform2,
-    detectOverflow
-  };
-  const rtl = await (platform2.isRTL == null ? void 0 : platform2.isRTL(floating));
-  let rects = await platform2.getElementRects({
-    reference,
-    floating,
-    strategy
-  });
-  let {
-    x,
-    y
-  } = computeCoordsFromPlacement(rects, placement, rtl);
-  let statefulPlacement = placement;
-  let resetCount = 0;
-  const middlewareData = {};
-  for (let i = 0; i < middleware.length; i++) {
-    const currentMiddleware = middleware[i];
-    if (!currentMiddleware) {
-      continue;
-    }
-    const {
-      name,
-      fn
-    } = currentMiddleware;
-    const {
-      x: nextX,
-      y: nextY,
-      data,
-      reset: reset2
-    } = await fn({
-      x,
-      y,
-      initialPlacement: placement,
-      placement: statefulPlacement,
-      strategy,
-      middlewareData,
-      rects,
-      platform: platformWithDetectOverflow,
-      elements: {
-        reference,
-        floating
-      }
-    });
-    x = nextX != null ? nextX : x;
-    y = nextY != null ? nextY : y;
-    middlewareData[name] = {
-      ...middlewareData[name],
-      ...data
-    };
-    if (reset2 && resetCount < MAX_RESET_COUNT) {
-      resetCount++;
-      if (typeof reset2 === "object") {
-        if (reset2.placement) {
-          statefulPlacement = reset2.placement;
-        }
-        if (reset2.rects) {
-          rects = reset2.rects === true ? await platform2.getElementRects({
-            reference,
-            floating,
-            strategy
-          }) : reset2.rects;
-        }
-        ({
-          x,
-          y
-        } = computeCoordsFromPlacement(rects, statefulPlacement, rtl));
-      }
-      i = -1;
-    }
-  }
-  return {
-    x,
-    y,
-    placement: statefulPlacement,
-    strategy,
-    middlewareData
-  };
-};
-const arrow$4 = (options) => ({
-  name: "arrow",
-  options,
-  async fn(state) {
-    const {
-      x,
-      y,
-      placement,
-      rects,
-      platform: platform2,
-      elements,
-      middlewareData
-    } = state;
-    const {
-      element,
-      padding = 0
-    } = evaluate(options, state) || {};
-    if (element == null) {
-      return {};
-    }
-    const paddingObject = getPaddingObject(padding);
-    const coords = {
-      x,
-      y
-    };
-    const axis = getAlignmentAxis(placement);
-    const length = getAxisLength(axis);
-    const arrowDimensions = await platform2.getDimensions(element);
-    const isYAxis = axis === "y";
-    const minProp = isYAxis ? "top" : "left";
-    const maxProp = isYAxis ? "bottom" : "right";
-    const clientProp = isYAxis ? "clientHeight" : "clientWidth";
-    const endDiff = rects.reference[length] + rects.reference[axis] - coords[axis] - rects.floating[length];
-    const startDiff = coords[axis] - rects.reference[axis];
-    const arrowOffsetParent = await (platform2.getOffsetParent == null ? void 0 : platform2.getOffsetParent(element));
-    let clientSize = arrowOffsetParent ? arrowOffsetParent[clientProp] : 0;
-    if (!clientSize || !await (platform2.isElement == null ? void 0 : platform2.isElement(arrowOffsetParent))) {
-      clientSize = elements.floating[clientProp] || rects.floating[length];
-    }
-    const centerToReference = endDiff / 2 - startDiff / 2;
-    const largestPossiblePadding = clientSize / 2 - arrowDimensions[length] / 2 - 1;
-    const minPadding = min(paddingObject[minProp], largestPossiblePadding);
-    const maxPadding = min(paddingObject[maxProp], largestPossiblePadding);
-    const max2 = clientSize - arrowDimensions[length] - maxPadding;
-    const center = clientSize / 2 - arrowDimensions[length] / 2 + centerToReference;
-    const offset2 = clamp2(minPadding, center, max2);
-    const shouldAddOffset = !middlewareData.arrow && getAlignment(placement) != null && center !== offset2 && rects.reference[length] / 2 - (center < minPadding ? minPadding : maxPadding) - arrowDimensions[length] / 2 < 0;
-    const alignmentOffset = shouldAddOffset ? center < minPadding ? center - minPadding : center - max2 : 0;
-    return {
-      [axis]: coords[axis] + alignmentOffset,
-      data: {
-        [axis]: offset2,
-        centerOffset: center - offset2 - alignmentOffset,
-        ...shouldAddOffset && {
-          alignmentOffset
-        }
-      },
-      reset: shouldAddOffset
-    };
-  }
-});
-const flip$2 = function(options) {
-  if (options === void 0) {
-    options = {};
-  }
-  return {
-    name: "flip",
-    options,
-    async fn(state) {
-      var _middlewareData$arrow, _middlewareData$flip;
-      const {
-        placement,
-        middlewareData,
-        rects,
-        initialPlacement,
-        platform: platform2,
-        elements
-      } = state;
-      const {
-        mainAxis: checkMainAxis = true,
-        crossAxis: checkCrossAxis = true,
-        fallbackPlacements: specifiedFallbackPlacements,
-        fallbackStrategy = "bestFit",
-        fallbackAxisSideDirection = "none",
-        flipAlignment = true,
-        ...detectOverflowOptions
-      } = evaluate(options, state);
-      if ((_middlewareData$arrow = middlewareData.arrow) != null && _middlewareData$arrow.alignmentOffset) {
-        return {};
-      }
-      const side = getSide$1(placement);
-      const initialSideAxis = getSideAxis(initialPlacement);
-      const isBasePlacement = getSide$1(initialPlacement) === initialPlacement;
-      const rtl = await (platform2.isRTL == null ? void 0 : platform2.isRTL(elements.floating));
-      const fallbackPlacements = specifiedFallbackPlacements || (isBasePlacement || !flipAlignment ? [getOppositePlacement(initialPlacement)] : getExpandedPlacements(initialPlacement));
-      const hasFallbackAxisSideDirection = fallbackAxisSideDirection !== "none";
-      if (!specifiedFallbackPlacements && hasFallbackAxisSideDirection) {
-        fallbackPlacements.push(...getOppositeAxisPlacements(initialPlacement, flipAlignment, fallbackAxisSideDirection, rtl));
-      }
-      const placements = [initialPlacement, ...fallbackPlacements];
-      const overflow = await platform2.detectOverflow(state, detectOverflowOptions);
-      const overflows = [];
-      let overflowsData = ((_middlewareData$flip = middlewareData.flip) == null ? void 0 : _middlewareData$flip.overflows) || [];
-      if (checkMainAxis) {
-        overflows.push(overflow[side]);
-      }
-      if (checkCrossAxis) {
-        const sides2 = getAlignmentSides(placement, rects, rtl);
-        overflows.push(overflow[sides2[0]], overflow[sides2[1]]);
-      }
-      overflowsData = [...overflowsData, {
-        placement,
-        overflows
-      }];
-      if (!overflows.every((side2) => side2 <= 0)) {
-        var _middlewareData$flip2, _overflowsData$filter;
-        const nextIndex = (((_middlewareData$flip2 = middlewareData.flip) == null ? void 0 : _middlewareData$flip2.index) || 0) + 1;
-        const nextPlacement = placements[nextIndex];
-        if (nextPlacement) {
-          const ignoreCrossAxisOverflow = checkCrossAxis === "alignment" ? initialSideAxis !== getSideAxis(nextPlacement) : false;
-          if (!ignoreCrossAxisOverflow || // We leave the current main axis only if every placement on that axis
-          // overflows the main axis.
-          overflowsData.every((d) => getSideAxis(d.placement) === initialSideAxis ? d.overflows[0] > 0 : true)) {
-            return {
-              data: {
-                index: nextIndex,
-                overflows: overflowsData
-              },
-              reset: {
-                placement: nextPlacement
-              }
-            };
-          }
-        }
-        let resetPlacement = (_overflowsData$filter = overflowsData.filter((d) => d.overflows[0] <= 0).sort((a, b) => a.overflows[1] - b.overflows[1])[0]) == null ? void 0 : _overflowsData$filter.placement;
-        if (!resetPlacement) {
-          switch (fallbackStrategy) {
-            case "bestFit": {
-              var _overflowsData$filter2;
-              const placement2 = (_overflowsData$filter2 = overflowsData.filter((d) => {
-                if (hasFallbackAxisSideDirection) {
-                  const currentSideAxis = getSideAxis(d.placement);
-                  return currentSideAxis === initialSideAxis || // Create a bias to the `y` side axis due to horizontal
-                  // reading directions favoring greater width.
-                  currentSideAxis === "y";
-                }
-                return true;
-              }).map((d) => [d.placement, d.overflows.filter((overflow2) => overflow2 > 0).reduce((acc, overflow2) => acc + overflow2, 0)]).sort((a, b) => a[1] - b[1])[0]) == null ? void 0 : _overflowsData$filter2[0];
-              if (placement2) {
-                resetPlacement = placement2;
-              }
-              break;
-            }
-            case "initialPlacement":
-              resetPlacement = initialPlacement;
-              break;
-          }
-        }
-        if (placement !== resetPlacement) {
-          return {
-            reset: {
-              placement: resetPlacement
-            }
-          };
-        }
-      }
-      return {};
-    }
-  };
-};
-function getSideOffsets(overflow, rect) {
-  return {
-    top: overflow.top - rect.height,
-    right: overflow.right - rect.width,
-    bottom: overflow.bottom - rect.height,
-    left: overflow.left - rect.width
-  };
-}
-function isAnySideFullyClipped(overflow) {
-  return sides.some((side) => overflow[side] >= 0);
-}
-const hide$2 = function(options) {
-  if (options === void 0) {
-    options = {};
-  }
-  return {
-    name: "hide",
-    options,
-    async fn(state) {
-      const {
-        rects,
-        platform: platform2
-      } = state;
-      const {
-        strategy = "referenceHidden",
-        ...detectOverflowOptions
-      } = evaluate(options, state);
-      switch (strategy) {
-        case "referenceHidden": {
-          const overflow = await platform2.detectOverflow(state, {
-            ...detectOverflowOptions,
-            elementContext: "reference"
-          });
-          const offsets = getSideOffsets(overflow, rects.reference);
-          return {
-            data: {
-              referenceHiddenOffsets: offsets,
-              referenceHidden: isAnySideFullyClipped(offsets)
-            }
-          };
-        }
-        case "escaped": {
-          const overflow = await platform2.detectOverflow(state, {
-            ...detectOverflowOptions,
-            altBoundary: true
-          });
-          const offsets = getSideOffsets(overflow, rects.floating);
-          return {
-            data: {
-              escapedOffsets: offsets,
-              escaped: isAnySideFullyClipped(offsets)
-            }
-          };
-        }
-        default: {
-          return {};
-        }
-      }
-    }
-  };
-};
-const originSides = /* @__PURE__ */ new Set(["left", "top"]);
-async function convertValueToCoords(state, options) {
-  const {
-    placement,
-    platform: platform2,
-    elements
-  } = state;
-  const rtl = await (platform2.isRTL == null ? void 0 : platform2.isRTL(elements.floating));
-  const side = getSide$1(placement);
-  const alignment = getAlignment(placement);
-  const isVertical = getSideAxis(placement) === "y";
-  const mainAxisMulti = originSides.has(side) ? -1 : 1;
-  const crossAxisMulti = rtl && isVertical ? -1 : 1;
-  const rawValue = evaluate(options, state);
-  let {
-    mainAxis,
-    crossAxis,
-    alignmentAxis
-  } = typeof rawValue === "number" ? {
-    mainAxis: rawValue,
-    crossAxis: 0,
-    alignmentAxis: null
-  } : {
-    mainAxis: rawValue.mainAxis || 0,
-    crossAxis: rawValue.crossAxis || 0,
-    alignmentAxis: rawValue.alignmentAxis
-  };
-  if (alignment && typeof alignmentAxis === "number") {
-    crossAxis = alignment === "end" ? alignmentAxis * -1 : alignmentAxis;
-  }
-  return isVertical ? {
-    x: crossAxis * crossAxisMulti,
-    y: mainAxis * mainAxisMulti
-  } : {
-    x: mainAxis * mainAxisMulti,
-    y: crossAxis * crossAxisMulti
-  };
-}
-const offset$2 = function(options) {
-  if (options === void 0) {
-    options = 0;
-  }
-  return {
-    name: "offset",
-    options,
-    async fn(state) {
-      var _middlewareData$offse, _middlewareData$arrow;
-      const {
-        x,
-        y,
-        placement,
-        middlewareData
-      } = state;
-      const diffCoords = await convertValueToCoords(state, options);
-      if (placement === ((_middlewareData$offse = middlewareData.offset) == null ? void 0 : _middlewareData$offse.placement) && (_middlewareData$arrow = middlewareData.arrow) != null && _middlewareData$arrow.alignmentOffset) {
-        return {};
-      }
-      return {
-        x: x + diffCoords.x,
-        y: y + diffCoords.y,
-        data: {
-          ...diffCoords,
-          placement
-        }
-      };
-    }
-  };
-};
-const shift$3 = function(options) {
-  if (options === void 0) {
-    options = {};
-  }
-  return {
-    name: "shift",
-    options,
-    async fn(state) {
-      const {
-        x,
-        y,
-        placement,
-        platform: platform2
-      } = state;
-      const {
-        mainAxis: checkMainAxis = true,
-        crossAxis: checkCrossAxis = false,
-        limiter = {
-          fn: (_ref) => {
-            let {
-              x: x2,
-              y: y2
-            } = _ref;
-            return {
-              x: x2,
-              y: y2
-            };
-          }
-        },
-        ...detectOverflowOptions
-      } = evaluate(options, state);
-      const coords = {
-        x,
-        y
-      };
-      const overflow = await platform2.detectOverflow(state, detectOverflowOptions);
-      const crossAxis = getSideAxis(placement);
-      const mainAxis = getOppositeAxis(crossAxis);
-      let mainAxisCoord = coords[mainAxis];
-      let crossAxisCoord = coords[crossAxis];
-      const clampCoord = (axis, coord) => clamp2(coord + overflow[axis === "y" ? "top" : "left"], coord, coord - overflow[axis === "y" ? "bottom" : "right"]);
-      if (checkMainAxis) {
-        mainAxisCoord = clampCoord(mainAxis, mainAxisCoord);
-      }
-      if (checkCrossAxis) {
-        crossAxisCoord = clampCoord(crossAxis, crossAxisCoord);
-      }
-      const limitedCoords = limiter.fn({
-        ...state,
-        [mainAxis]: mainAxisCoord,
-        [crossAxis]: crossAxisCoord
-      });
-      return {
-        ...limitedCoords,
-        data: {
-          x: limitedCoords.x - x,
-          y: limitedCoords.y - y,
-          enabled: {
-            [mainAxis]: checkMainAxis,
-            [crossAxis]: checkCrossAxis
-          }
-        }
-      };
-    }
-  };
-};
-const limitShift$2 = function(options) {
-  if (options === void 0) {
-    options = {};
-  }
-  return {
-    options,
-    fn(state) {
-      var _rawOffset$mainAxis, _rawOffset$crossAxis;
-      const {
-        x,
-        y,
-        placement,
-        rects,
-        middlewareData
-      } = state;
-      const {
-        offset: offset2 = 0,
-        mainAxis: checkMainAxis = true,
-        crossAxis: checkCrossAxis = true
-      } = evaluate(options, state);
-      const coords = {
-        x,
-        y
-      };
-      const crossAxis = getSideAxis(placement);
-      const mainAxis = getOppositeAxis(crossAxis);
-      let mainAxisCoord = coords[mainAxis];
-      let crossAxisCoord = coords[crossAxis];
-      const rawOffset = evaluate(offset2, state);
-      const computedOffset = typeof rawOffset === "number" ? {
-        mainAxis: rawOffset,
-        crossAxis: 0
-      } : {
-        mainAxis: (_rawOffset$mainAxis = rawOffset.mainAxis) != null ? _rawOffset$mainAxis : 0,
-        crossAxis: (_rawOffset$crossAxis = rawOffset.crossAxis) != null ? _rawOffset$crossAxis : 0
-      };
-      if (checkMainAxis) {
-        const len = mainAxis === "y" ? "height" : "width";
-        const limitMin = rects.reference[mainAxis] - rects.floating[len] + computedOffset.mainAxis;
-        const limitMax = rects.reference[mainAxis] + rects.reference[len] - computedOffset.mainAxis;
-        if (mainAxisCoord < limitMin) {
-          mainAxisCoord = limitMin;
-        } else if (mainAxisCoord > limitMax) {
-          mainAxisCoord = limitMax;
-        }
-      }
-      if (checkCrossAxis) {
-        var _middlewareData$offse, _middlewareData$offse2;
-        const len = mainAxis === "y" ? "width" : "height";
-        const isOriginSide = originSides.has(getSide$1(placement));
-        const limitMin = rects.reference[crossAxis] - rects.floating[len] + (isOriginSide ? ((_middlewareData$offse = middlewareData.offset) == null ? void 0 : _middlewareData$offse[crossAxis]) || 0 : 0) + (isOriginSide ? 0 : computedOffset.crossAxis);
-        const limitMax = rects.reference[crossAxis] + rects.reference[len] + (isOriginSide ? 0 : ((_middlewareData$offse2 = middlewareData.offset) == null ? void 0 : _middlewareData$offse2[crossAxis]) || 0) - (isOriginSide ? computedOffset.crossAxis : 0);
-        if (crossAxisCoord < limitMin) {
-          crossAxisCoord = limitMin;
-        } else if (crossAxisCoord > limitMax) {
-          crossAxisCoord = limitMax;
-        }
-      }
-      return {
-        [mainAxis]: mainAxisCoord,
-        [crossAxis]: crossAxisCoord
-      };
-    }
-  };
-};
-const size$2 = function(options) {
-  if (options === void 0) {
-    options = {};
-  }
-  return {
-    name: "size",
-    options,
-    async fn(state) {
-      const {
-        placement,
-        rects,
-        platform: platform2,
-        elements
-      } = state;
-      const {
-        apply: apply2 = () => {
-        },
-        ...detectOverflowOptions
-      } = evaluate(options, state);
-      const overflow = await platform2.detectOverflow(state, detectOverflowOptions);
-      const side = getSide$1(placement);
-      const alignment = getAlignment(placement);
-      const isYAxis = getSideAxis(placement) === "y";
-      const {
-        width,
-        height
-      } = rects.floating;
-      let heightSide;
-      let widthSide;
-      if (side === "top" || side === "bottom") {
-        heightSide = side;
-        widthSide = alignment === (await (platform2.isRTL == null ? void 0 : platform2.isRTL(elements.floating)) ? "start" : "end") ? "left" : "right";
-      } else {
-        widthSide = side;
-        heightSide = alignment === "end" ? "top" : "bottom";
-      }
-      const maximumClippingHeight = height - overflow.top - overflow.bottom;
-      const maximumClippingWidth = width - overflow.left - overflow.right;
-      const overflowAvailableHeight = min(height - overflow[heightSide], maximumClippingHeight);
-      const overflowAvailableWidth = min(width - overflow[widthSide], maximumClippingWidth);
-      const shiftData = state.middlewareData.shift;
-      const noShift = !shiftData;
-      let availableHeight = overflowAvailableHeight;
-      let availableWidth = overflowAvailableWidth;
-      if (shiftData != null && shiftData.enabled.x) {
-        availableWidth = maximumClippingWidth;
-      }
-      if (shiftData != null && shiftData.enabled.y) {
-        availableHeight = maximumClippingHeight;
-      }
-      if (noShift && !alignment) {
-        if (isYAxis) {
-          availableWidth = width - 2 * max(overflow.left, overflow.right);
-        } else {
-          availableHeight = height - 2 * max(overflow.top, overflow.bottom);
-        }
-      }
-      await apply2({
-        ...state,
-        availableWidth,
-        availableHeight
-      });
-      const nextDimensions = await platform2.getDimensions(elements.floating);
-      if (width !== nextDimensions.width || height !== nextDimensions.height) {
-        return {
-          reset: {
-            rects: true
-          }
-        };
-      }
-      return {};
-    }
-  };
-};
-function hasWindow() {
-  return typeof window !== "undefined";
-}
-function getNodeName(node) {
-  if (isNode(node)) {
-    return (node.nodeName || "").toLowerCase();
-  }
-  return "#document";
-}
-function getWindow(node) {
-  var _node$ownerDocument;
-  return (node == null || (_node$ownerDocument = node.ownerDocument) == null ? void 0 : _node$ownerDocument.defaultView) || window;
-}
-function getDocumentElement(node) {
-  var _ref;
-  return (_ref = (isNode(node) ? node.ownerDocument : node.document) || window.document) == null ? void 0 : _ref.documentElement;
-}
-function isNode(value) {
-  if (!hasWindow()) {
-    return false;
-  }
-  return value instanceof Node || value instanceof getWindow(value).Node;
-}
-function isElement(value) {
-  if (!hasWindow()) {
-    return false;
-  }
-  return value instanceof Element || value instanceof getWindow(value).Element;
-}
-function isHTMLElement(value) {
-  if (!hasWindow()) {
-    return false;
-  }
-  return value instanceof HTMLElement || value instanceof getWindow(value).HTMLElement;
-}
-function isShadowRoot(value) {
-  if (!hasWindow() || typeof ShadowRoot === "undefined") {
-    return false;
-  }
-  return value instanceof ShadowRoot || value instanceof getWindow(value).ShadowRoot;
-}
-function isOverflowElement(element) {
-  const {
-    overflow,
-    overflowX,
-    overflowY,
-    display: display2
-  } = getComputedStyle$1(element);
-  return /auto|scroll|overlay|hidden|clip/.test(overflow + overflowY + overflowX) && display2 !== "inline" && display2 !== "contents";
-}
-function isTableElement(element) {
-  return /^(table|td|th)$/.test(getNodeName(element));
-}
-function isTopLayer(element) {
-  try {
-    if (element.matches(":popover-open")) {
-      return true;
-    }
-  } catch (_e2) {
-  }
-  try {
-    return element.matches(":modal");
-  } catch (_e2) {
-    return false;
-  }
-}
-const willChangeRe = /transform|translate|scale|rotate|perspective|filter/;
-const containRe = /paint|layout|strict|content/;
-const isNotNone = (value) => !!value && value !== "none";
-let isWebKitValue;
-function isContainingBlock(elementOrCss) {
-  const css = isElement(elementOrCss) ? getComputedStyle$1(elementOrCss) : elementOrCss;
-  return isNotNone(css.transform) || isNotNone(css.translate) || isNotNone(css.scale) || isNotNone(css.rotate) || isNotNone(css.perspective) || !isWebKit() && (isNotNone(css.backdropFilter) || isNotNone(css.filter)) || willChangeRe.test(css.willChange || "") || containRe.test(css.contain || "");
-}
-function getContainingBlock(element) {
-  let currentNode = getParentNode(element);
-  while (isHTMLElement(currentNode) && !isLastTraversableNode(currentNode)) {
-    if (isContainingBlock(currentNode)) {
-      return currentNode;
-    } else if (isTopLayer(currentNode)) {
-      return null;
-    }
-    currentNode = getParentNode(currentNode);
-  }
-  return null;
-}
-function isWebKit() {
-  if (isWebKitValue == null) {
-    isWebKitValue = typeof CSS !== "undefined" && CSS.supports && CSS.supports("-webkit-backdrop-filter", "none");
-  }
-  return isWebKitValue;
-}
-function isLastTraversableNode(node) {
-  return /^(html|body|#document)$/.test(getNodeName(node));
-}
-function getComputedStyle$1(element) {
-  return getWindow(element).getComputedStyle(element);
-}
-function getNodeScroll(element) {
-  if (isElement(element)) {
-    return {
-      scrollLeft: element.scrollLeft,
-      scrollTop: element.scrollTop
-    };
-  }
-  return {
-    scrollLeft: element.scrollX,
-    scrollTop: element.scrollY
-  };
-}
-function getParentNode(node) {
-  if (getNodeName(node) === "html") {
-    return node;
-  }
-  const result = (
-    // Step into the shadow DOM of the parent of a slotted node.
-    node.assignedSlot || // DOM Element detected.
-    node.parentNode || // ShadowRoot detected.
-    isShadowRoot(node) && node.host || // Fallback.
-    getDocumentElement(node)
-  );
-  return isShadowRoot(result) ? result.host : result;
-}
-function getNearestOverflowAncestor(node) {
-  const parentNode2 = getParentNode(node);
-  if (isLastTraversableNode(parentNode2)) {
-    return (node.ownerDocument || node).body;
-  }
-  if (isHTMLElement(parentNode2) && isOverflowElement(parentNode2)) {
-    return parentNode2;
-  }
-  return getNearestOverflowAncestor(parentNode2);
-}
-function getOverflowAncestors(node, list, traverseIframes) {
-  var _node$ownerDocument2;
-  if (list === void 0) {
-    list = [];
-  }
-  if (traverseIframes === void 0) {
-    traverseIframes = true;
-  }
-  const scrollableAncestor = getNearestOverflowAncestor(node);
-  const isBody = scrollableAncestor === ((_node$ownerDocument2 = node.ownerDocument) == null ? void 0 : _node$ownerDocument2.body);
-  const win = getWindow(scrollableAncestor);
-  if (isBody) {
-    const frameElement = getFrameElement(win);
-    return list.concat(win, win.visualViewport || [], isOverflowElement(scrollableAncestor) ? scrollableAncestor : [], frameElement && traverseIframes ? getOverflowAncestors(frameElement) : []);
-  } else {
-    return list.concat(scrollableAncestor, getOverflowAncestors(scrollableAncestor, [], traverseIframes));
-  }
-}
-function getFrameElement(win) {
-  return win.parent && Object.getPrototypeOf(win.parent) ? win.frameElement : null;
-}
-function getCssDimensions(element) {
-  const css = getComputedStyle$1(element);
-  let width = parseFloat(css.width) || 0;
-  let height = parseFloat(css.height) || 0;
-  const hasOffset = isHTMLElement(element);
-  const offsetWidth = hasOffset ? element.offsetWidth : width;
-  const offsetHeight = hasOffset ? element.offsetHeight : height;
-  const shouldFallback = round(width) !== offsetWidth || round(height) !== offsetHeight;
-  if (shouldFallback) {
-    width = offsetWidth;
-    height = offsetHeight;
-  }
-  return {
-    width,
-    height,
-    $: shouldFallback
-  };
-}
-function unwrapElement(element) {
-  return !isElement(element) ? element.contextElement : element;
-}
-function getScale(element) {
-  const domElement = unwrapElement(element);
-  if (!isHTMLElement(domElement)) {
-    return createCoords(1);
-  }
-  const rect = domElement.getBoundingClientRect();
-  const {
-    width,
-    height,
-    $: $2
-  } = getCssDimensions(domElement);
-  let x = ($2 ? round(rect.width) : rect.width) / width;
-  let y = ($2 ? round(rect.height) : rect.height) / height;
-  if (!x || !Number.isFinite(x)) {
-    x = 1;
-  }
-  if (!y || !Number.isFinite(y)) {
-    y = 1;
-  }
-  return {
-    x,
-    y
-  };
-}
-const noOffsets = /* @__PURE__ */ createCoords(0);
-function getVisualOffsets(element) {
-  const win = getWindow(element);
-  if (!isWebKit() || !win.visualViewport) {
-    return noOffsets;
-  }
-  return {
-    x: win.visualViewport.offsetLeft,
-    y: win.visualViewport.offsetTop
-  };
-}
-function shouldAddVisualOffsets(element, isFixed, floatingOffsetParent) {
-  if (isFixed === void 0) {
-    isFixed = false;
-  }
-  return !!floatingOffsetParent && isFixed && floatingOffsetParent === getWindow(element);
-}
-function getBoundingClientRect(element, includeScale, isFixedStrategy, offsetParent) {
-  if (includeScale === void 0) {
-    includeScale = false;
-  }
-  if (isFixedStrategy === void 0) {
-    isFixedStrategy = false;
-  }
-  const clientRect2 = element.getBoundingClientRect();
-  const domElement = unwrapElement(element);
-  let scale = createCoords(1);
-  if (includeScale) {
-    if (offsetParent) {
-      if (isElement(offsetParent)) {
-        scale = getScale(offsetParent);
-      }
-    } else {
-      scale = getScale(element);
-    }
-  }
-  const visualOffsets = shouldAddVisualOffsets(domElement, isFixedStrategy, offsetParent) ? getVisualOffsets(domElement) : createCoords(0);
-  let x = (clientRect2.left + visualOffsets.x) / scale.x;
-  let y = (clientRect2.top + visualOffsets.y) / scale.y;
-  let width = clientRect2.width / scale.x;
-  let height = clientRect2.height / scale.y;
-  if (domElement && offsetParent) {
-    const win = getWindow(domElement);
-    const offsetWin = isElement(offsetParent) ? getWindow(offsetParent) : offsetParent;
-    let currentWin = win;
-    let currentIFrame = getFrameElement(currentWin);
-    while (currentIFrame && offsetWin !== currentWin) {
-      const iframeScale = getScale(currentIFrame);
-      const iframeRect = currentIFrame.getBoundingClientRect();
-      const css = getComputedStyle$1(currentIFrame);
-      const left = iframeRect.left + (currentIFrame.clientLeft + parseFloat(css.paddingLeft)) * iframeScale.x;
-      const top = iframeRect.top + (currentIFrame.clientTop + parseFloat(css.paddingTop)) * iframeScale.y;
-      x *= iframeScale.x;
-      y *= iframeScale.y;
-      width *= iframeScale.x;
-      height *= iframeScale.y;
-      x += left;
-      y += top;
-      currentWin = getWindow(currentIFrame);
-      currentIFrame = getFrameElement(currentWin);
-    }
-  }
-  return rectToClientRect({
-    width,
-    height,
-    x,
-    y
-  });
-}
-function getWindowScrollBarX(element, rect) {
-  const leftScroll = getNodeScroll(element).scrollLeft;
-  if (!rect) {
-    return getBoundingClientRect(getDocumentElement(element)).left + leftScroll;
-  }
-  return rect.left + leftScroll;
-}
-function getHTMLOffset(documentElement, scroll) {
-  const htmlRect = documentElement.getBoundingClientRect();
-  const x = htmlRect.left + scroll.scrollLeft - getWindowScrollBarX(documentElement, htmlRect);
-  const y = htmlRect.top + scroll.scrollTop;
-  return {
-    x,
-    y
-  };
-}
-function convertOffsetParentRelativeRectToViewportRelativeRect(_ref) {
-  let {
-    elements,
-    rect,
-    offsetParent,
-    strategy
-  } = _ref;
-  const isFixed = strategy === "fixed";
-  const documentElement = getDocumentElement(offsetParent);
-  const topLayer = elements ? isTopLayer(elements.floating) : false;
-  if (offsetParent === documentElement || topLayer && isFixed) {
-    return rect;
-  }
-  let scroll = {
-    scrollLeft: 0,
-    scrollTop: 0
-  };
-  let scale = createCoords(1);
-  const offsets = createCoords(0);
-  const isOffsetParentAnElement = isHTMLElement(offsetParent);
-  if (isOffsetParentAnElement || !isFixed) {
-    if (getNodeName(offsetParent) !== "body" || isOverflowElement(documentElement)) {
-      scroll = getNodeScroll(offsetParent);
-    }
-    if (isOffsetParentAnElement) {
-      const offsetRect = getBoundingClientRect(offsetParent);
-      scale = getScale(offsetParent);
-      offsets.x = offsetRect.x + offsetParent.clientLeft;
-      offsets.y = offsetRect.y + offsetParent.clientTop;
-    }
-  }
-  const htmlOffset = documentElement && !isOffsetParentAnElement && !isFixed ? getHTMLOffset(documentElement, scroll) : createCoords(0);
-  return {
-    width: rect.width * scale.x,
-    height: rect.height * scale.y,
-    x: rect.x * scale.x - scroll.scrollLeft * scale.x + offsets.x + htmlOffset.x,
-    y: rect.y * scale.y - scroll.scrollTop * scale.y + offsets.y + htmlOffset.y
-  };
-}
-function getClientRects(element) {
-  return element.getClientRects ? Array.from(element.getClientRects()) : [];
-}
-function getDocumentRect(html) {
-  const scroll = getNodeScroll(html);
-  const body = html.ownerDocument.body;
-  const width = max(html.scrollWidth, html.clientWidth, body.scrollWidth, body.clientWidth);
-  const height = max(html.scrollHeight, html.clientHeight, body.scrollHeight, body.clientHeight);
-  let x = -scroll.scrollLeft + getWindowScrollBarX(html);
-  const y = -scroll.scrollTop;
-  if (getComputedStyle$1(body).direction === "rtl") {
-    x += max(html.clientWidth, body.clientWidth) - width;
-  }
-  return {
-    width,
-    height,
-    x,
-    y
-  };
-}
-const SCROLLBAR_MAX = 25;
-function getViewportRect(element, strategy, rootBoundary) {
-  if (rootBoundary === void 0) {
-    rootBoundary = "viewport";
-  }
-  const isLayoutViewport = rootBoundary === "layoutViewport";
-  const win = getWindow(element);
-  const html = getDocumentElement(element);
-  const visualViewport = win.visualViewport;
-  let width = html.clientWidth;
-  let height = html.clientHeight;
-  let x = 0;
-  let y = 0;
-  if (visualViewport) {
-    const layoutRelativeClientCoords = !isWebKit() || strategy === "fixed";
-    if (isLayoutViewport) {
-      if (!layoutRelativeClientCoords) {
-        x = -visualViewport.offsetLeft;
-        y = -visualViewport.offsetTop;
-      }
-    } else {
-      width = visualViewport.width;
-      height = visualViewport.height;
-      if (layoutRelativeClientCoords) {
-        x = visualViewport.offsetLeft;
-        y = visualViewport.offsetTop;
-      }
-    }
-  }
-  const windowScrollbarX = getWindowScrollBarX(html);
-  if (windowScrollbarX <= 0) {
-    const doc2 = html.ownerDocument;
-    const body = doc2.body;
-    const bodyStyles = getComputedStyle(body);
-    const bodyMarginInline = doc2.compatMode === "CSS1Compat" ? parseFloat(bodyStyles.marginLeft) + parseFloat(bodyStyles.marginRight) || 0 : 0;
-    const reservedWidth = Math.abs(html.clientWidth - body.clientWidth - bodyMarginInline);
-    const gutter = getComputedStyle(html).scrollbarGutter === "stable both-edges" ? reservedWidth / 2 : reservedWidth;
-    if (gutter <= SCROLLBAR_MAX) {
-      width -= gutter;
-    }
-  }
-  return {
-    width,
-    height,
-    x,
-    y
-  };
-}
-function getInnerBoundingClientRect(element, strategy) {
-  const clientRect2 = getBoundingClientRect(element, true, strategy === "fixed");
-  const top = clientRect2.top + element.clientTop;
-  const left = clientRect2.left + element.clientLeft;
-  const scale = getScale(element);
-  const width = element.clientWidth * scale.x;
-  const height = element.clientHeight * scale.y;
-  const x = left * scale.x;
-  const y = top * scale.y;
-  return {
-    width,
-    height,
-    x,
-    y
-  };
-}
-function getClientRectFromClippingAncestor(element, clippingAncestor, strategy) {
-  let rect;
-  if (clippingAncestor === "viewport" || clippingAncestor === "layoutViewport") {
-    rect = getViewportRect(element, strategy, clippingAncestor);
-  } else if (clippingAncestor === "document") {
-    rect = getDocumentRect(getDocumentElement(element));
-  } else if (isElement(clippingAncestor)) {
-    rect = getInnerBoundingClientRect(clippingAncestor, strategy);
-  } else {
-    const visualOffsets = getVisualOffsets(element);
-    rect = {
-      x: clippingAncestor.x - visualOffsets.x,
-      y: clippingAncestor.y - visualOffsets.y,
-      width: clippingAncestor.width,
-      height: clippingAncestor.height
-    };
-  }
-  return rectToClientRect(rect);
-}
-function getClippingElementAncestors(element, cache) {
-  const cachedResult2 = cache.get(element);
-  if (cachedResult2) {
-    return cachedResult2;
-  }
-  let result = getOverflowAncestors(element, [], false).filter((el) => isElement(el) && getNodeName(el) !== "body");
-  let lastKeptComputedStyle = null;
-  const elementIsFixed = getComputedStyle$1(element).position === "fixed";
-  let currentNode = elementIsFixed ? getParentNode(element) : element;
-  while (isElement(currentNode) && !isLastTraversableNode(currentNode)) {
-    const computedStyle = getComputedStyle$1(currentNode);
-    const currentNodeIsContaining = isContainingBlock(currentNode);
-    const lastPosition = lastKeptComputedStyle ? lastKeptComputedStyle.position : elementIsFixed ? "fixed" : "";
-    const shouldDropCurrentNode = !currentNodeIsContaining && (lastPosition === "fixed" || lastPosition === "absolute" && computedStyle.position === "static");
-    if (shouldDropCurrentNode) {
-      result = result.filter((ancestor) => ancestor !== currentNode);
-    } else {
-      lastKeptComputedStyle = computedStyle;
-    }
-    currentNode = getParentNode(currentNode);
-  }
-  cache.set(element, result);
-  return result;
-}
-function getClippingRect(_ref) {
-  let {
-    element,
-    boundary,
-    rootBoundary,
-    strategy
-  } = _ref;
-  const elementClippingAncestors = boundary === "clippingAncestors" ? isTopLayer(element) ? [] : getClippingElementAncestors(element, this._c) : [].concat(boundary);
-  const clippingAncestors = [...elementClippingAncestors, rootBoundary];
-  const firstRect = getClientRectFromClippingAncestor(element, clippingAncestors[0], strategy);
-  let top = firstRect.top;
-  let right = firstRect.right;
-  let bottom = firstRect.bottom;
-  let left = firstRect.left;
-  for (let i = 1; i < clippingAncestors.length; i++) {
-    const rect = getClientRectFromClippingAncestor(element, clippingAncestors[i], strategy);
-    top = max(rect.top, top);
-    right = min(rect.right, right);
-    bottom = min(rect.bottom, bottom);
-    left = max(rect.left, left);
-  }
-  return {
-    width: right - left,
-    height: bottom - top,
-    x: left,
-    y: top
-  };
-}
-function getDimensions(element) {
-  const {
-    width,
-    height
-  } = getCssDimensions(element);
-  return {
-    width,
-    height
-  };
-}
-function getRectRelativeToOffsetParent(element, offsetParent, strategy) {
-  const isOffsetParentAnElement = isHTMLElement(offsetParent);
-  const documentElement = getDocumentElement(offsetParent);
-  const isFixed = strategy === "fixed";
-  const rect = getBoundingClientRect(element, true, isFixed, offsetParent);
-  let scroll = {
-    scrollLeft: 0,
-    scrollTop: 0
-  };
-  const offsets = createCoords(0);
-  if (isOffsetParentAnElement || !isFixed) {
-    if (getNodeName(offsetParent) !== "body" || isOverflowElement(documentElement)) {
-      scroll = getNodeScroll(offsetParent);
-    }
-    if (isOffsetParentAnElement) {
-      const offsetRect = getBoundingClientRect(offsetParent, true, isFixed, offsetParent);
-      offsets.x = offsetRect.x + offsetParent.clientLeft;
-      offsets.y = offsetRect.y + offsetParent.clientTop;
-    }
-  }
-  if (!isOffsetParentAnElement && documentElement) {
-    offsets.x = getWindowScrollBarX(documentElement);
-  }
-  const htmlOffset = documentElement && !isOffsetParentAnElement && !isFixed ? getHTMLOffset(documentElement, scroll) : createCoords(0);
-  const x = rect.left + scroll.scrollLeft - offsets.x - htmlOffset.x;
-  const y = rect.top + scroll.scrollTop - offsets.y - htmlOffset.y;
-  return {
-    x,
-    y,
-    width: rect.width,
-    height: rect.height
-  };
-}
-function isStaticPositioned(element) {
-  return getComputedStyle$1(element).position === "static";
-}
-function getTrueOffsetParent(element, polyfill) {
-  if (!isHTMLElement(element) || getComputedStyle$1(element).position === "fixed") {
-    return null;
-  }
-  if (polyfill) {
-    return polyfill(element);
-  }
-  let rawOffsetParent = element.offsetParent;
-  if (getDocumentElement(element) === rawOffsetParent) {
-    rawOffsetParent = rawOffsetParent.ownerDocument.body;
-  }
-  return rawOffsetParent;
-}
-function getOffsetParent(element, polyfill) {
-  const win = getWindow(element);
-  if (isTopLayer(element)) {
-    return win;
-  }
-  if (!isHTMLElement(element)) {
-    let svgOffsetParent = getParentNode(element);
-    while (svgOffsetParent && !isLastTraversableNode(svgOffsetParent)) {
-      if (isElement(svgOffsetParent) && !isStaticPositioned(svgOffsetParent)) {
-        return svgOffsetParent;
-      }
-      svgOffsetParent = getParentNode(svgOffsetParent);
-    }
-    return win;
-  }
-  let offsetParent = getTrueOffsetParent(element, polyfill);
-  while (offsetParent && isTableElement(offsetParent) && isStaticPositioned(offsetParent)) {
-    offsetParent = getTrueOffsetParent(offsetParent, polyfill);
-  }
-  if (offsetParent && isLastTraversableNode(offsetParent) && isStaticPositioned(offsetParent) && !isContainingBlock(offsetParent)) {
-    return win;
-  }
-  return offsetParent || getContainingBlock(element) || win;
-}
-const getElementRects = async function(data) {
-  const getOffsetParentFn = this.getOffsetParent || getOffsetParent;
-  const getDimensionsFn = this.getDimensions;
-  const floatingDimensions = await getDimensionsFn(data.floating);
-  return {
-    reference: getRectRelativeToOffsetParent(data.reference, await getOffsetParentFn(data.floating), data.strategy),
-    floating: {
-      x: 0,
-      y: 0,
-      width: floatingDimensions.width,
-      height: floatingDimensions.height
-    }
-  };
-};
-function isRTL(element) {
-  return getComputedStyle$1(element).direction === "rtl";
-}
-const platform = {
-  convertOffsetParentRelativeRectToViewportRelativeRect,
-  getDocumentElement,
-  getClippingRect,
-  getOffsetParent,
-  getElementRects,
-  getClientRects,
-  getDimensions,
-  getScale,
-  isElement,
-  isRTL
-};
-function rectsAreEqual(a, b) {
-  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
-}
-function observeMove(element, onMove, ancestorResize) {
-  let io = null;
-  let timeoutId;
-  const root = getDocumentElement(element);
-  function cleanup() {
-    var _io;
-    clearTimeout(timeoutId);
-    (_io = io) == null || _io.disconnect();
-    io = null;
-  }
-  function refresh(skip, threshold) {
-    if (skip === void 0) {
-      skip = false;
-    }
-    if (threshold === void 0) {
-      threshold = 1;
-    }
-    cleanup();
-    const elementRectForRootMargin = element.getBoundingClientRect();
-    const {
-      left,
-      top,
-      width,
-      height
-    } = elementRectForRootMargin;
-    if (!skip) {
-      onMove();
-    }
-    if (!width || !height) {
-      return;
-    }
-    const insetTop = floor(top);
-    const insetRight = floor(root.clientWidth - (left + width));
-    const insetBottom = floor(root.clientHeight - (top + height));
-    const insetLeft = floor(left);
-    const rootMargin = -insetTop + "px " + -insetRight + "px " + -insetBottom + "px " + -insetLeft + "px";
-    const options = {
-      rootMargin,
-      threshold: max(0, min(1, threshold)) || 1
-    };
-    let isFirstUpdate = true;
-    function handleObserve(entries) {
-      const ratio = entries[0].intersectionRatio;
-      if (!rectsAreEqual(elementRectForRootMargin, element.getBoundingClientRect())) {
-        return refresh();
-      }
-      if (ratio !== threshold) {
-        if (!isFirstUpdate) {
-          return refresh();
-        }
-        if (!ratio) {
-          timeoutId = setTimeout(() => {
-            refresh(false, 1e-7);
-          }, 1e3);
-        } else {
-          refresh(false, ratio);
-        }
-      }
-      isFirstUpdate = false;
-    }
-    try {
-      io = new IntersectionObserver(handleObserve, {
-        ...options,
-        // Handle <iframe>s
-        root: root.ownerDocument
-      });
-    } catch (_e2) {
-      io = new IntersectionObserver(handleObserve, options);
-    }
-    io.observe(element);
-  }
-  const win = getWindow(element);
-  const handleResize = () => refresh(ancestorResize);
-  win.addEventListener("resize", handleResize);
-  refresh(true);
-  return () => {
-    win.removeEventListener("resize", handleResize);
-    cleanup();
-  };
-}
-function autoUpdate(reference, floating, update, options) {
-  if (options === void 0) {
-    options = {};
-  }
-  const {
-    ancestorScroll = true,
-    ancestorResize = true,
-    elementResize = typeof ResizeObserver === "function",
-    layoutShift = typeof IntersectionObserver === "function",
-    animationFrame = false
-  } = options;
-  const referenceEl = unwrapElement(reference);
-  const ancestors = ancestorScroll || ancestorResize ? [...referenceEl ? getOverflowAncestors(referenceEl) : [], ...floating ? getOverflowAncestors(floating) : []] : [];
-  ancestors.forEach((ancestor) => {
-    ancestorScroll && ancestor.addEventListener("scroll", update);
-    ancestorResize && ancestor.addEventListener("resize", update);
-  });
-  const cleanupIo = referenceEl && layoutShift ? observeMove(referenceEl, update, ancestorResize) : null;
-  let reobserveFrame = -1;
-  let resizeObserver = null;
-  if (elementResize) {
-    resizeObserver = new ResizeObserver((_ref) => {
-      let [firstEntry] = _ref;
-      if (firstEntry && firstEntry.target === referenceEl && resizeObserver && floating) {
-        resizeObserver.unobserve(floating);
-        cancelAnimationFrame(reobserveFrame);
-        reobserveFrame = requestAnimationFrame(() => {
-          var _resizeObserver;
-          (_resizeObserver = resizeObserver) == null || _resizeObserver.observe(floating);
-        });
-      }
-      update();
-    });
-    if (referenceEl && !animationFrame) {
-      resizeObserver.observe(referenceEl);
-    }
-    if (floating) {
-      resizeObserver.observe(floating);
-    }
-  }
-  let frameId;
-  let prevRefRect = animationFrame ? getBoundingClientRect(reference) : null;
-  if (animationFrame) {
-    frameLoop();
-  }
-  function frameLoop() {
-    const nextRefRect = getBoundingClientRect(reference);
-    if (prevRefRect && !rectsAreEqual(prevRefRect, nextRefRect)) {
-      update();
-    }
-    prevRefRect = nextRefRect;
-    frameId = requestAnimationFrame(frameLoop);
-  }
-  update();
-  return () => {
-    var _resizeObserver2;
-    ancestors.forEach((ancestor) => {
-      ancestorScroll && ancestor.removeEventListener("scroll", update);
-      ancestorResize && ancestor.removeEventListener("resize", update);
-    });
-    cleanupIo == null || cleanupIo();
-    (_resizeObserver2 = resizeObserver) == null || _resizeObserver2.disconnect();
-    resizeObserver = null;
-    if (animationFrame) {
-      cancelAnimationFrame(frameId);
-    }
-  };
-}
-const offset$1 = offset$2;
-const shift$2 = shift$3;
-const flip$1 = flip$2;
-const size$1 = size$2;
-const hide$1 = hide$2;
-const arrow$3 = arrow$4;
-const limitShift$1 = limitShift$2;
-const computePosition = (reference, floating, options) => {
-  const cache = /* @__PURE__ */ new Map();
-  const mergedOptions = options != null ? options : {};
-  const platformWithCache = {
-    ...platform,
-    ...mergedOptions.platform,
-    _c: cache
-  };
-  return computePosition$1(reference, floating, {
-    ...mergedOptions,
-    platform: platformWithCache
-  });
-};
-var isClient = typeof document !== "undefined";
-var noop$1 = function noop() {
-};
-var index = isClient ? __mf_28 : noop$1;
-function deepEqual(a, b) {
-  if (a === b) {
-    return true;
-  }
-  if (typeof a !== typeof b) {
-    return false;
-  }
-  if (typeof a === "function" && a.toString() === b.toString()) {
-    return true;
-  }
-  let length;
-  let i;
-  let keys2;
-  if (a && b && typeof a === "object") {
-    if (Array.isArray(a)) {
-      length = a.length;
-      if (length !== b.length) return false;
-      for (i = length; i-- !== 0; ) {
-        if (!deepEqual(a[i], b[i])) {
-          return false;
-        }
-      }
-      return true;
-    }
-    keys2 = Object.keys(a);
-    length = keys2.length;
-    if (length !== Object.keys(b).length) {
-      return false;
-    }
-    for (i = length; i-- !== 0; ) {
-      if (!{}.hasOwnProperty.call(b, keys2[i])) {
-        return false;
-      }
-    }
-    for (i = length; i-- !== 0; ) {
-      const key = keys2[i];
-      if (key === "_owner" && a.$$typeof) {
-        continue;
-      }
-      if (!deepEqual(a[key], b[key])) {
-        return false;
-      }
-    }
-    return true;
-  }
-  return a !== a && b !== b;
-}
-function getDPR(element) {
-  if (typeof window === "undefined") {
-    return 1;
-  }
-  const win = element.ownerDocument.defaultView || window;
-  return win.devicePixelRatio || 1;
-}
-function roundByDPR(element, value) {
-  const dpr = getDPR(element);
-  return Math.round(value * dpr) / dpr;
-}
-function useLatestRef(value) {
-  const ref = __mf_31(value);
-  index(() => {
-    ref.current = value;
-  });
-  return ref;
-}
-function useFloating(options) {
-  if (options === void 0) {
-    options = {};
-  }
-  const {
-    placement = "bottom",
-    strategy = "absolute",
-    middleware = [],
-    platform: platform2,
-    elements: {
-      reference: externalReference,
-      floating: externalFloating
-    } = {},
-    transform = true,
-    whileElementsMounted,
-    open
-  } = options;
-  const [data, setData] = __mf_32({
-    x: 0,
-    y: 0,
-    strategy,
-    placement,
-    middlewareData: {},
-    isPositioned: false
-  });
-  const [latestMiddleware, setLatestMiddleware] = __mf_32(middleware);
-  if (!deepEqual(latestMiddleware, middleware)) {
-    setLatestMiddleware(middleware);
-  }
-  const [_reference, _setReference] = __mf_32(null);
-  const [_floating, _setFloating] = __mf_32(null);
-  const setReference = __mf_20((node) => {
-    if (node !== referenceRef.current) {
-      referenceRef.current = node;
-      _setReference(node);
-    }
-  }, []);
-  const setFloating = __mf_20((node) => {
-    if (node !== floatingRef.current) {
-      floatingRef.current = node;
-      _setFloating(node);
-    }
-  }, []);
-  const referenceEl = externalReference || _reference;
-  const floatingEl = externalFloating || _floating;
-  const referenceRef = __mf_31(null);
-  const floatingRef = __mf_31(null);
-  const dataRef = __mf_31(data);
-  const hasWhileElementsMounted = whileElementsMounted != null;
-  const whileElementsMountedRef = useLatestRef(whileElementsMounted);
-  const platformRef = useLatestRef(platform2);
-  const openRef = useLatestRef(open);
-  const update = __mf_20(() => {
-    if (!referenceRef.current || !floatingRef.current) {
-      return;
-    }
-    const config3 = {
-      placement,
-      strategy,
-      middleware: latestMiddleware
-    };
-    if (platformRef.current) {
-      config3.platform = platformRef.current;
-    }
-    computePosition(referenceRef.current, floatingRef.current, config3).then((data2) => {
-      const fullData = {
-        ...data2,
-        // The floating element's position may be recomputed while it's closed
-        // but still mounted (such as when transitioning out). To ensure
-        // `isPositioned` will be `false` initially on the next open, avoid
-        // setting it to `true` when `open === false` (must be specified).
-        isPositioned: openRef.current !== false
-      };
-      if (isMountedRef.current && !deepEqual(dataRef.current, fullData)) {
-        dataRef.current = fullData;
-        __mf_4(() => {
-          setData(fullData);
-        });
-      }
-    });
-  }, [latestMiddleware, placement, strategy, platformRef, openRef]);
-  index(() => {
-    if (open === false && dataRef.current.isPositioned) {
-      dataRef.current.isPositioned = false;
-      setData((data2) => ({
-        ...data2,
-        isPositioned: false
-      }));
-    }
-  }, [open]);
-  const isMountedRef = __mf_31(false);
-  index(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
-  index(() => {
-    if (referenceEl) referenceRef.current = referenceEl;
-    if (floatingEl) floatingRef.current = floatingEl;
-    if (referenceEl && floatingEl) {
-      if (whileElementsMountedRef.current) {
-        return whileElementsMountedRef.current(referenceEl, floatingEl, update);
-      }
-      update();
-    }
-  }, [referenceEl, floatingEl, update, whileElementsMountedRef, hasWhileElementsMounted]);
-  const refs = __mf_29(() => ({
-    reference: referenceRef,
-    floating: floatingRef,
-    setReference,
-    setFloating
-  }), [setReference, setFloating]);
-  const elements = __mf_29(() => ({
-    reference: referenceEl,
-    floating: floatingEl
-  }), [referenceEl, floatingEl]);
-  const floatingStyles = __mf_29(() => {
-    const initialStyles = {
-      position: strategy,
-      left: 0,
-      top: 0
-    };
-    if (!elements.floating) {
-      return initialStyles;
-    }
-    const x = roundByDPR(elements.floating, data.x);
-    const y = roundByDPR(elements.floating, data.y);
-    if (transform) {
-      return {
-        ...initialStyles,
-        transform: "translate(" + x + "px, " + y + "px)",
-        ...getDPR(elements.floating) >= 1.5 && {
-          willChange: "transform"
-        }
-      };
-    }
-    return {
-      position: strategy,
-      left: x,
-      top: y
-    };
-  }, [strategy, transform, elements.floating, data.x, data.y]);
-  return __mf_29(() => ({
-    ...data,
-    update,
-    refs,
-    elements,
-    floatingStyles
-  }), [data, update, refs, elements, floatingStyles]);
-}
-const arrow$1 = (options) => {
-  function isRef(value) {
-    return {}.hasOwnProperty.call(value, "current");
-  }
-  return {
-    name: "arrow",
-    options,
-    fn(state) {
-      const {
-        element,
-        padding
-      } = typeof options === "function" ? options(state) : options;
-      if (element && isRef(element)) {
-        if (element.current != null) {
-          return arrow$3({
-            element: element.current,
-            padding
-          }).fn(state);
-        }
-        return {};
-      }
-      if (element) {
-        return arrow$3({
-          element,
-          padding
-        }).fn(state);
-      }
-      return {};
-    }
-  };
-};
-const offset = (options, deps) => {
-  const result = offset$1(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-const shift$1 = (options, deps) => {
-  const result = shift$2(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-const limitShift = (options, deps) => {
-  const result = limitShift$1(options);
-  return {
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-const flip = (options, deps) => {
-  const result = flip$1(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-const size = (options, deps) => {
-  const result = size$1(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-const hide = (options, deps) => {
-  const result = hide$1(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-const arrow$2 = (options, deps) => {
-  const result = arrow$1(options);
-  return {
-    name: result.name,
-    fn: result.fn,
-    options: [options, deps]
-  };
-};
-var __defProp$a = Object.defineProperty;
-var __name$9 = (target, value) => __defProp$a(target, "name", { value, configurable: true });
-function useSize(element) {
-  const [size2, setSize] = __mf_32(void 0);
-  useLayoutEffect2(() => {
-    if (element) {
-      setSize({ width: element.offsetWidth, height: element.offsetHeight });
-      let rAF = 0;
-      const resizeObserver = new ResizeObserver((entries) => {
-        if (!Array.isArray(entries)) {
-          return;
-        }
-        if (!entries.length) {
-          return;
-        }
-        const entry = entries[0];
-        window.cancelAnimationFrame(rAF);
-        rAF = window.requestAnimationFrame(() => {
-          let width;
-          let height;
-          if ("borderBoxSize" in entry) {
-            const borderSizeEntry = entry["borderBoxSize"];
-            const borderSize = Array.isArray(borderSizeEntry) ? borderSizeEntry[0] : borderSizeEntry;
-            width = borderSize["inlineSize"];
-            height = borderSize["blockSize"];
-          } else {
-            width = element.offsetWidth;
-            height = element.offsetHeight;
-          }
-          setSize({ width, height });
-        });
-      });
-      resizeObserver.observe(element, { box: "border-box" });
-      return () => {
-        window.cancelAnimationFrame(rAF);
-        resizeObserver.unobserve(element);
-      };
-    } else {
-      setSize(void 0);
-    }
-  }, [element]);
-  return size2;
-}
-__name$9(useSize, "useSize");
-var __defProp$9 = Object.defineProperty;
-var __name$8 = (target, value) => __defProp$9(target, "name", { value, configurable: true });
-var Sticky = {
-  Partial: "partial"
-};
-var UpdatePositionStrategy = {
-  Optimized: "optimized",
-  Always: "always"
-};
-var POPPER_NAME = "Popper";
-var [createPopperContext, createPopperScope] = /* @__PURE__ */ createContextScope(POPPER_NAME);
-var [PopperProvider, usePopperContext] = createPopperContext(POPPER_NAME);
-var Popper = /* @__PURE__ */ __name$8((props) => {
-  const { __scopePopper, children } = props;
-  const [anchor, setAnchor] = __mf_32(null);
-  const [placementState, setPlacementState] = __mf_32(void 0);
-  return /* @__PURE__ */ __mf_1$1(
-    PopperProvider,
-    {
-      scope: __scopePopper,
-      anchor,
-      onAnchorChange: setAnchor,
-      placementState,
-      setPlacementState,
-      children
-    }
-  );
-}, "Popper");
-var ANCHOR_NAME$1 = "PopperAnchor";
-var PopperAnchor = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$8(function PopperAnchor2(props, forwardedRef) {
-    const { __scopePopper, virtualRef, ...anchorProps } = props;
-    const context3 = usePopperContext(ANCHOR_NAME$1, __scopePopper);
-    const ref = __mf_31(null);
-    const onAnchorChange = context3.onAnchorChange;
-    const callbackRef = __mf_20(
-      (node) => {
-        ref.current = node;
-        if (node) {
-          onAnchorChange(node);
-        }
-      },
-      [onAnchorChange]
-    );
-    const composedRefs = useComposedRefs(forwardedRef, callbackRef);
-    const anchorRef = __mf_31(null);
-    __mf_24(() => {
-      if (!virtualRef) {
-        return;
-      }
-      const previousAnchor = anchorRef.current;
-      anchorRef.current = virtualRef.current;
-      if (previousAnchor !== anchorRef.current) {
-        onAnchorChange(anchorRef.current);
-      }
-    });
-    const sideAndAlign = context3.placementState && getSideAndAlignFromPlacement(context3.placementState);
-    const placedSide = sideAndAlign == null ? void 0 : sideAndAlign[0];
-    const placedAlign = sideAndAlign == null ? void 0 : sideAndAlign[1];
-    return virtualRef ? null : /* @__PURE__ */ __mf_1$1(
-      Primitive.div,
-      {
-        "data-radix-popper-side": placedSide,
-        "data-radix-popper-align": placedAlign,
-        ...anchorProps,
-        ref: composedRefs
-      }
-    );
-  }, "PopperAnchor")
-);
-var CONTENT_NAME$3 = "PopperContent";
-var [PopperContentProvider, useContentContext] = createPopperContext(CONTENT_NAME$3);
-var PopperContent = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$8(function PopperContent2(props, forwardedRef) {
-    var _a2, _b, _c, _d, _e2, _f, _g;
-    const {
-      __scopePopper,
-      side = "bottom",
-      sideOffset = 0,
-      align = "center",
-      alignOffset = 0,
-      arrowPadding = 0,
-      avoidCollisions = true,
-      collisionBoundary = [],
-      collisionPadding: collisionPaddingProp = 0,
-      sticky = Sticky.Partial,
-      hideWhenDetached = false,
-      updatePositionStrategy = UpdatePositionStrategy.Optimized,
-      onPlaced,
-      ...contentProps
-    } = props;
-    const context3 = usePopperContext(CONTENT_NAME$3, __scopePopper);
-    const [content, setContent2] = __mf_32(null);
-    const composedRefs = useComposedRefs(forwardedRef, setContent2);
-    const [arrow2, setArrow] = __mf_32(null);
-    const arrowSize = useSize(arrow2);
-    const arrowWidth = (arrowSize == null ? void 0 : arrowSize.width) ?? 0;
-    const arrowHeight = (arrowSize == null ? void 0 : arrowSize.height) ?? 0;
-    const desiredPlacement = side + (align !== "center" ? "-" + align : "");
-    const collisionPadding = typeof collisionPaddingProp === "number" ? collisionPaddingProp : { top: 0, right: 0, bottom: 0, left: 0, ...collisionPaddingProp };
-    const boundary = Array.isArray(collisionBoundary) ? collisionBoundary : [collisionBoundary];
-    const hasExplicitBoundaries = boundary.length > 0;
-    const detectOverflowOptions = {
-      padding: collisionPadding,
-      boundary: boundary.filter(isNotNull),
-      // with `strategy: 'fixed'`, this is the only way to get it to respect boundaries
-      altBoundary: hasExplicitBoundaries
-    };
-    const { refs, floatingStyles, placement, isPositioned, middlewareData } = useFloating({
-      // default to `fixed` strategy so users don't have to pick and we also avoid focus scroll issues
-      strategy: "fixed",
-      placement: desiredPlacement,
-      whileElementsMounted: /* @__PURE__ */ __name$8((...args) => {
-        const cleanup = autoUpdate(...args, {
-          animationFrame: updatePositionStrategy === UpdatePositionStrategy.Always
-        });
-        return cleanup;
-      }, "whileElementsMounted"),
-      elements: {
-        reference: context3.anchor
-      },
-      middleware: [
-        offset({ mainAxis: sideOffset + arrowHeight, alignmentAxis: alignOffset }),
-        avoidCollisions && shift$1({
-          mainAxis: true,
-          crossAxis: false,
-          // Spread rather than passing `limiter: undefined`, which
-          // `exactOptionalPropertyTypes` rejects for Floating UI's optional option.
-          ...sticky === Sticky.Partial ? { limiter: limitShift() } : {},
-          ...detectOverflowOptions
-        }),
-        avoidCollisions && flip({ ...detectOverflowOptions }),
-        size({
-          ...detectOverflowOptions,
-          apply: /* @__PURE__ */ __name$8(({ elements, rects, availableWidth, availableHeight }) => {
-            const { width: anchorWidth, height: anchorHeight } = rects.reference;
-            const contentStyle = elements.floating.style;
-            contentStyle.setProperty("--radix-popper-available-width", `${availableWidth}px`);
-            contentStyle.setProperty("--radix-popper-available-height", `${availableHeight}px`);
-            contentStyle.setProperty("--radix-popper-anchor-width", `${anchorWidth}px`);
-            contentStyle.setProperty("--radix-popper-anchor-height", `${anchorHeight}px`);
-          }, "apply")
-        }),
-        arrow2 && arrow$2({ element: arrow2, padding: arrowPadding }),
-        transformOrigin({ arrowWidth, arrowHeight }),
-        hideWhenDetached && // `hide` detects whether the anchor (reference) is clipped, so when
-        // no explicit `collisionBoundary` is set we omit `boundary` entirely
-        // and fall back to Floating UI's default clipping ancestors (e.g. a
-        // scrollable menu). This lets an occluded submenu hide once its anchor
-        // scrolls out of view (#3237). The collision/size middlewares
-        // deliberately keep the viewport-based default to avoid clamping
-        // content rendered inside transformed or overflow-clipping portal
-        // containers. The key is omitted rather than set to `undefined`
-        // because `exactOptionalPropertyTypes` rejects the explicit value.
-        hide(
-          hasExplicitBoundaries ? { strategy: "referenceHidden", ...detectOverflowOptions } : {
-            strategy: "referenceHidden",
-            padding: detectOverflowOptions.padding,
-            altBoundary: detectOverflowOptions.altBoundary
-          }
-        )
-      ]
-    });
-    const setPlacementState = context3.setPlacementState;
-    useLayoutEffect2(() => {
-      setPlacementState(placement);
-      return () => {
-        setPlacementState(void 0);
-      };
-    }, [placement, setPlacementState]);
-    const [placedSide, placedAlign] = getSideAndAlignFromPlacement(placement);
-    const handlePlaced = useCallbackRef$1(onPlaced);
-    useLayoutEffect2(() => {
-      if (isPositioned) {
-        handlePlaced == null ? void 0 : handlePlaced();
-      }
-    }, [isPositioned, handlePlaced]);
-    const arrowX = (_a2 = middlewareData.arrow) == null ? void 0 : _a2.x;
-    const arrowY = (_b = middlewareData.arrow) == null ? void 0 : _b.y;
-    const cannotCenterArrow = ((_c = middlewareData.arrow) == null ? void 0 : _c.centerOffset) !== 0;
-    const [contentZIndex, setContentZIndex] = __mf_32();
-    useLayoutEffect2(() => {
-      if (content) setContentZIndex(window.getComputedStyle(content).zIndex);
-    }, [content]);
-    return /* @__PURE__ */ __mf_1$1(
-      "div",
-      {
-        ref: refs.setFloating,
-        "data-radix-popper-content-wrapper": "",
-        style: {
-          ...floatingStyles,
-          transform: isPositioned ? floatingStyles.transform : "translate(0, -200%)",
-          // keep off the page when measuring
-          minWidth: "max-content",
-          zIndex: contentZIndex,
-          "--radix-popper-transform-origin": [
-            (_d = middlewareData.transformOrigin) == null ? void 0 : _d.x,
-            (_e2 = middlewareData.transformOrigin) == null ? void 0 : _e2.y
-          ].join(" "),
-          // hide the content if using the hide middleware and should be hidden
-          // set visibility to hidden and disable pointer events so the UI behaves
-          // as if the PopperContent isn't there at all
-          ...((_f = middlewareData.hide) == null ? void 0 : _f.referenceHidden) && {
-            visibility: "hidden",
-            pointerEvents: "none"
-          }
-        },
-        dir: props.dir,
-        children: /* @__PURE__ */ __mf_1$1(
-          PopperContentProvider,
-          {
-            scope: __scopePopper,
-            placedSide,
-            placedAlign,
-            onArrowChange: setArrow,
-            arrowX,
-            arrowY,
-            shouldHideArrow: cannotCenterArrow,
-            children: /* @__PURE__ */ __mf_1$1(
-              Primitive.div,
-              {
-                "data-side": placedSide,
-                "data-align": placedAlign,
-                ...contentProps,
-                ref: composedRefs,
-                style: {
-                  ...contentProps.style,
-                  // if the PopperContent hasn't been placed yet (not all
-                  // measurements done) we prevent animations so that users'
-                  // animations don't kick in too early from the wrong sides.
-                  animation: !isPositioned ? "none" : (_g = contentProps.style) == null ? void 0 : _g.animation
-                }
-              }
-            )
-          }
-        )
-      }
-    );
-  }, "PopperContent")
-);
-function isNotNull(value) {
-  return value !== null;
-}
-__name$8(isNotNull, "isNotNull");
-var transformOrigin = /* @__PURE__ */ __name$8((options) => ({
-  name: "transformOrigin",
-  options,
-  fn(data) {
-    var _a2, _b, _c;
-    const { placement, rects, middlewareData } = data;
-    const cannotCenterArrow = ((_a2 = middlewareData.arrow) == null ? void 0 : _a2.centerOffset) !== 0;
-    const isArrowHidden = cannotCenterArrow;
-    const arrowWidth = isArrowHidden ? 0 : options.arrowWidth;
-    const arrowHeight = isArrowHidden ? 0 : options.arrowHeight;
-    const [placedSide, placedAlign] = getSideAndAlignFromPlacement(placement);
-    const noArrowAlign = { start: "0%", center: "50%", end: "100%" }[placedAlign];
-    const arrowXCenter = (((_b = middlewareData.arrow) == null ? void 0 : _b.x) ?? 0) + arrowWidth / 2;
-    const arrowYCenter = (((_c = middlewareData.arrow) == null ? void 0 : _c.y) ?? 0) + arrowHeight / 2;
-    let x = "";
-    let y = "";
-    if (placedSide === "bottom") {
-      x = isArrowHidden ? noArrowAlign : `${arrowXCenter}px`;
-      y = `${-arrowHeight}px`;
-    } else if (placedSide === "top") {
-      x = isArrowHidden ? noArrowAlign : `${arrowXCenter}px`;
-      y = `${rects.floating.height + arrowHeight}px`;
-    } else if (placedSide === "right") {
-      x = `${-arrowHeight}px`;
-      y = isArrowHidden ? noArrowAlign : `${arrowYCenter}px`;
-    } else if (placedSide === "left") {
-      x = `${rects.floating.width + arrowHeight}px`;
-      y = isArrowHidden ? noArrowAlign : `${arrowYCenter}px`;
-    }
-    return { data: { x, y } };
-  }
-}), "transformOrigin");
-function getSideAndAlignFromPlacement(placement) {
-  const [side, align = "center"] = placement.split("-");
-  return [side, align];
-}
-__name$8(getSideAndAlignFromPlacement, "getSideAndAlignFromPlacement");
-var __defProp$8 = Object.defineProperty;
-var __name$7 = (target, value) => __defProp$8(target, "name", { value, configurable: true });
-var Portal = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$7(function Portal2(props, forwardedRef) {
-    var _a2;
-    const { container: containerProp, ...portalProps } = props;
-    const [mounted, setMounted] = __mf_32(false);
-    useLayoutEffect2(() => setMounted(true), []);
-    const container = containerProp || mounted && ((_a2 = globalThis == null ? void 0 : globalThis.document) == null ? void 0 : _a2.body);
-    return container ? __mf_1$2(/* @__PURE__ */ __mf_1$1(Primitive.div, { ...portalProps, ref: forwardedRef }), container) : null;
-  }, "Portal")
-);
-var __defProp$7 = Object.defineProperty;
-var __name$6 = (target, value) => __defProp$7(target, "name", { value, configurable: true });
-function useStateMachine(initialState2, machine) {
-  return __mf_30((state, event) => {
-    const nextState = machine[state][event];
-    return nextState ?? state;
-  }, initialState2);
-}
-__name$6(useStateMachine, "useStateMachine");
-var Presence = /* @__PURE__ */ __name$6((props) => {
-  const { present, children } = props;
-  const presence = usePresence(present);
-  const child = typeof children === "function" ? children({ present: presence.isPresent }) : __mf_0$1.only(children);
-  const ref = useStableComposedRefs(presence.ref, getElementRef(child));
-  const forceMount = typeof children === "function";
-  return forceMount || presence.isPresent ? __mf_9(child, { ref }) : null;
-}, "Presence");
-function usePresence(present) {
-  const [node, setNode2] = __mf_32();
-  const stylesRef = __mf_31(null);
-  const prevPresentRef = __mf_31(present);
-  const prevAnimationNameRef = __mf_31("none");
-  const mountAnimationNameRef = __mf_31(void 0);
-  const initialState2 = present ? "mounted" : "unmounted";
-  const [state, send] = useStateMachine(initialState2, {
-    mounted: {
-      UNMOUNT: "unmounted",
-      ANIMATION_OUT: "unmountSuspended"
-    },
-    unmountSuspended: {
-      MOUNT: "mounted",
-      ANIMATION_END: "unmounted"
-    },
-    unmounted: {
-      MOUNT: "mounted"
-    }
-  });
-  __mf_24(() => {
-    if (state === "mounted") {
-      prevAnimationNameRef.current = mountAnimationNameRef.current ?? getAnimationName(stylesRef.current);
-      mountAnimationNameRef.current = void 0;
-    } else {
-      prevAnimationNameRef.current = "none";
-    }
-  }, [state]);
-  useLayoutEffect2(() => {
-    const styles = stylesRef.current;
-    const wasPresent = prevPresentRef.current;
-    const hasPresentChanged = wasPresent !== present;
-    if (hasPresentChanged) {
-      const prevAnimationName = prevAnimationNameRef.current;
-      const currentAnimationName = getAnimationName(styles);
-      if (present) {
-        mountAnimationNameRef.current = currentAnimationName;
-        send("MOUNT");
-      } else if (currentAnimationName === "none" || (styles == null ? void 0 : styles.display) === "none") {
-        send("UNMOUNT");
-      } else {
-        const isAnimating = prevAnimationName !== currentAnimationName;
-        if (wasPresent && isAnimating) {
-          send("ANIMATION_OUT");
-        } else {
-          send("UNMOUNT");
-        }
-      }
-      prevPresentRef.current = present;
-    }
-  }, [present, send]);
-  useLayoutEffect2(() => {
-    if (node) {
-      let timeoutId;
-      const ownerWindow = node.ownerDocument.defaultView ?? window;
-      const handleAnimationEnd = /* @__PURE__ */ __name$6((event) => {
-        const currentAnimationName = getAnimationName(stylesRef.current);
-        const isCurrentAnimation = currentAnimationName.includes(CSS.escape(event.animationName));
-        if (event.target === node && isCurrentAnimation) {
-          send("ANIMATION_END");
-          if (!prevPresentRef.current) {
-            const currentFillMode = node.style.animationFillMode;
-            node.style.animationFillMode = "forwards";
-            timeoutId = ownerWindow.setTimeout(() => {
-              if (node.style.animationFillMode === "forwards") {
-                node.style.animationFillMode = currentFillMode;
-              }
-            });
-          }
-        }
-      }, "handleAnimationEnd");
-      const handleAnimationStart = /* @__PURE__ */ __name$6((event) => {
-        if (event.target === node) {
-          prevAnimationNameRef.current = getAnimationName(stylesRef.current);
-        }
-      }, "handleAnimationStart");
-      node.addEventListener("animationstart", handleAnimationStart);
-      node.addEventListener("animationcancel", handleAnimationEnd);
-      node.addEventListener("animationend", handleAnimationEnd);
-      return () => {
-        ownerWindow.clearTimeout(timeoutId);
-        node.removeEventListener("animationstart", handleAnimationStart);
-        node.removeEventListener("animationcancel", handleAnimationEnd);
-        node.removeEventListener("animationend", handleAnimationEnd);
-      };
-    } else {
-      send("ANIMATION_END");
-    }
-  }, [node, send]);
-  return {
-    isPresent: ["mounted", "unmountSuspended"].includes(state),
-    ref: __mf_20((node2) => {
-      if (node2) {
-        const styles = getComputedStyle(node2);
-        stylesRef.current = styles;
-        mountAnimationNameRef.current = getAnimationName(styles);
-      } else {
-        stylesRef.current = null;
-      }
-      setNode2(node2);
-    }, [])
-  };
-}
-__name$6(usePresence, "usePresence");
-function setRef(ref, value) {
-  if (typeof ref === "function") {
-    return ref(value);
-  } else if (ref !== null && ref !== void 0) {
-    ref.current = value;
-  }
-}
-__name$6(setRef, "setRef");
-function useStableComposedRefs(...refs) {
-  const refsRef = __mf_31(refs);
-  refsRef.current = refs;
-  return __mf_20((node) => {
-    const currentRefs = refsRef.current;
-    let hasCleanup = false;
-    const cleanups = currentRefs.map((ref) => {
-      const cleanup = setRef(ref, node);
-      if (!hasCleanup && typeof cleanup === "function") {
-        hasCleanup = true;
-      }
-      return cleanup;
-    });
-    if (hasCleanup) {
-      return () => {
-        for (let i = 0; i < cleanups.length; i++) {
-          const cleanup = cleanups[i];
-          if (typeof cleanup === "function") {
-            cleanup();
-          } else {
-            setRef(currentRefs[i], null);
-          }
-        }
-      };
-    }
-  }, []);
-}
-__name$6(useStableComposedRefs, "useStableComposedRefs");
-function getAnimationName(styles) {
-  return (styles == null ? void 0 : styles.animationName) || "none";
-}
-__name$6(getAnimationName, "getAnimationName");
-function getElementRef(element) {
-  var _a2, _b;
-  let getter = (_a2 = Object.getOwnPropertyDescriptor(element.props, "ref")) == null ? void 0 : _a2.get;
-  let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
-  if (mayWarn) {
-    return element.ref;
-  }
-  getter = (_b = Object.getOwnPropertyDescriptor(element, "ref")) == null ? void 0 : _b.get;
-  mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
-  if (mayWarn) {
-    return element.props.ref;
-  }
-  return element.props.ref || element.ref;
-}
-__name$6(getElementRef, "getElementRef");
-var __defProp$6 = Object.defineProperty;
-var __name$5 = (target, value) => __defProp$6(target, "name", { value, configurable: true });
-var useReactEffectEvent = React$2[" useEffectEvent ".trim().toString()];
-var useReactInsertionEffect = React$2[" useInsertionEffect ".trim().toString()];
-function useEffectEvent(callback) {
-  if (typeof useReactEffectEvent === "function") {
-    return useReactEffectEvent(callback);
-  }
-  const ref = __mf_31(() => {
-    throw new Error("Cannot call an event handler while rendering.");
-  });
-  if (typeof useReactInsertionEffect === "function") {
-    useReactInsertionEffect(() => {
-      ref.current = callback;
-    });
-  } else {
-    useLayoutEffect2(() => {
-      ref.current = callback;
-    });
-  }
-  return __mf_29(() => ((...args) => {
-    var _a2;
-    return (_a2 = ref.current) == null ? void 0 : _a2.call(ref, ...args);
-  }), []);
-}
-__name$5(useEffectEvent, "useEffectEvent");
-var __defProp$5 = Object.defineProperty;
-var __name$4 = (target, value) => __defProp$5(target, "name", { value, configurable: true });
-var useInsertionEffect = React$2[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
-function useControllableState({
-  prop,
-  defaultProp,
-  onChange = /* @__PURE__ */ __name$4(() => {
-  }, "onChange"),
-  caller
-}) {
-  const [uncontrolledProp, setUncontrolledProp, onChangeRef] = useUncontrolledState({
-    defaultProp,
-    onChange
-  });
-  const isControlled = prop !== void 0;
-  const value = isControlled ? prop : uncontrolledProp;
-  const setValue = __mf_20(
-    (nextValue) => {
-      var _a2;
-      if (isControlled) {
-        const value2 = isFunction$2(nextValue) ? nextValue(prop) : nextValue;
-        if (value2 !== prop) {
-          (_a2 = onChangeRef.current) == null ? void 0 : _a2.call(onChangeRef, value2);
-        }
-      } else {
-        setUncontrolledProp(nextValue);
-      }
-    },
-    [isControlled, prop, setUncontrolledProp, onChangeRef]
-  );
-  return [value, setValue];
-}
-__name$4(useControllableState, "useControllableState");
-function useUncontrolledState({
-  defaultProp,
-  onChange
-}) {
-  const [value, setValue] = __mf_32(defaultProp);
-  const prevValueRef = __mf_31(value);
-  const onChangeRef = __mf_31(onChange);
-  useInsertionEffect(() => {
-    onChangeRef.current = onChange;
-  }, [onChange]);
-  __mf_24(() => {
-    var _a2;
-    if (prevValueRef.current !== value) {
-      (_a2 = onChangeRef.current) == null ? void 0 : _a2.call(onChangeRef, value);
-      prevValueRef.current = value;
-    }
-  }, [value, prevValueRef]);
-  return [value, setValue, onChangeRef];
-}
-__name$4(useUncontrolledState, "useUncontrolledState");
-function isFunction$2(value) {
-  return typeof value === "function";
-}
-__name$4(isFunction$2, "isFunction");
-var SYNC_STATE = Symbol("RADIX:SYNC_STATE");
-function useControllableStateReducer(reducer, userArgs, initialArg, init5) {
-  const { prop: controlledState, defaultProp, onChange: onChangeProp, caller } = userArgs;
-  const isControlled = controlledState !== void 0;
-  const onChange = useEffectEvent(onChangeProp);
-  const args = [{ ...initialArg, state: defaultProp }];
-  if (init5) {
-    args.push(init5);
-  }
-  const [internalState, dispatch] = __mf_30(
-    (state2, action) => {
-      if (action.type === SYNC_STATE) {
-        return { ...state2, state: action.state };
-      }
-      const next = reducer(state2, action);
-      if (isControlled && !Object.is(next.state, state2.state)) {
-        onChange(next.state);
-      }
-      return next;
-    },
-    ...args
-  );
-  const uncontrolledState = internalState.state;
-  const prevValueRef = __mf_31(uncontrolledState);
-  __mf_24(() => {
-    if (prevValueRef.current !== uncontrolledState) {
-      prevValueRef.current = uncontrolledState;
-      if (!isControlled) {
-        onChange(uncontrolledState);
-      }
-    }
-  }, [uncontrolledState, prevValueRef, isControlled]);
-  const state = __mf_29(() => {
-    const isControlled2 = controlledState !== void 0;
-    if (isControlled2) {
-      return { ...internalState, state: controlledState };
-    }
-    return internalState;
-  }, [internalState, controlledState]);
-  __mf_24(() => {
-    if (isControlled && !Object.is(controlledState, internalState.state)) {
-      dispatch({ type: SYNC_STATE, state: controlledState });
-    }
-  }, [controlledState, internalState.state, isControlled]);
-  return [state, dispatch];
-}
-__name$4(useControllableStateReducer, "useControllableStateReducer");
-var VISUALLY_HIDDEN_STYLES = Object.freeze({
-  // See: https://github.com/twbs/bootstrap/blob/main/scss/mixins/_visually-hidden.scss
-  position: "absolute",
-  border: 0,
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: "hidden",
-  clip: "rect(0, 0, 0, 0)",
-  whiteSpace: "nowrap",
-  wordWrap: "normal"
-});
-var getDefaultParent = function(originalTarget) {
-  if (typeof document === "undefined") {
-    return null;
-  }
-  var sampleTarget = Array.isArray(originalTarget) ? originalTarget[0] : originalTarget;
-  return sampleTarget.ownerDocument.body;
-};
-var counterMap = /* @__PURE__ */ new WeakMap();
-var uncontrolledNodes = /* @__PURE__ */ new WeakMap();
-var markerMap = {};
-var lockCount = 0;
-var unwrapHost = function(node) {
-  return node && (node.host || unwrapHost(node.parentNode));
-};
-var correctTargets = function(parent, targets) {
-  return targets.map(function(target) {
-    if (parent.contains(target)) {
-      return target;
-    }
-    var correctedTarget = unwrapHost(target);
-    if (correctedTarget && parent.contains(correctedTarget)) {
-      return correctedTarget;
-    }
-    console.error("aria-hidden", target, "in not contained inside", parent, ". Doing nothing");
-    return null;
-  }).filter(function(x) {
-    return Boolean(x);
-  });
-};
-var applyAttributeToOthers = function(originalTarget, parentNode2, markerName, controlAttribute) {
-  var targets = correctTargets(parentNode2, Array.isArray(originalTarget) ? originalTarget : [originalTarget]);
-  if (!markerMap[markerName]) {
-    markerMap[markerName] = /* @__PURE__ */ new WeakMap();
-  }
-  var markerCounter = markerMap[markerName];
-  var hiddenNodes = [];
-  var elementsToKeep = /* @__PURE__ */ new Set();
-  var elementsToStop = new Set(targets);
-  var keep = function(el) {
-    if (!el || elementsToKeep.has(el)) {
-      return;
-    }
-    elementsToKeep.add(el);
-    keep(el.parentNode);
-  };
-  targets.forEach(keep);
-  var deep = function(parent) {
-    if (!parent || elementsToStop.has(parent)) {
-      return;
-    }
-    Array.prototype.forEach.call(parent.children, function(node) {
-      if (elementsToKeep.has(node)) {
-        deep(node);
-      } else {
-        try {
-          var attr = node.getAttribute(controlAttribute);
-          var alreadyHidden = attr !== null && attr !== "false";
-          var counterValue = (counterMap.get(node) || 0) + 1;
-          var markerValue = (markerCounter.get(node) || 0) + 1;
-          counterMap.set(node, counterValue);
-          markerCounter.set(node, markerValue);
-          hiddenNodes.push(node);
-          if (counterValue === 1 && alreadyHidden) {
-            uncontrolledNodes.set(node, true);
-          }
-          if (markerValue === 1) {
-            node.setAttribute(markerName, "true");
-          }
-          if (!alreadyHidden) {
-            node.setAttribute(controlAttribute, "true");
-          }
-        } catch (e) {
-          console.error("aria-hidden: cannot operate on ", node, e);
-        }
-      }
-    });
-  };
-  deep(parentNode2);
-  elementsToKeep.clear();
-  lockCount++;
-  return function() {
-    hiddenNodes.forEach(function(node) {
-      var counterValue = counterMap.get(node) - 1;
-      var markerValue = markerCounter.get(node) - 1;
-      counterMap.set(node, counterValue);
-      markerCounter.set(node, markerValue);
-      if (!counterValue) {
-        if (!uncontrolledNodes.has(node)) {
-          node.removeAttribute(controlAttribute);
-        }
-        uncontrolledNodes.delete(node);
-      }
-      if (!markerValue) {
-        node.removeAttribute(markerName);
-      }
-    });
-    lockCount--;
-    if (!lockCount) {
-      counterMap = /* @__PURE__ */ new WeakMap();
-      counterMap = /* @__PURE__ */ new WeakMap();
-      uncontrolledNodes = /* @__PURE__ */ new WeakMap();
-      markerMap = {};
-    }
-  };
-};
-var hideOthers = function(originalTarget, parentNode2, markerName) {
-  if (markerName === void 0) {
-    markerName = "data-aria-hidden";
-  }
-  var targets = Array.from(Array.isArray(originalTarget) ? originalTarget : [originalTarget]);
-  var activeParentNode = getDefaultParent(originalTarget);
-  if (!activeParentNode) {
-    return function() {
-      return null;
-    };
-  }
-  targets.push.apply(targets, Array.from(activeParentNode.querySelectorAll("[aria-live], script")));
-  return applyAttributeToOthers(targets, activeParentNode, markerName, "aria-hidden");
-};
-var __assign = function() {
-  __assign = Object.assign || function __assign2(t) {
-    for (var s, i = 1, n = arguments.length; i < n; i++) {
-      s = arguments[i];
-      for (var p2 in s) if (Object.prototype.hasOwnProperty.call(s, p2)) t[p2] = s[p2];
-    }
-    return t;
-  };
-  return __assign.apply(this, arguments);
-};
-function __rest(s, e) {
-  var t = {};
-  for (var p2 in s) if (Object.prototype.hasOwnProperty.call(s, p2) && e.indexOf(p2) < 0)
-    t[p2] = s[p2];
-  if (s != null && typeof Object.getOwnPropertySymbols === "function")
-    for (var i = 0, p2 = Object.getOwnPropertySymbols(s); i < p2.length; i++) {
-      if (e.indexOf(p2[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p2[i]))
-        t[p2[i]] = s[p2[i]];
-    }
-  return t;
-}
-function __spreadArray(to, from2, pack) {
-  if (pack || arguments.length === 2) for (var i = 0, l = from2.length, ar; i < l; i++) {
-    if (ar || !(i in from2)) {
-      if (!ar) ar = Array.prototype.slice.call(from2, 0, i);
-      ar[i] = from2[i];
-    }
-  }
-  return to.concat(ar || Array.prototype.slice.call(from2));
-}
-typeof SuppressedError === "function" ? SuppressedError : function(error, suppressed, message) {
-  var e = new Error(message);
-  return e.name = "SuppressedError", e.error = error, e.suppressed = suppressed, e;
-};
-var zeroRightClassName = "right-scroll-bar-position";
-var fullWidthClassName = "width-before-scroll-bar";
-var noScrollbarsClassName = "with-scroll-bars-hidden";
-var removedBarSizeVariable = "--removed-body-scroll-bar-size";
-function assignRef(ref, value) {
-  if (typeof ref === "function") {
-    ref(value);
-  } else if (ref) {
-    ref.current = value;
-  }
-  return ref;
-}
-function useCallbackRef(initialValue2, callback) {
-  var ref = __mf_32(function() {
-    return {
-      // value
-      value: initialValue2,
-      // last callback
-      callback,
-      // "memoized" public interface
-      facade: {
-        get current() {
-          return ref.value;
-        },
-        set current(value) {
-          var last = ref.value;
-          if (last !== value) {
-            ref.value = value;
-            ref.callback(value, last);
-          }
-        }
-      }
-    };
-  })[0];
-  ref.callback = callback;
-  return ref.facade;
-}
-var useIsomorphicLayoutEffect$1 = typeof window !== "undefined" ? __mf_28 : __mf_24;
-var currentValues = /* @__PURE__ */ new WeakMap();
-function useMergeRefs(refs, defaultValue) {
-  var callbackRef = useCallbackRef(null, function(newValue2) {
-    return refs.forEach(function(ref) {
-      return assignRef(ref, newValue2);
-    });
-  });
-  useIsomorphicLayoutEffect$1(function() {
-    var oldValue = currentValues.get(callbackRef);
-    if (oldValue) {
-      var prevRefs_1 = new Set(oldValue);
-      var nextRefs_1 = new Set(refs);
-      var current_1 = callbackRef.current;
-      prevRefs_1.forEach(function(ref) {
-        if (!nextRefs_1.has(ref)) {
-          assignRef(ref, null);
-        }
-      });
-      nextRefs_1.forEach(function(ref) {
-        if (!prevRefs_1.has(ref)) {
-          assignRef(ref, current_1);
-        }
-      });
-    }
-    currentValues.set(callbackRef, refs);
-  }, [refs]);
-  return callbackRef;
-}
-function ItoI(a) {
-  return a;
-}
-function innerCreateMedium(defaults3, middleware) {
-  if (middleware === void 0) {
-    middleware = ItoI;
-  }
-  var buffer = [];
-  var assigned = false;
-  var medium = {
-    read: function() {
-      if (assigned) {
-        throw new Error("Sidecar: could not `read` from an `assigned` medium. `read` could be used only with `useMedium`.");
-      }
-      if (buffer.length) {
-        return buffer[buffer.length - 1];
-      }
-      return defaults3;
-    },
-    useMedium: function(data) {
-      var item = middleware(data, assigned);
-      buffer.push(item);
-      return function() {
-        buffer = buffer.filter(function(x) {
-          return x !== item;
-        });
-      };
-    },
-    assignSyncMedium: function(cb) {
-      assigned = true;
-      while (buffer.length) {
-        var cbs = buffer;
-        buffer = [];
-        cbs.forEach(cb);
-      }
-      buffer = {
-        push: function(x) {
-          return cb(x);
-        },
-        filter: function() {
-          return buffer;
-        }
-      };
-    },
-    assignMedium: function(cb) {
-      assigned = true;
-      var pendingQueue = [];
-      if (buffer.length) {
-        var cbs = buffer;
-        buffer = [];
-        cbs.forEach(cb);
-        pendingQueue = buffer;
-      }
-      var executeQueue = function() {
-        var cbs2 = pendingQueue;
-        pendingQueue = [];
-        cbs2.forEach(cb);
-      };
-      var cycle = function() {
-        return Promise.resolve().then(executeQueue);
-      };
-      cycle();
-      buffer = {
-        push: function(x) {
-          pendingQueue.push(x);
-          cycle();
-        },
-        filter: function(filter) {
-          pendingQueue = pendingQueue.filter(filter);
-          return buffer;
-        }
-      };
-    }
-  };
-  return medium;
-}
-function createSidecarMedium(options) {
-  if (options === void 0) {
-    options = {};
-  }
-  var medium = innerCreateMedium(null);
-  medium.options = __assign({ async: true, ssr: false }, options);
-  return medium;
-}
-var SideCar$1 = function(_a2) {
-  var sideCar = _a2.sideCar, rest = __rest(_a2, ["sideCar"]);
-  if (!sideCar) {
-    throw new Error("Sidecar: please provide `sideCar` property to import the right car");
-  }
-  var Target = sideCar.read();
-  if (!Target) {
-    throw new Error("Sidecar medium not found");
-  }
-  return __mf_11(Target, __assign({}, rest));
-};
-SideCar$1.isSideCarExport = true;
-function exportSidecar(medium, exported) {
-  medium.useMedium(exported);
-  return SideCar$1;
-}
-var effectCar = createSidecarMedium();
-var nothing = function() {
-  return;
-};
-var RemoveScroll = __mf_14(function(props, parentRef) {
-  var ref = __mf_31(null);
-  var _a2 = __mf_32({
-    onScrollCapture: nothing,
-    onWheelCapture: nothing,
-    onTouchMoveCapture: nothing
-  }), callbacks = _a2[0], setCallbacks = _a2[1];
-  var forwardProps = props.forwardProps, children = props.children, className = props.className, removeScrollBar = props.removeScrollBar, enabled = props.enabled, shards = props.shards, sideCar = props.sideCar, noRelative = props.noRelative, noIsolation = props.noIsolation, inert = props.inert, allowPinchZoom = props.allowPinchZoom, _b = props.as, Container = _b === void 0 ? "div" : _b, gapMode = props.gapMode, rest = __rest(props, ["forwardProps", "children", "className", "removeScrollBar", "enabled", "shards", "sideCar", "noRelative", "noIsolation", "inert", "allowPinchZoom", "as", "gapMode"]);
-  var SideCar2 = sideCar;
-  var containerRef = useMergeRefs([ref, parentRef]);
-  var containerProps = __assign(__assign({}, rest), callbacks);
-  return __mf_11(
-    __mf_2$1,
-    null,
-    enabled && __mf_11(SideCar2, { sideCar: effectCar, removeScrollBar, shards, noRelative, noIsolation, inert, setCallbacks, allowPinchZoom: !!allowPinchZoom, lockRef: ref, gapMode }),
-    forwardProps ? __mf_9(__mf_0$1.only(children), __assign(__assign({}, containerProps), { ref: containerRef })) : __mf_11(Container, __assign({}, containerProps, { className, ref: containerRef }), children)
-  );
-});
-RemoveScroll.defaultProps = {
-  enabled: true,
-  removeScrollBar: true,
-  inert: false
-};
-RemoveScroll.classNames = {
-  fullWidth: fullWidthClassName,
-  zeroRight: zeroRightClassName
-};
-var getNonce = function() {
-  if (typeof __webpack_nonce__ !== "undefined") {
-    return __webpack_nonce__;
-  }
-  return void 0;
-};
-function makeStyleTag() {
-  if (!document)
-    return null;
-  var tag = document.createElement("style");
-  tag.type = "text/css";
-  var nonce = getNonce();
-  if (nonce) {
-    tag.setAttribute("nonce", nonce);
-  }
-  return tag;
-}
-function injectStyles(tag, css) {
-  if (tag.styleSheet) {
-    tag.styleSheet.cssText = css;
-  } else {
-    tag.appendChild(document.createTextNode(css));
-  }
-}
-function insertStyleTag(tag) {
-  var head = document.head || document.getElementsByTagName("head")[0];
-  head.appendChild(tag);
-}
-var stylesheetSingleton = function() {
-  var counter = 0;
-  var stylesheet = null;
-  return {
-    add: function(style2) {
-      if (counter == 0) {
-        if (stylesheet = makeStyleTag()) {
-          injectStyles(stylesheet, style2);
-          insertStyleTag(stylesheet);
-        }
-      }
-      counter++;
-    },
-    remove: function() {
-      counter--;
-      if (!counter && stylesheet) {
-        stylesheet.parentNode && stylesheet.parentNode.removeChild(stylesheet);
-        stylesheet = null;
-      }
-    }
-  };
-};
-var styleHookSingleton = function() {
-  var sheet = stylesheetSingleton();
-  return function(styles, isDynamic) {
-    __mf_24(function() {
-      sheet.add(styles);
-      return function() {
-        sheet.remove();
-      };
-    }, [styles && isDynamic]);
-  };
-};
-var styleSingleton = function() {
-  var useStyle = styleHookSingleton();
-  var Sheet = function(_a2) {
-    var styles = _a2.styles, dynamic = _a2.dynamic;
-    useStyle(styles, dynamic);
-    return null;
-  };
-  return Sheet;
-};
-var zeroGap = {
-  left: 0,
-  top: 0,
-  right: 0,
-  gap: 0
-};
-var parse = function(x) {
-  return parseInt(x || "", 10) || 0;
-};
-var getOffset = function(gapMode) {
-  var cs = window.getComputedStyle(document.body);
-  var left = cs[gapMode === "padding" ? "paddingLeft" : "marginLeft"];
-  var top = cs[gapMode === "padding" ? "paddingTop" : "marginTop"];
-  var right = cs[gapMode === "padding" ? "paddingRight" : "marginRight"];
-  return [parse(left), parse(top), parse(right)];
-};
-var getGapWidth = function(gapMode) {
-  if (gapMode === void 0) {
-    gapMode = "margin";
-  }
-  if (typeof window === "undefined") {
-    return zeroGap;
-  }
-  var offsets = getOffset(gapMode);
-  var documentWidth = document.documentElement.clientWidth;
-  var windowWidth = window.innerWidth;
-  return {
-    left: offsets[0],
-    top: offsets[1],
-    right: offsets[2],
-    gap: Math.max(0, windowWidth - documentWidth + offsets[2] - offsets[0])
-  };
-};
-var Style = styleSingleton();
-var lockAttribute = "data-scroll-locked";
-var getStyles = function(_a2, allowRelative, gapMode, important) {
-  var left = _a2.left, top = _a2.top, right = _a2.right, gap = _a2.gap;
-  if (gapMode === void 0) {
-    gapMode = "margin";
-  }
-  return "\n  .".concat(noScrollbarsClassName, " {\n   overflow: hidden ").concat(important, ";\n   padding-right: ").concat(gap, "px ").concat(important, ";\n  }\n  body[").concat(lockAttribute, "] {\n    overflow: hidden ").concat(important, ";\n    overscroll-behavior: contain;\n    ").concat([
-    allowRelative && "position: relative ".concat(important, ";"),
-    gapMode === "margin" && "\n    padding-left: ".concat(left, "px;\n    padding-top: ").concat(top, "px;\n    padding-right: ").concat(right, "px;\n    margin-left:0;\n    margin-top:0;\n    margin-right: ").concat(gap, "px ").concat(important, ";\n    "),
-    gapMode === "padding" && "padding-right: ".concat(gap, "px ").concat(important, ";")
-  ].filter(Boolean).join(""), "\n  }\n  \n  .").concat(zeroRightClassName, " {\n    right: ").concat(gap, "px ").concat(important, ";\n  }\n  \n  .").concat(fullWidthClassName, " {\n    margin-right: ").concat(gap, "px ").concat(important, ";\n  }\n  \n  .").concat(zeroRightClassName, " .").concat(zeroRightClassName, " {\n    right: 0 ").concat(important, ";\n  }\n  \n  .").concat(fullWidthClassName, " .").concat(fullWidthClassName, " {\n    margin-right: 0 ").concat(important, ";\n  }\n  \n  body[").concat(lockAttribute, "] {\n    ").concat(removedBarSizeVariable, ": ").concat(gap, "px;\n  }\n");
-};
-var getCurrentUseCounter = function() {
-  var counter = parseInt(document.body.getAttribute(lockAttribute) || "0", 10);
-  return isFinite(counter) ? counter : 0;
-};
-var useLockAttribute = function() {
-  __mf_24(function() {
-    document.body.setAttribute(lockAttribute, (getCurrentUseCounter() + 1).toString());
-    return function() {
-      var newCounter = getCurrentUseCounter() - 1;
-      if (newCounter <= 0) {
-        document.body.removeAttribute(lockAttribute);
-      } else {
-        document.body.setAttribute(lockAttribute, newCounter.toString());
-      }
-    };
-  }, []);
-};
-var RemoveScrollBar = function(_a2) {
-  var noRelative = _a2.noRelative, noImportant = _a2.noImportant, _b = _a2.gapMode, gapMode = _b === void 0 ? "margin" : _b;
-  useLockAttribute();
-  var gap = __mf_29(function() {
-    return getGapWidth(gapMode);
-  }, [gapMode]);
-  return __mf_11(Style, { styles: getStyles(gap, !noRelative, gapMode, !noImportant ? "!important" : "") });
-};
-var passiveSupported = false;
-if (typeof window !== "undefined") {
-  try {
-    var options = Object.defineProperty({}, "passive", {
-      get: function() {
-        passiveSupported = true;
-        return true;
-      }
-    });
-    window.addEventListener("test", options, options);
-    window.removeEventListener("test", options, options);
-  } catch (err) {
-    passiveSupported = false;
-  }
-}
-var nonPassive = passiveSupported ? { passive: false } : false;
-var alwaysContainsScroll = function(node) {
-  return node.tagName === "TEXTAREA";
-};
-var elementCanBeScrolled = function(node, overflow) {
-  if (!(node instanceof Element)) {
-    return false;
-  }
-  var styles = window.getComputedStyle(node);
-  return (
-    // not-not-scrollable
-    styles[overflow] !== "hidden" && // contains scroll inside self
-    !(styles.overflowY === styles.overflowX && !alwaysContainsScroll(node) && styles[overflow] === "visible")
-  );
-};
-var elementCouldBeVScrolled = function(node) {
-  return elementCanBeScrolled(node, "overflowY");
-};
-var elementCouldBeHScrolled = function(node) {
-  return elementCanBeScrolled(node, "overflowX");
-};
-var locationCouldBeScrolled = function(axis, node) {
-  var ownerDocument = node.ownerDocument;
-  var current = node;
-  do {
-    if (typeof ShadowRoot !== "undefined" && current instanceof ShadowRoot) {
-      current = current.host;
-    }
-    var isScrollable = elementCouldBeScrolled(axis, current);
-    if (isScrollable) {
-      var _a2 = getScrollVariables(axis, current), scrollHeight = _a2[1], clientHeight = _a2[2];
-      if (scrollHeight > clientHeight) {
-        return true;
-      }
-    }
-    current = current.parentNode;
-  } while (current && current !== ownerDocument.body);
-  return false;
-};
-var getVScrollVariables = function(_a2) {
-  var scrollTop = _a2.scrollTop, scrollHeight = _a2.scrollHeight, clientHeight = _a2.clientHeight;
-  return [
-    scrollTop,
-    scrollHeight,
-    clientHeight
-  ];
-};
-var getHScrollVariables = function(_a2) {
-  var scrollLeft = _a2.scrollLeft, scrollWidth = _a2.scrollWidth, clientWidth = _a2.clientWidth;
-  return [
-    scrollLeft,
-    scrollWidth,
-    clientWidth
-  ];
-};
-var elementCouldBeScrolled = function(axis, node) {
-  return axis === "v" ? elementCouldBeVScrolled(node) : elementCouldBeHScrolled(node);
-};
-var getScrollVariables = function(axis, node) {
-  return axis === "v" ? getVScrollVariables(node) : getHScrollVariables(node);
-};
-var getDirectionFactor = function(axis, direction) {
-  return axis === "h" && direction === "rtl" ? -1 : 1;
-};
-var handleScroll = function(axis, endTarget, event, sourceDelta, noOverscroll) {
-  var directionFactor = getDirectionFactor(axis, window.getComputedStyle(endTarget).direction);
-  var delta = directionFactor * sourceDelta;
-  var target = event.target;
-  var targetInLock = endTarget.contains(target);
-  var shouldCancelScroll = false;
-  var isDeltaPositive = delta > 0;
-  var availableScroll = 0;
-  var availableScrollTop = 0;
-  do {
-    if (!target) {
-      break;
-    }
-    var _a2 = getScrollVariables(axis, target), position = _a2[0], scroll_1 = _a2[1], capacity = _a2[2];
-    var elementScroll = scroll_1 - capacity - directionFactor * position;
-    if (position || elementScroll) {
-      if (elementCouldBeScrolled(axis, target)) {
-        availableScroll += elementScroll;
-        availableScrollTop += position;
-      }
-    }
-    var parent_1 = target.parentNode;
-    target = parent_1 && parent_1.nodeType === Node.DOCUMENT_FRAGMENT_NODE ? parent_1.host : parent_1;
-  } while (
-    // portaled content
-    !targetInLock && target !== document.body || // self content
-    targetInLock && (endTarget.contains(target) || endTarget === target)
-  );
-  if (isDeltaPositive && (Math.abs(availableScroll) < 1 || false)) {
-    shouldCancelScroll = true;
-  } else if (!isDeltaPositive && (Math.abs(availableScrollTop) < 1 || false)) {
-    shouldCancelScroll = true;
-  }
-  return shouldCancelScroll;
-};
-var getTouchXY = function(event) {
-  return "changedTouches" in event ? [event.changedTouches[0].clientX, event.changedTouches[0].clientY] : [0, 0];
-};
-var getDeltaXY = function(event) {
-  return [event.deltaX, event.deltaY];
-};
-var extractRef = function(ref) {
-  return ref && "current" in ref ? ref.current : ref;
-};
-var deltaCompare = function(x, y) {
-  return x[0] === y[0] && x[1] === y[1];
-};
-var generateStyle = function(id) {
-  return "\n  .block-interactivity-".concat(id, " {pointer-events: none;}\n  .allow-interactivity-").concat(id, " {pointer-events: all;}\n");
-};
-var idCounter = 0;
-var lockStack = [];
-function RemoveScrollSideCar(props) {
-  var shouldPreventQueue = __mf_31([]);
-  var touchStartRef = __mf_31([0, 0]);
-  var activeAxis = __mf_31();
-  var id = __mf_32(idCounter++)[0];
-  var Style2 = __mf_32(styleSingleton)[0];
-  var lastProps = __mf_31(props);
-  __mf_24(function() {
-    lastProps.current = props;
-  }, [props]);
-  __mf_24(function() {
-    if (props.inert) {
-      document.body.classList.add("block-interactivity-".concat(id));
-      var allow_1 = __spreadArray([props.lockRef.current], (props.shards || []).map(extractRef), true).filter(Boolean);
-      allow_1.forEach(function(el) {
-        return el.classList.add("allow-interactivity-".concat(id));
-      });
-      return function() {
-        document.body.classList.remove("block-interactivity-".concat(id));
-        allow_1.forEach(function(el) {
-          return el.classList.remove("allow-interactivity-".concat(id));
-        });
-      };
-    }
-    return;
-  }, [props.inert, props.lockRef.current, props.shards]);
-  var shouldCancelEvent = __mf_20(function(event, parent) {
-    if ("touches" in event && event.touches.length === 2 || event.type === "wheel" && event.ctrlKey) {
-      return !lastProps.current.allowPinchZoom;
-    }
-    var touch = getTouchXY(event);
-    var touchStart = touchStartRef.current;
-    var deltaX = "deltaX" in event ? event.deltaX : touchStart[0] - touch[0];
-    var deltaY = "deltaY" in event ? event.deltaY : touchStart[1] - touch[1];
-    var currentAxis;
-    var target = event.target;
-    var moveDirection = Math.abs(deltaX) > Math.abs(deltaY) ? "h" : "v";
-    if ("touches" in event && moveDirection === "h" && target.type === "range") {
-      return false;
-    }
-    var selection = window.getSelection();
-    var anchorNode = selection && selection.anchorNode;
-    var isTouchingSelection = anchorNode ? anchorNode === target || anchorNode.contains(target) : false;
-    if (isTouchingSelection) {
-      return false;
-    }
-    var canBeScrolledInMainDirection = locationCouldBeScrolled(moveDirection, target);
-    if (!canBeScrolledInMainDirection) {
-      return true;
-    }
-    if (canBeScrolledInMainDirection) {
-      currentAxis = moveDirection;
-    } else {
-      currentAxis = moveDirection === "v" ? "h" : "v";
-      canBeScrolledInMainDirection = locationCouldBeScrolled(moveDirection, target);
-    }
-    if (!canBeScrolledInMainDirection) {
-      return false;
-    }
-    if (!activeAxis.current && "changedTouches" in event && (deltaX || deltaY)) {
-      activeAxis.current = currentAxis;
-    }
-    if (!currentAxis) {
-      return true;
-    }
-    var cancelingAxis = activeAxis.current || currentAxis;
-    return handleScroll(cancelingAxis, parent, event, cancelingAxis === "h" ? deltaX : deltaY);
-  }, []);
-  var shouldPrevent = __mf_20(function(_event) {
-    var event = _event;
-    if (!lockStack.length || lockStack[lockStack.length - 1] !== Style2) {
-      return;
-    }
-    var delta = "deltaY" in event ? getDeltaXY(event) : getTouchXY(event);
-    var sourceEvent = shouldPreventQueue.current.filter(function(e) {
-      return e.name === event.type && (e.target === event.target || event.target === e.shadowParent) && deltaCompare(e.delta, delta);
-    })[0];
-    if (sourceEvent && sourceEvent.should) {
-      if (event.cancelable) {
-        event.preventDefault();
-      }
-      return;
-    }
-    if (!sourceEvent) {
-      var shardNodes = (lastProps.current.shards || []).map(extractRef).filter(Boolean).filter(function(node) {
-        return node.contains(event.target);
-      });
-      var shouldStop = shardNodes.length > 0 ? shouldCancelEvent(event, shardNodes[0]) : !lastProps.current.noIsolation;
-      if (shouldStop) {
-        if (event.cancelable) {
-          event.preventDefault();
-        }
-      }
-    }
-  }, []);
-  var shouldCancel = __mf_20(function(name, delta, target, should) {
-    var event = { name, delta, target, should, shadowParent: getOutermostShadowParent(target) };
-    shouldPreventQueue.current.push(event);
-    setTimeout(function() {
-      shouldPreventQueue.current = shouldPreventQueue.current.filter(function(e) {
-        return e !== event;
-      });
-    }, 1);
-  }, []);
-  var scrollTouchStart = __mf_20(function(event) {
-    touchStartRef.current = getTouchXY(event);
-    activeAxis.current = void 0;
-  }, []);
-  var scrollWheel = __mf_20(function(event) {
-    shouldCancel(event.type, getDeltaXY(event), event.target, shouldCancelEvent(event, props.lockRef.current));
-  }, []);
-  var scrollTouchMove = __mf_20(function(event) {
-    shouldCancel(event.type, getTouchXY(event), event.target, shouldCancelEvent(event, props.lockRef.current));
-  }, []);
-  __mf_24(function() {
-    lockStack.push(Style2);
-    props.setCallbacks({
-      onScrollCapture: scrollWheel,
-      onWheelCapture: scrollWheel,
-      onTouchMoveCapture: scrollTouchMove
-    });
-    document.addEventListener("wheel", shouldPrevent, nonPassive);
-    document.addEventListener("touchmove", shouldPrevent, nonPassive);
-    document.addEventListener("touchstart", scrollTouchStart, nonPassive);
-    return function() {
-      lockStack = lockStack.filter(function(inst) {
-        return inst !== Style2;
-      });
-      document.removeEventListener("wheel", shouldPrevent, nonPassive);
-      document.removeEventListener("touchmove", shouldPrevent, nonPassive);
-      document.removeEventListener("touchstart", scrollTouchStart, nonPassive);
-    };
-  }, []);
-  var removeScrollBar = props.removeScrollBar, inert = props.inert;
-  return __mf_11(
-    __mf_2$1,
-    null,
-    inert ? __mf_11(Style2, { styles: generateStyle(id) }) : null,
-    removeScrollBar ? __mf_11(RemoveScrollBar, { noRelative: props.noRelative, gapMode: props.gapMode }) : null
-  );
-}
-function getOutermostShadowParent(node) {
-  var shadowParent = null;
-  while (node !== null) {
-    if (node instanceof ShadowRoot) {
-      shadowParent = node.host;
-      node = node.host;
-    }
-    node = node.parentNode;
-  }
-  return shadowParent;
-}
-const SideCar = exportSidecar(effectCar, RemoveScrollSideCar);
-var ReactRemoveScroll = __mf_14(function(props, ref) {
-  return __mf_11(RemoveScroll, __assign({}, props, { ref, sideCar: SideCar }));
-});
-ReactRemoveScroll.classNames = RemoveScroll.classNames;
-var __defProp$4 = Object.defineProperty;
-var __name$3 = (target, value) => __defProp$4(target, "name", { value, configurable: true });
+__name$3(useDirection, "useDirection");
+var __defProp$3 = Object.defineProperty;
+var __name$2 = (target, value) => __defProp$3(target, "name", { value, configurable: true });
 var Position = {
   ItemAligned: "item-aligned",
   Popper: "popper"
@@ -18763,7 +24484,7 @@ var [createSelectContext, createSelectScope] = /* @__PURE__ */ createContextScop
   createCollectionScope,
   createPopperScope
 ]);
-var usePopperScope$1 = createPopperScope();
+var usePopperScope = createPopperScope();
 var [SelectProviderImpl, useSelectContext] = createSelectContext(SELECT_NAME);
 var [SelectNativeOptionsProvider, useSelectNativeOptionsContext] = createSelectContext(SELECT_NAME);
 function SelectProvider(props) {
@@ -18785,7 +24506,7 @@ function SelectProvider(props) {
     // @ts-expect-error internal render prop used by `Select` to compose its default parts
     internal_do_not_use_render
   } = props;
-  const popperScope = usePopperScope$1(__scopeSelect);
+  const popperScope = usePopperScope(__scopeSelect);
   const [trigger, setTrigger] = __mf_32(null);
   const [valueNode, setValueNode] = __mf_32(null);
   const [valueNodeHasChildren, setValueNodeHasChildren] = __mf_32(false);
@@ -18805,7 +24526,7 @@ function SelectProvider(props) {
   const triggerPointerDownPosRef = __mf_31(null);
   const hasConsumerStoppedPropagationRef = __mf_31(false);
   const [userSelection, setUserSelection] = __mf_32(null);
-  const handleUserSelect = /* @__PURE__ */ __name$3((nextValue) => {
+  const handleUserSelect = /* @__PURE__ */ __name$2((nextValue) => {
     setUserSelection({
       value: nextValue,
       hasConsumerStoppedPropagation: hasConsumerStoppedPropagationRef.current
@@ -18816,7 +24537,7 @@ function SelectProvider(props) {
   __mf_24(() => {
     const associatedForm = form ? trigger == null ? void 0 : trigger.ownerDocument.getElementById(form) : trigger == null ? void 0 : trigger.form;
     if (associatedForm instanceof HTMLFormElement) {
-      const reset2 = /* @__PURE__ */ __name$3(() => setValue(initialValueRef.current), "reset");
+      const reset2 = /* @__PURE__ */ __name$2(() => setValue(initialValueRef.current), "reset");
       associatedForm.addEventListener("reset", reset2);
       return () => associatedForm.removeEventListener("reset", reset2);
     }
@@ -18871,8 +24592,8 @@ function SelectProvider(props) {
     }
   ) }) }) });
 }
-__name$3(SelectProvider, "SelectProvider");
-var Select$1 = /* @__PURE__ */ __name$3((props) => {
+__name$2(SelectProvider, "SelectProvider");
+var Select$1 = /* @__PURE__ */ __name$2((props) => {
   const { __scopeSelect, children, ...providerProps } = props;
   return /* @__PURE__ */ __mf_1$1(
     SelectProvider,
@@ -18891,12 +24612,12 @@ var Select$1 = /* @__PURE__ */ __name$3((props) => {
     }
   );
 }, "Select");
-var TRIGGER_NAME$1 = "SelectTrigger";
+var TRIGGER_NAME = "SelectTrigger";
 var SelectTrigger$1 = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$3(function SelectTrigger2(props, forwardedRef) {
+  /* @__PURE__ */ __name$2(function SelectTrigger2(props, forwardedRef) {
     const { __scopeSelect, disabled = false, ...triggerProps } = props;
-    const popperScope = usePopperScope$1(__scopeSelect);
-    const context3 = useSelectContext(TRIGGER_NAME$1, __scopeSelect);
+    const popperScope = usePopperScope(__scopeSelect);
+    const context3 = useSelectContext(TRIGGER_NAME, __scopeSelect);
     const isDisabled = context3.disabled || disabled;
     const composedRefs = useComposedRefs(forwardedRef, context3.onTriggerChange);
     const getItems = useCollection(__scopeSelect);
@@ -18909,7 +24630,7 @@ var SelectTrigger$1 = /* @__PURE__ */ __mf_14(
         context3.onUserSelect(nextItem.value);
       }
     });
-    const handleOpen = /* @__PURE__ */ __name$3((pointerEvent) => {
+    const handleOpen = /* @__PURE__ */ __name$2((pointerEvent) => {
       if (!isDisabled) {
         context3.onOpenChange(true);
         resetTypeahead();
@@ -18973,7 +24694,7 @@ var SelectTrigger$1 = /* @__PURE__ */ __mf_14(
 );
 var VALUE_NAME = "SelectValue";
 var SelectValue$1 = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$3(function SelectValue2(props, forwardedRef) {
+  /* @__PURE__ */ __name$2(function SelectValue2(props, forwardedRef) {
     const { __scopeSelect, className, style: style2, children, placeholder = "", ...valueProps } = props;
     const context3 = useSelectContext(VALUE_NAME, __scopeSelect);
     const { onValueNodeHasChildrenChange } = context3;
@@ -18996,25 +24717,25 @@ var SelectValue$1 = /* @__PURE__ */ __mf_14(
   }, "SelectValue")
 );
 var SelectIcon = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$3(function SelectIcon2(props, forwardedRef) {
+  /* @__PURE__ */ __name$2(function SelectIcon2(props, forwardedRef) {
     const { __scopeSelect, children, ...iconProps } = props;
     return /* @__PURE__ */ __mf_1$1(Primitive.span, { "aria-hidden": true, ...iconProps, ref: forwardedRef, children: children || "▼" });
   }, "SelectIcon")
 );
-var PORTAL_NAME$2 = "SelectPortal";
-var [PortalProvider$2, usePortalContext$2] = createSelectContext(PORTAL_NAME$2, {
+var PORTAL_NAME$1 = "SelectPortal";
+var [PortalProvider$1, usePortalContext$1] = createSelectContext(PORTAL_NAME$1, {
   forceMount: void 0
 });
-var SelectPortal = /* @__PURE__ */ __name$3((props) => {
+var SelectPortal = /* @__PURE__ */ __name$2((props) => {
   const { __scopeSelect, forceMount, ...portalProps } = props;
-  return /* @__PURE__ */ __mf_1$1(PortalProvider$2, { scope: props.__scopeSelect, forceMount, children: /* @__PURE__ */ __mf_1$1(Portal, { asChild: true, ...portalProps }) });
+  return /* @__PURE__ */ __mf_1$1(PortalProvider$1, { scope: props.__scopeSelect, forceMount, children: /* @__PURE__ */ __mf_1$1(Portal, { asChild: true, ...portalProps }) });
 }, "SelectPortal");
-var CONTENT_NAME$2 = "SelectContent";
+var CONTENT_NAME$1 = "SelectContent";
 var SelectContent$1 = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$3(function SelectContent2(props, forwardedRef) {
-    const portalContext = usePortalContext$2(CONTENT_NAME$2, props.__scopeSelect);
+  /* @__PURE__ */ __name$2(function SelectContent2(props, forwardedRef) {
+    const portalContext = usePortalContext$1(CONTENT_NAME$1, props.__scopeSelect);
     const { forceMount = portalContext.forceMount, ...contentProps } = props;
-    const context3 = useSelectContext(CONTENT_NAME$2, props.__scopeSelect);
+    const context3 = useSelectContext(CONTENT_NAME$1, props.__scopeSelect);
     const [fragment, setFragment] = __mf_32();
     useLayoutEffect2(() => {
       setFragment(new DocumentFragment());
@@ -19022,7 +24743,7 @@ var SelectContent$1 = /* @__PURE__ */ __mf_14(
     return /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: ({ present }) => present ? /* @__PURE__ */ __mf_1$1(SelectContentImpl, { ...contentProps, ref: forwardedRef }) : /* @__PURE__ */ __mf_1$1(SelectContentFragment, { ...contentProps, fragment }) });
   }, "SelectContent")
 );
-var SelectContentFragment = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(function SelectContentFragment2(props, forwardedRef) {
+var SelectContentFragment = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$2(function SelectContentFragment2(props, forwardedRef) {
   const { __scopeSelect, children, fragment } = props;
   if (!fragment) return null;
   return __mf_1$2(
@@ -19031,11 +24752,11 @@ var SelectContentFragment = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(fun
   );
 }, "SelectContentFragment"));
 var CONTENT_MARGIN = 10;
-var [SelectContentProvider, useSelectContentContext] = createSelectContext(CONTENT_NAME$2);
-var Slot$2 = /* @__PURE__ */ createSlot("SelectContent.RemoveScroll");
+var [SelectContentProvider, useSelectContentContext] = createSelectContext(CONTENT_NAME$1);
+var Slot$1 = /* @__PURE__ */ createSlot("SelectContent.RemoveScroll");
 var SelectContentImpl = /* @__PURE__ */ __mf_14(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name$3(function SelectContentImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name$2(function SelectContentImpl2(props, forwardedRef) {
     const { __scopeSelect } = props;
     const {
       position = Position.ItemAligned,
@@ -19057,7 +24778,7 @@ var SelectContentImpl = /* @__PURE__ */ __mf_14(
       //
       ...contentProps
     } = props;
-    const context3 = useSelectContext(CONTENT_NAME$2, __scopeSelect);
+    const context3 = useSelectContext(CONTENT_NAME$1, __scopeSelect);
     const [content, setContent2] = __mf_32(null);
     const [viewport, setViewport] = __mf_32(null);
     const composedRefs = useComposedRefs(forwardedRef, setContent2);
@@ -19103,14 +24824,14 @@ var SelectContentImpl = /* @__PURE__ */ __mf_14(
     __mf_24(() => {
       if (content) {
         let pointerMoveDelta = { x: 0, y: 0 };
-        const handlePointerMove = /* @__PURE__ */ __name$3((event) => {
+        const handlePointerMove = /* @__PURE__ */ __name$2((event) => {
           var _a2, _b;
           pointerMoveDelta = {
             x: Math.abs(Math.round(event.pageX) - (((_a2 = triggerPointerDownPosRef.current) == null ? void 0 : _a2.x) ?? 0)),
             y: Math.abs(Math.round(event.pageY) - (((_b = triggerPointerDownPosRef.current) == null ? void 0 : _b.y) ?? 0))
           };
         }, "handlePointerMove");
-        const handlePointerUp = /* @__PURE__ */ __name$3((event) => {
+        const handlePointerUp = /* @__PURE__ */ __name$2((event) => {
           if (pointerMoveDelta.x <= 10 && pointerMoveDelta.y <= 10) {
             event.preventDefault();
           } else {
@@ -19132,7 +24853,7 @@ var SelectContentImpl = /* @__PURE__ */ __mf_14(
       }
     }, [content, onOpenChange, triggerPointerDownPosRef]);
     __mf_24(() => {
-      const close2 = /* @__PURE__ */ __name$3(() => onOpenChange(false), "close");
+      const close2 = /* @__PURE__ */ __name$2(() => onOpenChange(false), "close");
       window.addEventListener("blur", close2);
       window.addEventListener("resize", close2);
       return () => {
@@ -19211,7 +24932,7 @@ var SelectContentImpl = /* @__PURE__ */ __mf_14(
         position,
         isPositioned,
         searchRef,
-        children: /* @__PURE__ */ __mf_1$1(ReactRemoveScroll, { as: Slot$2, allowPinchZoom: true, children: /* @__PURE__ */ __mf_1$1(
+        children: /* @__PURE__ */ __mf_1$1(ReactRemoveScroll, { as: Slot$1, allowPinchZoom: true, children: /* @__PURE__ */ __mf_1$1(
           FocusScope,
           {
             asChild: true,
@@ -19225,7 +24946,7 @@ var SelectContentImpl = /* @__PURE__ */ __mf_14(
               event.preventDefault();
             }),
             children: /* @__PURE__ */ __mf_1$1(
-              DismissableLayer,
+              DismissableLayer$1,
               {
                 asChild: true,
                 disableOutsidePointerEvents: true,
@@ -19282,10 +25003,10 @@ var SelectContentImpl = /* @__PURE__ */ __mf_14(
     );
   }, "SelectContentImpl")
 );
-var SelectItemAlignedPosition = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(function SelectItemAlignedPosition2(props, forwardedRef) {
+var SelectItemAlignedPosition = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$2(function SelectItemAlignedPosition2(props, forwardedRef) {
   const { __scopeSelect, onPlaced, ...popperProps } = props;
-  const context3 = useSelectContext(CONTENT_NAME$2, __scopeSelect);
-  const contentContext = useSelectContentContext(CONTENT_NAME$2, __scopeSelect);
+  const context3 = useSelectContext(CONTENT_NAME$1, __scopeSelect);
+  const contentContext = useSelectContentContext(CONTENT_NAME$1, __scopeSelect);
   const [contentWrapper, setContentWrapper] = __mf_32(null);
   const [content, setContent2] = __mf_32(null);
   const composedRefs = useComposedRefs(forwardedRef, setContent2);
@@ -19306,7 +25027,7 @@ var SelectItemAlignedPosition = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3
         const minContentWidth = triggerRect.width + leftDelta;
         const contentWidth = Math.max(minContentWidth, contentRect.width);
         const rightEdge = window.innerWidth - CONTENT_MARGIN;
-        const clampedLeft = clamp$1(left, [
+        const clampedLeft = clamp2(left, [
           CONTENT_MARGIN,
           // Prevents the content from going off the starting edge of the
           // viewport. It may still go off the ending edge, but this can be
@@ -19324,7 +25045,7 @@ var SelectItemAlignedPosition = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3
         const minContentWidth = triggerRect.width + rightDelta;
         const contentWidth = Math.max(minContentWidth, contentRect.width);
         const leftEdge = window.innerWidth - CONTENT_MARGIN;
-        const clampedRight = clamp$1(right, [
+        const clampedRight = clamp2(right, [
           CONTENT_MARGIN,
           Math.max(CONTENT_MARGIN, leftEdge - contentWidth)
         ]);
@@ -19444,14 +25165,14 @@ var SelectItemAlignedPosition = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3
     }
   );
 }, "SelectItemAlignedPosition"));
-var SelectPopperPosition = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(function SelectPopperPosition2(props, forwardedRef) {
+var SelectPopperPosition = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$2(function SelectPopperPosition2(props, forwardedRef) {
   const {
     __scopeSelect,
     align = "start",
     collisionPadding = CONTENT_MARGIN,
     ...popperProps
   } = props;
-  const popperScope = usePopperScope$1(__scopeSelect);
+  const popperScope = usePopperScope(__scopeSelect);
   return /* @__PURE__ */ __mf_1$1(
     PopperContent,
     {
@@ -19476,10 +25197,10 @@ var SelectPopperPosition = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(func
     }
   );
 }, "SelectPopperPosition"));
-var [SelectViewportProvider, useSelectViewportContext] = createSelectContext(CONTENT_NAME$2, {});
+var [SelectViewportProvider, useSelectViewportContext] = createSelectContext(CONTENT_NAME$1, {});
 var VIEWPORT_NAME = "SelectViewport";
 var SelectViewport = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$3(function SelectViewport2(props, forwardedRef) {
+  /* @__PURE__ */ __name$2(function SelectViewport2(props, forwardedRef) {
     const { __scopeSelect, nonce, ...viewportProps } = props;
     const contentContext = useSelectContentContext(VIEWPORT_NAME, __scopeSelect);
     const viewportContext = useSelectViewportContext(VIEWPORT_NAME, __scopeSelect);
@@ -19549,7 +25270,7 @@ var [SelectGroupContextProvider, useSelectGroupContext] = createSelectContext(GR
 var ITEM_NAME = "SelectItem";
 var [SelectItemContextProvider, useSelectItemContext] = createSelectContext(ITEM_NAME);
 var SelectItem$1 = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$3(function SelectItem2(props, forwardedRef) {
+  /* @__PURE__ */ __name$2(function SelectItem2(props, forwardedRef) {
     const {
       __scopeSelect,
       value,
@@ -19576,7 +25297,7 @@ var SelectItem$1 = /* @__PURE__ */ __mf_14(
       context3.onUserSelect(value);
       context3.onOpenChange(false);
     }
-    __name$3(handleSelect, "handleSelect");
+    __name$2(handleSelect, "handleSelect");
     return /* @__PURE__ */ __mf_1$1(
       SelectItemContextProvider,
       {
@@ -19670,7 +25391,7 @@ var SelectItem$1 = /* @__PURE__ */ __mf_14(
 );
 var ITEM_TEXT_NAME = "SelectItemText";
 var SelectItemText = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$3(function SelectItemText2(props, forwardedRef) {
+  /* @__PURE__ */ __name$2(function SelectItemText2(props, forwardedRef) {
     const { __scopeSelect, className, style: style2, ...itemTextProps } = props;
     const context3 = useSelectContext(ITEM_TEXT_NAME, __scopeSelect);
     const contentContext = useSelectContentContext(ITEM_TEXT_NAME, __scopeSelect);
@@ -19708,14 +25429,14 @@ var SelectItemText = /* @__PURE__ */ __mf_14(
 var ITEM_INDICATOR_NAME = "SelectItemIndicator";
 var SelectItemIndicator = /* @__PURE__ */ __mf_14(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name$3(function SelectItemIndicator2(props, forwardedRef) {
+  /* @__PURE__ */ __name$2(function SelectItemIndicator2(props, forwardedRef) {
     const { __scopeSelect, ...itemIndicatorProps } = props;
     const itemContext = useSelectItemContext(ITEM_INDICATOR_NAME, __scopeSelect);
     return itemContext.isSelected ? /* @__PURE__ */ __mf_1$1(Primitive.span, { "aria-hidden": true, ...itemIndicatorProps, ref: forwardedRef }) : null;
   }, "SelectItemIndicator")
 );
 var SCROLL_UP_BUTTON_NAME = "SelectScrollUpButton";
-var SelectScrollUpButton$1 = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(function SelectScrollUpButton2(props, forwardedRef) {
+var SelectScrollUpButton$1 = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$2(function SelectScrollUpButton2(props, forwardedRef) {
   const contentContext = useSelectContentContext(SCROLL_UP_BUTTON_NAME, props.__scopeSelect);
   const viewportContext = useSelectViewportContext(SCROLL_UP_BUTTON_NAME, props.__scopeSelect);
   const [canScrollUp, setCanScrollUp] = __mf_32(false);
@@ -19726,7 +25447,7 @@ var SelectScrollUpButton$1 = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(fu
         const canScrollUp2 = viewport.scrollTop > 0;
         setCanScrollUp(canScrollUp2);
       };
-      __name$3(handleScroll2, "handleScroll");
+      __name$2(handleScroll2, "handleScroll");
       const viewport = contentContext.viewport;
       handleScroll2();
       viewport.addEventListener("scroll", handleScroll2);
@@ -19748,7 +25469,7 @@ var SelectScrollUpButton$1 = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(fu
   ) : null;
 }, "SelectScrollUpButton"));
 var SCROLL_DOWN_BUTTON_NAME = "SelectScrollDownButton";
-var SelectScrollDownButton$1 = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(function SelectScrollDownButton2(props, forwardedRef) {
+var SelectScrollDownButton$1 = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$2(function SelectScrollDownButton2(props, forwardedRef) {
   const contentContext = useSelectContentContext(SCROLL_DOWN_BUTTON_NAME, props.__scopeSelect);
   const viewportContext = useSelectViewportContext(SCROLL_DOWN_BUTTON_NAME, props.__scopeSelect);
   const [canScrollDown, setCanScrollDown] = __mf_32(false);
@@ -19760,7 +25481,7 @@ var SelectScrollDownButton$1 = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(
         const canScrollDown2 = Math.ceil(viewport.scrollTop) < maxScroll;
         setCanScrollDown(canScrollDown2);
       };
-      __name$3(handleScroll2, "handleScroll");
+      __name$2(handleScroll2, "handleScroll");
       const viewport = contentContext.viewport;
       handleScroll2();
       viewport.addEventListener("scroll", handleScroll2);
@@ -19781,7 +25502,7 @@ var SelectScrollDownButton$1 = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(
     }
   ) : null;
 }, "SelectScrollDownButton"));
-var SelectScrollButtonImpl = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(function SelectScrollButtonImpl2(props, forwardedRef) {
+var SelectScrollButtonImpl = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$2(function SelectScrollButtonImpl2(props, forwardedRef) {
   const { __scopeSelect, onAutoScroll, ...scrollIndicatorProps } = props;
   const contentContext = useSelectContentContext("SelectScrollButton", __scopeSelect);
   const autoScrollTimerRef = __mf_31(null);
@@ -19828,7 +25549,7 @@ var SelectScrollButtonImpl = /* @__PURE__ */ __mf_14(/* @__PURE__ */ __name$3(fu
 var BUBBLE_INPUT_NAME = "SelectBubbleInput";
 var SelectBubbleInput = /* @__PURE__ */ __mf_14(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name$3(function SelectBubbleInput2({ __scopeSelect, ...props }, forwardedRef) {
+  /* @__PURE__ */ __name$2(function SelectBubbleInput2({ __scopeSelect, ...props }, forwardedRef) {
     const context3 = useSelectContext(BUBBLE_INPUT_NAME, __scopeSelect);
     const { value, onValueChange, required, disabled, name, autoComplete, form, userSelection } = context3;
     const { nativeOptions, nativeSelectKey } = context3;
@@ -19904,11 +25625,11 @@ var SelectBubbleInput = /* @__PURE__ */ __mf_14(
 function isFunction$1(value) {
   return typeof value === "function";
 }
-__name$3(isFunction$1, "isFunction");
+__name$2(isFunction$1, "isFunction");
 function shouldShowPlaceholder(value) {
   return value === "" || value === void 0;
 }
-__name$3(shouldShowPlaceholder, "shouldShowPlaceholder");
+__name$2(shouldShowPlaceholder, "shouldShowPlaceholder");
 function useTypeaheadSearch(onSearchChange) {
   const handleSearchChange = useCallbackRef$1(onSearchChange);
   const searchRef = __mf_31("");
@@ -19922,7 +25643,7 @@ function useTypeaheadSearch(onSearchChange) {
         window.clearTimeout(timerRef.current);
         if (value !== "") timerRef.current = window.setTimeout(() => updateSearch(""), 1e3);
       }
-      __name$3(updateSearch, "updateSearch");
+      __name$2(updateSearch, "updateSearch");
       updateSearch(search);
     },
     [handleSearchChange]
@@ -19936,7 +25657,7 @@ function useTypeaheadSearch(onSearchChange) {
   }, []);
   return [searchRef, handleTypeaheadSearch, resetTypeahead];
 }
-__name$3(useTypeaheadSearch, "useTypeaheadSearch");
+__name$2(useTypeaheadSearch, "useTypeaheadSearch");
 function findNextItem(items, search, currentItem) {
   const isRepeated = search.length > 1 && Array.from(search).every((char) => char === search[0]);
   const normalizedSearch = isRepeated ? search[0] : search;
@@ -19949,11 +25670,11 @@ function findNextItem(items, search, currentItem) {
   );
   return nextItem !== currentItem ? nextItem : void 0;
 }
-__name$3(findNextItem, "findNextItem");
+__name$2(findNextItem, "findNextItem");
 function wrapArray(array, startIndex) {
   return array.map((_, index2) => array[(startIndex + index2) % array.length]);
 }
-__name$3(wrapArray, "wrapArray");
+__name$2(wrapArray, "wrapArray");
 function SelectBase(props) {
   return /* @__PURE__ */ __mf_1$1(Select$1, { "data-slot": "select", ...props });
 }
@@ -19967,7 +25688,7 @@ const SelectTrigger = __mf_14(function SelectTrigger22({ className, children, ..
       ref,
       "data-slot": "select-trigger",
       className: cn(
-        "flex h-7 min-w-20 items-center justify-between gap-1 rounded-control border border-neutral-200 bg-white px-3 text-p-sm text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50",
+        "flex h-control min-w-20 items-center justify-between gap-1 rounded-control border border-neutral-200 bg-white px-3 text-p-sm text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50",
         className
       ),
       ...props,
@@ -20038,7 +25759,7 @@ function SelectScrollDownButton({ className, ...props }) {
   );
 }
 const SelectValueSchema = Type.String();
-const SelectPropsSchema = fieldProps(SelectValueSchema, {
+const SelectPropsSchema = choiceFieldProps(SelectValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 1, description: "The choices, in the order shown." }),
   placeholder: Type.Optional(Type.String({ description: 'Shown before a choice is made. Default "Select…".' }))
 });
@@ -20088,7 +25809,7 @@ const Select = defineComponent({
                 SelectTrigger,
                 {
                   id,
-                  className: "h-9 w-full",
+                  className: "w-full",
                   "aria-readonly": readOnly || void 0,
                   "aria-describedby": description ? `${id}-description` : void 0,
                   children: /* @__PURE__ */ __mf_1$1(SelectValue, { placeholder })
@@ -20102,8 +25823,8 @@ const Select = defineComponent({
     );
   }
 });
-var __defProp$3 = Object.defineProperty;
-var __name$2 = (target, value) => __defProp$3(target, "name", { value, configurable: true });
+var __defProp$2 = Object.defineProperty;
+var __name$1 = (target, value) => __defProp$2(target, "name", { value, configurable: true });
 var Orientation = {
   Horizontal: "horizontal",
   Vertical: "vertical"
@@ -20111,7 +25832,7 @@ var Orientation = {
 var DEFAULT_ORIENTATION = Orientation.Horizontal;
 var ORIENTATIONS = Object.values(Orientation);
 var Separator$1 = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$2(function Separator2(props, forwardedRef) {
+  /* @__PURE__ */ __name$1(function Separator2(props, forwardedRef) {
     const { decorative, orientation: orientationProp = DEFAULT_ORIENTATION, ...domProps } = props;
     const orientation = isValidOrientation(orientationProp) ? orientationProp : DEFAULT_ORIENTATION;
     const ariaOrientation = orientation === Orientation.Vertical ? orientation : void 0;
@@ -20130,7 +25851,7 @@ var Separator$1 = /* @__PURE__ */ __mf_14(
 function isValidOrientation(orientation) {
   return ORIENTATIONS.includes(orientation);
 }
-__name$2(isValidOrientation, "isValidOrientation");
+__name$1(isValidOrientation, "isValidOrientation");
 const SeparatorPropsSchema = displayProps({
   orientation: Type.Optional(
     Type.Union([Type.Literal("horizontal"), Type.Literal("vertical")], { description: 'Default "horizontal".' })
@@ -20158,6 +25879,89 @@ const Separator = defineComponent({
     );
   }
 });
+const ContainerContext = __mf_10(void 0);
+function SidePanelContainer({ container, children }) {
+  return /* @__PURE__ */ __mf_1$1(ContainerContext.Provider, { value: container, children });
+}
+function SidePanel({ open, onOpenChange, ...panel }) {
+  const container = __mf_21(ContainerContext);
+  if (!open || container === null) return null;
+  return __mf_1$2(
+    /* @__PURE__ */ __mf_1$1(Panel, { ...panel, docked: container !== void 0, onClose: () => onOpenChange(false) }),
+    container ?? document.body
+  );
+}
+const openPanels = /* @__PURE__ */ new WeakMap();
+function Panel({ label, closeLabel = "Close", children, className, docked, onClose }) {
+  const labelId = __mf_25();
+  const ref = __mf_31(null);
+  const close2 = __mf_31(onClose);
+  __mf_28(() => {
+    close2.current = onClose;
+  });
+  __mf_28(() => {
+    var _a2;
+    const panel = ref.current;
+    const parent = panel == null ? void 0 : panel.parentElement;
+    if (!panel || !parent) return;
+    (_a2 = openPanels.get(parent)) == null ? void 0 : _a2.current();
+    openPanels.set(parent, close2);
+    const opener = document.activeElement;
+    panel.focus({ preventScroll: true });
+    return () => {
+      if (openPanels.get(parent) === close2) openPanels.delete(parent);
+      if (panel.contains(document.activeElement) && opener instanceof HTMLElement) opener.focus();
+    };
+  }, []);
+  function onKeyDown(event) {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    event.preventDefault();
+    onClose();
+  }
+  return (
+    // Esc is a shortcut for the close button, which is there for everyone else.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+    /* @__PURE__ */ __mf_2(
+      "section",
+      {
+        ref,
+        "data-slot": "side-panel",
+        "aria-labelledby": labelId,
+        tabIndex: -1,
+        onKeyDown,
+        className: cn(
+          "flex w-1/2 min-w-0 shrink-0 flex-col border-s border-border bg-background text-foreground outline-none max-md:inset-0 max-md:w-full",
+          docked ? "max-md:absolute max-md:z-10" : "fixed inset-y-0 inset-e-0 z-50",
+          className
+        ),
+        children: [
+          /* @__PURE__ */ __mf_2("div", { className: "flex h-14 shrink-0 items-center gap-3 border-b border-border px-5", children: [
+            /* @__PURE__ */ __mf_1$1(
+              "h2",
+              {
+                id: labelId,
+                className: "min-w-0 flex-1 truncate text-p-md font-medium text-neutral-700 dark:text-foreground",
+                children: label
+              }
+            ),
+            /* @__PURE__ */ __mf_1$1(
+              "button",
+              {
+                type: "button",
+                "aria-label": closeLabel,
+                title: closeLabel,
+                onClick: onClose,
+                className: "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-neutral-700 outline-none hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:text-foreground dark:hover:bg-muted",
+                children: /* @__PURE__ */ __mf_1$1(Icon, { icon: CancelIcon, size: 16, "aria-hidden": "true" })
+              }
+            )
+          ] }),
+          /* @__PURE__ */ __mf_1$1("div", { className: "min-h-0 flex-1 overflow-auto p-5", children })
+        ]
+      }
+    )
+  );
+}
 const SkeletonPropsSchema = displayProps({
   lines: Type.Optional(Type.Integer({ minimum: 1, maximum: 10, description: "Placeholder lines. Default 3." })),
   label: Type.Optional(Type.String({ description: 'Read by screen readers. Default "Loading…".' }))
@@ -20260,7 +26064,7 @@ const StepListPropsSchema = displayProps({
 const stepListMeta = {
   description: "Numbered steps joined by a line, each with an optional muted description. Can fold away under a heading.",
   whenToUse: "Showing what a workflow will do, in order, before the user approves it. For label and value pairs use ActivityDetails.",
-  whenNotToUse: "Not for label and value pairs (ActivityDetails).",
+  whenNotToUse: "Not for label and value pairs (ActivityDetails). Not for points that are not steps, even when numbered (BulletList).",
   llm: true
 };
 function Steps({ steps, label, labelledBy }) {
@@ -20297,7 +26101,7 @@ const StepList = defineComponent({
     const id = __mf_25();
     if (collapsible) {
       return /* @__PURE__ */ __mf_2("details", { open: true, className: "group rounded-control border border-border text-p-sm", children: [
-        /* @__PURE__ */ __mf_2("summary", { className: "flex min-h-10 cursor-pointer list-none items-center gap-2.5 rounded-control px-3 py-2 font-medium text-foreground outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:hover:bg-muted [&::-webkit-details-marker]:hidden", children: [
+        /* @__PURE__ */ __mf_2("summary", { className: "flex min-h-10 cursor-pointer list-none items-center gap-2.5 rounded-control px-3 py-2 text-label text-foreground outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:hover:bg-muted [&::-webkit-details-marker]:hidden", children: [
           /* @__PURE__ */ __mf_1$1(Icon, { icon: TaskIcon, size: 16, "aria-hidden": "true", className: "shrink-0 text-muted-foreground" }),
           /* @__PURE__ */ __mf_1$1("span", { id: `${id}-label`, className: "min-w-0 flex-1", children: label ?? `${steps.length} steps` }),
           /* @__PURE__ */ __mf_1$1(
@@ -20314,7 +26118,7 @@ const StepList = defineComponent({
       ] });
     }
     return /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-col gap-2", children: [
-      label && /* @__PURE__ */ __mf_1$1("h3", { id: `${id}-label`, className: "text-p-sm font-medium text-foreground", children: label }),
+      label && /* @__PURE__ */ __mf_1$1("h3", { id: `${id}-label`, className: "text-label text-foreground", children: label }),
       /* @__PURE__ */ __mf_1$1(Steps, { steps, labelledBy: label ? `${id}-label` : void 0, label: "Steps" })
     ] });
   }
@@ -20495,8 +26299,8 @@ function ChatCardHeaderBase({
   return /* @__PURE__ */ __mf_1$1("div", { "data-slot": "chat-card-header", className: cn("min-w-0 border-b border-border", className), children: /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 items-start gap-3 px-4 pt-4 pb-3", children: [
     icon && /* @__PURE__ */ __mf_1$1(CardIconBase, { icon: cardIcons[icon] }),
     /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-1 flex-col gap-1 self-center", children: [
-      /* @__PURE__ */ __mf_1$1("h2", { id: labelId, className: "text-p-sm font-medium break-words text-foreground", children: label }),
-      description && /* @__PURE__ */ __mf_1$1("p", { id: descriptionId, className: "text-[13px] leading-[18px] break-words text-muted-foreground", children: description })
+      /* @__PURE__ */ __mf_1$1("h2", { id: labelId, className: "text-label break-words text-foreground", children: label }),
+      description && /* @__PURE__ */ __mf_1$1("p", { id: descriptionId, className: "text-description break-words text-muted-foreground", children: description })
     ] }),
     end && /* @__PURE__ */ __mf_1$1("div", { className: "flex shrink-0 items-center gap-2", children: end })
   ] }) });
@@ -20512,7 +26316,7 @@ const ChatCardHeader = defineComponent({
   }
 });
 const CheckboxListValueSchema = Type.Array(Type.String());
-const CheckboxListPropsSchema = fieldProps(CheckboxListValueSchema, {
+const CheckboxListPropsSchema = choiceFieldProps(CheckboxListValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 1, description: "The choices, in the order shown." }),
   searchable: Type.Optional(Type.Boolean({ description: "Show a search box that filters the options by label." })),
   searchPlaceholder: Type.Optional(Type.String({ description: 'Default "Search…".' })),
@@ -20688,12 +26492,12 @@ function D(_) {
 function W(_, C, h2) {
   return _ = h2 && h2.length > 0 ? `${_ + " " + h2.join(" ")}` : _, G(_, C, D(_), D(C), 0, 0, {});
 }
-var __defProp$2 = Object.defineProperty;
-var __name$1 = (target, value) => __defProp$2(target, "name", { value, configurable: true });
+var __defProp$1 = Object.defineProperty;
+var __name = (target, value) => __defProp$1(target, "name", { value, configurable: true });
 var DIALOG_NAME = "Dialog";
 var [createDialogContext, createDialogScope] = /* @__PURE__ */ createContextScope(DIALOG_NAME);
 var [DialogProvider, useDialogContext] = createDialogContext(DIALOG_NAME);
-var Dialog = /* @__PURE__ */ __name$1((props) => {
+var Dialog = /* @__PURE__ */ __name((props) => {
   const {
     __scopeDialog,
     children,
@@ -20704,7 +26508,7 @@ var Dialog = /* @__PURE__ */ __name$1((props) => {
   } = props;
   const triggerRef = __mf_31(null);
   const contentRef = __mf_31(null);
-  const { nodes: branchNodes, registry: branchRegistry } = useFocusScopeBranchRegistry();
+  const { nodes: branchNodes, registry: branchRegistry } = useFocusScopeBranchRegistry$1();
   const [open, setOpen] = useControllableState({
     prop: openProp,
     defaultProp: defaultOpen ?? false,
@@ -20736,31 +26540,31 @@ var Dialog = /* @__PURE__ */ __name$1((props) => {
     }
   );
 }, "Dialog");
-var PORTAL_NAME$1 = "DialogPortal";
-var [PortalProvider$1, usePortalContext$1] = createDialogContext(PORTAL_NAME$1, {
+var PORTAL_NAME = "DialogPortal";
+var [PortalProvider, usePortalContext] = createDialogContext(PORTAL_NAME, {
   forceMount: void 0
 });
-var DialogPortal = /* @__PURE__ */ __name$1((props) => {
+var DialogPortal = /* @__PURE__ */ __name((props) => {
   const { __scopeDialog, forceMount, children, container } = props;
-  const context3 = useDialogContext(PORTAL_NAME$1, __scopeDialog);
-  return /* @__PURE__ */ __mf_1$1(PortalProvider$1, { scope: __scopeDialog, forceMount, children: __mf_0$1.map(children, (child) => /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: /* @__PURE__ */ __mf_1$1(Portal, { asChild: true, container, children: child }) })) });
+  const context3 = useDialogContext(PORTAL_NAME, __scopeDialog);
+  return /* @__PURE__ */ __mf_1$1(PortalProvider, { scope: __scopeDialog, forceMount, children: __mf_0$1.map(children, (child) => /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: /* @__PURE__ */ __mf_1$1(Portal, { asChild: true, container, children: child }) })) });
 }, "DialogPortal");
 var OVERLAY_NAME = "DialogOverlay";
 var DialogOverlay = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$1(function DialogOverlay2(props, forwardedRef) {
-    const portalContext = usePortalContext$1(OVERLAY_NAME, props.__scopeDialog);
+  /* @__PURE__ */ __name(function DialogOverlay2(props, forwardedRef) {
+    const portalContext = usePortalContext(OVERLAY_NAME, props.__scopeDialog);
     const { forceMount = portalContext.forceMount, ...overlayProps } = props;
     const context3 = useDialogContext(OVERLAY_NAME, props.__scopeDialog);
     return context3.modal ? /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: /* @__PURE__ */ __mf_1$1(DialogOverlayImpl, { ...overlayProps, ref: forwardedRef }) }) : null;
   }, "DialogOverlay")
 );
-var Slot$1 = /* @__PURE__ */ createSlot("DialogOverlay.RemoveScroll");
+var Slot = /* @__PURE__ */ createSlot("DialogOverlay.RemoveScroll");
 var DialogOverlayImpl = /* @__PURE__ */ __mf_14(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name$1(function DialogOverlayImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name(function DialogOverlayImpl2(props, forwardedRef) {
     const { __scopeDialog, ...overlayProps } = props;
     const context3 = useDialogContext(OVERLAY_NAME, __scopeDialog);
-    const registerDismissableSurface = useDismissableLayerSurface();
+    const registerDismissableSurface = useDismissableLayerSurface$1();
     const composedRefs = useComposedRefs(forwardedRef, registerDismissableSurface);
     return (
       // Make sure `Content` is scrollable even when it doesn't live inside
@@ -20770,7 +26574,7 @@ var DialogOverlayImpl = /* @__PURE__ */ __mf_14(
       /* @__PURE__ */ __mf_1$1(
         ReactRemoveScroll,
         {
-          as: Slot$1,
+          as: Slot,
           allowPinchZoom: true,
           shards: __mf_29(
             () => [context3.contentRef, ...context3.branchNodes.map((node) => ({ current: node }))],
@@ -20779,7 +26583,7 @@ var DialogOverlayImpl = /* @__PURE__ */ __mf_14(
           children: /* @__PURE__ */ __mf_1$1(
             Primitive.div,
             {
-              "data-state": getState$1(context3.open),
+              "data-state": getState(context3.open),
               ...overlayProps,
               ref: composedRefs,
               style: { pointerEvents: "auto", ...overlayProps.style }
@@ -20790,19 +26594,19 @@ var DialogOverlayImpl = /* @__PURE__ */ __mf_14(
     );
   }, "DialogOverlayImpl")
 );
-var CONTENT_NAME$1 = "DialogContent";
+var CONTENT_NAME = "DialogContent";
 var DialogContent = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$1(function DialogContent2(props, forwardedRef) {
-    const portalContext = usePortalContext$1(CONTENT_NAME$1, props.__scopeDialog);
+  /* @__PURE__ */ __name(function DialogContent2(props, forwardedRef) {
+    const portalContext = usePortalContext(CONTENT_NAME, props.__scopeDialog);
     const { forceMount = portalContext.forceMount, ...contentProps } = props;
-    const context3 = useDialogContext(CONTENT_NAME$1, props.__scopeDialog);
+    const context3 = useDialogContext(CONTENT_NAME, props.__scopeDialog);
     return /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: context3.modal ? /* @__PURE__ */ __mf_1$1(DialogContentModal, { ...contentProps, ref: forwardedRef }) : /* @__PURE__ */ __mf_1$1(DialogContentNonModal, { ...contentProps, ref: forwardedRef }) });
   }, "DialogContent")
 );
 var DialogContentModal = /* @__PURE__ */ __mf_14(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name$1(function DialogContentModal2(props, forwardedRef) {
-    const context3 = useDialogContext(CONTENT_NAME$1, props.__scopeDialog);
+  /* @__PURE__ */ __name(function DialogContentModal2(props, forwardedRef) {
+    const context3 = useDialogContext(CONTENT_NAME, props.__scopeDialog);
     const contentRef = __mf_31(null);
     const composedRefs = useComposedRefs(forwardedRef, context3.contentRef, contentRef);
     __mf_24(() => {
@@ -20837,8 +26641,8 @@ var DialogContentModal = /* @__PURE__ */ __mf_14(
 );
 var DialogContentNonModal = /* @__PURE__ */ __mf_14(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name$1(function DialogContentNonModal2(props, forwardedRef) {
-    const context3 = useDialogContext(CONTENT_NAME$1, props.__scopeDialog);
+  /* @__PURE__ */ __name(function DialogContentNonModal2(props, forwardedRef) {
+    const context3 = useDialogContext(CONTENT_NAME, props.__scopeDialog);
     const hasInteractedOutsideRef = __mf_31(false);
     const hasPointerDownOutsideRef = __mf_31(false);
     return /* @__PURE__ */ __mf_1$1(
@@ -20880,7 +26684,7 @@ var DialogContentNonModal = /* @__PURE__ */ __mf_14(
 );
 var DialogContentImpl = /* @__PURE__ */ __mf_14(
   // blank line to reduce diff noise
-  /* @__PURE__ */ __name$1(function DialogContentImpl2(props, forwardedRef) {
+  /* @__PURE__ */ __name(function DialogContentImpl2(props, forwardedRef) {
     const {
       __scopeDialog,
       trapFocus,
@@ -20890,9 +26694,9 @@ var DialogContentImpl = /* @__PURE__ */ __mf_14(
       children,
       ...contentProps
     } = props;
-    const context3 = useDialogContext(CONTENT_NAME$1, __scopeDialog);
+    const context3 = useDialogContext(CONTENT_NAME, __scopeDialog);
     useFocusGuards();
-    return /* @__PURE__ */ __mf_1$1(FocusScopeBranchProvider, { registry: context3.branchRegistry, children: /* @__PURE__ */ __mf_1$1(
+    return /* @__PURE__ */ __mf_1$1(FocusScopeBranchProvider$1, { registry: context3.branchRegistry, children: /* @__PURE__ */ __mf_1$1(
       FocusScope,
       {
         asChild: true,
@@ -20902,13 +26706,13 @@ var DialogContentImpl = /* @__PURE__ */ __mf_14(
         onMountAutoFocus: onOpenAutoFocus,
         onUnmountAutoFocus: onCloseAutoFocus,
         children: /* @__PURE__ */ __mf_1$1(
-          DismissableLayer,
+          DismissableLayer$1,
           {
             role: "dialog",
             id: context3.contentId,
             "aria-labelledby": context3.titlePresent ? context3.titleId : void 0,
-            "aria-describedby": context3.descriptionPresent ? concatAriaDescribedby$1(ariaDescribedby, context3.descriptionId) : ariaDescribedby,
-            "data-state": getState$1(context3.open),
+            "aria-describedby": context3.descriptionPresent ? concatAriaDescribedby(ariaDescribedby, context3.descriptionId) : ariaDescribedby,
+            "data-state": getState(context3.open),
             ...contentProps,
             ref: forwardedRef,
             deferPointerDownOutside: true,
@@ -20920,35 +26724,7 @@ var DialogContentImpl = /* @__PURE__ */ __mf_14(
     ) });
   }, "DialogContentImpl")
 );
-var DialogTitle = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$1(function DialogTitle2(props, forwardedRef) {
-    const { __scopeDialog, ...titleProps } = props;
-    const context3 = useDialogContext("DialogTitle", __scopeDialog);
-    const { setTitleCount } = context3;
-    useLayoutEffect2(() => {
-      setTitleCount((count2) => count2 + 1);
-      return () => setTitleCount((count2) => count2 - 1);
-    }, [setTitleCount]);
-    return /* @__PURE__ */ __mf_1$1(Primitive.h2, { id: context3.titleId, ...titleProps, ref: forwardedRef });
-  }, "DialogTitle")
-);
-var CLOSE_NAME = "DialogClose";
-var DialogClose = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name$1(function DialogClose2(props, forwardedRef) {
-    const { __scopeDialog, ...closeProps } = props;
-    const context3 = useDialogContext(CLOSE_NAME, __scopeDialog);
-    return /* @__PURE__ */ __mf_1$1(
-      Primitive.button,
-      {
-        type: "button",
-        ...closeProps,
-        ref: forwardedRef,
-        onClick: composeEventHandlers(props.onClick, () => context3.onOpenChange(false))
-      }
-    );
-  }, "DialogClose")
-);
-function concatAriaDescribedby$1(...values) {
+function concatAriaDescribedby(...values) {
   const ids = /* @__PURE__ */ new Set();
   for (const value of values) {
     if (typeof value !== "string") continue;
@@ -20958,11 +26734,11 @@ function concatAriaDescribedby$1(...values) {
   }
   return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
 }
-__name$1(concatAriaDescribedby$1, "concatAriaDescribedby");
-function getState$1(open) {
+__name(concatAriaDescribedby, "concatAriaDescribedby");
+function getState(open) {
   return open ? "open" : "closed";
 }
-__name$1(getState$1, "getState");
+__name(getState, "getState");
 var N = '[cmdk-group=""]', Y = '[cmdk-group-items=""]', be = '[cmdk-group-heading=""]', le = '[cmdk-item=""]', ce = `${le}:not([aria-disabled="true"])`, Z = "cmdk-item-select", T = "data-value", Re = (r2, o, n) => W(r2, o, n), ue = __mf_10(void 0), K = () => __mf_21(ue), de = __mf_10(void 0), ee = () => __mf_21(de), fe = __mf_10(void 0), me = __mf_14((r2, o) => {
   let n = L(() => {
     var e, a;
@@ -21087,15 +26863,15 @@ var N = '[cmdk-group=""]', Y = '[cmdk-group-items=""]', be = '[cmdk-group-headin
     let a = M(), s = V(), i = s.findIndex((y) => y === a), l = s[i + e];
     (g = p2.current) != null && g.loop && (l = i + e < 0 ? s[s.length - 1] : i + e === s.length ? s[0] : s[i + e]), l && E.setState("value", l.getAttribute(T));
   }
-  function re(e) {
+  function re2(e) {
     let a = M(), s = a == null ? void 0 : a.closest(N), i;
     for (; s && !i; ) s = e > 0 ? we(s, N) : De(s, N), i = s == null ? void 0 : s.querySelector(ce);
     i ? E.setState("value", i.getAttribute(T)) : Q(e);
   }
   let oe = () => X2(V().length - 1), ie2 = (e) => {
-    e.preventDefault(), e.metaKey ? oe() : e.altKey ? re(1) : Q(1);
+    e.preventDefault(), e.metaKey ? oe() : e.altKey ? re2(1) : Q(1);
   }, se = (e) => {
-    e.preventDefault(), e.metaKey ? X2(0) : e.altKey ? re(-1) : Q(-1);
+    e.preventDefault(), e.metaKey ? X2(0) : e.altKey ? re2(-1) : Q(-1);
   };
   return __mf_11(Primitive.div, { ref: o, tabIndex: -1, ...O, "cmdk-root": "", onKeyDown: (e) => {
     var s;
@@ -21269,14 +27045,14 @@ function Command({ className, ...props }) {
   );
 }
 function CommandInput({ className, ...props }) {
-  return /* @__PURE__ */ __mf_2("div", { "data-slot": "command-input-wrapper", className: "flex h-9 items-center gap-2 border-b px-3", children: [
+  return /* @__PURE__ */ __mf_2("div", { "data-slot": "command-input-wrapper", className: "flex h-control items-center gap-2 border-b px-3", children: [
     /* @__PURE__ */ __mf_1$1(Icon, { icon: SearchIcon, className: "size-4 shrink-0 opacity-50" }),
     /* @__PURE__ */ __mf_1$1(
       _e.Input,
       {
         "data-slot": "command-input",
         className: cn(
-          "placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-p-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+          "placeholder:text-muted-foreground flex h-full w-full rounded-md bg-transparent text-p-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
           className
         ),
         ...props
@@ -21323,302 +27099,6 @@ function CommandItem({ className, ...props }) {
     }
   );
 }
-var __defProp$1 = Object.defineProperty;
-var __name = (target, value) => __defProp$1(target, "name", { value, configurable: true });
-var POPOVER_NAME = "Popover";
-var [createPopoverContext, createPopoverScope] = /* @__PURE__ */ createContextScope(POPOVER_NAME, [
-  createPopperScope
-]);
-var usePopperScope = createPopperScope();
-var [PopoverProvider, usePopoverContext] = createPopoverContext(POPOVER_NAME);
-var Popover$1 = /* @__PURE__ */ __name((props) => {
-  const {
-    __scopePopover,
-    children,
-    open: openProp,
-    defaultOpen,
-    onOpenChange,
-    modal = false
-  } = props;
-  const popperScope = usePopperScope(__scopePopover);
-  const triggerRef = __mf_31(null);
-  const [hasCustomAnchor, setHasCustomAnchor] = __mf_32(false);
-  const [titleCount, setTitleCount] = __mf_32(0);
-  const [descriptionCount, setDescriptionCount] = __mf_32(0);
-  const [open, setOpen] = useControllableState({
-    prop: openProp,
-    defaultProp: defaultOpen ?? false,
-    onChange: onOpenChange,
-    caller: POPOVER_NAME
-  });
-  return /* @__PURE__ */ __mf_1$1(Popper, { ...popperScope, children: /* @__PURE__ */ __mf_1$1(
-    PopoverProvider,
-    {
-      scope: __scopePopover,
-      contentId: useId(),
-      titleId: useId(),
-      descriptionId: useId(),
-      titlePresent: titleCount > 0,
-      descriptionPresent: descriptionCount > 0,
-      setTitleCount,
-      setDescriptionCount,
-      triggerRef,
-      open,
-      onOpenChange: setOpen,
-      onOpenToggle: __mf_20(() => setOpen((prevOpen) => !prevOpen), [setOpen]),
-      hasCustomAnchor,
-      onCustomAnchorAdd: __mf_20(() => setHasCustomAnchor(true), []),
-      onCustomAnchorRemove: __mf_20(() => setHasCustomAnchor(false), []),
-      modal,
-      children
-    }
-  ) });
-}, "Popover");
-var ANCHOR_NAME = "PopoverAnchor";
-var PopoverAnchor$1 = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name(function PopoverAnchor2(props, forwardedRef) {
-    const { __scopePopover, ...anchorProps } = props;
-    const context3 = usePopoverContext(ANCHOR_NAME, __scopePopover);
-    const popperScope = usePopperScope(__scopePopover);
-    const { onCustomAnchorAdd, onCustomAnchorRemove } = context3;
-    __mf_24(() => {
-      onCustomAnchorAdd();
-      return () => onCustomAnchorRemove();
-    }, [onCustomAnchorAdd, onCustomAnchorRemove]);
-    return /* @__PURE__ */ __mf_1$1(PopperAnchor, { ...popperScope, ...anchorProps, ref: forwardedRef });
-  }, "PopoverAnchor")
-);
-var TRIGGER_NAME = "PopoverTrigger";
-var PopoverTrigger$1 = /* @__PURE__ */ __mf_14(
-  /* @__PURE__ */ __name(function PopoverTrigger2(props, forwardedRef) {
-    const { __scopePopover, ...triggerProps } = props;
-    const context3 = usePopoverContext(TRIGGER_NAME, __scopePopover);
-    const popperScope = usePopperScope(__scopePopover);
-    const composedTriggerRef = useComposedRefs(forwardedRef, context3.triggerRef);
-    const trigger = /* @__PURE__ */ __mf_1$1(
-      Primitive.button,
-      {
-        type: "button",
-        "aria-haspopup": "dialog",
-        "aria-expanded": context3.open,
-        "aria-controls": context3.open ? context3.contentId : void 0,
-        "data-state": getState(context3.open),
-        ...triggerProps,
-        ref: composedTriggerRef,
-        onClick: composeEventHandlers(props.onClick, context3.onOpenToggle)
-      }
-    );
-    return context3.hasCustomAnchor ? trigger : /* @__PURE__ */ __mf_1$1(PopperAnchor, { asChild: true, ...popperScope, children: trigger });
-  }, "PopoverTrigger")
-);
-var PORTAL_NAME = "PopoverPortal";
-var [PortalProvider, usePortalContext] = createPopoverContext(PORTAL_NAME, {
-  forceMount: void 0
-});
-var PopoverPortal = /* @__PURE__ */ __name((props) => {
-  const { __scopePopover, forceMount, children, container } = props;
-  const context3 = usePopoverContext(PORTAL_NAME, __scopePopover);
-  return /* @__PURE__ */ __mf_1$1(PortalProvider, { scope: __scopePopover, forceMount, children: /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: /* @__PURE__ */ __mf_1$1(Portal, { asChild: true, container, children }) }) });
-}, "PopoverPortal");
-var CONTENT_NAME = "PopoverContent";
-var PopoverContent$1 = /* @__PURE__ */ __mf_14(
-  // blank line to reduce diff noise
-  /* @__PURE__ */ __name(function PopoverContent2(props, forwardedRef) {
-    const portalContext = usePortalContext(CONTENT_NAME, props.__scopePopover);
-    const { forceMount = portalContext.forceMount, ...contentProps } = props;
-    const context3 = usePopoverContext(CONTENT_NAME, props.__scopePopover);
-    return /* @__PURE__ */ __mf_1$1(Presence, { present: forceMount || context3.open, children: context3.modal ? /* @__PURE__ */ __mf_1$1(PopoverContentModal, { ...contentProps, ref: forwardedRef }) : /* @__PURE__ */ __mf_1$1(PopoverContentNonModal, { ...contentProps, ref: forwardedRef }) });
-  }, "PopoverContent")
-);
-var Slot = /* @__PURE__ */ createSlot("PopoverContent.RemoveScroll");
-var PopoverContentModal = /* @__PURE__ */ __mf_14(
-  // blank line to reduce diff noise
-  /* @__PURE__ */ __name(function PopoverContentModal2(props, forwardedRef) {
-    const context3 = usePopoverContext(CONTENT_NAME, props.__scopePopover);
-    const contentRef = __mf_31(null);
-    const composedRefs = useComposedRefs(forwardedRef, contentRef);
-    const isRightClickOutsideRef = __mf_31(false);
-    const { nodes: branchNodes, registry: branchRegistry } = useFocusScopeBranchRegistry();
-    __mf_24(() => {
-      const content = contentRef.current;
-      if (content) return hideOthers(content);
-    }, []);
-    return /* @__PURE__ */ __mf_1$1(
-      ReactRemoveScroll,
-      {
-        as: Slot,
-        allowPinchZoom: true,
-        shards: __mf_29(
-          () => [contentRef, ...branchNodes.map((node) => ({ current: node }))],
-          [contentRef, branchNodes]
-        ),
-        children: /* @__PURE__ */ __mf_1$1(
-          PopoverContentImpl,
-          {
-            ...props,
-            ref: composedRefs,
-            branchNodes,
-            branchRegistry,
-            trapFocus: context3.open,
-            disableOutsidePointerEvents: true,
-            onCloseAutoFocus: composeEventHandlers(props.onCloseAutoFocus, (event) => {
-              var _a2;
-              event.preventDefault();
-              if (!isRightClickOutsideRef.current) (_a2 = context3.triggerRef.current) == null ? void 0 : _a2.focus();
-            }),
-            onPointerDownOutside: composeEventHandlers(
-              props.onPointerDownOutside,
-              (event) => {
-                const originalEvent = event.detail.originalEvent;
-                const ctrlLeftClick = originalEvent.button === 0 && originalEvent.ctrlKey === true;
-                const isRightClick = originalEvent.button === 2 || ctrlLeftClick;
-                isRightClickOutsideRef.current = isRightClick;
-              },
-              { checkForDefaultPrevented: false }
-            ),
-            onFocusOutside: composeEventHandlers(
-              props.onFocusOutside,
-              (event) => event.preventDefault(),
-              { checkForDefaultPrevented: false }
-            )
-          }
-        )
-      }
-    );
-  }, "PopoverContentModal")
-);
-var PopoverContentNonModal = /* @__PURE__ */ __mf_14(
-  // blank line to reduce diff noise
-  /* @__PURE__ */ __name(function PopoverContentNonModal2(props, forwardedRef) {
-    const context3 = usePopoverContext(CONTENT_NAME, props.__scopePopover);
-    const hasInteractedOutsideRef = __mf_31(false);
-    const hasPointerDownOutsideRef = __mf_31(false);
-    return /* @__PURE__ */ __mf_1$1(
-      PopoverContentImpl,
-      {
-        ...props,
-        ref: forwardedRef,
-        trapFocus: false,
-        disableOutsidePointerEvents: false,
-        onCloseAutoFocus: (event) => {
-          var _a2, _b;
-          (_a2 = props.onCloseAutoFocus) == null ? void 0 : _a2.call(props, event);
-          if (!event.defaultPrevented) {
-            if (!hasInteractedOutsideRef.current) (_b = context3.triggerRef.current) == null ? void 0 : _b.focus();
-            event.preventDefault();
-          }
-          hasInteractedOutsideRef.current = false;
-          hasPointerDownOutsideRef.current = false;
-        },
-        onInteractOutside: (event) => {
-          var _a2, _b;
-          (_a2 = props.onInteractOutside) == null ? void 0 : _a2.call(props, event);
-          if (!event.defaultPrevented) {
-            hasInteractedOutsideRef.current = true;
-            if (event.detail.originalEvent.type === "pointerdown") {
-              hasPointerDownOutsideRef.current = true;
-            }
-          }
-          const target = event.target;
-          const targetIsTrigger = (_b = context3.triggerRef.current) == null ? void 0 : _b.contains(target);
-          if (targetIsTrigger) event.preventDefault();
-          if (event.detail.originalEvent.type === "focusin" && hasPointerDownOutsideRef.current) {
-            event.preventDefault();
-          }
-        }
-      }
-    );
-  }, "PopoverContentNonModal")
-);
-var PopoverContentImpl = /* @__PURE__ */ __mf_14(
-  // blank line to reduce diff noise
-  /* @__PURE__ */ __name(function PopoverContentImpl2(props, forwardedRef) {
-    const {
-      __scopePopover,
-      trapFocus,
-      onOpenAutoFocus,
-      onCloseAutoFocus,
-      disableOutsidePointerEvents,
-      onEscapeKeyDown,
-      onPointerDownOutside,
-      onFocusOutside,
-      onInteractOutside,
-      "aria-describedby": ariaDescribedby,
-      branchNodes,
-      branchRegistry,
-      ...contentProps
-    } = props;
-    const context3 = usePopoverContext(CONTENT_NAME, __scopePopover);
-    const popperScope = usePopperScope(__scopePopover);
-    const [contentNode, setContentNode] = __mf_32(null);
-    const composedRefs = useComposedRefs(forwardedRef, setContentNode);
-    useFocusScopeBranch(contentNode);
-    useFocusGuards();
-    return /* @__PURE__ */ __mf_1$1(FocusScopeBranchProvider, { registry: branchRegistry, children: /* @__PURE__ */ __mf_1$1(
-      FocusScope,
-      {
-        asChild: true,
-        loop: true,
-        trapped: trapFocus,
-        branches: branchNodes,
-        onMountAutoFocus: onOpenAutoFocus,
-        onUnmountAutoFocus: onCloseAutoFocus,
-        children: /* @__PURE__ */ __mf_1$1(
-          DismissableLayer,
-          {
-            asChild: true,
-            disableOutsidePointerEvents,
-            onInteractOutside,
-            onEscapeKeyDown,
-            onPointerDownOutside,
-            onFocusOutside,
-            onDismiss: () => context3.onOpenChange(false),
-            deferPointerDownOutside: true,
-            children: /* @__PURE__ */ __mf_1$1(
-              PopperContent,
-              {
-                "data-state": getState(context3.open),
-                role: "dialog",
-                id: context3.contentId,
-                "aria-labelledby": context3.titlePresent ? context3.titleId : void 0,
-                "aria-describedby": context3.descriptionPresent ? concatAriaDescribedby(ariaDescribedby, context3.descriptionId) : ariaDescribedby,
-                ...popperScope,
-                ...contentProps,
-                ref: composedRefs,
-                style: {
-                  ...contentProps.style,
-                  // re-namespace exposed content custom properties
-                  ...{
-                    "--radix-popover-content-transform-origin": "var(--radix-popper-transform-origin)",
-                    "--radix-popover-content-available-width": "var(--radix-popper-available-width)",
-                    "--radix-popover-content-available-height": "var(--radix-popper-available-height)",
-                    "--radix-popover-trigger-width": "var(--radix-popper-anchor-width)",
-                    "--radix-popover-trigger-height": "var(--radix-popper-anchor-height)"
-                  }
-                }
-              }
-            )
-          }
-        )
-      }
-    ) });
-  }, "PopoverContentImpl")
-);
-function getState(open) {
-  return open ? "open" : "closed";
-}
-__name(getState, "getState");
-function concatAriaDescribedby(...values) {
-  const ids = /* @__PURE__ */ new Set();
-  for (const value of values) {
-    if (typeof value !== "string") continue;
-    for (const id of String(value).trim().split(/\s+/)) {
-      if (id) ids.add(id);
-    }
-  }
-  return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
-}
-__name(concatAriaDescribedby, "concatAriaDescribedby");
 function Popover({ ...props }) {
   return /* @__PURE__ */ __mf_1$1(Popover$1, { "data-slot": "popover", ...props });
 }
@@ -21646,7 +27126,7 @@ const PopoverAnchor = __mf_14(function PopoverAnchor22(props, ref) {
   return /* @__PURE__ */ __mf_1$1(PopoverAnchor$1, { ref, "data-slot": "popover-anchor", ...props });
 });
 const ComboboxValueSchema = Type.Array(Type.String());
-const ComboboxPropsSchema = fieldProps(ComboboxValueSchema, {
+const ComboboxPropsSchema = choiceFieldProps(ComboboxValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 1, description: "The choices, in the order shown." }),
   placeholder: Type.Optional(Type.String({ description: 'Default "Search and select…".' })),
   searchPlaceholder: Type.Optional(Type.String({ description: 'Default "Search…".' })),
@@ -21702,7 +27182,7 @@ const Combobox = defineComponent({
             "div",
             {
               className: cn(
-                "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-control border bg-background px-1.5 py-1 transition-colors",
+                "flex min-h-control w-full flex-wrap items-center gap-1 rounded-control border bg-background px-1.5 py-0.5 transition-colors",
                 open ? "border-brand-500 ring-1 ring-brand-500" : "border-neutral-200 dark:border-border",
                 disabled && "opacity-50"
               ),
@@ -21765,7 +27245,7 @@ const Combobox = defineComponent({
               className: "w-(--radix-popover-trigger-width) rounded-card border border-neutral-200 p-0 shadow-card",
               align: "start",
               children: /* @__PURE__ */ __mf_2(Command, { children: [
-                /* @__PURE__ */ __mf_1$1(CommandInput, { placeholder: searchPlaceholder, className: "h-8 text-p-sm" }),
+                /* @__PURE__ */ __mf_1$1(CommandInput, { placeholder: searchPlaceholder }),
                 /* @__PURE__ */ __mf_2(CommandList, { "aria-label": label ?? "Options", children: [
                   /* @__PURE__ */ __mf_1$1(CommandEmpty, { className: "py-3 text-center text-p-sm text-muted-foreground", children: emptyMessage }),
                   /* @__PURE__ */ __mf_1$1(CommandGroup, { children: options.map((option) => {
@@ -22242,11 +27722,11 @@ const DataTable = defineComponent({
     const { label, description, columns: columns2, rows, emptyMessage, maxHeight } = props;
     const id = __mf_25();
     return (
-      // Figma "Source evidence panel" sections: 14px medium heading, 12/20 muted line, table 8px below.
+      // Figma "Source evidence panel" sections: heading, muted line, table 8px below.
       /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-col gap-2", children: [
         (label || description) && /* @__PURE__ */ __mf_2("div", { children: [
-          label && /* @__PURE__ */ __mf_1$1("h3", { id: `${id}-label`, className: "text-p-sm font-medium text-neutral-700 dark:text-foreground", children: label }),
-          description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-description`, className: "text-p-xs text-muted-foreground", children: description })
+          label && /* @__PURE__ */ __mf_1$1("h3", { id: `${id}-label`, className: "text-label text-foreground", children: label }),
+          description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-description`, className: "text-description text-muted-foreground", children: description })
         ] }),
         /* @__PURE__ */ __mf_1$1(
           DataTableBase,
@@ -22288,9 +27768,10 @@ function dateRangeIssues({ start, end }, { min: min2, max: max2 }) {
   if (!start) return [{ path: "/start", message: "Enter a start date." }];
   if (!end) return [{ path: "/end", message: "Enter an end date." }];
   if (end < start) return [{ path: "/end", message: "The end date must be on or after the start date." }];
-  if (min2 && start < min2) return [{ path: "/start", message: `Choose ${min2} or later.` }];
-  if (max2 && end > max2) return [{ path: "/end", message: `Choose ${max2} or earlier.` }];
-  return [];
+  const startIssue = dateBoundsIssue(start, { min: min2 });
+  if (startIssue) return [{ path: "/start", message: startIssue }];
+  const endIssue = dateBoundsIssue(end, { max: max2 });
+  return endIssue ? [{ path: "/end", message: endIssue }] : [];
 }
 const DateRangeFields = defineComponent({
   name: "DateRangeFields",
@@ -22315,21 +27796,20 @@ const DateRangeFields = defineComponent({
     } = props;
     const id = __mf_25();
     const [value, setValue] = __mf_32(props.value ?? { start: "", end: "" });
-    const committed = __mf_31(value);
+    const [unreadable, setUnreadable] = __mf_32({});
     const orderError = value.start && value.end && value.end < value.start ? "The end date must be on or after the start date." : null;
-    function change(part2, date) {
-      if (readOnly) return;
+    function change(part2, date, { trigger, issue }) {
       const next = { ...value, [part2]: date };
+      const nextUnreadable = { ...unreadable, [part2]: issue };
       setValue(next);
-      ctx.emit(next, "input");
-    }
-    function commit() {
-      if (committed.current === value) return;
-      committed.current = value;
-      ctx.emit(value, "commit");
+      setUnreadable(nextUnreadable);
+      const issues = ["start", "end"].flatMap(
+        (key) => nextUnreadable[key] ? [{ path: `/${key}`, message: nextUnreadable[key] }] : []
+      );
+      ctx.emit(next, trigger, issues);
     }
     const part = (key, text) => /* @__PURE__ */ __mf_2("div", { className: "min-w-0 space-y-0.5", children: [
-      /* @__PURE__ */ __mf_1$1(LabelBase, { htmlFor: `${id}-${key}`, className: "leading-5 dark:text-foreground", children: text }),
+      /* @__PURE__ */ __mf_1$1(LabelBase, { htmlFor: `${id}-${key}`, children: text }),
       /* @__PURE__ */ __mf_1$1(
         DateFieldBase,
         {
@@ -22342,8 +27822,9 @@ const DateRangeFields = defineComponent({
           readOnly,
           invalid: key === "end" && Boolean(orderError),
           ariaDescribedBy: key === "end" && orderError ? `${id}-error` : void 0,
-          onChange: (date) => change(key, date),
-          onBlur: commit
+          calendarLabel: `Open calendar, ${text}`,
+          error: dateBoundsIssue(value[key], { min: min2, max: max2 }),
+          onChange: (date, details) => change(key, date, details)
         }
       )
     ] });
@@ -22382,7 +27863,11 @@ const FileUploadPropsSchema = fieldProps(FileUploadValueSchema, {
     minLength: 1,
     description: 'Comma-separated extensions or MIME types the user may pick, e.g. ".csv,.xlsx,.xls" or "application/pdf". Required: other files are rejected.'
   }),
-  allowMultiple: Type.Optional(Type.Boolean({ description: "Allow more than one file." })),
+  allowMultiple: Type.Optional(
+    Type.Boolean({
+      description: "true: the user may add several files. Default false: one file, and a new one replaces it."
+    })
+  ),
   maxSize: Type.Optional(
     Type.Integer({
       minimum: 1,
@@ -22390,21 +27875,27 @@ const FileUploadPropsSchema = fieldProps(FileUploadValueSchema, {
     })
   ),
   dropLabel: Type.Optional(
-    Type.String({ description: 'Text in the drop area. Default "Drop a file here or browse".' })
+    Type.String({
+      description: 'Text in the drop area. Default "Drop a file here or browse", or "Drop files here or browse" with `allowMultiple`.'
+    })
   ),
   dropDescription: Type.Optional(
     Type.String({
-      description: 'Muted line under it. Default: the accepted types and size limit, e.g. "CSV up to 1 MB".'
+      description: 'Muted line under it. Default: the accepted types and size limit, e.g. "CSV, XLS or XLSX · Up to 10 MB".'
     })
   ),
-  replaceLabel: Type.Optional(Type.String({ description: 'Replace button of a single file. Default "Replace file".' })),
+  replaceLabel: Type.Optional(
+    Type.String({
+      description: 'Text in the drop area once a single file is chosen, e.g. "Replace CSV". Default: `dropLabel`.'
+    })
+  ),
   upload: Type.Optional(UploadSchema),
   validation: Type.Optional(
     Type.Object(
       {
         status: Type.Union([Type.Literal("valid"), Type.Literal("invalid")]),
         message: Type.String({ description: 'e.g. "CSV validated" or "Row 4 has no amount".' }),
-        details: Type.Optional(Type.String({ description: 'Shown under the file name, e.g. "12 records".' }))
+        details: Type.Optional(Type.String({ description: 'Shown beside the file name, e.g. "12 records".' }))
       },
       {
         ...hostSupplied,
@@ -22416,12 +27907,26 @@ const FileUploadPropsSchema = fieldProps(FileUploadValueSchema, {
 });
 const fileUploadMeta = {
   description: "A drop area for files. Each chosen file is uploaded at once to `upload` and sent up as `{ name, size, type, id }`.",
-  whenToUse: "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS, CSV up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message. Copy `upload` exactly from the upload details you were given for the field; never invent a path.",
-  whenNotToUse: "Not for showing a file you produced (FileAttachment). Not for two documents in one field: use one FileUpload each.",
+  whenToUse: "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS or CSV · Up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message. Copy `upload` exactly from the upload details you were given for the field; never invent a path.",
+  whenNotToUse: "Not for showing a file you produced (FileAttachment). Not for two documents in one field: use one FileUpload each. Set `allowMultiple` only when one request can take several files, e.g. supporting invoices.",
   answer: 'The uploaded files as `[{ "name", "size", "type", "id" }]`, where `id` is the stored document. You never handle their contents.',
   width: "compact",
   llm: true
 };
+function StatusLine({ icon, danger, spin, children }) {
+  return /* @__PURE__ */ __mf_2("p", { className: cn("flex items-start gap-2 text-p-sm", danger ? "text-danger-600" : "text-muted-foreground"), children: [
+    /* @__PURE__ */ __mf_1$1(
+      Icon,
+      {
+        icon,
+        size: 16,
+        "aria-hidden": "true",
+        className: cn("mt-0.5 shrink-0", spin && "animate-spin motion-reduce:animate-none")
+      }
+    ),
+    /* @__PURE__ */ __mf_1$1("span", { className: "min-w-0 wrap-anywhere", children })
+  ] });
+}
 const FileUpload = defineComponent({
   name: "FileUpload",
   tier: "molecule",
@@ -22441,11 +27946,11 @@ const FileUpload = defineComponent({
     const [rejected, setRejected] = __mf_32(null);
     const problem = rejected ?? failure;
     const hasFile = files.length > 0;
-    const { validation, replaceLabel = "Replace file" } = props;
-    const dropLabel = props.dropLabel ?? "Drop a file here or browse";
-    const hint = props.dropDescription ?? acceptHint(accept, maxSize);
-    const replaceInput = __mf_31(null);
-    const single = !allowMultiple && hasFile;
+    const reading = uploading.size > 0;
+    const { validation, replaceLabel } = props;
+    const dropLabel = !allowMultiple && hasFile && replaceLabel || (props.dropLabel ?? (allowMultiple ? "Drop files here or browse" : "Drop a file here or browse"));
+    const hint = props.dropDescription ?? acceptHint(accept, maxSize, allowMultiple);
+    const checked = !allowMultiple && hasFile && !reading && !problem ? validation : void 0;
     function pick(list) {
       const { ok, problem: problem2 } = checkFiles(list, { accept, maxSize });
       setRejected(problem2);
@@ -22463,66 +27968,8 @@ const FileUpload = defineComponent({
         required,
         labelId: `${id}-label`,
         descriptionId: `${id}-description`,
-        children: /* @__PURE__ */ __mf_2("div", { className: "space-y-2", children: [
-          hasFile && /* @__PURE__ */ __mf_1$1("ul", { "aria-labelledby": label ? `${id}-label` : void 0, className: "space-y-2", children: files.map((file) => /* @__PURE__ */ __mf_1$1("li", { children: /* @__PURE__ */ __mf_1$1(
-            FileTileBase,
-            {
-              appearance: "row",
-              name: file.name,
-              details: uploading.has(file.name) ? "Uploading…" : single && (validation == null ? void 0 : validation.details) || formatBytes(file.size),
-              actions: !readOnly && /* @__PURE__ */ __mf_2(__mf_0, { children: [
-                single && /* @__PURE__ */ __mf_2(
-                  ButtonBase,
-                  {
-                    type: "button",
-                    size: "sm",
-                    variant: "ghost",
-                    disabled,
-                    className: "px-2 text-p-sm font-normal text-neutral-700",
-                    onClick: () => {
-                      var _a2;
-                      return (_a2 = replaceInput.current) == null ? void 0 : _a2.click();
-                    },
-                    children: [
-                      /* @__PURE__ */ __mf_1$1(Icon, { icon: UploadIcon, size: 16, "aria-hidden": "true" }),
-                      replaceLabel
-                    ]
-                  }
-                ),
-                /* @__PURE__ */ __mf_1$1(
-                  ButtonBase,
-                  {
-                    type: "button",
-                    size: "icon-sm",
-                    variant: "ghost",
-                    disabled,
-                    "aria-label": `Remove ${file.name}`,
-                    onClick: () => change(files.filter((f) => f !== file)),
-                    children: /* @__PURE__ */ __mf_1$1(Icon, { icon: CancelIcon, size: 16, "aria-hidden": "true" })
-                  }
-                )
-              ] })
-            }
-          ) }, file.name)) }),
-          single && !readOnly && // "Replace file" opens the picker through this hidden input.
-          /* @__PURE__ */ __mf_1$1(
-            "input",
-            {
-              ref: replaceInput,
-              type: "file",
-              hidden: true,
-              tabIndex: -1,
-              accept,
-              "aria-label": replaceLabel,
-              disabled,
-              onChange: (event) => {
-                const list = [...event.currentTarget.files ?? []];
-                event.currentTarget.value = "";
-                if (list.length) pick(list);
-              }
-            }
-          ),
-          !readOnly && !single && /* @__PURE__ */ __mf_1$1(
+        children: /* @__PURE__ */ __mf_2("div", { className: "space-y-3", children: [
+          !readOnly && /* @__PURE__ */ __mf_1$1(
             FileDropTargetBase,
             {
               id: `${id}-input`,
@@ -22531,36 +27978,47 @@ const FileUpload = defineComponent({
               accept,
               multiple: allowMultiple,
               disabled,
+              busy: reading,
               required: required && !hasFile,
               invalid: Boolean(problem),
               "aria-labelledby": label ? `${id}-label` : void 0,
               "aria-label": label ? void 0 : dropLabel,
-              "aria-describedby": description ? `${id}-description` : void 0,
+              "aria-describedby": cn(description && `${id}-description`, problem && `${id}-status`) || void 0,
               onFiles: pick
             }
           ),
-          single && validation && /* @__PURE__ */ __mf_2(
-            "p",
+          hasFile && /* @__PURE__ */ __mf_1$1("ul", { "aria-labelledby": label ? `${id}-label` : void 0, className: "flex flex-wrap gap-2", children: files.map((file) => /* @__PURE__ */ __mf_1$1("li", { className: "flex max-w-full min-w-0", children: /* @__PURE__ */ __mf_1$1(
+            FileTileBase,
             {
-              className: cn(
-                "flex items-center gap-2 text-p-xs",
-                validation.status === "valid" ? "text-muted-foreground" : "text-danger-600"
-              ),
-              children: [
-                /* @__PURE__ */ __mf_1$1(
-                  Icon,
-                  {
-                    icon: validation.status === "valid" ? CheckCircleIcon : AlertCircleIcon,
-                    size: 16,
-                    "aria-hidden": "true",
-                    className: "shrink-0"
-                  }
-                ),
-                validation.message
-              ]
+              appearance: "chip",
+              name: file.name,
+              details: checked == null ? void 0 : checked.details,
+              actions: !readOnly && /* @__PURE__ */ __mf_1$1(
+                ButtonBase,
+                {
+                  type: "button",
+                  variant: "ghost",
+                  disabled,
+                  "aria-label": `Remove ${file.name}`,
+                  className: "p-0 text-neutral-500 hover:text-foreground active:scale-100",
+                  onClick: () => change(files.filter((f) => f !== file)),
+                  children: /* @__PURE__ */ __mf_1$1(Icon, { icon: CancelIcon, size: 16, "aria-hidden": "true" })
+                }
+              )
             }
-          ),
-          /* @__PURE__ */ __mf_1$1("p", { "aria-live": "polite", className: "text-p-xs text-danger-600 empty:hidden", children: problem })
+          ) }, file.name)) }),
+          /* @__PURE__ */ __mf_2("div", { id: `${id}-status`, "aria-live": "polite", className: "space-y-2 empty:hidden", children: [
+            reading && /* @__PURE__ */ __mf_1$1(StatusLine, { icon: LoadingIcon, spin: true, children: uploading.size > 1 ? "Reading the files…" : "Reading the file…" }),
+            problem && /* @__PURE__ */ __mf_1$1(StatusLine, { icon: AlertCircleIcon, danger: true, children: problem }),
+            checked && /* @__PURE__ */ __mf_1$1(
+              StatusLine,
+              {
+                icon: checked.status === "valid" ? CheckCircleIcon : AlertCircleIcon,
+                danger: checked.status === "invalid",
+                children: checked.message
+              }
+            )
+          ] })
         ] })
       }
     );
@@ -22660,7 +28118,7 @@ const FilterMenu = defineComponent({
           type: "button",
           disabled,
           "aria-label": `${label}: ${summary2}`,
-          className: "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-chip border border-border bg-background ps-3 pe-2 text-l-compact font-medium text-neutral-700 outline-none hover:bg-neutral-50 focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50 dark:text-foreground dark:hover:bg-muted",
+          className: "inline-flex h-control shrink-0 cursor-pointer items-center gap-2 rounded-chip border border-border bg-background ps-3 pe-2 text-l-compact font-medium text-neutral-700 outline-none hover:bg-neutral-50 focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50 dark:text-foreground dark:hover:bg-muted",
           children: [
             /* @__PURE__ */ __mf_1$1("span", { className: "truncate", children: summary2 }),
             /* @__PURE__ */ __mf_1$1(Icon, { icon: ChevronDownIcon, size: 12, "aria-hidden": "true", className: "shrink-0" })
@@ -22677,7 +28135,6 @@ const FilterMenu = defineComponent({
             allowSearch && /* @__PURE__ */ __mf_1$1(
               InputBase,
               {
-                className: "h-8",
                 value: query,
                 placeholder: searchPlaceholder,
                 "aria-label": searchPlaceholder,
@@ -22885,7 +28342,7 @@ const RecipientInput = defineComponent({
       {
         className: cn(
           "flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1",
-          !row && "min-h-9 rounded-control border border-neutral-200 bg-background px-1.5 py-[5px] transition-[border-color,box-shadow] focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20",
+          !row && "min-h-control rounded-control border border-neutral-200 bg-background px-1.5 py-[3px] transition-[border-color,box-shadow] focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20",
           !row && error && "border-danger-500 focus-within:border-danger-500 focus-within:ring-danger-500/20",
           !row && disabled && "bg-neutral-50"
         ),
@@ -24447,10 +29904,10 @@ let Node$2 = class Node2 {
   Get the content match in this node at the given index.
   */
   contentMatchAt(index2) {
-    let match = this.type.contentMatch.matchFragment(this.content, 0, index2);
-    if (!match)
+    let match2 = this.type.contentMatch.matchFragment(this.content, 0, index2);
+    if (!match2)
       throw new Error("Called contentMatchAt on a node with invalid content");
-    return match;
+    return match2;
   }
   /**
   Test whether replacing the range between `from` and `to` (by
@@ -24636,9 +30093,9 @@ class ContentMatch {
     let expr = parseExpr(stream);
     if (stream.next)
       stream.err("Unexpected trailing text");
-    let match = dfa(nfa(expr));
-    checkForDeadEnds(match, stream);
-    return match;
+    let match2 = dfa(nfa(expr));
+    checkForDeadEnds(match2, stream);
+    return match2;
   }
   /**
   Match a node type, returning a match after that node if
@@ -24698,12 +30155,12 @@ class ContentMatch {
   */
   fillBefore(after, toEnd = false, startIndex = 0) {
     let seen = [this];
-    function search(match, types) {
-      let finished = match.matchFragment(after, startIndex);
+    function search(match2, types) {
+      let finished = match2.matchFragment(after, startIndex);
       if (finished && (!toEnd || finished.validEnd))
         return Fragment.from(types.map((tp) => tp.createAndFill()));
-      for (let i = 0; i < match.next.length; i++) {
-        let { type, next } = match.next[i];
+      for (let i = 0; i < match2.next.length; i++) {
+        let { type, next } = match2.next[i];
         if (!(type.isText || type.hasRequiredAttrs()) && seen.indexOf(next) == -1) {
           seen.push(next);
           let found2 = search(next, types.concat(type));
@@ -24735,15 +30192,15 @@ class ContentMatch {
   computeWrapping(target) {
     let seen = /* @__PURE__ */ Object.create(null), active = [{ match: this, type: null, via: null }];
     while (active.length) {
-      let current = active.shift(), match = current.match;
-      if (match.matchType(target)) {
+      let current = active.shift(), match2 = current.match;
+      if (match2.matchType(target)) {
         let result = [];
         for (let obj = current; obj.type; obj = obj.via)
           result.push(obj.type);
         return result.reverse();
       }
-      for (let i = 0; i < match.next.length; i++) {
-        let { type, next } = match.next[i];
+      for (let i = 0; i < match2.next.length; i++) {
+        let { type, next } = match2.next[i];
         if (!type.isLeaf && !type.hasRequiredAttrs() && !(type.name in seen) && (!current.type || next.validEnd)) {
           active.push({ match: type.contentMatch, type, via: current });
           seen[type.name] = true;
@@ -25004,8 +30461,8 @@ function dfa(nfa2) {
     return state;
   }
 }
-function checkForDeadEnds(match, stream) {
-  for (let i = 0, work = [match]; i < work.length; i++) {
+function checkForDeadEnds(match2, stream) {
+  for (let i = 0, work = [match2]; i < work.length; i++) {
     let state = work[i], dead = !state.validEnd, nodes = [];
     for (let j = 0; j < state.next.length; j++) {
       let { type, next } = state.next[j];
@@ -25617,7 +31074,7 @@ function wsOptionsFor(type, preserveWhitespace, base2) {
   return type && type.whitespace == "pre" ? OPT_PRESERVE_WS | OPT_PRESERVE_WS_FULL : base2 & ~OPT_OPEN_LEFT;
 }
 class NodeContext {
-  constructor(type, attrs, marks, solid, match, options) {
+  constructor(type, attrs, marks, solid, match2, options) {
     this.type = type;
     this.attrs = attrs;
     this.marks = marks;
@@ -25625,7 +31082,7 @@ class NodeContext {
     this.options = options;
     this.content = [];
     this.activeMarks = Mark$1.none;
-    this.match = match || (options & OPT_OPEN_LEFT ? null : type.contentMatch);
+    this.match = match2 || (options & OPT_OPEN_LEFT ? null : type.contentMatch);
   }
   findWrapping(node) {
     if (!this.match) {
@@ -26024,14 +31481,14 @@ class ParseContext {
     let option = this.options.context;
     let useRoot = !this.isOpen && (!option || option.parent.type == this.nodes[0].type);
     let minDepth = -(option ? option.depth + 1 : 0) + (useRoot ? 0 : 1);
-    let match = (i, depth) => {
+    let match2 = (i, depth) => {
       for (; i >= 0; i--) {
         let part = parts[i];
         if (part == "") {
           if (i == parts.length - 1 || i == 0)
             continue;
           for (; depth >= minDepth; depth--)
-            if (match(i - 1, depth))
+            if (match2(i - 1, depth))
               return true;
           return false;
         } else {
@@ -26043,7 +31500,7 @@ class ParseContext {
       }
       return true;
     };
-    return match(parts.length - 1, this.open);
+    return match2(parts.length - 1, this.open);
   }
   textblockFromContext() {
     let $context = this.options.context;
@@ -26088,10 +31545,10 @@ function markMayApply(markType, nodeType) {
     let parent = nodes[name];
     if (!parent.allowsMarkType(markType))
       continue;
-    let seen = [], scan = (match) => {
-      seen.push(match);
-      for (let i = 0; i < match.edgeCount; i++) {
-        let { type, next } = match.edge(i);
+    let seen = [], scan = (match2) => {
+      seen.push(match2);
+      for (let i = 0; i < match2.edgeCount; i++) {
+        let { type, next } = match2.edge(i);
         if (type == nodeType)
           return true;
         if (seen.indexOf(next) < 0 && scan(next))
@@ -26663,8 +32120,8 @@ class StepResult {
   /**
   Create a failed step result.
   */
-  static fail(message) {
-    return new StepResult(null, message);
+  static fail(message2) {
+    return new StepResult(null, message2);
   }
   /**
   Call [`Node.replace`](https://prosemirror.net/docs/ref/#model.Node.replace) with the given
@@ -27160,16 +32617,16 @@ function removeMark(tr2, from2, to, mark) {
   });
   matched.forEach((m2) => tr2.step(new RemoveMarkStep(m2.from, m2.to, m2.style)));
 }
-function clearIncompatible(tr2, pos, parentType, match = parentType.contentMatch, clearNewlines = true) {
+function clearIncompatible(tr2, pos, parentType, match2 = parentType.contentMatch, clearNewlines = true) {
   let node = tr2.doc.nodeAt(pos);
   let replSteps = [], cur = pos + 1;
   for (let i = 0; i < node.childCount; i++) {
     let child = node.child(i), end = cur + child.nodeSize;
-    let allowed = match.matchType(child.type);
+    let allowed = match2.matchType(child.type);
     if (!allowed) {
       replSteps.push(new ReplaceStep(cur, end, Slice.empty));
     } else {
-      match = allowed;
+      match2 = allowed;
       for (let j = 0; j < child.marks.length; j++)
         if (!parentType.allowsMarkType(child.marks[j].type))
           tr2.step(new RemoveMarkStep(cur, end, child.marks[j]));
@@ -27184,8 +32641,8 @@ function clearIncompatible(tr2, pos, parentType, match = parentType.contentMatch
     }
     cur = end;
   }
-  if (!match.validEnd) {
-    let fill = match.fillBefore(Fragment.empty, true);
+  if (!match2.validEnd) {
+    let fill = match2.fillBefore(Fragment.empty, true);
     tr2.replace(cur, cur, new Slice(fill, 0, 0));
   }
   for (let i = replSteps.length - 1; i >= 0; i--)
@@ -27271,8 +32728,8 @@ function wrap2(tr2, range, wrappers) {
   let content = Fragment.empty;
   for (let i = wrappers.length - 1; i >= 0; i--) {
     if (content.size) {
-      let match = wrappers[i].type.contentMatch.matchFragment(content);
-      if (!match || !match.validEnd)
+      let match2 = wrappers[i].type.contentMatch.matchFragment(content);
+      if (!match2 || !match2.validEnd)
         throw new RangeError("Wrapper type given to Transform.wrap does not form valid content of its parent wrapper");
     }
     content = Fragment.from(wrappers[i].type.create(wrappers[i].attrs, content));
@@ -27380,18 +32837,18 @@ function canJoin(doc2, pos) {
 function canAppendWithSubstitutedLinebreaks(a, b) {
   if (!b.content.size)
     a.type.compatibleContent(b.type);
-  let match = a.contentMatchAt(a.childCount);
+  let match2 = a.contentMatchAt(a.childCount);
   let { linebreakReplacement } = a.type.schema;
   for (let i = 0; i < b.childCount; i++) {
     let child = b.child(i);
     let type = child.type == linebreakReplacement ? a.type.schema.nodes.text : child.type;
-    match = match.matchType(type);
-    if (!match)
+    match2 = match2.matchType(type);
+    if (!match2)
       return false;
     if (!a.type.allowsMarks(child.marks))
       return false;
   }
-  return match.validEnd;
+  return match2.validEnd;
 }
 function joinable(a, b) {
   return !!(a && b && !a.isLeaf && canAppendWithSubstitutedLinebreaks(a, b));
@@ -27580,12 +33037,12 @@ class Fitter {
         }
         let first2 = fragment.firstChild;
         for (let frontierDepth = this.depth; frontierDepth >= 0; frontierDepth--) {
-          let { type, match } = this.frontier[frontierDepth], wrap3, inject = null;
-          if (pass == 1 && (first2 ? match.matchType(first2.type) || (inject = match.fillBefore(Fragment.from(first2), false)) : parent && type.compatibleContent(parent.type)))
+          let { type, match: match2 } = this.frontier[frontierDepth], wrap3, inject = null;
+          if (pass == 1 && (first2 ? match2.matchType(first2.type) || (inject = match2.fillBefore(Fragment.from(first2), false)) : parent && type.compatibleContent(parent.type)))
             return { sliceDepth, frontierDepth, parent, inject };
-          else if (pass == 2 && first2 && (wrap3 = match.findWrapping(first2.type)))
+          else if (pass == 2 && first2 && (wrap3 = match2.findWrapping(first2.type)))
             return { sliceDepth, frontierDepth, parent, wrap: wrap3 };
-          if (parent && match.matchType(parent.type))
+          if (parent && match2.matchType(parent.type))
             break;
         }
       }
@@ -27622,20 +33079,20 @@ class Fitter {
     let slice2 = this.unplaced, fragment = parent ? parent.content : slice2.content;
     let openStart = slice2.openStart - sliceDepth;
     let taken = 0, add = [];
-    let { match, type } = this.frontier[frontierDepth];
+    let { match: match2, type } = this.frontier[frontierDepth];
     if (inject) {
       for (let i = 0; i < inject.childCount; i++)
         add.push(inject.child(i));
-      match = match.matchFragment(inject);
+      match2 = match2.matchFragment(inject);
     }
     let openEndCount = fragment.size + sliceDepth - (slice2.content.size - slice2.openEnd);
     while (taken < fragment.childCount) {
-      let next = fragment.child(taken), matches2 = match.matchType(next.type);
+      let next = fragment.child(taken), matches2 = match2.matchType(next.type);
       if (!matches2)
         break;
       taken++;
       if (taken > 1 || openStart == 0 || next.content.size) {
-        match = matches2;
+        match2 = matches2;
         add.push(closeNodeStart(next.mark(type.allowedMarks(next.marks)), taken == 1 ? openStart : 0, taken == fragment.childCount ? openEndCount : -1));
       }
     }
@@ -27643,7 +33100,7 @@ class Fitter {
     if (!toEnd)
       openEndCount = -1;
     this.placed = addToFragment(this.placed, frontierDepth, Fragment.from(add));
-    this.frontier[frontierDepth].match = match;
+    this.frontier[frontierDepth].match = match2;
     if (toEnd && openEndCount < 0 && parent && parent.type == this.frontier[this.depth].type && this.frontier.length > 1)
       this.closeFrontierNode();
     for (let i = 0, cur = add[add.length - 1]; cur && i < openEndCount; i++) {
@@ -27665,14 +33122,14 @@ class Fitter {
   }
   findCloseLevel($to) {
     scan: for (let i = Math.min(this.depth, $to.depth); i >= 0; i--) {
-      let { match, type } = this.frontier[i];
+      let { match: match2, type } = this.frontier[i];
       let dropInner = i < $to.depth && $to.end(i + 1) == $to.pos + ($to.depth - (i + 1));
-      let fit = contentAfterFits($to, i, type, match, dropInner);
+      let fit = contentAfterFits($to, i, type, match2, dropInner);
       if (!fit)
         continue;
       for (let d = i - 1; d >= 0; d--) {
-        let { match: match2, type: type2 } = this.frontier[d];
-        let matches2 = contentAfterFits($to, d, type2, match2, true);
+        let { match: match3, type: type2 } = this.frontier[d];
+        let matches2 = contentAfterFits($to, d, type2, match3, true);
         if (!matches2 || matches2.childCount)
           continue scan;
       }
@@ -27735,11 +33192,11 @@ function closeNodeStart(node, openStart, openEnd) {
   }
   return node.copy(frag);
 }
-function contentAfterFits($to, depth, type, match, open) {
+function contentAfterFits($to, depth, type, match2, open) {
   let node = $to.node(depth), index2 = open ? $to.indexAfter(depth) : $to.index(depth);
   if (index2 == node.childCount && !type.compatibleContent(node.type))
     return null;
-  let fit = match.fillBefore(node.content, true, index2);
+  let fit = match2.fillBefore(node.content, true, index2);
   return fit && !invalidMarks(type, node.content, index2) ? fit : null;
 }
 function invalidMarks(type, fragment, start) {
@@ -27829,9 +33286,9 @@ function closeFragment(fragment, depth, oldOpen, newOpen, parent) {
     fragment = fragment.replaceChild(0, first2.copy(closeFragment(first2.content, depth + 1, oldOpen, newOpen, first2)));
   }
   if (depth > newOpen) {
-    let match = parent.contentMatchAt(0);
-    let start = match.fillBefore(fragment).append(fragment);
-    fragment = start.append(match.matchFragment(start).fillBefore(Fragment.empty, true));
+    let match2 = parent.contentMatchAt(0);
+    let start = match2.fillBefore(fragment).append(fragment);
+    fragment = start.append(match2.matchFragment(start).fillBefore(Fragment.empty, true));
   }
   return fragment;
 }
@@ -27966,8 +33423,8 @@ class DocAttrStep extends Step {
 Step.jsonID("docAttr", DocAttrStep);
 let TransformError = class extends Error {
 };
-TransformError = function TransformError2(message) {
-  let err = Error.call(this, message);
+TransformError = function TransformError2(message2) {
+  let err = Error.call(this, message2);
   err.__proto__ = TransformError2.prototype;
   return err;
 };
@@ -28243,8 +33700,8 @@ class Transform {
   an optional starting [content match](https://prosemirror.net/docs/ref/#model.ContentMatch) as
   third argument.
   */
-  clearIncompatible(pos, parentType, match) {
-    clearIncompatible(this, pos, parentType, match);
+  clearIncompatible(pos, parentType, match2) {
+    clearIncompatible(this, pos, parentType, match2);
     return this;
   }
 }
@@ -29411,9 +34868,9 @@ const newlineInCode = (state, dispatch) => {
     dispatch(state.tr.insertText("\n").scrollIntoView());
   return true;
 };
-function defaultBlockAt$1(match) {
-  for (let i = 0; i < match.edgeCount; i++) {
-    let { type } = match.edge(i);
+function defaultBlockAt$1(match2) {
+  for (let i = 0; i < match2.edgeCount; i++) {
+    let { type } = match2.edge(i);
     if (type.isTextblock && !type.hasRequiredAttrs())
       return type;
   }
@@ -29547,12 +35004,12 @@ function joinMaybeClear(state, $pos, dispatch) {
   return true;
 }
 function deleteBarrier(state, $cut, dispatch, dir) {
-  let before = $cut.nodeBefore, after = $cut.nodeAfter, conn, match;
+  let before = $cut.nodeBefore, after = $cut.nodeAfter, conn, match2;
   let isolated = before.type.spec.isolating || after.type.spec.isolating;
   if (!isolated && joinMaybeClear(state, $cut, dispatch))
     return true;
   let canDelAfter = !isolated && $cut.parent.canReplace($cut.index(), $cut.index() + 1);
-  if (canDelAfter && (conn = (match = before.contentMatchAt(before.childCount)).findWrapping(after.type)) && match.matchType(conn[0] || after.type).validEnd) {
+  if (canDelAfter && (conn = (match2 = before.contentMatchAt(before.childCount)).findWrapping(after.type)) && match2.matchType(conn[0] || after.type).validEnd) {
     if (dispatch) {
       let end = $cut.pos + after.nodeSize, wrap3 = Fragment.empty;
       for (let i = conn.length - 1; i >= 0; i--)
@@ -32156,12 +37613,12 @@ function normalizeSiblings(fragment, $context) {
     return fragment;
   for (let d = $context.depth; d >= 0; d--) {
     let parent = $context.node(d);
-    let match = parent.contentMatchAt($context.index(d));
+    let match2 = parent.contentMatchAt($context.index(d));
     let lastWrap, result = [];
     fragment.forEach((node) => {
       if (!result)
         return;
-      let wrap3 = match.findWrapping(node.type), inLast;
+      let wrap3 = match2.findWrapping(node.type), inLast;
       if (!wrap3)
         return result = null;
       if (inLast = result.length && lastWrap.length && addToSibling(wrap3, lastWrap, node, result[result.length - 1], 0)) {
@@ -32171,7 +37628,7 @@ function normalizeSiblings(fragment, $context) {
           result[result.length - 1] = closeRight(result[result.length - 1], lastWrap.length);
         let wrapped = withWrappers(node, wrap3);
         result.push(wrapped);
-        match = match.matchType(wrapped.type);
+        match2 = match2.matchType(wrapped.type);
         lastWrap = wrap3;
       }
     });
@@ -32190,8 +37647,8 @@ function addToSibling(wrap3, lastWrap, node, sibling, depth) {
     let inner = addToSibling(wrap3, lastWrap, node, sibling.lastChild, depth + 1);
     if (inner)
       return sibling.copy(sibling.content.replaceChild(sibling.childCount - 1, inner));
-    let match = sibling.contentMatchAt(sibling.childCount);
-    if (match.matchType(depth == wrap3.length - 1 ? node.type : wrap3[depth + 1]))
+    let match2 = sibling.contentMatchAt(sibling.childCount);
+    if (match2.matchType(depth == wrap3.length - 1 ? node.type : wrap3[depth + 1]))
       return sibling.copy(sibling.content.append(Fragment.from(withWrappers(node, wrap3, depth + 1))));
   }
 }
@@ -36658,9 +42115,9 @@ const insertContentAt = (position, value, options) => ({ tr: tr2, dispatch, edit
   }
   return true;
 };
-function defaultBlockAt(match) {
-  for (let i = 0; i < match.edgeCount; i += 1) {
-    const { type } = match.edge(i);
+function defaultBlockAt(match2) {
+  for (let i = 0; i < match2.edgeCount; i += 1) {
+    const { type } = match2.edge(i);
     if (type.isTextblock && !type.hasRequiredAttrs()) return type;
   }
   return null;
@@ -39023,28 +44480,28 @@ function createInlineMarkdownSpec(options) {
       level: "inline",
       start(src) {
         const startPattern = selfClosing ? new RegExp(`\\[${escapedShortcode}\\s*[^\\]]*\\]`) : new RegExp(`\\[${escapedShortcode}\\s*[^\\]]*\\][\\s\\S]*?\\[\\/${escapedShortcode}\\]`);
-        const match = src.match(startPattern);
-        const index2 = match === null || match === void 0 ? void 0 : match.index;
+        const match2 = src.match(startPattern);
+        const index2 = match2 === null || match2 === void 0 ? void 0 : match2.index;
         return index2 !== void 0 ? index2 : -1;
       },
       tokenize(src, _tokens, _lexer) {
         const tokenPattern = selfClosing ? new RegExp(`^\\[${escapedShortcode}\\s*([^\\]]*)\\]`) : new RegExp(`^\\[${escapedShortcode}\\s*([^\\]]*)\\]([\\s\\S]*?)\\[\\/${escapedShortcode}\\]`);
-        const match = src.match(tokenPattern);
-        if (!match) return;
+        const match2 = src.match(tokenPattern);
+        if (!match2) return;
         let content = "";
         let attrString = "";
         if (selfClosing) {
-          const [, attrs] = match;
+          const [, attrs] = match2;
           attrString = attrs;
         } else {
-          const [, attrs, contentMatch] = match;
+          const [, attrs, contentMatch] = match2;
           attrString = attrs;
           content = contentMatch || "";
         }
         const attributes = parseAttributes2(attrString.trim());
         return {
           type: nodeName,
-          raw: match[0],
+          raw: match2[0],
           content: content.trim(),
           attributes
         };
@@ -39263,7 +44720,7 @@ function createRuleTransaction(config3) {
   };
 }
 function applyRule(config3) {
-  const { editor, from: from2, to, text, rule, match, plugin, insertText } = config3;
+  const { editor, from: from2, to, text, rule, match: match2, plugin, insertText } = config3;
   const { view } = editor;
   const { inputTransaction, tr: tr2 } = createRuleTransaction({
     editor,
@@ -39278,7 +44735,7 @@ function applyRule(config3) {
     transaction: tr2
   });
   const range = {
-    from: from2 - (match[0].length - text.length),
+    from: from2 - (match2[0].length - text.length),
     to: inputEnd
   };
   const { commands, chain, can } = new CommandManager({
@@ -39288,7 +44745,7 @@ function applyRule(config3) {
   if (rule.handler({
     state,
     range,
-    match,
+    match: match2,
     commands,
     chain,
     can
@@ -39308,11 +44765,11 @@ function applyRule(config3) {
   view.dispatch(tr2);
   return true;
 }
-function matchesDocument($from, match, text) {
-  const matchedDocLength = match[0].length - text.length;
+function matchesDocument($from, match2, text) {
+  const matchedDocLength = match2[0].length - text.length;
   if (matchedDocLength <= 0) return true;
   const matchStartOffset = $from.parentOffset - matchedDocLength;
-  return matchStartOffset >= 0 && $from.parent.textBetween(matchStartOffset, $from.parentOffset) === match[0].slice(0, matchedDocLength);
+  return matchStartOffset >= 0 && $from.parent.textBetween(matchStartOffset, $from.parentOffset) === match2[0].slice(0, matchedDocLength);
 }
 function run$1$1(config3) {
   var _ref;
@@ -39323,15 +44780,15 @@ function run$1$1(config3) {
   if ($from.parent.type.spec.code || !!((_ref = $from.nodeBefore || $from.nodeAfter) === null || _ref === void 0 ? void 0 : _ref.marks.find((mark) => mark.type.spec.code))) return false;
   const textBefore = getTextContentFromNodes($from) + text;
   for (const rule of rules) {
-    const match = inputRuleMatcherHandler(textBefore, rule.find);
-    if (!match || !matchesDocument($from, match, text)) continue;
+    const match2 = inputRuleMatcherHandler(textBefore, rule.find);
+    if (!match2 || !matchesDocument($from, match2, text)) continue;
     if (applyRule({
       editor,
       from: from2,
       to,
       text,
       rule,
-      match,
+      match: match2,
       plugin,
       insertText
     })) return true;
@@ -39537,10 +44994,10 @@ function run$2(config3) {
     const resolvedTo = Math.min(to, pos + contentSize);
     if (resolvedFrom >= resolvedTo) return;
     const textToMatch = node.isText ? node.text || "" : node.textBetween(resolvedFrom - pos, resolvedTo - pos, void 0, "￼");
-    pasteRuleMatcherHandler(textToMatch, rule.find, pasteEvent).forEach((match) => {
-      if (match.index === void 0) return;
-      const start = resolvedFrom + match.index + 1;
-      const end = start + match[0].length;
+    pasteRuleMatcherHandler(textToMatch, rule.find, pasteEvent).forEach((match2) => {
+      if (match2.index === void 0) return;
+      const start = resolvedFrom + match2.index + 1;
+      const end = start + match2[0].length;
       const range = {
         from: state.tr.mapping.map(start),
         to: state.tr.mapping.map(end)
@@ -39548,7 +45005,7 @@ function run$2(config3) {
       const handler = rule.handler({
         state,
         range,
-        match,
+        match: match2,
         commands,
         chain,
         can,
@@ -41103,12 +46560,12 @@ var Editor = class extends EventEmitter {
 function markInputRule(config3) {
   return new InputRule({
     find: config3.find,
-    handler: ({ state, range, match }) => {
-      const attributes = callOrReturn(config3.getAttributes, void 0, match);
+    handler: ({ state, range, match: match2 }) => {
+      const attributes = callOrReturn(config3.getAttributes, void 0, match2);
       if (attributes === false || attributes === null) return null;
       const { tr: tr2 } = state;
-      const captureGroup = match[match.length - 1];
-      const fullMatch = match[0];
+      const captureGroup = match2[match2.length - 1];
+      const fullMatch = match2[0];
       if (captureGroup) {
         const startSpaces = fullMatch.search(/\S/);
         const textStart = range.from + fullMatch.indexOf(captureGroup);
@@ -41129,22 +46586,22 @@ function markInputRule(config3) {
 function nodeInputRule(config3) {
   return new InputRule({
     find: config3.find,
-    handler: ({ state, range, match }) => {
-      const attributes = callOrReturn(config3.getAttributes, void 0, match) || {};
+    handler: ({ state, range, match: match2 }) => {
+      const attributes = callOrReturn(config3.getAttributes, void 0, match2) || {};
       const { tr: tr2 } = state;
       const start = range.from;
       let end = range.to;
       const newNode = config3.type.create(attributes);
-      if (match[1]) {
-        let matchStart = start + match[0].lastIndexOf(match[1]);
+      if (match2[1]) {
+        let matchStart = start + match2[0].lastIndexOf(match2[1]);
         if (matchStart > end) matchStart = end;
-        else end = matchStart + match[1].length;
-        if (range.to - range.from < match[0].length) {
-          const lastChar = match[0][match[0].length - 1];
-          tr2.insertText(lastChar, start + match[0].length - 1);
+        else end = matchStart + match2[1].length;
+        if (range.to - range.from < match2[0].length) {
+          const lastChar = match2[0][match2[0].length - 1];
+          tr2.insertText(lastChar, start + match2[0].length - 1);
         }
         tr2.replaceWith(matchStart, end, newNode);
-      } else if (match[0]) {
+      } else if (match2[0]) {
         const insertionStart = config3.type.isInline ? start : start - 1;
         tr2.insert(insertionStart, config3.type.create(attributes)).delete(tr2.mapping.map(start), tr2.mapping.map(end));
       }
@@ -41156,9 +46613,9 @@ function nodeInputRule(config3) {
 function textblockTypeInputRule(config3) {
   return new InputRule({
     find: config3.find,
-    handler: ({ state, range, match }) => {
+    handler: ({ state, range, match: match2 }) => {
       const $start = state.doc.resolve(range.from);
-      const attributes = callOrReturn(config3.getAttributes, void 0, match) || {};
+      const attributes = callOrReturn(config3.getAttributes, void 0, match2) || {};
       if (!$start.node(-1).canReplaceWith($start.index(-1), $start.indexAfter(-1), config3.type)) return null;
       state.tr.delete(range.from, range.to).setBlockType(range.from, range.from, config3.type, attributes);
     },
@@ -41168,8 +46625,8 @@ function textblockTypeInputRule(config3) {
 function wrappingInputRule(config3) {
   return new InputRule({
     find: config3.find,
-    handler: ({ state, range, match, chain }) => {
-      const attributes = callOrReturn(config3.getAttributes, void 0, match) || {};
+    handler: ({ state, range, match: match2, chain }) => {
+      const attributes = callOrReturn(config3.getAttributes, void 0, match2) || {};
       const tr2 = state.tr.delete(range.from, range.to);
       const blockRange = tr2.doc.resolve(range.from).blockRange();
       const wrapping = blockRange && findWrapping(blockRange, config3.type, attributes);
@@ -41189,7 +46646,7 @@ function wrappingInputRule(config3) {
         chain().updateAttributes(nodeType, attributes).run();
       }
       const before = tr2.doc.resolve(range.from - 1).nodeBefore;
-      if (before && before.type === config3.type && canJoin(tr2.doc, range.from - 1) && (!config3.joinPredicate || config3.joinPredicate(match, before))) tr2.join(range.from - 1);
+      if (before && before.type === config3.type && canJoin(tr2.doc, range.from - 1) && (!config3.joinPredicate || config3.joinPredicate(match2, before))) tr2.join(range.from - 1);
     },
     undoable: config3.undoable
   });
@@ -41218,12 +46675,12 @@ var Node$1 = class Node22 extends Extendable {
 function markPasteRule(config3) {
   return new PasteRule({
     find: config3.find,
-    handler: ({ state, range, match, pasteEvent }) => {
-      const attributes = callOrReturn(config3.getAttributes, void 0, match, pasteEvent);
+    handler: ({ state, range, match: match2, pasteEvent }) => {
+      const attributes = callOrReturn(config3.getAttributes, void 0, match2, pasteEvent);
       if (attributes === false || attributes === null) return null;
       const { tr: tr2 } = state;
-      const captureGroup = match[match.length - 1];
-      const fullMatch = match[0];
+      const captureGroup = match2[match2.length - 1];
+      const fullMatch = match2[0];
       let markEnd = range.to;
       if (captureGroup) {
         const startSpaces = fullMatch.search(/\S/);
@@ -41236,7 +46693,7 @@ function markPasteRule(config3) {
         if (textStart > range.from) tr2.delete(range.from + startSpaces, textStart);
         markEnd = range.from + startSpaces + captureGroup.length;
         tr2.addMark(range.from + startSpaces, markEnd, config3.type.create(attributes || {}));
-        if (!(match.index !== void 0 && match.input !== void 0 && match.index + match[0].length >= match.input.length)) tr2.removeStoredMark(config3.type);
+        if (!(match2.index !== void 0 && match2.input !== void 0 && match2.index + match2[0].length >= match2.input.length)) tr2.removeStoredMark(config3.type);
       }
     }
   });
@@ -41253,15 +46710,15 @@ function findSuggestionMatch(config3) {
   const text = ((_$position$nodeBefore = $position.nodeBefore) === null || _$position$nodeBefore === void 0 ? void 0 : _$position$nodeBefore.isText) && $position.nodeBefore.text;
   if (!text) return null;
   const textFrom = $position.pos - text.length;
-  const match = Array.from(text.matchAll(regexp)).pop();
-  if (!match || match.input === void 0 || match.index === void 0) return null;
-  const matchPrefix = match.input.slice(Math.max(0, match.index - 1), match.index);
+  const match2 = Array.from(text.matchAll(regexp)).pop();
+  if (!match2 || match2.input === void 0 || match2.index === void 0) return null;
+  const matchPrefix = match2.input.slice(Math.max(0, match2.index - 1), match2.index);
   const matchPrefixIsAllowed = new RegExp(`^[${allowedPrefixes === null || allowedPrefixes === void 0 ? void 0 : allowedPrefixes.map(escapeForRegEx).join("")}\0]?$`).test(matchPrefix);
   if (allowedPrefixes !== null && !matchPrefixIsAllowed) return null;
-  const from2 = textFrom + match.index;
-  let to = from2 + match[0].length;
+  const from2 = textFrom + match2.index;
+  let to = from2 + match2[0].length;
   if (allowSpaces && suffix.test(text.slice(to - 1, to + 1))) {
-    match[0] += " ";
+    match2[0] += " ";
     to += 1;
   }
   if (from2 < $position.pos && to >= $position.pos) return {
@@ -41269,8 +46726,8 @@ function findSuggestionMatch(config3) {
       from: from2,
       to
     },
-    query: match[0].slice(char.length),
-    text: match[0]
+    query: match2[0].slice(char.length),
+    text: match2[0]
   };
   return null;
 }
@@ -41303,17 +46760,17 @@ function clientRectFor(editor, view, decorationNode, pluginKey) {
     return (currentDecorationNode === null || currentDecorationNode === void 0 ? void 0 : currentDecorationNode.getBoundingClientRect()) || null;
   };
 }
-function shouldKeepDismissed({ match, dismissedRange, state, transaction, editor, shouldResetDismissed, effectiveAllowSpaces }) {
+function shouldKeepDismissed({ match: match2, dismissedRange, state, transaction, editor, shouldResetDismissed, effectiveAllowSpaces }) {
   if (shouldResetDismissed === null || shouldResetDismissed === void 0 ? void 0 : shouldResetDismissed({
     editor,
     state,
     range: dismissedRange,
-    match,
+    match: match2,
     transaction,
     allowSpaces: effectiveAllowSpaces
   })) return false;
-  if (effectiveAllowSpaces) return match.range.from === dismissedRange.from;
-  return match.range.from === dismissedRange.from && !hasInsertedWhitespace(transaction);
+  if (effectiveAllowSpaces) return match2.range.from === dismissedRange.from;
+  return match2.range.from === dismissedRange.from && !hasInsertedWhitespace(transaction);
 }
 function dispatchExit({ view, pluginKeyRef }) {
   const tr2 = view.state.tr.setMeta(pluginKeyRef, { exit: true });
@@ -41351,11 +46808,11 @@ function createSuggestionProps({ pluginKey, decorationTag, decorationClass, deco
       const { active, range, decorationId, query } = pluginKey.getState(state);
       if (!active) return null;
       const isEmpty = !(query === null || query === void 0 ? void 0 : query.length);
-      const classNames = [decorationClass];
-      if (isEmpty) classNames.push(decorationEmptyClass);
+      const classNames2 = [decorationClass];
+      if (isEmpty) classNames2.push(decorationEmptyClass);
       return DecorationSet.create(state.doc, [Decoration.inline(range.from, range.to, {
         nodeName: decorationTag,
-        class: classNames.join(" "),
+        class: classNames2.join(" "),
         "data-decoration-id": decorationId || void 0,
         "data-decoration-content": decorationContent
       })]);
@@ -41409,7 +46866,7 @@ function createSuggestionState({ editor, char, effectiveAllowSpaces, allowToIncl
       };
       if (isEditable && (empty2 || editor.view.composing)) {
         if ((from2 < prev.range.from || from2 > prev.range.to) && !composing && !prev.composing) next.active = false;
-        const match = findSuggestionMatch2({
+        const match2 = findSuggestionMatch2({
           char,
           allowSpaces: effectiveAllowSpaces,
           allowToIncludeChar,
@@ -41418,20 +46875,20 @@ function createSuggestionState({ editor, char, effectiveAllowSpaces, allowToIncl
           $position: selection.$from
         });
         const decorationId = `id_${Math.floor(Math.random() * 4294967295)}`;
-        if (match && allow({
+        if (match2 && allow({
           editor,
           state,
-          range: match.range,
+          range: match2.range,
           isActive: prev.active
         }) && (!shouldShow || shouldShow({
           editor,
-          range: match.range,
-          query: match.query,
-          text: match.text,
+          range: match2.range,
+          query: match2.query,
+          text: match2.text,
           transaction
         }))) {
           if (next.dismissedRange !== null && !shouldKeepDismissed2({
-            match,
+            match: match2,
             dismissedRange: next.dismissedRange,
             state,
             transaction
@@ -41439,12 +46896,12 @@ function createSuggestionState({ editor, char, effectiveAllowSpaces, allowToIncl
           if (next.dismissedRange === null) {
             next.active = true;
             next.decorationId = prev.decorationId || decorationId;
-            next.range = match.range;
-            next.query = match.query;
-            next.text = match.text;
+            next.range = match2.range;
+            next.query = match2.query;
+            next.text = match2.text;
           } else next.active = false;
         } else {
-          if (!match) next.dismissedRange = null;
+          if (!match2) next.dismissedRange = null;
           next.active = false;
         }
       } else next.active = false;
@@ -41946,11 +47403,11 @@ const Mention = Node$1.create({
     parseAttributes: (attrString) => {
       const attrs = {};
       const regex = /(?:^|\s)(\w+)=(?:"([^"]*)"|'([^']*)')/g;
-      let match = regex.exec(attrString);
-      while (match !== null) {
-        const [, key, doubleQuoted, singleQuoted] = match;
+      let match2 = regex.exec(attrString);
+      while (match2 !== null) {
+        const [, key, doubleQuoted, singleQuoted] = match2;
         attrs[key === "char" ? "mentionSuggestionChar" : key] = doubleQuoted !== null && doubleQuoted !== void 0 ? doubleQuoted : singleQuoted;
-        match = regex.exec(attrString);
+        match2 = regex.exec(attrString);
       }
       return attrs;
     },
@@ -44292,25 +49749,25 @@ const Bold = Mark2.create({
   }
 });
 const inputRegexMatch = (text) => {
-  const match = /`([^`]+)`(?!`)$/.exec(text);
-  if (!match) return null;
-  if (match.index > 0 && text[match.index - 1] === "`") return null;
+  const match2 = /`([^`]+)`(?!`)$/.exec(text);
+  if (!match2) return null;
+  if (match2.index > 0 && text[match2.index - 1] === "`") return null;
   return {
-    index: match.index,
-    text: match[0],
-    replaceWith: match[1]
+    index: match2.index,
+    text: match2[0],
+    replaceWith: match2[1]
   };
 };
 const pasteRegexMatch = (text) => {
   const regex = /`([^`]+)`(?!`)/g;
   const matches2 = [];
-  let match;
-  while ((match = regex.exec(text)) !== null) {
-    if (match.index > 0 && text[match.index - 1] === "`") continue;
+  let match2;
+  while ((match2 = regex.exec(text)) !== null) {
+    if (match2.index > 0 && text[match2.index - 1] === "`") continue;
     matches2.push({
-      index: match.index,
-      text: match[0],
-      replaceWith: match[1]
+      index: match2.index,
+      text: match2[0],
+      replaceWith: match2[1]
     });
   }
   return matches2;
@@ -44584,11 +50041,11 @@ const CodeBlock = Node$1.create({
     return [textblockTypeInputRule({
       find: backtickInputRegex,
       type: this.type,
-      getAttributes: (match) => ({ language: match[1] })
+      getAttributes: (match2) => ({ language: match2[1] })
     }), textblockTypeInputRule({
       find: tildeInputRegex,
       type: this.type,
-      getAttributes: (match) => ({ language: match[1] })
+      getAttributes: (match2) => ({ language: match2[1] })
     })];
   },
   addProseMirrorPlugins() {
@@ -45547,11 +51004,11 @@ Options.prototype = {
    * @param {unknown} classNames
    * @returns {boolean}
    */
-  isIgnoredClass(classNames) {
-    if (typeof classNames !== "string" || this.ignoreClasses.length === 0) {
+  isIgnoredClass(classNames2) {
+    if (typeof classNames2 !== "string" || this.ignoreClasses.length === 0) {
       return false;
     }
-    const classes = classNames.split(/\s+/);
+    const classes = classNames2.split(/\s+/);
     for (let i = 0; i < classes.length; i++) {
       if (this.ignoreClasses.indexOf(classes[i]) >= 0) {
         return true;
@@ -46228,19 +51685,19 @@ function isInsideCodeSpan(text, matchIndex) {
   }
   return openRunLength > 0;
 }
-function isConvertibleLink(text, match, isAllowedHref) {
+function isConvertibleLink(text, match2, isAllowedHref) {
   var _match$index, _match$index2;
-  const [, linkText, href] = match;
-  if ((match.index ? text[match.index - 1] : void 0) === "!" || isEscaped(text, (_match$index = match.index) !== null && _match$index !== void 0 ? _match$index : 0)) return false;
-  if (isInsideCodeSpan(text, (_match$index2 = match.index) !== null && _match$index2 !== void 0 ? _match$index2 : 0)) return false;
+  const [, linkText, href] = match2;
+  if ((match2.index ? text[match2.index - 1] : void 0) === "!" || isEscaped(text, (_match$index = match2.index) !== null && _match$index !== void 0 ? _match$index : 0)) return false;
+  if (isInsideCodeSpan(text, (_match$index2 = match2.index) !== null && _match$index2 !== void 0 ? _match$index2 : 0)) return false;
   return !!linkText.trim() && isAllowedHref(href);
 }
-function toRuleMatch(match) {
+function toRuleMatch(match2) {
   var _ref, _match$index3;
-  const [linkSyntax, linkText, href, , straightQuotedTitle, curlyDoubleTitle, curlySingleTitle] = match;
+  const [linkSyntax, linkText, href, , straightQuotedTitle, curlyDoubleTitle, curlySingleTitle] = match2;
   const title = (_ref = straightQuotedTitle !== null && straightQuotedTitle !== void 0 ? straightQuotedTitle : curlyDoubleTitle) !== null && _ref !== void 0 ? _ref : curlySingleTitle;
   return {
-    index: (_match$index3 = match.index) !== null && _match$index3 !== void 0 ? _match$index3 : 0,
+    index: (_match$index3 = match2.index) !== null && _match$index3 !== void 0 ? _match$index3 : 0,
     text: linkSyntax,
     replaceWith: linkText,
     data: {
@@ -46253,19 +51710,19 @@ function toRuleMatch(match) {
 function matchesOverlap(a, b) {
   return a.index < b.index + b.text.length && b.index < a.index + a.text.length;
 }
-function getMarkdownLinkAttributes(match) {
+function getMarkdownLinkAttributes(match2) {
   var _match$data, _match$data$title, _match$data2;
   return {
-    href: (_match$data = match.data) === null || _match$data === void 0 ? void 0 : _match$data.href,
-    title: (_match$data$title = (_match$data2 = match.data) === null || _match$data2 === void 0 ? void 0 : _match$data2.title) !== null && _match$data$title !== void 0 ? _match$data$title : null
+    href: (_match$data = match2.data) === null || _match$data === void 0 ? void 0 : _match$data.href,
+    title: (_match$data$title = (_match$data2 = match2.data) === null || _match$data2 === void 0 ? void 0 : _match$data2.title) !== null && _match$data$title !== void 0 ? _match$data$title : null
   };
 }
 function markdownLinkInputRule(config3) {
   const rule = markInputRule({
     find: (text) => {
-      const match = MARKDOWN_LINK_INPUT_REGEX.exec(text);
-      if (!match || !isConvertibleLink(text, match, config3.isAllowedHref)) return null;
-      return toRuleMatch(match);
+      const match2 = MARKDOWN_LINK_INPUT_REGEX.exec(text);
+      if (!match2 || !isConvertibleLink(text, match2, config3.isAllowedHref)) return null;
+      return toRuleMatch(match2);
     },
     type: config3.type,
     getAttributes: getMarkdownLinkAttributes
@@ -46284,7 +51741,7 @@ function markdownLinkPasteRule(config3) {
     find: (text) => {
       var _config$findPlainUrls, _config$findPlainUrls2;
       const markdownMatches = [];
-      for (const match of text.matchAll(MARKDOWN_LINK_PASTE_REGEX)) if (isConvertibleLink(text, match, config3.isAllowedHref)) markdownMatches.push(toRuleMatch(match));
+      for (const match2 of text.matchAll(MARKDOWN_LINK_PASTE_REGEX)) if (isConvertibleLink(text, match2, config3.isAllowedHref)) markdownMatches.push(toRuleMatch(match2));
       const plainUrlMatches = ((_config$findPlainUrls = (_config$findPlainUrls2 = config3.findPlainUrls) === null || _config$findPlainUrls2 === void 0 ? void 0 : _config$findPlainUrls2.call(config3, text)) !== null && _config$findPlainUrls !== void 0 ? _config$findPlainUrls : []).filter((urlMatch) => !markdownMatches.some((markdownMatch) => matchesOverlap(markdownMatch, urlMatch)));
       return [...markdownMatches, ...plainUrlMatches];
     },
@@ -46520,9 +51977,9 @@ const Link = Mark2.create({
     return [markPasteRule({
       find: findPlainUrls,
       type: this.type,
-      getAttributes: (match) => {
+      getAttributes: (match2) => {
         var _match$data;
-        return { href: (_match$data = match.data) === null || _match$data === void 0 ? void 0 : _match$data.href };
+        return { href: (_match$data = match2.data) === null || _match$data === void 0 ? void 0 : _match$data.href };
       }
     })];
   },
@@ -47125,10 +52582,10 @@ const ListKeymap = Extension.create({
 });
 const ORDERED_LIST_ITEM_REGEX = new RegExp(`^(\\s*)(${ORDERED_LIST_MARKER_PATTERN})([.)])\\s+(.*)$`);
 function matchOrderedListItemLine(line) {
-  const match = line.match(ORDERED_LIST_ITEM_REGEX);
-  if (!match) return;
-  const [, , marker] = match;
-  if (/^\d+$/.test(marker) || detectMarkerType(marker)) return match;
+  const match2 = line.match(ORDERED_LIST_ITEM_REGEX);
+  if (!match2) return;
+  const [, , marker] = match2;
+  if (/^\d+$/.test(marker) || detectMarkerType(marker)) return match2;
 }
 const INDENTED_LINE_REGEX = /^\s/;
 const PARAGRAPH_INTERRUPTERS = {
@@ -47180,9 +52637,9 @@ function collectOrderedListItems(lines) {
   let consumed = 0;
   while (currentLineIndex < lines.length) {
     const line = lines[currentLineIndex];
-    const match = matchOrderedListItemLine(line);
-    if (!match) break;
-    const [, indent, marker, _separator, content] = match;
+    const match2 = matchOrderedListItemLine(line);
+    if (!match2) break;
+    const [, indent, marker, _separator, content] = match2;
     const indentLevel = indent.length;
     const number = parseInt(marker, 10);
     const markerType = isNaN(number) ? detectMarkerType(marker) : void 0;
@@ -47231,11 +52688,11 @@ function parsePlainTextOrderedListPaste(text) {
   if (lines.length === 0) return null;
   const parsedItems = [];
   for (const line of lines) {
-    const match = line.trim().match(PLAIN_TEXT_ORDERED_LIST_LINE_REGEX);
-    if (!match) return null;
+    const match2 = line.trim().match(PLAIN_TEXT_ORDERED_LIST_LINE_REGEX);
+    if (!match2) return null;
     parsedItems.push({
-      marker: match[1],
-      content: match[3]
+      marker: match2[1],
+      content: match2[3]
     });
   }
   if (!areOrderedListMarkersSequential(parsedItems.map((item) => item.marker))) return null;
@@ -47363,9 +52820,9 @@ const ListItemName = "listItem";
 const TextStyleName = "textStyle";
 const orderedListInputRegex = /^(\d+)\.\s$/;
 function cssListStyleTypeToHtmlType(style2) {
-  const match = style2.match(/list-style-type\s*:\s*([^;]+)/i);
-  if (!match) return null;
-  switch (match[1].trim().toLowerCase()) {
+  const match2 = style2.match(/list-style-type\s*:\s*([^;]+)/i);
+  if (!match2) return null;
+  switch (match2[1].trim().toLowerCase()) {
     case "upper-roman":
       return "I";
     case "lower-roman":
@@ -47512,13 +52969,13 @@ const OrderedList = Node$1.create({
     } } })];
   },
   addInputRules() {
-    const joinPredicate = (match, node) => {
-      return (!node.attrs.type || node.attrs.type === "1") && node.childCount + node.attrs.start === +match[1];
+    const joinPredicate = (match2, node) => {
+      return (!node.attrs.type || node.attrs.type === "1") && node.childCount + node.attrs.start === +match2[1];
     };
     let inputRule = wrappingInputRule({
       find: orderedListInputRegex,
       type: this.type,
-      getAttributes: (match) => ({ start: +match[1] }),
+      getAttributes: (match2) => ({ start: +match2[1] }),
       joinPredicate
     });
     if (this.options.keepMarks || this.options.keepAttributes) inputRule = wrappingInputRule({
@@ -47526,8 +52983,8 @@ const OrderedList = Node$1.create({
       type: this.type,
       keepMarks: this.options.keepMarks,
       keepAttributes: this.options.keepAttributes,
-      getAttributes: (match) => ({
-        start: +match[1],
+      getAttributes: (match2) => ({
+        start: +match2[1],
         ...this.editor.getAttributes(TextStyleName)
       }),
       joinPredicate,
@@ -47705,7 +53162,7 @@ const TaskItem = Node$1.create({
     return [wrappingInputRule({
       find: inputRegex$1,
       type: this.type,
-      getAttributes: (match) => ({ checked: match[match.length - 1] === "x" })
+      getAttributes: (match2) => ({ checked: match2[match2.length - 1] === "x" })
     })];
   }
 });
@@ -47753,10 +53210,10 @@ const TaskList = Node$1.create({
       const parseTaskListContent = (content) => {
         const nestedResult = parseIndentedBlocks(content, {
           itemPattern: /^(\s*)([-+*])\s+\[([ xX])\]\s+(.*)$/,
-          extractItemData: (match) => ({
-            indentLevel: match[1].length,
-            mainContent: match[4],
-            checked: match[3].toLowerCase() === "x"
+          extractItemData: (match2) => ({
+            indentLevel: match2[1].length,
+            mainContent: match2[4],
+            checked: match2[3].toLowerCase() === "x"
           }),
           createToken: (data, nestedTokens) => ({
             type: "taskItem",
@@ -47784,10 +53241,10 @@ const TaskList = Node$1.create({
       };
       const result = parseIndentedBlocks(src, {
         itemPattern: /^(\s*)([-+*])\s+\[([ xX])\]\s+(.*)$/,
-        extractItemData: (match) => ({
-          indentLevel: match[1].length,
-          mainContent: match[4],
-          checked: match[3].toLowerCase() === "x"
+        extractItemData: (match2) => ({
+          indentLevel: match2[1].length,
+          mainContent: match2[4],
+          checked: match2[3].toLowerCase() === "x"
         }),
         createToken: (data, nestedTokens) => ({
           type: "taskItem",
@@ -47986,13 +53443,13 @@ const Underline = Mark2.create({
       if (!/^<u>/i.test(src)) return;
       const delimiters = /\\[\s\S]|`+|<\/u>/gi;
       delimiters.lastIndex = 3;
-      let match = delimiters.exec(src);
-      while (match) {
-        if (match[0].startsWith("`")) {
-          const codeSpan = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/.exec(src.slice(match.index));
-          if (codeSpan) delimiters.lastIndex = match.index + codeSpan[0].length;
-        } else if (!match[0].startsWith("\\")) {
-          const text = src.slice(3, match.index);
+      let match2 = delimiters.exec(src);
+      while (match2) {
+        if (match2[0].startsWith("`")) {
+          const codeSpan = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/.exec(src.slice(match2.index));
+          if (codeSpan) delimiters.lastIndex = match2.index + codeSpan[0].length;
+        } else if (!match2[0].startsWith("\\")) {
+          const text = src.slice(3, match2.index);
           if (!text) return;
           return {
             type: "underline",
@@ -48001,7 +53458,7 @@ const Underline = Mark2.create({
             tokens: lexer.inlineTokens(text)
           };
         }
-        match = delimiters.exec(src);
+        match2 = delimiters.exec(src);
       }
     }
   },
@@ -48125,18 +53582,18 @@ function textToHtml(text) {
 function toEditorHtml(value, variables = []) {
   const html = textToHtml(value);
   if (variables.length === 0) return html;
-  return html.replace(VARIABLE, (match, name) => {
+  return html.replace(VARIABLE, (match2, name) => {
     const variable = variables.find((item) => item.value === name);
-    return variable ? `<span data-type="variable" data-id="${name}" data-label="${escapeHtml(variable.label)}"></span>` : match;
+    return variable ? `<span data-type="variable" data-id="${name}" data-label="${escapeHtml(variable.label)}"></span>` : match2;
   });
 }
 function fromEditorHtml(html) {
   return html.replace(
     /<span([^>]*)data-type="variable"([^>]*)>[^<]*<\/span>/g,
-    (match, before, after) => {
+    (match2, before, after) => {
       var _a2;
       const name = (_a2 = /data-id="([^"]+)"/.exec(before + after)) == null ? void 0 : _a2[1];
-      return name ? `{{${name}}}` : match;
+      return name ? `{{${name}}}` : match2;
     }
   );
 }
@@ -48144,9 +53601,9 @@ function isBlankHtml(html) {
   return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim() === "";
 }
 function resolveVariables(text, values, html = true) {
-  return text.replace(VARIABLE, (match, name) => {
+  return text.replace(VARIABLE, (match2, name) => {
     const resolved = values[name];
-    if (resolved === void 0) return match;
+    if (resolved === void 0) return match2;
     return html ? escapeHtml(resolved) : resolved;
   });
 }
@@ -48236,7 +53693,6 @@ function LinkTool({ editor, active, disabled }) {
                 {
                   "aria-label": "Link address",
                   placeholder: "https://",
-                  className: "h-8",
                   value: href,
                   "aria-invalid": error || void 0,
                   "aria-describedby": error ? `${id}-error` : void 0,
@@ -48580,7 +54036,7 @@ const RichTextEditor = defineComponent({
   }
 });
 const SelectComboboxValueSchema = Type.String();
-const SelectComboboxPropsSchema = fieldProps(SelectComboboxValueSchema, {
+const SelectComboboxPropsSchema = choiceFieldProps(SelectComboboxValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 1, description: "The choices, in the order shown." }),
   placeholder: Type.Optional(Type.String({ description: 'Default "Select…".' })),
   searchPlaceholder: Type.Optional(Type.String({ description: 'Default "Search…".' })),
@@ -48641,7 +54097,7 @@ const SelectCombobox = defineComponent({
               "aria-describedby": description ? `${id}-description` : void 0,
               disabled,
               className: cn(
-                "flex h-8 w-full items-center justify-between gap-2 rounded-control border bg-background px-3 text-left text-p-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                "flex h-control w-full items-center justify-between gap-2 rounded-control border bg-background px-3 text-left text-p-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                 open ? "border-brand-500 ring-2 ring-brand-500/30" : "border-border hover:border-neutral-400"
               ),
               children: [
@@ -48665,7 +54121,7 @@ const SelectCombobox = defineComponent({
               className: "w-(--radix-popover-trigger-width) rounded-card border border-border p-0 shadow-popover",
               align: "start",
               children: /* @__PURE__ */ __mf_2(Command, { children: [
-                /* @__PURE__ */ __mf_1$1(CommandInput, { placeholder: searchPlaceholder, className: "h-8 text-p-sm" }),
+                /* @__PURE__ */ __mf_1$1(CommandInput, { placeholder: searchPlaceholder }),
                 /* @__PURE__ */ __mf_2(CommandList, { "aria-label": label ?? "Options", children: [
                   /* @__PURE__ */ __mf_1$1(CommandEmpty, { className: "py-3 text-center text-p-sm text-muted-foreground", children: emptyMessage }),
                   /* @__PURE__ */ __mf_1$1(CommandGroup, { children: options.map((option) => {
@@ -48778,10 +54234,10 @@ function columnLetter(index2) {
   return letters;
 }
 function parseAddress(address) {
-  const match = /^([A-Z]{1,3})([1-9]\d*)$/.exec(address);
-  if (!match) return null;
-  const column = [...match[1]].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1;
-  return { row: Number(match[2]) - 1, column };
+  const match2 = /^([A-Z]{1,3})([1-9]\d*)$/.exec(address);
+  if (!match2) return null;
+  const column = [...match2[1]].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1;
+  return { row: Number(match2[2]) - 1, column };
 }
 function resolveLink(target) {
   var _a2;
@@ -48907,8 +54363,8 @@ async function loadWorkbook(src, source, signal) {
     await ((_a2 = response.body) == null ? void 0 : _a2.cancel());
     throw new Error("The link opened a web page, not the file. Sign in again or try later.");
   }
-  const format = resolveFormat({ ...source, mimeType });
-  if (!format) {
+  const format2 = resolveFormat({ ...source, mimeType });
+  if (!format2) {
     await ((_b = response.body) == null ? void 0 : _b.cancel());
     throw new Error("This file type can’t be shown as a spreadsheet.");
   }
@@ -48922,7 +54378,7 @@ async function loadWorkbook(src, source, signal) {
   const options = { sheetRows: MAX_ROWS + 1, cellDates: true };
   let workbook;
   try {
-    if (format === "csv") {
+    if (format2 === "csv") {
       const text = new TextDecoder().decode(bytes);
       workbook = XLSX.read(text, { ...options, type: "string", raw: true, FS: detectCsvDelimiter(text) });
     } else {
@@ -49048,7 +54504,7 @@ const Spreadsheet = defineComponent({
       value,
       src,
       fileName,
-      format,
+      format: format2,
       allowEdit,
       activeSheet,
       activeCell,
@@ -49066,7 +54522,7 @@ const Spreadsheet = defineComponent({
       if (value || !src) return;
       const controller = new AbortController();
       setLoad({ status: "loading" });
-      loadWorkbook(src, { format, fileName }, controller.signal).then(
+      loadWorkbook(src, { format: format2, fileName }, controller.signal).then(
         (sheets2) => setLoad({ status: "ready", sheets: sheets2 }),
         (error) => {
           if (!controller.signal.aborted) {
@@ -49075,7 +54531,7 @@ const Spreadsheet = defineComponent({
         }
       );
       return () => controller.abort();
-    }, [src, format, fileName, attempt]);
+    }, [src, format2, fileName, attempt]);
     const sheets = load.status === "ready" ? load.sheets : [];
     const truncated = sheets.some((sheet2) => sheet2.truncated);
     const editable = Boolean(allowEdit) && !readOnly && !disabled && !truncated;
@@ -49707,8 +55163,8 @@ function Card({ card, disabled, onOpen }) {
       className: "flex min-w-0 flex-col overflow-clip rounded-tile border border-border bg-background",
       children: [
         /* @__PURE__ */ __mf_2("div", { className: "flex flex-col gap-1 border-b border-border bg-neutral-50 p-3 dark:bg-muted", children: [
-          /* @__PURE__ */ __mf_1$1("h3", { id, className: "text-p-sm font-medium break-words text-foreground", children: card.label }),
-          card.description && /* @__PURE__ */ __mf_1$1("p", { className: "text-[13px] leading-[18px] break-words text-muted-foreground", children: card.description })
+          /* @__PURE__ */ __mf_1$1("h3", { id, className: "text-label break-words text-foreground", children: card.label }),
+          card.description && /* @__PURE__ */ __mf_1$1("p", { className: "text-description break-words text-muted-foreground", children: card.description })
         ] }),
         /* @__PURE__ */ __mf_2("div", { className: "flex flex-col items-start gap-2 p-3", children: [
           /* @__PURE__ */ __mf_1$1("dl", { className: "grid w-full grid-cols-[minmax(0,144px)_minmax(0,1fr)] gap-x-2 gap-y-2 text-[13px] leading-[18px]", children: card.lines.map((item, index2) => /* @__PURE__ */ __mf_2("div", { className: "contents", children: [
@@ -49816,11 +55272,11 @@ const BalanceBreakdown = defineComponent({
         className: "flex h-full min-w-0 flex-col overflow-clip rounded-tile border border-border bg-background",
         children: [
           /* @__PURE__ */ __mf_2("div", { className: "flex flex-col gap-1 border-b border-border bg-neutral-50 p-3 dark:bg-muted", children: [
-            /* @__PURE__ */ __mf_2("h3", { id: `${id}-label`, className: "text-p-sm font-medium break-words text-foreground", children: [
+            /* @__PURE__ */ __mf_2("h3", { id: `${id}-label`, className: "text-label break-words text-foreground", children: [
               label,
               required && /* @__PURE__ */ __mf_1$1("span", { "aria-hidden": "true", className: "ms-0.5 text-danger-600", children: "*" })
             ] }),
-            description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-description`, className: "text-[13px] leading-[18px] break-words text-muted-foreground", children: description })
+            description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-description`, className: "text-description break-words text-muted-foreground", children: description })
           ] }),
           /* @__PURE__ */ __mf_1$1("ul", { className: "flex flex-col gap-1.5 p-3 text-[13px] leading-[18px] text-foreground", children: lines.map((line) => /* @__PURE__ */ __mf_2("li", { className: "flex min-w-0 items-center gap-2", children: [
             /* @__PURE__ */ __mf_2("span", { className: "flex min-w-0 flex-1 flex-wrap items-center gap-x-1", children: [
@@ -49919,13 +55375,16 @@ function ruleIssues(rules, { leftLabel, rightLabel, ruleLabel = "Rule" }) {
   return issues;
 }
 function ColumnPicker({ id, label, value, options, placeholder, disabled, onChange }) {
-  return /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-col gap-1", children: [
-    /* @__PURE__ */ __mf_1$1("label", { htmlFor: id, className: "text-p-sm text-foreground", children: label }),
-    /* @__PURE__ */ __mf_2(SelectBase, { value, disabled, onValueChange: onChange, children: [
-      /* @__PURE__ */ __mf_1$1(SelectTrigger, { id, className: "h-9 w-full rounded-chip border-border px-[10px]", children: /* @__PURE__ */ __mf_1$1(SelectValue, { placeholder }) }),
-      /* @__PURE__ */ __mf_1$1(SelectContent, { children: options.map((option) => /* @__PURE__ */ __mf_1$1(SelectItem, { value: option.value, disabled: option.disabled, children: option.label }, option.value)) })
+  return (
+    // Bottom-aligned, so two pickers stay level when only one label wraps.
+    /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-col justify-end gap-1", children: [
+      /* @__PURE__ */ __mf_1$1("label", { htmlFor: id, className: "text-label text-foreground", children: label }),
+      /* @__PURE__ */ __mf_2(SelectBase, { value, disabled, onValueChange: onChange, children: [
+        /* @__PURE__ */ __mf_1$1(SelectTrigger, { id, className: "w-full rounded-chip border-border px-[10px]", children: /* @__PURE__ */ __mf_1$1(SelectValue, { placeholder }) }),
+        /* @__PURE__ */ __mf_1$1(SelectContent, { children: options.map((option) => /* @__PURE__ */ __mf_1$1(SelectItem, { value: option.value, disabled: option.disabled, children: option.label }, option.value)) })
+      ] })
     ] })
-  ] });
+  );
 }
 function ColumnReading({ label, value }) {
   return /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-col gap-1", children: [
@@ -50054,7 +55513,7 @@ const MatchingRules = defineComponent({
                             readOnly && "min-h-9"
                           ),
                           children: readOnly ? /* @__PURE__ */ __mf_2(__mf_0, { children: [
-                            /* @__PURE__ */ __mf_1$1("h3", { className: "min-w-0 flex-1 text-p-sm font-medium break-words text-foreground", children: name }),
+                            /* @__PURE__ */ __mf_1$1("h3", { className: "min-w-0 flex-1 text-label break-words text-foreground", children: name }),
                             /* @__PURE__ */ __mf_1$1("span", { className: "shrink-0 text-[13px] leading-[18px] text-muted-foreground", children: rule.enabled ? activeLabel : inactiveLabel })
                           ] }) : /* @__PURE__ */ __mf_2(__mf_0, { children: [
                             /* @__PURE__ */ __mf_1$1(
@@ -50108,7 +55567,7 @@ const MatchingRules = defineComponent({
                                 onChange: (event) => change(index2, { enabled: event.currentTarget.checked })
                               }
                             ),
-                            /* @__PURE__ */ __mf_1$1("h3", { className: "min-w-0 flex-1 text-p-sm font-medium break-words text-foreground", children: /* @__PURE__ */ __mf_1$1("label", { htmlFor: `${ruleId}-enabled`, children: name }) }),
+                            /* @__PURE__ */ __mf_1$1("h3", { className: "min-w-0 flex-1 text-label break-words text-foreground", children: /* @__PURE__ */ __mf_1$1("label", { htmlFor: `${ruleId}-enabled`, children: name }) }),
                             /* @__PURE__ */ __mf_1$1(
                               ButtonBase,
                               {
@@ -50318,7 +55777,7 @@ const ListEditor = defineComponent({
                 const copy2 = firstCopy(texts, index2);
                 return /* @__PURE__ */ __mf_2("li", { className: "flex min-w-0 items-end gap-2", children: [
                   /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-1 flex-col gap-1", children: [
-                    /* @__PURE__ */ __mf_2("label", { htmlFor: inputId, className: "text-p-sm text-foreground", children: [
+                    /* @__PURE__ */ __mf_2("label", { htmlFor: inputId, className: "text-label text-foreground", children: [
                       itemLabel,
                       " ",
                       index2 + 1
@@ -50331,7 +55790,6 @@ const ListEditor = defineComponent({
                           else inputs.current.delete(item.key);
                         },
                         id: inputId,
-                        className: "h-9",
                         value: item.text,
                         placeholder,
                         disabled,
@@ -50364,7 +55822,7 @@ const ListEditor = defineComponent({
                       type: "button",
                       variant: "ghost",
                       size: "icon",
-                      className: "size-9 text-neutral-600",
+                      className: "size-control text-neutral-600",
                       disabled: !editable || items.length <= minItems,
                       "aria-label": `Delete ${itemLabel} ${index2 + 1}`,
                       title: `Delete ${itemLabel} ${index2 + 1}`,
@@ -50453,7 +55911,7 @@ const VerificationCode = defineComponent({
     }
     const describedBy = [challenge && `${id}-challenge`, description && `${id}-description`].filter(Boolean).join(" ") || void 0;
     return (
-      // Figma "Verification form / Code": a 14px medium label 8px above a 32px row.
+      // Figma "Verification form / Code": a label 8px above a 32px row.
       /* @__PURE__ */ __mf_1$1(
         FieldFrame,
         {
@@ -50469,7 +55927,7 @@ const VerificationCode = defineComponent({
               "span",
               {
                 id: `${id}-challenge`,
-                className: "flex h-8 min-w-[75px] shrink-0 items-center rounded-chip border border-neutral-200 bg-neutral-100 px-2.5 text-p-sm font-medium text-foreground dark:border-border dark:bg-muted",
+                className: "flex h-control min-w-[75px] shrink-0 items-center rounded-chip border border-neutral-200 bg-neutral-100 px-2.5 text-p-sm font-medium text-foreground dark:border-border dark:bg-muted",
                 children: [
                   /* @__PURE__ */ __mf_1$1("span", { className: "sr-only", children: "Reference " }),
                   challenge
@@ -50479,7 +55937,6 @@ const VerificationCode = defineComponent({
             /* @__PURE__ */ __mf_1$1(
               InputBase,
               {
-                className: "h-8",
                 value,
                 placeholder,
                 autoComplete: "one-time-code",
@@ -50617,7 +56074,7 @@ function ChoiceOptionTextRow({
           maxLength,
           disabled,
           readOnly,
-          className: cn("h-7 min-w-0 flex-1 placeholder:text-neutral-500", selected && "border-brand-200"),
+          className: cn("min-w-0 flex-1 placeholder:text-neutral-500", selected && "border-brand-200"),
           onChange: (event) => onChange(event.currentTarget.value),
           onKeyDown: (event) => {
             if (!onCommit || event.key !== "Enter" || event.nativeEvent.isComposing) return;
@@ -50661,6 +56118,7 @@ function ChoiceOptionsList({
           showChevron: chevrons,
           subdued,
           disabled: disabled || item.disabled,
+          className: item.className,
           selected: selectable ? Boolean(item.selected) : void 0,
           tabIndex: selectable ? item === focusable ? 0 : -1 : void 0,
           onSelect: readOnly ? () => {
@@ -50731,7 +56189,7 @@ function ChoiceOptionsList({
       },
       children: [
         selectable ? rows : composeFieldset ? /* @__PURE__ */ __mf_2("fieldset", { className: "min-w-0 space-y-1", "aria-labelledby": labelledBy, "aria-describedby": describedBy, children: [
-          legend && /* @__PURE__ */ __mf_1$1("legend", { className: "mb-1 text-p-sm font-medium", children: legend }),
+          legend && /* @__PURE__ */ __mf_1$1("legend", { className: "mb-1 text-label", children: legend }),
           rows
         ] }) : /* @__PURE__ */ __mf_1$1("div", { className: "min-w-0 space-y-1", children: rows }),
         error && /* @__PURE__ */ __mf_1$1("p", { role: "alert", className: "px-1 text-p-sm text-danger-700", children: error })
@@ -50762,7 +56220,7 @@ const ConnectionFormValueSchema = Type.Union([
     { additionalProperties: false }
   )
 ]);
-const ConnectionFormPropsSchema = fieldProps(ConnectionFormValueSchema, {
+const ConnectionFormPropsSchema = choiceFieldProps(ConnectionFormValueSchema, {
   credentialOptions: Type.Optional(
     Type.Array(OptionSchema, {
       ...hostSupplied,
@@ -50878,7 +56336,7 @@ const ConnectionForm = defineComponent({
     }
     if (open) {
       const field = (name, text, control) => /* @__PURE__ */ __mf_2("div", { className: "flex flex-col gap-1.5", children: [
-        /* @__PURE__ */ __mf_1$1(LabelBase, { htmlFor: `${id}-${name}`, className: "leading-5 text-foreground", children: text }),
+        /* @__PURE__ */ __mf_1$1(LabelBase, { htmlFor: `${id}-${name}`, children: text }),
         control
       ] });
       return /* @__PURE__ */ __mf_1$1("div", { ref: root, children: /* @__PURE__ */ __mf_1$1(
@@ -50954,7 +56412,7 @@ const ConnectionForm = defineComponent({
                           type: "button",
                           size: "icon-sm",
                           variant: "ghost",
-                          className: "absolute end-1 top-1 text-neutral-500 dark:text-muted-foreground",
+                          className: "absolute inset-y-0 end-0.5 my-auto text-neutral-500 dark:text-muted-foreground",
                           "aria-label": passwordVisible ? "Hide password" : "Show password",
                           "aria-controls": `${id}-password`,
                           "aria-pressed": passwordVisible,
@@ -50966,7 +56424,7 @@ const ConnectionForm = defineComponent({
                     ] })
                   )
                 ] }),
-                allowSave && /* @__PURE__ */ __mf_2(LabelBase, { className: "w-fit cursor-pointer leading-5 text-foreground", children: [
+                allowSave && /* @__PURE__ */ __mf_2(LabelBase, { className: "w-fit cursor-pointer", children: [
                   /* @__PURE__ */ __mf_1$1(
                     CheckboxBase,
                     {
@@ -51058,16 +56516,6 @@ const ConnectionForm = defineComponent({
     ) });
   }
 });
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const display = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-function formatIsoDate(date) {
-  if (!ISO_DATE.test(date)) return date;
-  const parsed = /* @__PURE__ */ new Date(`${date}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? date : display.format(parsed);
-}
-function formatIsoRange(start, end) {
-  return `${formatIsoDate(start)} – ${formatIsoDate(end)}`;
-}
 const DateRangeOptionSchema = Type.Object(
   {
     value: Type.String({ minLength: 1, description: "Sent back as `option` when this period is picked." }),
@@ -51096,7 +56544,7 @@ const DateRangeValueSchema = Type.Object(
   },
   { additionalProperties: false }
 );
-const DateRangePropsSchema = fieldProps(DateRangeValueSchema, {
+const DateRangePropsSchema = choiceFieldProps(DateRangeValueSchema, {
   options: Type.Array(DateRangeOptionSchema, {
     minItems: 1,
     maxItems: 8,
@@ -51177,10 +56625,12 @@ const DateRange = defineComponent({
     const [custom, setCustom] = __mf_32(initial.custom);
     const [customOpen, setCustomOpen] = __mf_32(((_a2 = initial.answer) == null ? void 0 : _a2.kind) === "custom");
     const [other, setOther] = __mf_32(initial.other);
+    const customInvalid = __mf_31(false);
     const customFields = ctx.child("custom", (dates, event) => {
       setCustom(dates);
       setAnswer({ kind: "custom" });
-      ctx.emit(dates, event.trigger);
+      customInvalid.current = !event.valid;
+      ctx.emit(dates, event.trigger, event.issues);
     });
     const items = options.map((preset, index2) => ({
       kind: "preset",
@@ -51212,6 +56662,9 @@ const DateRange = defineComponent({
           setCustomOpen(opening);
           if (opening && (answer == null ? void 0 : answer.kind) !== "custom") {
             setAnswer({ kind: "custom" });
+            ctx.emit(custom, "input");
+          } else if (!opening && customInvalid.current) {
+            customInvalid.current = false;
             ctx.emit(custom, "input");
           }
         }
@@ -51428,16 +56881,16 @@ function initialValue(props) {
   };
 }
 function subjectForDisplay(subject, variables = []) {
-  return subject.replace(/\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g, (match, name) => {
+  return subject.replace(/\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g, (match2, name) => {
     const variable = variables.find((item) => item.value === name);
-    return variable ? `{{${variable.label}}}` : match;
+    return variable ? `{{${variable.label}}}` : match2;
   });
 }
 function subjectFromDisplay(text, variables = []) {
-  return text.replace(/\{\{([^{}]+)\}\}/g, (match, name) => {
+  return text.replace(/\{\{([^{}]+)\}\}/g, (match2, name) => {
     const wanted = name.trim().toLowerCase();
     const variable = variables.find((item) => item.label.toLowerCase() === wanted);
-    return variable ? `{{${variable.value}}}` : match;
+    return variable ? `{{${variable.value}}}` : match2;
   });
 }
 function moveInMenu(event) {
@@ -51718,7 +57171,7 @@ const EmailDraft = defineComponent({
         /* @__PURE__ */ __mf_1$1(
           RichTextEditor,
           {
-            ...ctx.child("message", (message, event) => update({ message }, event.trigger)),
+            ...ctx.child("message", (message2, event) => update({ message: message2 }, event.trigger)),
             label: "Message",
             appearance: "plain",
             value: value.message,
@@ -51747,7 +57200,7 @@ const EmailDraft = defineComponent({
         {
           ...ctx.child(
             `override-${recipient.value}`,
-            (message, event) => setOverride({ message }, event.trigger)
+            (message2, event) => setOverride({ message: message2 }, event.trigger)
           ),
           label: `Message to ${recipient.label}`,
           appearance: "plain",
@@ -51878,7 +57331,7 @@ const evidencePanelMeta = {
   whenNotToUse: "Not for the result itself: show that first with ResultsTable or ReconciliationSummary, then this for one row of it.",
   llm: true
 };
-const heading = "text-p-sm font-medium text-neutral-700 dark:text-foreground";
+const heading = "text-label text-foreground";
 const EvidencePanel = defineComponent({
   name: "EvidencePanel",
   tier: "organism",
@@ -51891,7 +57344,7 @@ const EvidencePanel = defineComponent({
     const sectionNodes = sections.map((section, index2) => /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-col gap-2", children: [
       /* @__PURE__ */ __mf_2("div", { children: [
         /* @__PURE__ */ __mf_1$1("h3", { id: `${id}-section-${index2}`, className: heading, children: section.label }),
-        section.description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-section-${index2}-description`, className: "text-p-xs text-muted-foreground", children: section.description })
+        section.description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-section-${index2}-description`, className: "text-description text-muted-foreground", children: section.description })
       ] }),
       /* @__PURE__ */ __mf_1$1(
         DataTableBase,
@@ -51917,7 +57370,7 @@ const EvidencePanel = defineComponent({
             /* @__PURE__ */ __mf_2("div", { className: "flex items-start gap-3", children: [
               /* @__PURE__ */ __mf_2("div", { className: "min-w-0 flex-1", children: [
                 /* @__PURE__ */ __mf_1$1("h3", { id: `${id}-summary`, className: heading, children: summary2.label }),
-                summary2.description && /* @__PURE__ */ __mf_1$1("p", { className: "text-p-xs text-muted-foreground", children: summary2.description })
+                summary2.description && /* @__PURE__ */ __mf_1$1("p", { className: "text-description text-muted-foreground", children: summary2.description })
               ] }),
               summary2.status && /* @__PURE__ */ __mf_1$1(StatusBadgeBase, { label: summary2.status.label, tone: summary2.status.tone })
             ] }),
@@ -51942,61 +57395,16 @@ const EvidencePanel = defineComponent({
     ] });
   }
 });
-function SidePanel({ open, onOpenChange, label, closeLabel = "Close", children, className }) {
-  const opener = __mf_31(null);
-  return /* @__PURE__ */ __mf_1$1(Dialog, { open, onOpenChange, children: /* @__PURE__ */ __mf_2(DialogPortal, { children: [
-    /* @__PURE__ */ __mf_1$1(DialogOverlay, { "data-slot": "sheet-overlay", className: "fixed inset-0 z-50 bg-neutral-900/20" }),
-    /* @__PURE__ */ __mf_2(
-      DialogContent,
-      {
-        "data-slot": "sheet-content",
-        "data-side": "right",
-        "aria-describedby": void 0,
-        onOpenAutoFocus: (event) => {
-          opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          event.preventDefault();
-          event.currentTarget.focus();
-        },
-        onCloseAutoFocus: (event) => {
-          var _a2;
-          event.preventDefault();
-          (_a2 = opener.current) == null ? void 0 : _a2.focus();
-        },
-        className: cn(
-          "fixed inset-y-0 inset-e-0 z-50 flex w-full md:w-[60vw] md:min-w-160 flex-col border-s border-border bg-background text-foreground shadow-popover outline-none",
-          className
-        ),
-        children: [
-          /* @__PURE__ */ __mf_2("div", { className: "flex h-14 shrink-0 items-center gap-3 border-b border-border px-5", children: [
-            /* @__PURE__ */ __mf_1$1(DialogTitle, { className: "min-w-0 flex-1 truncate text-p-md font-medium text-neutral-700 dark:text-foreground", children: label }),
-            /* @__PURE__ */ __mf_1$1(
-              DialogClose,
-              {
-                "aria-label": closeLabel,
-                title: closeLabel,
-                className: "flex size-8 shrink-0 items-center justify-center rounded-control text-neutral-700 outline-none hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:text-foreground dark:hover:bg-muted",
-                children: /* @__PURE__ */ __mf_1$1(Icon, { icon: CancelIcon, size: 16, "aria-hidden": "true" })
-              }
-            )
-          ] }),
-          /* @__PURE__ */ __mf_1$1("div", { className: "min-h-0 flex-1 overflow-auto p-5", children })
-        ]
-      }
-    )
-  ] }) });
-}
 const FILE_SRC_PATTERN = "^/aiWorkflow/documents/file\\?documentRef=\\S+$";
 const FileAttachmentPropsSchema = displayProps({
   name: Type.String({
     minLength: 1,
     description: 'File name with its extension, e.g. "seller-ledger.xlsx". The extension decides how it opens.'
   }),
-  details: Type.Optional(
-    Type.String({ description: 'Muted text beside the name, e.g. "1,204 rows" or the file size "37 KB".' })
-  ),
+  details: Type.Optional(Type.String({ description: 'Muted text beside the name, e.g. "482 KB | 1,208 rows".' })),
   appearance: Type.Optional(
     Type.Union([Type.Literal("tile"), Type.Literal("chip")], {
-      description: '"tile" (default): a card with an icon and the details under the name. "chip": one compact line.'
+      description: '"tile" (default): a 320px card with an icon and the details under the name. "chip": one compact line.'
     })
   ),
   src: Type.Optional(
@@ -52068,7 +57476,7 @@ const MultiSelectValueSchema = Type.Object(
   },
   { additionalProperties: false }
 );
-const MultiSelectPropsSchema = fieldProps(MultiSelectValueSchema, {
+const MultiSelectPropsSchema = choiceFieldProps(MultiSelectValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 1, description: "The choices, in the order shown." }),
   groups: Type.Optional(
     Type.Array(MultiSelectGroupSchema, { description: "When given, a second tab lists these groups." })
@@ -52264,7 +57672,7 @@ const MultiSelect = defineComponent({
                 InputBase,
                 {
                   "aria-label": otherLabel,
-                  className: "h-8 placeholder:text-neutral-500",
+                  className: "placeholder:text-neutral-500",
                   value: other,
                   placeholder: otherPlaceholder,
                   maxLength: 1600,
@@ -52404,7 +57812,6 @@ const RecipientReview = defineComponent({
                 InputBase,
                 {
                   type: "search",
-                  className: "h-8",
                   value: query,
                   placeholder: searchPlaceholder,
                   "aria-label": searchPlaceholder,
@@ -52665,6 +58072,7 @@ const ResultsTable = defineComponent({
     const {
       label,
       description,
+      required,
       disabled,
       readOnly,
       metrics,
@@ -52721,6 +58129,7 @@ const ResultsTable = defineComponent({
           variant: "question",
           label,
           description,
+          required,
           labelId: `${id}-label`,
           descriptionId: `${id}-description`,
           end: actions,
@@ -52797,6 +58206,73 @@ const ResultsTable = defineComponent({
     );
   }
 });
+const MAX_LENGTH = 1600;
+function OtherField({
+  inputType,
+  label,
+  placeholder,
+  value,
+  required,
+  disabled,
+  readOnly,
+  fieldRef,
+  onChange,
+  onCommit
+}) {
+  function commitOnEnter(event) {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    onCommit();
+  }
+  if (inputType === "date") {
+    return /* @__PURE__ */ __mf_1$1(
+      DateFieldBase,
+      {
+        ref: fieldRef,
+        ariaLabel: label,
+        value,
+        required,
+        disabled,
+        readOnly,
+        onChange
+      }
+    );
+  }
+  const shared = {
+    ...readOnly && readOnlyProps(void 0),
+    "aria-label": label,
+    placeholder,
+    value,
+    required,
+    disabled,
+    readOnly,
+    onBlur: onCommit
+  };
+  if (inputType === "textarea") {
+    return /* @__PURE__ */ __mf_1$1(
+      TextareaBase,
+      {
+        ...shared,
+        ref: fieldRef,
+        rows: 3,
+        maxLength: MAX_LENGTH,
+        onChange: (event) => onChange(event.currentTarget.value)
+      }
+    );
+  }
+  return /* @__PURE__ */ __mf_1$1(
+    InputBase,
+    {
+      ...shared,
+      ref: fieldRef,
+      type: inputType,
+      inputMode: inputType === "number" ? "decimal" : void 0,
+      maxLength: MAX_LENGTH,
+      onChange: (event) => onChange(event.currentTarget.value),
+      onKeyDown: commitOnEnter
+    }
+  );
+}
 const SingleSelectOptionSchema = Type.Composite(
   [
     OptionSchema,
@@ -52818,7 +58294,7 @@ const SingleSelectOptionSchema = Type.Composite(
   { additionalProperties: false }
 );
 const SingleSelectValueSchema = Type.String();
-const SingleSelectPropsSchema = fieldProps(SingleSelectValueSchema, {
+const SingleSelectPropsSchema = choiceFieldProps(SingleSelectValueSchema, {
   options: Type.Array(SingleSelectOptionSchema, {
     minItems: 1,
     maxItems: 50,
@@ -52835,18 +58311,45 @@ const SingleSelectPropsSchema = fieldProps(SingleSelectValueSchema, {
     })
   ),
   searchPlaceholder: Type.Optional(Type.String({ description: 'Placeholder of the search box. Default "Search".' })),
-  allowOther: Type.Optional(Type.Boolean({ description: "Adds a free-text row after the options." })),
-  otherLabel: Type.Optional(Type.String({ description: 'Accessible name of the free-text row. Default "Other".' })),
-  otherPlaceholder: Type.Optional(Type.String({ description: 'Placeholder of the free-text row. Default "Other".' })),
+  allowOther: Type.Optional(
+    Type.Boolean({
+      description: `Adds an "Other" option after the options. Picking it shows a field under the list for the user's own answer.`
+    })
+  ),
+  otherLabel: Type.Optional(
+    Type.String({
+      description: 'Text of the "Other" option, e.g. "Another date". Set it with `allowOther`, in words that fit the question; it falls back to "Other".'
+    })
+  ),
+  otherInputType: Type.Optional(
+    Type.Union(
+      [
+        Type.Literal("text"),
+        Type.Literal("textarea"),
+        Type.Literal("number"),
+        Type.Literal("email"),
+        Type.Literal("date"),
+        Type.Literal("time")
+      ],
+      {
+        description: 'The field shown once "Other" is picked. Default "text". Match it to the answer you need: "date" is a date picker (YYYY-MM-DD), "time" a time picker (HH:mm), "number" an amount or a count, "textarea" a longer explanation. For a start and an end date use DateRange.'
+      }
+    )
+  ),
+  otherPlaceholder: Type.Optional(
+    Type.String({
+      description: 'Placeholder of that field, e.g. "Type a period". Default "Type your answer". Not used by "date" and "time".'
+    })
+  ),
   showShortcuts: Type.Optional(
     Type.Boolean({ description: "Show number keys beside the options and let 1–9 pick them. Default true." })
   )
 });
 const singleSelectMeta = {
-  description: 'A question with a short list of answers; the user picks exactly one, or types their own with "Other".',
+  description: 'A question with a short list of answers; the user picks exactly one, or picks "Other" and gives their own.',
   whenToUse: "One answer from known choices (a period, an account, a matching strategy). Up to 9 as a numbered list; a longer list such as customers needs allowSearch. Use MultiSelect for several answers and DateRange for date periods.",
   whenNotToUse: "Not for several answers (MultiSelect, CheckboxList). Not for a period (DateRange). Not for a choice beside other fields in the same card (Select, RadioGroup).",
-  answer: "The chosen option's `value`, or the user's own words when they answer with \"Other\".",
+  answer: 'The chosen option\'s `value`, or what the user entered when they pick "Other" (YYYY-MM-DD when `otherInputType` is "date"). "" means they picked "Other" and have not filled it in.',
   llm: true
 };
 function OptionCard({
@@ -52886,15 +58389,7 @@ function OptionCard({
           /* @__PURE__ */ __mf_1$1("span", { className: "block text-p-sm font-medium leading-4 text-neutral-700 dark:text-foreground", children: option.label }),
           option.description && /* @__PURE__ */ __mf_1$1("span", { className: "mt-1 block text-p-xs text-muted-foreground", children: option.description })
         ] }),
-        /* @__PURE__ */ __mf_1$1(
-          Icon,
-          {
-            icon: selected ? TickIcon : ChevronRightIcon,
-            size: 16,
-            "aria-hidden": "true",
-            className: cn("shrink-0", selected ? "text-brand-600" : "text-neutral-500")
-          }
-        )
+        selected && /* @__PURE__ */ __mf_1$1(Icon, { icon: TickIcon, size: 16, "aria-hidden": "true", className: "shrink-0 text-brand-600" })
       ]
     }
   );
@@ -52947,6 +58442,12 @@ function initialChoice({ value, options, allowOther }) {
   if (options.some((option) => option.value === value)) return { kind: "option", value };
   return allowOther ? { kind: "other", text: value } : null;
 }
+function otherIssues(value, { options, allowOther, otherInputType = "text" }) {
+  if (!allowOther || !value || options.some((option) => option.value === value)) return [];
+  if (otherInputType === "date")
+    return Check(IsoDateString, value) ? [] : [{ path: "/", message: "Choose a date." }];
+  return otherInputType === "textarea" ? [] : inputIssues(value, otherInputType);
+}
 const SingleSelect = defineComponent({
   name: "SingleSelect",
   tier: "organism",
@@ -52954,6 +58455,7 @@ const SingleSelect = defineComponent({
   propsSchema: SingleSelectPropsSchema,
   valueSchema: SingleSelectValueSchema,
   meta: singleSelectMeta,
+  validateValue: otherIssues,
   render: function SingleSelectView({ props, ctx }) {
     const {
       label,
@@ -52964,7 +58466,8 @@ const SingleSelect = defineComponent({
       options,
       allowOther = false,
       otherLabel = "Other",
-      otherPlaceholder = "Other",
+      otherInputType = "text",
+      otherPlaceholder = "Type your answer",
       showShortcuts: showShortcutsProp = true,
       appearance = "list",
       allowSearch = false,
@@ -52974,21 +58477,38 @@ const SingleSelect = defineComponent({
     const id = __mf_25();
     const [choice, setChoice] = __mf_32(() => initialChoice(props));
     const [otherText, setOtherText] = __mf_32((choice == null ? void 0 : choice.kind) === "other" ? choice.text : "");
+    const committedOther = __mf_31(otherText);
+    const otherField = __mf_31(null);
+    const focusOther = __mf_31(false);
+    const usingArrows = __mf_31(false);
     const [query, setQuery] = __mf_32("");
     const search = allowSearch && appearance === "list" ? query.trim().toLowerCase() : "";
     const visibleOptions = search ? options.filter(
       (option) => `${option.label} ${option.description ?? ""} ${option.value}`.toLowerCase().includes(search)
     ) : options;
+    const otherChosen = (choice == null ? void 0 : choice.kind) === "other";
     const chosen = (choice == null ? void 0 : choice.kind) === "option" ? options.find((option) => option.value === choice.value) : void 0;
+    __mf_24(() => {
+      var _a2;
+      if (!focusOther.current) return;
+      focusOther.current = false;
+      (_a2 = otherField.current) == null ? void 0 : _a2.focus();
+    });
+    const trackArrows = {
+      onKeyDownCapture: (event) => {
+        usingArrows.current = event.key.startsWith("Arrow");
+      },
+      onPointerDownCapture: () => {
+        usingArrows.current = false;
+      }
+    };
     const labelId = label ? `${id}-label` : void 0;
     const descriptionIds = [description && `${id}-description`, showShortcuts && `${id}-shortcuts`].filter(Boolean).join(" ") || void 0;
     const items = visibleOptions.map((option, index2) => ({
       kind: "preset",
       id: option.value,
       label: option.label,
-      // A searchable list puts the description under the label (Figma "Single-select list / Searchable").
-      description: allowSearch ? void 0 : option.description,
-      hint: allowSearch ? option.description : void 0,
+      hint: option.description,
       disabled: option.disabled,
       shortcut: showShortcuts && index2 < 9 ? index2 + 1 : void 0,
       selected: (choice == null ? void 0 : choice.kind) === "option" && choice.value === option.value,
@@ -52999,21 +58519,47 @@ const SingleSelect = defineComponent({
     }));
     if (allowOther) {
       items.push({
-        kind: "text",
-        id: "other",
+        kind: "preset",
+        id: `${id}-other`,
         label: otherLabel,
-        placeholder: otherPlaceholder,
-        shortcut: showShortcuts ? options.length + 1 : void 0,
-        value: otherText,
-        selected: (choice == null ? void 0 : choice.kind) === "other" && choice.text.trim() !== "",
-        onChange: (text) => {
-          setOtherText(text);
-          setChoice({ kind: "other", text });
-          ctx.emit(text, "input");
-        },
-        onCommit: (text) => ctx.emit(text, "commit")
+        shortcut: showShortcuts && options.length < 9 ? options.length + 1 : void 0,
+        selected: otherChosen,
+        // A searchable list scrolls and filters; "Other" stays in view at its end.
+        className: allowSearch ? "sticky bottom-0 bg-background" : void 0,
+        onSelect: () => {
+          focusOther.current = !usingArrows.current;
+          setChoice({ kind: "other", text: otherText });
+          if (otherChosen) return;
+          committedOther.current = otherText;
+          ctx.emit(otherText, otherText.trim() ? "commit" : "input");
+        }
       });
     }
+    const otherPanel = allowOther && otherChosen && /* @__PURE__ */ __mf_1$1("div", { className: cn(showShortcuts ? "ps-8" : allowSearch && "px-2"), children: /* @__PURE__ */ __mf_1$1(
+      OtherField,
+      {
+        fieldRef: otherField,
+        inputType: otherInputType,
+        label: otherLabel,
+        placeholder: otherPlaceholder,
+        value: otherText,
+        required,
+        disabled,
+        readOnly,
+        onChange: (text, { trigger, issue } = { trigger: "input" }) => {
+          if (readOnly) return;
+          setOtherText(text);
+          setChoice({ kind: "other", text });
+          if (trigger === "commit") committedOther.current = text;
+          ctx.emit(text, trigger, issue ? [{ path: "/", message: issue }] : void 0);
+        },
+        onCommit: () => {
+          if (readOnly || committedOther.current === otherText) return;
+          committedOther.current = otherText;
+          ctx.emit(otherText, "commit");
+        }
+      }
+    ) });
     return /* @__PURE__ */ __mf_2(
       FieldFrame,
       {
@@ -53056,7 +58602,7 @@ const SingleSelect = defineComponent({
                 );
               })
             }
-          ) : allowSearch ? /* @__PURE__ */ __mf_2("div", { className: "flex flex-col gap-[11px]", children: [
+          ) : allowSearch ? /* @__PURE__ */ __mf_2("div", { className: "flex flex-col gap-[11px]", ...trackArrows, children: [
             /* @__PURE__ */ __mf_2("div", { className: "relative", children: [
               /* @__PURE__ */ __mf_1$1(
                 Icon,
@@ -53083,42 +58629,39 @@ const SingleSelect = defineComponent({
                 }
               )
             ] }),
-            visibleOptions.length ? /* @__PURE__ */ __mf_1$1("div", { className: "max-h-60 overflow-y-auto", children: /* @__PURE__ */ __mf_1$1(
+            !visibleOptions.length && /* @__PURE__ */ __mf_1$1("p", { role: "status", className: "px-2 text-p-sm text-muted-foreground", children: "No options match your search." }),
+            items.length > 0 && /* @__PURE__ */ __mf_1$1("div", { className: "max-h-60 overflow-y-auto", children: /* @__PURE__ */ __mf_1$1(
               ChoiceOptionsList,
               {
                 selectable: true,
                 bleed: false,
                 chevrons: false,
-                items: items.filter((item) => item.kind !== "text"),
+                items,
                 labelledBy: labelId,
                 describedBy: descriptionIds,
                 required,
                 disabled,
                 readOnly
               }
-            ) }) : /* @__PURE__ */ __mf_1$1("p", { role: "status", className: "px-2 text-p-sm text-muted-foreground", children: "No options match your search." }),
-            allowOther && /* @__PURE__ */ __mf_1$1(
+            ) }),
+            otherPanel
+          ] }) : /* @__PURE__ */ __mf_2("div", { className: "space-y-2", ...trackArrows, children: [
+            /* @__PURE__ */ __mf_1$1(
               ChoiceOptionsList,
               {
-                bleed: false,
-                items: items.flatMap((item) => item.kind === "text" ? [{ ...item, showDivider: true }] : []),
+                selectable: true,
+                chevrons: false,
+                numberShortcuts: showShortcuts,
+                items,
+                labelledBy: labelId,
+                describedBy: descriptionIds,
+                required,
                 disabled,
                 readOnly
               }
-            )
-          ] }) : /* @__PURE__ */ __mf_1$1(
-            ChoiceOptionsList,
-            {
-              selectable: true,
-              numberShortcuts: showShortcuts,
-              items,
-              labelledBy: labelId,
-              describedBy: descriptionIds,
-              required,
-              disabled,
-              readOnly
-            }
-          ),
+            ),
+            otherPanel
+          ] }),
           (chosen == null ? void 0 : chosen.details) && chosen.details.length > 0 && /* @__PURE__ */ __mf_1$1("ul", { "aria-label": `${chosen.label}: details`, className: "-mt-1 flex flex-col gap-2", children: chosen.details.map((detail, index2) => /* @__PURE__ */ __mf_1$1(
             "li",
             {
@@ -53135,6 +58678,7 @@ const SingleSelect = defineComponent({
 export {
   ActivityDetails,
   BalanceBreakdown,
+  BulletList$1 as BulletList,
   Button,
   CardIcon,
   ChangeEventSchema,
@@ -53179,6 +58723,8 @@ export {
   Select,
   SelectCombobox,
   Separator,
+  SidePanel,
+  SidePanelContainer,
   SingleSelect,
   Skeleton,
   Spreadsheet,
@@ -53190,6 +58736,7 @@ export {
   ValueIssueSchema,
   VerificationCode,
   actionProps,
+  choiceFieldProps,
   cn,
   defineComponent,
   displayProps,

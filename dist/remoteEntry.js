@@ -2,7 +2,7 @@ import { _ as __vitePreload } from "./assets/vite-preload-helper-CYor9y28.js";
 import { i as init$1 } from "./assets/index-CJ452gVP.js";
 import { s as share } from "./assets/helpers-CSwSbspA.js";
 import "./assets/index-In8fTZKM.js";
-const cssAssetMap = {"./ChatUI":["./assets/style-JKW1LWSM.css"],"./styles":[],"./metadata":["./assets/style-JKW1LWSM.css"]};
+const cssAssetMap = {"./ChatUI":["./assets/style-DzQx6cE2.css"],"./styles":[],"./metadata":["./assets/style-DzQx6cE2.css"]};
 const injectedCssHrefs = /* @__PURE__ */ new Set();
 const exposeLoadPromises = /* @__PURE__ */ new Map();
 function loadExposedModule(exposeKey, loader) {
@@ -55,7 +55,7 @@ const __mfExposesMap = {
     await Promise.all([]);
     const importModule = await loadExposedModule(
       "./ChatUI",
-      () => __vitePreload(() => import("./assets/federation-Dyk-bSaP.js"), true ? [] : void 0)
+      () => __vitePreload(() => import("./assets/federation-DsPYv312.js"), true ? [] : void 0)
     );
     const dependencyPending = importModule && importModule.__mf_remote_dependency_pending;
     if (dependencyPending && typeof dependencyPending.then === "function") {
@@ -93,7 +93,7 @@ const __mfExposesMap = {
     await Promise.all([]);
     const importModule = await loadExposedModule(
       "./metadata",
-      () => __vitePreload(() => import("./assets/chat-llm-metadata-CtycpAwI.js"), true ? [] : void 0)
+      () => __vitePreload(() => import("./assets/chat-llm-metadata-Cu4GIwPS.js"), true ? [] : void 0)
     );
     const dependencyPending = importModule && importModule.__mf_remote_dependency_pending;
     if (dependencyPending && typeof dependencyPending.then === "function") {

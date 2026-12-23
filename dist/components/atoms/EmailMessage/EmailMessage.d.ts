@@ -1,4 +1,4 @@
-/** Design repo "Collections activity" reply: a medium subject, a muted "sender · email · received" line, the body. */
+/** Design repo "Collections activity" reply: the subject, a muted "sender · email · received" line, the body. */
 export declare const EmailMessage: import("@/contract").ChatComponent<import("@sinclair/typebox").TObject<{
     subject: import("@sinclair/typebox").TString;
     senderName: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;

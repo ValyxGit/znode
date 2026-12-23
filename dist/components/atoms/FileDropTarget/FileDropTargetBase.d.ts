@@ -5,8 +5,8 @@ export declare function acceptsFile(file: {
     name: string;
     type: string;
 }, accept: string | undefined): boolean;
-/** "CSV, XLSX up to 1 MB" from `accept=".csv,.xlsx"` and `maxSize`. */
-export declare function acceptHint(accept: string | undefined, maxSize: number | undefined): string;
+/** "CSV, XLS or XLSX · Up to 10 MB" from `accept=".csv,.xls,.xlsx"` and `maxSize`; "… each" for several files. */
+export declare function acceptHint(accept: string | undefined, maxSize: number | undefined, multiple?: boolean): string;
 /** Split files into the ones `accept` and `maxSize` allow and a message for the rest. */
 export declare function checkFiles(files: readonly File[], { accept, maxSize }: {
     accept?: string;
@@ -18,11 +18,13 @@ export declare function checkFiles(files: readonly File[], { accept, maxSize }: 
 export type FileDropTargetBaseProps = {
     /** The main line, e.g. "Drop CSV here". */
     label: ReactNode;
-    /** The muted line under it, e.g. "CSV up to 1 MB". */
+    /** The muted line under it, e.g. "CSV · Up to 1 MB". */
     description?: ReactNode;
     accept?: string;
     multiple?: boolean;
     disabled?: boolean;
+    /** Files are being read: faded, and takes no more until they are done. */
+    busy?: boolean;
     required?: boolean;
     invalid?: boolean;
     /** Files dropped or picked, before any `accept` or size check. */
@@ -41,5 +43,5 @@ export type FileDropTargetBaseProps = {
  * the file picker; drops are handled on the box (with a highlight while dragging) so every browser behaves
  * the same and the picker's `accept` rules can be applied to dropped files too.
  */
-export declare function FileDropTargetBase({ label, description, accept, multiple, disabled, required, invalid, onFiles, id, inputRef, className, 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, }: FileDropTargetBaseProps): import("react").JSX.Element;
+export declare function FileDropTargetBase({ label, description, accept, multiple, disabled: off, busy, required, invalid, onFiles, id, inputRef, className, 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, }: FileDropTargetBaseProps): import("react").JSX.Element;
 //# sourceMappingURL=FileDropTargetBase.d.ts.map

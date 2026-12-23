@@ -10,7 +10,7 @@ export declare const SingleSelectOptionSchema: import("@sinclair/typebox").TObje
     meta: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     value: import("@sinclair/typebox").TString;
 }>;
-/** The chosen option's `value`, or the typed text when the user answers with "Other". */
+/** The chosen option's `value`, or the entered value when the user answers with "Other". */
 export declare const SingleSelectValueSchema: import("@sinclair/typebox").TString;
 export declare const SingleSelectPropsSchema: import("@sinclair/typebox").TObject<{
     fieldName: import("@sinclair/typebox").TString;
@@ -35,6 +35,7 @@ export declare const SingleSelectPropsSchema: import("@sinclair/typebox").TObjec
     searchPlaceholder: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     allowOther: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
     otherLabel: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+    otherInputType: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"text">, import("@sinclair/typebox").TLiteral<"textarea">, import("@sinclair/typebox").TLiteral<"number">, import("@sinclair/typebox").TLiteral<"email">, import("@sinclair/typebox").TLiteral<"date">, import("@sinclair/typebox").TLiteral<"time">]>>;
     otherPlaceholder: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     showShortcuts: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
 }>;

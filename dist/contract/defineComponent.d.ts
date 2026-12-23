@@ -31,8 +31,11 @@ export type ChildProps<CV> = {
     onError: OnError;
 };
 export type RenderContext<V> = {
-    /** Send the full current value up. Adds `fieldName`, `component`, `valid` and `issues`. */
-    emit: (value: V, trigger?: ChangeTrigger) => void;
+    /**
+     * Send the full current value up. Adds `fieldName`, `component`, `valid` and `issues`. Pass `entryIssues` when what
+     * the user entered can't be put in the value (e.g. a half-typed date): the event is then invalid for that reason.
+     */
+    emit: (value: V, trigger?: ChangeTrigger, entryIssues?: ValueIssue[]) => void;
     /**
      * Wire a composed child. Its value changes go to `onValue` (the parent then emits its own full value);
      * its errors go up with this component prepended to `componentChain`.

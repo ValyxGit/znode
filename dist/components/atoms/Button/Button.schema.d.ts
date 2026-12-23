@@ -8,7 +8,7 @@ export declare const ButtonPropsSchema: import("@sinclair/typebox").TObject<{
     disabled: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
     value: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
 } & {
-    variant: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"primary">, import("@sinclair/typebox").TLiteral<"secondary">, import("@sinclair/typebox").TLiteral<"ghost">, import("@sinclair/typebox").TLiteral<"destructive">, import("@sinclair/typebox").TLiteral<"link">]>>;
+    variant: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"primary">, import("@sinclair/typebox").TLiteral<"secondary">]>>;
     size: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"sm">, import("@sinclair/typebox").TLiteral<"default">, import("@sinclair/typebox").TLiteral<"lg">]>>;
 }>;
 export type ButtonProps = Static<typeof ButtonPropsSchema>;
