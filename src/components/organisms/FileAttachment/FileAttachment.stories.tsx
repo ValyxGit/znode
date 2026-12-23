@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, screen, waitFor } from 'storybook/test';
+import { spreadsheetGrid } from '@/test-utils/spreadsheetGrid';
 import { FileAttachment } from './FileAttachment';
 
 const figma = (node: string) => ({
@@ -52,12 +53,46 @@ export const Default: Story = {
 
     const panel = await screen.findByRole('region', { name: 'project-data.csv' });
     // SheetJS loads on first use: allow for a busy test run, as the Spreadsheet stories do.
-    await waitFor(() => expect(screen.getByRole('gridcell', { name: 'ROW-07' })).toBeVisible(), { timeout: 10_000 });
+    const bar = await screen.findByRole('textbox', { name: 'Selected cell value' });
+    await waitFor(() => expect(bar).toHaveValue('ROW-07'), { timeout: 10_000 });
+    const grid = await spreadsheetGrid(panel);
+    grid.press(['ArrowRight']);
+    await waitFor(() => expect(bar).toHaveValue('PR-002'));
     await expect(screen.getByRole('link', { name: 'Download Excel' })).toHaveAttribute('href', src);
 
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(panel).not.toBeInTheDocument());
     await expect(canvas.getByRole('button', { name: /^Open project-data\.csv/ })).toHaveFocus();
+  },
+};
+
+/**
+ * Dragging the panel's edge changes its width, and the sheet's columns follow. The arrow keys do the same; double-click
+ * goes back to half. In the chat, the conversation takes the rest of the width.
+ */
+export const ResizePanel: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /^Open project-data\.csv/ }));
+    const panel = await screen.findByRole('region', { name: 'project-data.csv' });
+    const grid = await spreadsheetGrid(panel);
+    const edge = screen.getByRole('separator', { name: 'Resize panel', hidden: true });
+    const half = panel.getBoundingClientRect();
+    await expect(half.width).toBeCloseTo(window.innerWidth / 2, 0);
+
+    const drag = (type: string, clientX: number) =>
+      edge.dispatchEvent(new PointerEvent(type, { clientX, pointerId: 1, isPrimary: true, bubbles: true }));
+    edge.setPointerCapture = () => {}; // the browser has no such pointer to capture
+    drag('pointerdown', half.left);
+    drag('pointermove', half.left - 80);
+    await waitFor(() => expect(panel.getBoundingClientRect().left).toBeCloseTo(half.left - 80, 0));
+    drag('pointerup', half.left - 80);
+    await waitFor(() => expect(grid.panel.clientWidth).toBeGreaterThan(half.width));
+
+    edge.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await waitFor(() => expect(panel.getBoundingClientRect().left).toBeGreaterThan(half.left - 80));
+    await userEvent.dblClick(edge);
+    await waitFor(() => expect(panel.getBoundingClientRect().width).toBeCloseTo(half.width, 0));
   },
 };
 

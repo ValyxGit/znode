@@ -1,6 +1,17 @@
 'use client';
 
-import { createContext, useContext, useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { CancelIcon, Icon } from '@/icons';
 import { cn } from '@/lib/utils';
@@ -8,8 +19,8 @@ import { cn } from '@/lib/utils';
 const ContainerContext = createContext<HTMLElement | null | undefined>(undefined);
 
 /**
- * The host wraps its cards in this to say where side panels go: `container` is the element the panel takes half of,
- * a `relative` flex row whose other child (the chat) shrinks to make room. Pass null until that element is mounted.
+ * The host wraps its cards in this to say where side panels go: `container` is the element the panel shares with the
+ * chat, a `relative` flex row whose other child (the chat) shrinks and grows as the panel is resized. Pass null until that element is mounted.
  */
 export function SidePanelContainer({ container, children }: { container: HTMLElement | null; children: ReactNode }) {
   return <ContainerContext.Provider value={container}>{children}</ContainerContext.Provider>;
@@ -29,8 +40,9 @@ export type SidePanelProps = {
 
 /**
  * The one side panel, for any content. It sits beside the chat, half as wide as its parent (the host's
- * SidePanelContainer; without one, the window), and the chat stays usable: no overlay, no sliding in. On a small screen
- * it covers the parent. The content mounts only while the panel is open, and stays in the caller's React tree, so its
+ * SidePanelContainer; without one, the window), and the chat stays usable: no overlay, no sliding in. Dragging its edge
+ * changes its width, and the chat takes the rest; the width is kept for the next panel. On a small screen it covers
+ * the parent. The content mounts only while the panel is open, and stays in the caller's React tree, so its
  * events reach the caller as usual. One panel is open per parent: opening another closes the first.
  * The close button or Esc inside the panel closes it.
  */
@@ -41,6 +53,22 @@ export function SidePanel({ open, onOpenChange, ...panel }: SidePanelProps) {
     <Panel {...panel} docked={container !== undefined} onClose={() => onOpenChange(false)} />,
     container ?? document.body,
   );
+}
+
+/** Neither side can be dragged narrower than this, in pixels: the panel, and the chat beside it. */
+const MIN_PANEL = 320;
+const MIN_CHAT = 360;
+const HALF = 50;
+const KEY_STEP = 5;
+
+/** The width the user last dragged a panel to, as a percentage of its parent. Kept until the page is reloaded. */
+let chosenWidth = HALF;
+
+/** The widths a panel can take in `parent`, as percentages of it. A parent with no room for both allows only half. */
+function widthLimits(parentWidth: number) {
+  const min = (MIN_PANEL / parentWidth) * 100;
+  const max = 100 - (MIN_CHAT / parentWidth) * 100;
+  return parentWidth > 0 && min <= max ? { min, max } : { min: HALF, max: HALF };
 }
 
 /** The open panel of each parent, by how to close it. */
@@ -55,6 +83,7 @@ function Panel({ label, closeLabel = 'Close', children, className, docked, onClo
   const labelId = useId();
   const ref = useRef<HTMLElement>(null);
   const close = useRef(onClose);
+  const [width, setWidth] = useState(chosenWidth);
   useLayoutEffect(() => {
     close.current = onClose;
   });
@@ -83,6 +112,17 @@ function Panel({ label, closeLabel = 'Close', children, className, docked, onClo
     onClose();
   }
 
+  function resize(next: number) {
+    chosenWidth = next;
+    setWidth(next);
+  }
+
+  // The limits are in the CSS too, so they hold when the window gets narrower after a drag.
+  const panelStyle = {
+    '--side-panel-width':
+      width === HALF ? '50%' : `clamp(${MIN_PANEL}px, ${width}%, max(${MIN_PANEL}px, 100% - ${MIN_CHAT}px))`,
+  } as CSSProperties;
+
   return (
     // Esc is a shortcut for the close button, which is there for everyone else.
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
@@ -93,11 +133,13 @@ function Panel({ label, closeLabel = 'Close', children, className, docked, onClo
       tabIndex={-1}
       onKeyDown={onKeyDown}
       className={cn(
-        'flex w-1/2 min-w-0 shrink-0 flex-col border-s border-border bg-background text-foreground outline-none max-md:inset-0 max-md:w-full',
-        docked ? 'max-md:absolute max-md:z-10' : 'fixed inset-y-0 inset-e-0 z-50',
+        'flex w-(--side-panel-width) min-w-0 shrink-0 flex-col border-s border-border bg-background text-foreground outline-none max-md:inset-0 max-md:w-full',
+        docked ? 'relative max-md:absolute max-md:z-10' : 'fixed inset-y-0 inset-e-0 z-50',
         className,
       )}
+      style={panelStyle}
     >
+      <ResizeHandle panel={ref} width={width} onResize={resize} />
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-5">
         <h2
           id={labelId}
@@ -117,5 +159,96 @@ function Panel({ label, closeLabel = 'Close', children, className, docked, onClo
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-5">{children}</div>
     </section>
+  );
+}
+
+type ResizeHandleProps = {
+  panel: { current: HTMLElement | null };
+  /** The panel's width, as a percentage of its parent. */
+  width: number;
+  onResize: (width: number) => void;
+};
+
+/** The panel's inner edge: drag it, or use the arrow keys, to change the width; double-click for half and half. */
+function ResizeHandle({ panel, width, onResize }: ResizeHandleProps) {
+  /** The pointer's distance from the edge when the drag began, so the edge doesn't jump to the pointer. */
+  const grip = useRef<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  /** Where the panel can go: its parent when docked beside the chat, else the window. */
+  function parentWidth() {
+    const element = panel.current;
+    if (!element) return 0;
+    return getComputedStyle(element).position === 'fixed'
+      ? window.innerWidth
+      : (element.parentElement?.clientWidth ?? 0);
+  }
+
+  function resizeTo(next: number) {
+    const { min, max } = widthLimits(parentWidth());
+    onResize(Math.min(max, Math.max(min, next)));
+  }
+
+  const isRtl = () => panel.current !== null && getComputedStyle(panel.current).direction === 'rtl';
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    const box = panel.current?.getBoundingClientRect();
+    if (event.button !== 0 || !box) return;
+    event.preventDefault(); // no text selection while dragging
+    event.currentTarget.focus({ preventScroll: true });
+    event.currentTarget.setPointerCapture(event.pointerId);
+    grip.current = event.clientX - (isRtl() ? box.right : box.left);
+    setDragging(true);
+  }
+
+  function onPointerMove(event: PointerEvent) {
+    const box = panel.current?.getBoundingClientRect();
+    if (grip.current === null || !box) return;
+    const edge = event.clientX - grip.current;
+    resizeTo(((isRtl() ? edge - box.left : box.right - edge) / parentWidth()) * 100);
+  }
+
+  function endDrag() {
+    grip.current = null;
+    setDragging(false);
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    const wider = isRtl() ? 'ArrowRight' : 'ArrowLeft';
+    const narrower = isRtl() ? 'ArrowLeft' : 'ArrowRight';
+    const next = { [wider]: width + KEY_STEP, [narrower]: width - KEY_STEP, Home: 0, End: 100 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    resizeTo(next);
+  }
+
+  return (
+    // A focusable separator is a widget (a window splitter), which the rule doesn't know.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize panel"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(width)}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+      data-dragging={dragging || undefined}
+      title="Drag to resize. Double-click for half and half."
+      className="group/resize absolute inset-y-0 -inset-s-1.5 z-20 flex w-3 cursor-col-resize touch-none justify-center outline-none max-md:hidden"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
+      onDoubleClick={() => onResize(HALF)}
+      onKeyDown={onKeyDown}
+    >
+      <span
+        aria-hidden="true"
+        className="h-full w-0.5 bg-transparent transition-colors group-hover/resize:bg-brand-500 group-focus-visible/resize:bg-brand-500 group-data-dragging/resize:bg-brand-500"
+      />
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 export { Spreadsheet } from './Spreadsheet';
+export { rowsThatFit } from './gridSizes';
 export {
   SheetSchema,
   SpreadsheetPropsSchema,

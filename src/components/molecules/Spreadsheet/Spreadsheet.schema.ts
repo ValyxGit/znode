@@ -1,5 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { fieldProps, hostSupplied, type ComponentMeta } from '@/contract';
+import { MAX_VISIBLE_ROWS } from './gridSizes';
 
 export const SheetSchema = Type.Object(
   {
@@ -7,6 +8,18 @@ export const SheetSchema = Type.Object(
     rows: Type.Array(Type.Array(Type.String()), {
       description: 'Cell text by row, starting at A1. The first row is pinned, like a header.',
     }),
+    selectedRows: Type.Optional(
+      Type.Array(
+        Type.Object(
+          {
+            row: Type.Integer({ minimum: 2, description: 'Row number in the file, e.g. 5, whatever the sort.' }),
+            cells: Type.Array(Type.String(), { description: 'Cell text of that row, from column A.' }),
+          },
+          { additionalProperties: false },
+        ),
+        { description: 'With `allowSelectRows`: the rows the user ticked, in the file’s order. Left out when none.' },
+      ),
+    ),
   },
   { additionalProperties: false },
 );
@@ -42,6 +55,18 @@ export const SpreadsheetPropsSchema = fieldProps(SpreadsheetValueSchema, {
         'Cells can be typed in, pasted into and cleared. Off by default: a read-only preview. Large files that were cut short stay read-only.',
     }),
   ),
+  allowSortAndFilter: Type.Optional(
+    Type.Boolean({
+      description:
+        'A button on each cell of the first row that sorts and filters by that column. Default true. It changes only what is shown, never the answer. Off while cells can be edited.',
+    }),
+  ),
+  allowSelectRows: Type.Optional(
+    Type.Boolean({
+      description:
+        'Tick boxes beside the row numbers, to let the user pick records, e.g. the invoices to follow up. With `required`, at least one row must be ticked. Default false.',
+    }),
+  ),
   activeSheet: Type.Optional(Type.String({ minLength: 1, description: 'Worksheet to open on. Default the first.' })),
   activeCell: Type.Optional(
     Type.String({
@@ -52,7 +77,7 @@ export const SpreadsheetPropsSchema = fieldProps(SpreadsheetValueSchema, {
   visibleRows: Type.Optional(
     Type.Integer({
       minimum: 3,
-      maximum: 40,
+      maximum: MAX_VISIBLE_ROWS,
       description: 'Rows shown before the grid scrolls, counting the pinned first row. Default 9.',
     }),
   ),
@@ -68,11 +93,11 @@ export type SpreadsheetValue = Static<typeof SpreadsheetValueSchema>;
 
 export const spreadsheetMeta: ComponentMeta = {
   description:
-    'An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sheet tabs and a download button. Read-only unless editing is allowed.',
+    'An Excel-style worksheet: cell address and value bar, a grid with a pinned first row, sorting and filtering by column, sheet tabs and a download button. The user can tick rows or edit cells when that is allowed.',
   whenToUse:
-    'Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. For a short formatted result, use DataTable.',
+    'Showing a spreadsheet or CSV the user should check, or letting them correct tabular data before it is used, e.g. an imported statement. Also for picking rows of a file, with `allowSelectRows`. For a short formatted result, use DataTable.',
   whenNotToUse: 'Not for a short formatted result (DataTable). Not for a result to search and filter (ResultsTable).',
   answer:
-    'When editing is allowed, every worksheet with the user\'s edits: `[{ "name", "rows" }]`, rows of cell text starting at A1.',
+    'When editing is allowed, every worksheet with the user\'s edits: `[{ "name", "rows" }]`, rows of cell text starting at A1. With `allowSelectRows`, each worksheet with ticked rows also has `selectedRows`: `[{ "row", "cells" }]`, where `row` is the row number in the file. Rows hidden by a filter are not in it.',
   llm: true,
 };

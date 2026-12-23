@@ -1,16 +1,4 @@
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ClipboardEvent,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { InputBase } from '@/components/atoms/Input';
 import { FieldFrame, defineComponent } from '@/contract';
@@ -29,29 +17,26 @@ import {
   editedFileName,
   loadWorkbook,
   parseAddress,
-  parseClipboard,
   resolveLink,
   tidyRows,
   type LinkTarget,
   type LoadedSheet,
 } from './spreadsheetFile';
+import { LETTER_ROW, PICKER_WIDTH, PINNED_ROW, ROW, ROW_NUMBER_WIDTH, SCROLLBAR, gridHeightFor } from './gridSizes';
+import type { Address, Grid, GridOptions } from './univerGrid';
 import { DownloadIcon, Icon } from '@/icons';
 
-// Figma "Spreadsheet editor / Imported data": a 28px letter row, a 32px pinned first row, then 33px rows
-// (each counting its 1px bottom border), and a 46px row-number column.
-const LETTER_ROW = 28;
-const PINNED_ROW = 32;
-const ROW = 33;
-const HEADER = LETTER_ROW + PINNED_ROW;
-const ROW_NUMBER_WIDTH = 46;
 const MIN_COLUMN_WIDTH = 64;
 const MAX_COLUMN_WIDTH = 320;
-const CELL_PADDING = 21; // px-2, the 1px border and room for wider digits than the canvas measures
-const OVERSCAN = 8;
+const CELL_PADDING = 21; // 8px each side, the border and room for wider digits than the canvas measures
+const SORT_BUTTON = 22;
 const DEFAULT_VISIBLE_ROWS = 9;
 const EDITABLE_MIN_COLUMNS = 4;
+/** Blank rows an editable sheet offers under its data. */
+const SPARE_ROWS = 100;
 
-type Address = { row: number; column: number };
+/** Rows picked in each worksheet, as indexes into its `rows`. */
+type Picked = Record<number, readonly number[]>;
 type Load = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; sheets: LoadedSheet[] };
 
 const blankSheet = (): LoadedSheet => ({ name: 'Sheet1', rows: [], totalRows: 0, totalColumns: 0, truncated: false });
@@ -87,29 +72,16 @@ function startCell(rows: readonly string[][], address?: string): Address {
   return { row: rows.length > 1 ? 1 : 0, column: 0 };
 }
 
-/** Copies `block` into `rows` at `at`, growing the sheet as needed. Null when it would pass the limits. */
-function writeBlock(rows: readonly string[][], at: Address, block: readonly string[][]): string[][] | null {
-  const endRow = at.row + block.length;
-  const endColumn = at.column + block.reduce((max, line) => Math.max(max, line.length), 0);
-  if (endRow > MAX_ROWS || endColumn > MAX_COLUMNS) return null;
-  const width = Math.max(rows[0]?.length ?? 0, ...rows.map((row) => row.length), endColumn);
-  return Array.from({ length: Math.max(rows.length, endRow) }, (_, row) => {
-    const cells = Array.from({ length: width }, (_, column) => rows[row]?.[column] ?? '');
-    const line = block[row - at.row];
-    if (line) cells.splice(at.column, line.length, ...line);
-    return cells;
-  });
-}
-
 /** Text widths at the cells' font (12px), so columns fit their content and don't jump while scrolling. */
-function measureColumns(rows: readonly string[][], columnCount: number): number[] {
+function measureColumns(rows: readonly string[][], columnCount: number, headingExtra: number): number[] {
   const context = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1).getContext('2d') : null;
   if (context) context.font = `400 12px ${getComputedStyle(document.body).fontFamily}`;
   const measure = (text: string) => (context ? context.measureText(text).width : text.length * 7);
   return Array.from({ length: columnCount }, (_, column) => {
-    const widest = rows.reduce((max, row) => {
+    const widest = rows.reduce((max, row, index) => {
       const text = row[column];
-      return text ? Math.max(max, measure(text.split(/\r?\n/).join(' ↵ '))) : max;
+      if (!text) return max;
+      return Math.max(max, measure(text.split(/\r?\n/).join(' ↵ ')) + (index === 0 ? headingExtra : 0));
     }, 0);
     return Math.min(MAX_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, Math.ceil(widest + CELL_PADDING)));
   });
@@ -124,28 +96,16 @@ function fitColumns(widths: number[], available: number): number[] {
   return scaled;
 }
 
-/** Cell text with line breaks shown as a grey ↵, so every row keeps its fixed height. */
-function CellText({ value }: { value: string }) {
-  const lines = value.split(/\r?\n/);
-  if (lines.length === 1) return <>{value}</>;
-  return (
-    <>
-      {lines.map((line, index) => (
-        <Fragment key={index}>
-          {index > 0 && <span className="px-1 text-neutral-400">↵</span>}
-          {line}
-        </Fragment>
-      ))}
-    </>
-  );
-}
+const isDark = () => document.documentElement.classList.contains('dark');
 
-const headerCell = 'border-b border-e border-border bg-muted p-0 font-normal';
+// Loaded on first use, so Univer stays out of the main bundle.
+const loadGrid = () => import('./univerGrid');
 
 /**
  * Excel-style worksheet (Figma "Spreadsheet editor"): the selected cell's address and value, a grid with column
- * letters, row numbers and a pinned first row, and sheet tabs. Shows `value`, or reads `src` with SheetJS.
- * Reading follows zoolander's SpreadsheetRenderer; editing follows the Valyx design app's worksheet editor.
+ * letters, row numbers and a pinned first row, and sheet tabs. Shows `value`, or reads `src` with SheetJS; Univer
+ * draws the grid (univerGrid.ts). Sorting and filtering are ways to look at the sheet: rows keep the file's numbers and
+ * order in everything this sends. Reading follows zoolander's SpreadsheetRenderer.
  */
 export const Spreadsheet = defineComponent({
   name: 'Spreadsheet',
@@ -155,6 +115,10 @@ export const Spreadsheet = defineComponent({
   valueSchema: SpreadsheetValueSchema,
   meta: spreadsheetMeta,
   isEmpty: (value) => !value || value.every((sheet) => sheet.rows.every((row) => row.every((cell) => !cell.trim()))),
+  validateValue: (value, props) =>
+    props.required && props.allowSelectRows && !value.some((sheet) => sheet.selectedRows?.length)
+      ? [{ path: '/', message: 'Select at least one row.' }]
+      : [],
   render: function SpreadsheetView({ props, ctx }) {
     const {
       label,
@@ -167,6 +131,8 @@ export const Spreadsheet = defineComponent({
       fileName,
       format,
       allowEdit,
+      allowSortAndFilter = true,
+      allowSelectRows,
       activeSheet,
       activeCell,
       visibleRows = DEFAULT_VISIBLE_ROWS,
@@ -207,242 +173,204 @@ export const Spreadsheet = defineComponent({
     const truncated = sheets.some((sheet) => sheet.truncated);
     const editable = Boolean(allowEdit) && !readOnly && !disabled && !truncated;
 
-    const [sheetIndex, setSheetIndex] = useState(0);
-    const startedOn = useRef<string | null>(null);
-    const [active, setActive] = useState<Address>({ row: 1, column: 0 });
-    const [editing, setEditing] = useState<{ draft: string; in: 'cell' | 'bar' } | null>(null);
-    // Read by the commit and cancel paths, so the blur that follows Enter or Escape doesn't commit twice.
-    const editingRef = useRef(editing);
-    editingRef.current = editing;
-    const [problem, setProblem] = useState('');
+    const canSelectRows = Boolean(allowSelectRows) && !readOnly && !disabled;
+    const sortAndFilter = allowSortAndFilter && !editable && !disabled;
+    const rowNumberWidth = canSelectRows ? PICKER_WIDTH : ROW_NUMBER_WIDTH;
 
-    // Open on `activeSheet` and `activeCell` once the workbook is there.
-    useEffect(() => {
-      if (load.status !== 'ready' || startedOn.current) return;
-      const index = Math.max(0, activeSheet ? load.sheets.findIndex((sheet) => sheet.name === activeSheet) : 0);
-      startedOn.current = load.sheets[index]?.name ?? '';
-      setSheetIndex(index);
-      setActive(startCell(load.sheets[index]?.rows ?? [], activeCell));
-    }, [load, activeSheet, activeCell]);
-
+    // `activeSheet` and `activeCell` say where to open; after that the user moves around.
+    const [place, setPlace] = useState<{ sheet: number; cell: Address } | null>(null);
+    const sheetIndex =
+      place?.sheet ?? Math.max(0, activeSheet ? sheets.findIndex((sheet) => sheet.name === activeSheet) : 0);
     const sheet = sheets[sheetIndex] ?? sheets[0];
     const rows = useMemo(() => sheet?.rows ?? [], [sheet]);
-    /** The grid's size for a sheet: blank rows fill it, like a worksheet; an editable sheet keeps a free row to add to. */
+    const active = place?.cell ?? startCell(rows, activeCell);
+    const [picked, setPicked] = useState<Picked>(() =>
+      Object.fromEntries(
+        (value ?? []).map((item, index) => [index, item.selectedRows?.map(({ row }) => row - 1) ?? []]),
+      ),
+    );
+    const [draft, setDraft] = useState<string | null>(null);
+    const draftRef = useRef(draft);
+    draftRef.current = draft;
+    const [problem, setProblem] = useState('');
+
+    /** The grid's size: blank rows fill it, like a worksheet; an editable sheet keeps free rows to add to. */
     const extent = (sheetRows: readonly string[][]) => ({
-      rowCount: Math.min(MAX_ROWS, Math.max(sheetRows.length + (editable ? 1 : 0), visibleRows)),
+      rowCount: Math.min(MAX_ROWS, Math.max(sheetRows.length + (editable ? SPARE_ROWS : 0), visibleRows)),
       columnCount: Math.max(widest(sheetRows), editable ? EDITABLE_MIN_COLUMNS : 1),
     });
-    const { rowCount, columnCount } = extent(rows);
-    const linkAt = ({ row, column }: Address) => {
-      const target = sheet?.links?.[`${columnLetter(column)}${row + 1}`];
+    const linkAt = (where: LoadedSheet | undefined, { row, column }: Address) => {
+      const target = where?.links?.[`${columnLetter(column)}${row + 1}`];
       return target ? resolveLink(target) : null;
     };
-    const gridHeight = HEADER + (visibleRows - 1) * ROW;
+    const gridHeight = gridHeightFor(visibleRows);
 
-    const scrollRef = useRef<HTMLDivElement>(null);
-    const gridRef = useRef<HTMLTableElement>(null);
-    const [viewport, setViewport] = useState({ top: 0, height: gridHeight, width: 0 });
-    useLayoutEffect(() => {
-      const element = scrollRef.current;
-      if (!element) return;
-      const update = () =>
-        setViewport({
-          top: element.scrollTop,
-          height: element.clientHeight || gridHeight,
-          width: element.clientWidth,
-        });
-      update();
-      if (typeof ResizeObserver === 'undefined') return;
-      const observer = new ResizeObserver(update);
-      observer.observe(element);
-      return () => observer.disconnect();
-    }, [gridHeight, load.status]);
-
-    // Widths come from the sheet as opened, so typing doesn't reflow the columns.
-    const rowsRef = useRef(rows);
-    rowsRef.current = rows;
-    const measured = useMemo(
-      () => measureColumns(rowsRef.current, columnCount),
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- re-measure per sheet and when paste adds columns
-      [sheet?.name, sheetIndex, columnCount, load.status],
-    );
-    const widths = fitColumns(measured, Math.max(0, viewport.width - ROW_NUMBER_WIDTH));
-    const tableWidth = ROW_NUMBER_WIDTH + widths.reduce((sum, width) => sum + width, 0);
-
-    // Body rows (every row but the pinned first) are virtualised: all are the same height.
-    const bodyCount = rowCount - 1;
-    const first = Math.max(0, Math.floor(viewport.top / ROW) - OVERSCAN);
-    const last = Math.min(bodyCount, Math.ceil((viewport.top + viewport.height - HEADER) / ROW) + OVERSCAN);
-    const bodyRows = Array.from({ length: Math.max(0, last - first) }, (_, index) => first + index + 1);
-
-    const cellId = (address: Address) => `${id}-${address.row}-${address.column}`;
-    const address = `${columnLetter(active.column)}${active.row + 1}`;
-    const activeValue = cellText(rows, active);
-
-    /** Keeps the selected cell in view under the sticky letters, pinned row and row numbers. */
-    const reveal = useCallback(
-      (target: Address) => {
-        const element = scrollRef.current;
-        if (!element) return;
-        if (target.row > 0) {
-          const top = HEADER + (target.row - 1) * ROW;
-          const height = element.clientHeight || gridHeight;
-          if (top < element.scrollTop + HEADER) element.scrollTop = top - HEADER;
-          else if (top + ROW > element.scrollTop + height) element.scrollTop = top + ROW - height;
-        }
-        const left = widths.slice(0, target.column).reduce((sum, width) => sum + width, 0);
-        const right = left + (widths[target.column] ?? 0);
-        const width = element.clientWidth - ROW_NUMBER_WIDTH;
-        if (left < element.scrollLeft) element.scrollLeft = left;
-        else if (width > 0 && right > element.scrollLeft + width) element.scrollLeft = right - width;
-      },
-      [gridHeight, widths],
-    );
-
-    // A cell to bring into view once the grid has drawn it: a sheet opened by a link has new column widths.
-    const revealNext = useRef<Address | null>(null);
-    useLayoutEffect(() => {
-      const target = revealNext.current;
-      const element = scrollRef.current;
-      if (!target || !element) return;
-      revealNext.current = null;
-      reveal(target);
-      // Draw the rows there now, not on the scroll event that follows.
-      const top = element.scrollTop;
-      setViewport((current) => (current.top === top ? current : { ...current, top }));
-    }, [active, reveal]);
-
-    const select = (target: Address) => {
-      const next = {
-        row: Math.max(0, Math.min(rowCount - 1, target.row)),
-        column: Math.max(0, Math.min(columnCount - 1, target.column)),
-      };
-      setActive(next);
-      reveal(next);
-    };
-
-    /** Writes cells into the open sheet and sends the whole workbook. */
-    const write = (at: Address, block: string[][]) => {
-      if (load.status !== 'ready') return false;
-      const nextRows = writeBlock(rows, at, block);
-      if (!nextRows) {
-        setProblem(`That goes past this sheet’s ${MAX_ROWS} rows or ${MAX_COLUMNS} columns.`);
-        return false;
-      }
-      const next = load.sheets.map((item, index) =>
-        index === sheetIndex ? { ...item, rows: nextRows, totalRows: nextRows.length } : item,
-      );
-      setLoad({ status: 'ready', sheets: next });
-      setDirty(true);
-      setProblem('');
+    const send = (nextSheets: readonly LoadedSheet[], nextPicked: Picked) =>
       ctx.emit(
-        next.map((item) => ({ name: item.name, rows: tidyRows(item.rows) })),
+        nextSheets.map((item, index) => {
+          const itemRows = tidyRows(item.rows);
+          const selectedRows = (nextPicked[index] ?? [])
+            .filter((row) => itemRows[row])
+            .map((row) => ({ row: row + 1, cells: itemRows[row] }));
+          return { name: item.name, rows: itemRows, ...(selectedRows.length ? { selectedRows } : {}) };
+        }),
         'commit',
       );
-      return true;
+
+    // The grid
+
+    const host = useRef<HTMLDivElement>(null);
+    const [grid, setGrid] = useState<Grid | null>(null);
+    /** The grid is drawn; until then a loading line covers it. */
+    const [shown, setShown] = useState(false);
+    const [gridFailed, setGridFailed] = useState(false);
+    const measured = useRef<number[][]>([]);
+
+    const widthsFor = (index: number) =>
+      fitColumns(
+        measured.current[index] ?? [],
+        Math.max(0, (host.current?.clientWidth ?? 0) - rowNumberWidth - SCROLLBAR),
+      );
+
+    // Read by the grid, which outlives a render: always the latest state and handlers.
+    const latest = useRef<
+      Pick<GridOptions, 'onActive' | 'onCellClick' | 'onPick' | 'onEdit'> & { options: () => GridOptions }
+    >(null as never);
+    latest.current = {
+      onActive: (cell) => {
+        setDraft(null);
+        setPlace((current) => ({ sheet: current?.sheet ?? sheetIndex, cell }));
+      },
+      onCellClick: (cell) => {
+        const link = linkAt(sheet, cell);
+        if (link && !disabled) followLink(link);
+      },
+      onPick: (index, chosen) => {
+        const next = { ...picked, [index]: chosen };
+        setPicked(next);
+        send(sheets, next);
+      },
+      onEdit: (index, edited) => {
+        const next = sheets.map((item, at) =>
+          at === index ? { ...item, rows: tidyRows(edited), totalRows: tidyRows(edited).length } : item,
+        );
+        setLoad({ status: 'ready', sheets: next });
+        setDirty(true);
+        setProblem('');
+        send(next, picked);
+      },
+      options: () => {
+        const sized = sheets.map((item) => ({ item, ...extent(item.rows) }));
+        measured.current = sized.map(({ item, columnCount }) =>
+          measureColumns(item.rows, columnCount, sortAndFilter ? SORT_BUTTON : 0),
+        );
+        return {
+          sheets: sized.map(({ item, rowCount, columnCount }, index) => ({
+            name: item.name,
+            rows: item.rows,
+            rowCount,
+            columnCount,
+            widths: widthsFor(index),
+            isLink: (cell) => linkAt(item, cell) !== null,
+            picked: picked[index] ?? [],
+          })),
+          sheetIndex,
+          active,
+          sizes: { letterRow: LETTER_ROW, pinnedRow: PINNED_ROW, row: ROW, rowNumberWidth: ROW_NUMBER_WIDTH },
+          maxRows: MAX_ROWS,
+          maxColumns: MAX_COLUMNS,
+          editable,
+          sortAndFilter,
+          pickRows: canSelectRows,
+          dark: isDark(),
+          onReady: () => setShown(true),
+          onActive: (cell) => latest.current.onActive(cell),
+          onCellClick: (cell) => latest.current.onCellClick(cell),
+          onPick: (index, chosen) => latest.current.onPick(index, chosen),
+          onEdit: (index, edited) => latest.current.onEdit(index, edited),
+          onTooLarge: () => setProblem(`That goes past this sheet’s ${MAX_ROWS} rows or ${MAX_COLUMNS} columns.`),
+        };
+      },
     };
 
-    const startEditing = (draft: string, where: 'cell' | 'bar' = 'cell') => {
-      if (editable) setEditing({ draft, in: where });
-    };
-
-    const finishEditing = (move?: Address, keepFocus = true) => {
-      const current = editingRef.current;
-      if (!current) return;
-      editingRef.current = null;
-      if (current.draft !== activeValue) write(active, [[current.draft]]);
-      setEditing(null);
-      if (move) select({ row: active.row + move.row, column: active.column + move.column });
-      if (keepFocus) gridRef.current?.focus();
-    };
-
-    const cancelEditing = () => {
-      editingRef.current = null;
-      setEditing(null);
-      gridRef.current?.focus();
-    };
-
-    const onGridKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
-      if (event.target !== event.currentTarget || event.nativeEvent.isComposing) return;
-      const jump = Math.max(1, visibleRows - 2);
-      const moves: Record<string, Address> = {
-        ArrowUp: { row: active.row - 1, column: active.column },
-        ArrowDown: { row: active.row + 1, column: active.column },
-        ArrowLeft: { row: active.row, column: active.column - 1 },
-        ArrowRight: { row: active.row, column: active.column + 1 },
-        PageUp: { row: active.row - jump, column: active.column },
-        PageDown: { row: active.row + jump, column: active.column },
-        Home: event.ctrlKey || event.metaKey ? { row: 0, column: 0 } : { row: active.row, column: 0 },
-        End:
-          event.ctrlKey || event.metaKey
-            ? { row: Math.max(0, rows.length - 1), column: columnCount - 1 }
-            : { row: active.row, column: columnCount - 1 },
+    const ready = load.status === 'ready';
+    useEffect(() => {
+      if (!ready) return;
+      let made: Grid | null = null;
+      let gone = false;
+      setGridFailed(false);
+      loadGrid().then(
+        ({ createGrid }) => {
+          if (gone || !host.current) return;
+          made = createGrid(host.current, latest.current.options());
+          setGrid(made);
+        },
+        () => {
+          if (!gone) setGridFailed(true);
+        },
+      );
+      return () => {
+        gone = true;
+        setGrid(null);
+        setShown(false);
+        made?.dispose();
       };
-      const move = moves[event.key];
-      if (move) {
-        event.preventDefault();
-        select(move);
-        return;
-      }
-      // Enter follows a link; where Enter edits, Ctrl or ⌘ + Enter does.
-      const link = linkAt(active);
-      if (
-        link &&
-        event.key === 'Enter' &&
-        !event.altKey &&
-        !event.shiftKey &&
-        (!editable || event.ctrlKey || event.metaKey)
-      ) {
-        event.preventDefault();
-        followLink(link);
-        return;
-      }
-      if (!editable || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === 'Enter' || event.key === 'F2') {
-        event.preventDefault();
-        startEditing(activeValue);
-      } else if (event.key === 'Delete' || event.key === 'Backspace') {
-        event.preventDefault();
-        if (activeValue) write(active, [['']]);
-      } else if (event.key.length === 1) {
-        // Typing over a cell replaces it, as in Excel.
-        event.preventDefault();
-        startEditing(event.key);
-      }
+    }, [ready, attempt, src, visibleRows, editable, sortAndFilter, canSelectRows]);
+
+    // Columns keep filling the grid as the panel around it is resized, and colours follow the page's theme.
+    const resize = useRef(() => {});
+    resize.current = () => sheets.forEach((_, index) => grid?.setWidths(index, widthsFor(index)));
+    useEffect(() => {
+      if (!grid || !host.current) return;
+      let width = host.current.clientWidth;
+      const size = new ResizeObserver(() => {
+        const next = host.current?.clientWidth ?? width;
+        if (next === width) return;
+        width = next;
+        resize.current();
+      });
+      size.observe(host.current);
+      const theme = new MutationObserver(() => grid.setDark(isDark()));
+      theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      return () => {
+        size.disconnect();
+        theme.disconnect();
+      };
+    }, [grid]);
+
+    // The value bar
+
+    const activeValue = cellText(rows, active);
+
+    const commitDraft = useCallback(() => {
+      const text = draftRef.current;
+      draftRef.current = null; // the blur that follows Enter must not commit again
+      setDraft(null);
+      return text;
+    }, []);
+
+    const saveDraft = () => {
+      const text = commitDraft();
+      if (text !== null && text !== activeValue) grid?.setCell(active, text);
     };
 
-    const onEditorKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.nativeEvent.isComposing) return;
-      if (event.key === 'Escape') {
+    const onBarKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      if (event.nativeEvent.isComposing || !editable) return;
+      if (event.key === 'Escape' && draft !== null) {
         event.preventDefault();
-        cancelEditing();
+        commitDraft();
+        grid?.focus();
       } else if (event.key === 'Enter') {
         event.preventDefault();
-        finishEditing(editing?.in === 'bar' ? undefined : { row: event.shiftKey ? -1 : 1, column: 0 });
-      } else if (event.key === 'Tab' && editing?.in === 'cell') {
-        event.preventDefault();
-        finishEditing({ row: 0, column: event.shiftKey ? -1 : 1 });
+        saveDraft();
+        grid?.focus();
       }
-    };
-
-    const onPaste = (event: ClipboardEvent<HTMLTableElement>) => {
-      if (!editable || event.target !== event.currentTarget) return;
-      const text = event.clipboardData.getData('text/plain');
-      if (!text) return;
-      event.preventDefault();
-      write(active, parseClipboard(text));
-    };
-
-    const onCopy = (event: ClipboardEvent<HTMLTableElement>) => {
-      if (event.target !== event.currentTarget || window.getSelection()?.toString()) return;
-      event.preventDefault();
-      event.clipboardData.setData('text/plain', activeValue);
     };
 
     /** Opens a worksheet on its first cell, or on `target` (a link's cell), and brings that cell into view. */
     const openSheet = (index: number, target?: Address) => {
       if (index === sheetIndex && !target) return;
-      finishEditing(undefined, false);
+      saveDraft();
       const there = sheets[index];
       const thereRows = there?.rows ?? [];
       const cell = target ?? startCell(thereRows);
@@ -458,15 +386,8 @@ export const Spreadsheet = defineComponent({
           ? `${columnLetter(cell.column)}${cell.row + 1} on “${there.name}” is past what this preview shows. Download the file to see it.`
           : '',
       );
-      if (index !== sheetIndex) {
-        setSheetIndex(index);
-        if (scrollRef.current) {
-          scrollRef.current.scrollTop = 0;
-          scrollRef.current.scrollLeft = 0;
-        }
-      }
-      setActive(next);
-      revealNext.current = next;
+      setPlace({ sheet: index, cell: next });
+      grid?.open(index, next);
     };
 
     /** Follows a cell's hyperlink, as a click does in Excel: to a cell of this workbook, or a web page in a new tab. */
@@ -491,7 +412,6 @@ export const Spreadsheet = defineComponent({
         if (inner.left < outer.left) strip.scrollLeft -= outer.left - inner.left;
         else if (inner.right > outer.right) strip.scrollLeft += inner.right - outer.right;
       }
-      gridRef.current?.focus();
     };
 
     const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -560,100 +480,9 @@ export const Spreadsheet = defineComponent({
         .filter(Boolean)
         .join(' and ');
 
-    const renderRow = (row: number) => {
-      const pinned = row === 0;
-      const sticky = pinned ? { top: LETTER_ROW } : undefined;
-      return (
-        <tr key={row} aria-rowindex={row + 2} style={{ height: pinned ? PINNED_ROW : ROW }}>
-          <th
-            scope="row"
-            style={sticky}
-            className={cn(
-              headerCell,
-              'sticky start-0 text-center text-neutral-600 dark:text-muted-foreground',
-              pinned ? 'z-30' : 'z-10',
-            )}
-          >
-            {row + 1}
-          </th>
-          {widths.map((_, column) => {
-            const here = { row, column };
-            const selected = row === active.row && column === active.column;
-            const text = cellText(rows, here);
-            const link = text ? linkAt(here) : null;
-            return (
-              <td
-                key={column}
-                id={cellId(here)}
-                role="gridcell"
-                aria-colindex={column + 2}
-                aria-selected={selected}
-                aria-describedby={link ? `${cellId(here)}-link` : undefined}
-                style={sticky}
-                className={cn(
-                  'truncate border-b border-e border-border px-2 whitespace-nowrap',
-                  pinned ? 'sticky z-20 bg-muted' : 'bg-background',
-                  selected &&
-                    'relative bg-brand-50 group-focus:ring-2 group-focus:ring-brand-500 group-focus:ring-inset dark:bg-muted',
-                  selected && pinned && 'sticky',
-                  !disabled && 'cursor-cell',
-                )}
-                onMouseDown={(event) => {
-                  if (disabled) return;
-                  if (editing && !selected) finishEditing(undefined, false);
-                  setActive(here);
-                  if (event.detail > 1) event.preventDefault();
-                }}
-                onDoubleClick={() => {
-                  if (!disabled) startEditing(text);
-                }}
-              >
-                {selected && editing?.in === 'cell' ? (
-                  <input
-                    ref={(input) => input?.focus()}
-                    aria-label={`Edit ${columnLetter(column)}${row + 1}`}
-                    value={editing.draft}
-                    spellCheck={false}
-                    autoComplete="off"
-                    className="absolute inset-0 size-full border-0 bg-background px-2 text-p-xs text-neutral-700 outline-none ring-2 ring-brand-500 ring-inset dark:text-foreground"
-                    onFocus={(event) => {
-                      const end = event.currentTarget.value.length;
-                      event.currentTarget.setSelectionRange(end, end);
-                    }}
-                    onChange={(event) => setEditing({ draft: event.currentTarget.value, in: 'cell' })}
-                    onKeyDown={onEditorKeyDown}
-                    onBlur={() => finishEditing(undefined, false)}
-                  />
-                ) : link ? (
-                  // Clicking the text follows the link, as in Excel; Enter does it from the keyboard.
-                  <span
-                    title={`${link.kind === 'url' ? 'Open' : 'Go to'} ${linkLabel(link)}`}
-                    className={cn(
-                      'text-brand-600 underline underline-offset-2 dark:text-brand-200',
-                      !disabled && 'cursor-pointer',
-                    )}
-                    onClick={() => {
-                      if (!disabled) followLink(link);
-                    }}
-                  >
-                    <CellText value={text} />
-                    {/* Hidden, so it describes the cell without joining its name. */}
-                    <span id={`${cellId(here)}-link`} hidden>
-                      Link to {linkLabel(link)}
-                    </span>
-                  </span>
-                ) : (
-                  <CellText value={text} />
-                )}
-              </td>
-            );
-          })}
-        </tr>
-      );
-    };
-
-    const padTop = first * ROW;
-    const padBottom = (bodyCount - last) * ROW;
+    const link = activeValue ? linkAt(sheet, active) : null;
+    const heading = active.row > 0 ? cellText(rows, { row: 0, column: active.column }) : '';
+    const pickedHere = (picked[sheetIndex] ?? []).filter((row) => rows[row]).length;
 
     let body: ReactNode;
     if (load.status === 'loading') {
@@ -666,7 +495,7 @@ export const Spreadsheet = defineComponent({
           Loading spreadsheet…
         </div>
       );
-    } else if (load.status === 'error') {
+    } else if (load.status === 'error' || gridFailed) {
       body = (
         <div
           role="alert"
@@ -674,7 +503,9 @@ export const Spreadsheet = defineComponent({
           className="flex flex-col items-center justify-center gap-1 px-6 text-center"
         >
           <p className="text-p-sm font-medium text-neutral-700 dark:text-foreground">Couldn’t show this spreadsheet</p>
-          <p className="text-p-xs text-muted-foreground">{load.message}</p>
+          <p className="text-p-xs text-muted-foreground">
+            {load.status === 'error' ? load.message : 'The spreadsheet view didn’t load. Check your connection.'}
+          </p>
           <ButtonBase
             type="button"
             variant="secondary"
@@ -690,70 +521,29 @@ export const Spreadsheet = defineComponent({
     } else {
       body = (
         <div
-          ref={scrollRef}
           role="tabpanel"
           id={`${id}-panel`}
           aria-labelledby={`${id}-tab-${sheetIndex}`}
+          aria-busy={!shown}
+          // React 18 has no `inert` prop but passes the attribute on: a disabled grid takes no clicks or focus.
+          {...(disabled ? { inert: '' } : {})}
           style={{ height: gridHeight }}
-          className="overflow-auto"
-          onScroll={(event) => {
-            const top = event.currentTarget.scrollTop;
-            setViewport((current) => (current.top === top ? current : { ...current, top }));
-          }}
+          className="relative"
         >
-          <table
-            ref={gridRef}
-            role="grid"
-            tabIndex={disabled ? -1 : 0}
-            aria-label={sheet?.name}
-            aria-describedby={description ? `${id}-description` : undefined}
-            aria-readonly={!editable}
-            aria-disabled={disabled || undefined}
-            aria-rowcount={rowCount + 1}
-            aria-colcount={columnCount + 1}
-            aria-activedescendant={disabled ? undefined : cellId(active)}
-            style={{ width: tableWidth }}
-            className="group table-fixed border-separate border-spacing-0 text-p-xs text-neutral-700 tabular-nums outline-none dark:text-foreground"
-            onKeyDown={onGridKeyDown}
-            onPaste={onPaste}
-            onCopy={onCopy}
-          >
-            <colgroup>
-              <col style={{ width: ROW_NUMBER_WIDTH }} />
-              {widths.map((width, column) => (
-                <col key={column} style={{ width }} />
-              ))}
-            </colgroup>
-            <thead>
-              <tr aria-rowindex={1} style={{ height: LETTER_ROW }}>
-                <td aria-hidden="true" className={cn(headerCell, 'sticky start-0 top-0 z-40')} />
-                {widths.map((_, column) => (
-                  <th
-                    key={column}
-                    scope="col"
-                    aria-colindex={column + 2}
-                    className={cn(
-                      headerCell,
-                      'sticky top-0 z-30 px-1 text-start font-medium text-neutral-600 dark:text-muted-foreground',
-                    )}
-                  >
-                    {columnLetter(column)}
-                  </th>
-                ))}
-              </tr>
-              {renderRow(0)}
-            </thead>
-            <tbody>
-              {padTop > 0 && <tr aria-hidden="true" style={{ height: padTop }} />}
-              {bodyRows.map(renderRow)}
-              {padBottom > 0 && <tr aria-hidden="true" style={{ height: padBottom }} />}
-            </tbody>
-          </table>
+          {/* Univer draws on a canvas in here, so this element is not React's to fill. */}
+          <div ref={host} data-slot="spreadsheet-grid" className="absolute inset-0 overflow-hidden" />
+          {!shown && (
+            <div
+              role="status"
+              data-slot="spreadsheet-loading"
+              className="absolute inset-0 flex items-center justify-center bg-background text-p-xs text-muted-foreground"
+            >
+              Loading spreadsheet…
+            </div>
+          )}
         </div>
       );
     }
-
-    const barValue = editing ? editing.draft : activeValue;
 
     return (
       <FieldFrame
@@ -777,21 +567,24 @@ export const Spreadsheet = defineComponent({
               aria-label="Selected cell"
               className="flex w-14 shrink-0 items-center justify-center text-p-xs font-medium text-neutral-700 dark:text-foreground"
             >
-              {load.status === 'ready' ? address : ''}
+              {ready && `${columnLetter(active.column)}${active.row + 1}`}
+              {/* The grid is a canvas, so this is how a screen reader hears the cell the arrow keys reach. */}
+              <span className="sr-only">
+                {ready && ` ${heading ? `${heading}: ` : ''}${activeValue || 'blank'}`}
+                {link && `, link to ${linkLabel(link)}`}
+              </span>
             </output>
             <InputBase
               aria-label="Selected cell value"
-              value={load.status === 'ready' ? barValue : ''}
+              value={ready ? (draft ?? activeValue) : ''}
               readOnly={!editable}
-              disabled={disabled || load.status !== 'ready'}
+              disabled={disabled || !ready}
               spellCheck={false}
               autoComplete="off"
               className="h-full rounded-none border-0 border-s border-border px-3 py-0 text-p-xs text-neutral-700 focus-visible:border-border focus-visible:ring-inset disabled:bg-background disabled:text-neutral-700 disabled:opacity-100 dark:text-foreground"
-              onChange={(event) => startEditing(event.currentTarget.value, 'bar')}
-              onKeyDown={onEditorKeyDown}
-              onBlur={() => {
-                if (editing?.in === 'bar') finishEditing(undefined, false);
-              }}
+              onChange={(event) => setDraft(event.currentTarget.value)}
+              onKeyDown={onBarKeyDown}
+              onBlur={saveDraft}
             />
           </div>
           {body}
@@ -829,9 +622,24 @@ export const Spreadsheet = defineComponent({
             </div>
           )}
         </div>
+        {canSelectRows && ready && (
+          <div className="flex min-h-6 items-center gap-2 text-p-xs text-muted-foreground">
+            <span role="status">
+              {pickedHere === 0
+                ? 'Tick the row numbers to select rows.'
+                : `${pickedHere} ${pickedHere === 1 ? 'row' : 'rows'} selected`}
+            </span>
+            {pickedHere > 0 && (
+              <ButtonBase type="button" variant="ghost" size="sm" onClick={() => grid?.clearPicked()}>
+                Clear
+              </ButtonBase>
+            )}
+          </div>
+        )}
         {limitNotice && (
           <p className="text-p-xs text-muted-foreground">
-            Showing {limitNotice}. Download the file to see everything.
+            Showing {limitNotice}. {sortAndFilter && 'Sorting and filtering cover only these. '}Download the file to see
+            everything.
             {allowEdit && !readOnly && !disabled && ' Editing is off for files this large.'}
           </p>
         )}

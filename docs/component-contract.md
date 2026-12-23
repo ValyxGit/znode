@@ -134,7 +134,8 @@ from JSON and are not exported from the package.
 have no JSON contract. The component that uses them turns their events into its one `onChange`.
 
 **Side panel.** There is one, `SidePanel`, for anything that needs more room than the card: a spreadsheet, a report, the
-records behind a row. It sits beside the chat and takes half of its parent. Put any component and its data in it:
+records behind a row. It sits beside the chat and opens at half of its parent. The user drags its edge to change its
+width, and the chat takes the rest. Put any component and its data in it:
 
 ```tsx
 <SidePanel open={open} onOpenChange={setOpen} label={name}>
@@ -144,8 +145,11 @@ records behind a row. It sits beside the chat and takes half of its parent. Put 
 
 The content mounts only while the panel is open, and its events and errors reach the component that opened it, as with
 any composed child. Opening a panel closes the one already open. The host says where panels go with
-`<SidePanelContainer container={element}>`; without it a panel takes half the window. Don't build another drawer or
+`<SidePanelContainer container={element}>`; without it a panel opens over half the window. Don't build another drawer or
 modal.
+
+The panel's width changes while its content is on screen, so content follows its container: `w-full`, `min-w-0`, and a
+`ResizeObserver` for anything drawn on a canvas, not window breakpoints.
 
 **Labels.** Fields put their label, required marker and description in `FieldFrame`. Organisms that ask the main
 question of a card use `<FieldFrame variant="question">`. The size and weight come from `--text-label` and

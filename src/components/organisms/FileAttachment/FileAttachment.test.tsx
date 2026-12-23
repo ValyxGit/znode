@@ -1,8 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FileAttachment } from './FileAttachment';
 
 const src = '/aiWorkflow/documents/file?documentRef=aiwfdoc_3f9c';
+
+// jsdom has no canvas for Univer to draw on; the Default story opens a real sheet.
+vi.mock('@/components/molecules/Spreadsheet/univerGrid', () => ({
+  createGrid: () => ({ setWidths: () => {}, setDark: () => {}, dispose: () => {} }),
+}));
 
 describe('FileAttachment', () => {
   it('shows the name and details', () => {
@@ -46,7 +51,7 @@ describe('FileAttachment', () => {
       expect(screen.getByRole('link', { name: 'Download a.csv' })).toHaveAttribute('href', url);
 
       fireEvent.click(screen.getByRole('button', { name: /^Open a\.csv/ }));
-      expect(await screen.findByRole('gridcell', { name: 'Cash' })).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByRole('textbox', { name: 'Selected cell value' })).toHaveValue('Cash'));
       expect(fetchFile).toHaveBeenCalledWith(url, expect.objectContaining({ credentials: 'include' }));
     } finally {
       vi.unstubAllGlobals();

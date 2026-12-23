@@ -5,11 +5,14 @@ import { federation } from '@module-federation/vite';
 import { defineConfig } from 'vitest/config';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
+import { minifyUniver, scopeUniverCss } from './vite-plugins-univer';
 
 export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     tailwindcss(),
+    scopeUniverCss(),
+    minifyUniver(),
     ...(command === 'build'
       ? [
           federation({

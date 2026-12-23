@@ -1,8 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as XLSX from 'xlsx';
 import { describe, expect, it, vi } from 'vitest';
 import { Spreadsheet } from './Spreadsheet';
+import { rowsThatFit } from './gridSizes';
+import { amountOf, sortKeys } from './sortKeys';
 import {
   MAX_FILE_BYTES,
   MAX_ROWS,
@@ -15,6 +17,7 @@ import {
   resolveLink,
   tidyRows,
 } from './spreadsheetFile';
+import type { Grid, GridOptions } from './univerGrid';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -240,6 +243,56 @@ describe('loadWorkbook', () => {
   });
 });
 
+describe('sort keys', () => {
+  it('reads amounts, whatever their marks', () => {
+    expect(['1,18,000.00', '₹9,500', '(2,000.50)', '-780', '18%', '42 Cr', '.5'].map(amountOf)).toEqual([
+      118000, 9500, -2000.5, -780, 0.18, 42, 0.5,
+    ]);
+    expect(['', 'INV-1042', '12-04', '1,2,3', '₹', '1234567890123456'].map(amountOf)).toEqual(Array(6).fill(null));
+  });
+
+  it('reads dates day first, or month first when the column shows it', () => {
+    const columnOf = (...cells: string[]) => sortKeys([['Date'], ...cells.map((cell) => [cell])]).map(([key]) => key);
+    const [, april, march, named] = columnOf('02/04/2026', '18/03/2026', '02-Apr-26');
+    expect(april).toBe(named);
+    expect(april! > march!).toBe(true);
+    const [, february] = columnOf('02/04/2026', '02/18/2026');
+    expect(february).toBe(april! - 57);
+    expect(columnOf('31/02/2026', '2026-04-02')).toEqual([null, null, null]);
+  });
+});
+
+/**
+ * jsdom has no canvas, so Univer is replaced: the tests read what the grid was given and act as it would. The real
+ * grid (clicks, keys, sorting, filtering, pasting) is tested in the stories, in a browser.
+ */
+const fake = vi.hoisted(() => ({ options: null as never as GridOptions, open: vi.fn() }));
+vi.mock('./univerGrid', () => ({
+  createGrid: (_: HTMLElement, options: GridOptions): Grid => {
+    fake.options = options;
+    queueMicrotask(options.onReady);
+    return {
+      open: fake.open,
+      setCell: ({ row, column }, text) => {
+        const rows = options.sheets[options.sheetIndex].rows.map((cells) => [...cells]);
+        rows[row][column] = text;
+        options.onEdit(options.sheetIndex, rows);
+      },
+      setWidths: () => {},
+      clearPicked: () => options.onPick(options.sheetIndex, []),
+      setDark: () => {},
+      focus: () => {},
+      dispose: () => {},
+    };
+  },
+}));
+
+/** Waits until the grid is drawn, and returns what it was given. */
+async function drawnGrid() {
+  await waitFor(() => expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-busy', 'false'));
+  return fake.options;
+}
+
 describe('Spreadsheet', () => {
   it('shows why a file did not load, keeps its download, and tries again', async () => {
     const fetchFile = vi
@@ -259,7 +312,7 @@ describe('Spreadsheet', () => {
       );
 
       await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-      expect(await screen.findByRole('gridcell', { name: 'Cash' })).toBeInTheDocument();
+      expect((await drawnGrid()).sheets[0].rows).toEqual([['Account'], ['Cash']]);
       expect(screen.queryByRole('alert')).toBeNull();
       expect(fetchFile).toHaveBeenCalledTimes(2);
     } finally {
@@ -270,22 +323,22 @@ describe('Spreadsheet', () => {
   it('Escape drops an edit and sends nothing', async () => {
     const onChange = vi.fn();
     render(<Spreadsheet fieldName="sheet" value={[sheet]} allowEdit onChange={onChange} />);
-    await userEvent.click(screen.getByRole('gridcell', { name: 'PR-002' }));
-    await userEvent.keyboard('{Enter}');
-    const editor = screen.getByRole('textbox', { name: 'Edit B2' });
-    expect(editor).toHaveValue('PR-002');
-    await userEvent.type(editor, 'X{Escape}');
-    expect(screen.queryByRole('textbox', { name: 'Edit B2' })).toBeNull();
-    expect(screen.getByRole('gridcell', { name: 'PR-002' })).toBeInTheDocument();
+    await drawnGrid();
+    const bar = screen.getByRole('textbox', { name: 'Selected cell value' });
+    await userEvent.type(bar, 'X{Escape}');
+    expect(bar).toHaveValue('ROW-07');
+    fireEvent.blur(bar);
     expect(onChange).not.toHaveBeenCalled();
   });
 
   it('edits from the value bar and commits once on Enter', async () => {
     const onChange = vi.fn();
     render(<Spreadsheet fieldName="sheet" value={[sheet]} allowEdit onChange={onChange} />);
+    await drawnGrid();
     const bar = screen.getByRole('textbox', { name: 'Selected cell value' });
     await userEvent.clear(bar);
     await userEvent.type(bar, 'ROW-08{Enter}');
+    fireEvent.blur(bar);
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -300,14 +353,64 @@ describe('Spreadsheet', () => {
         ],
       }),
     );
-    expect(screen.getByRole('grid')).toHaveFocus();
   });
 
-  it('refuses a paste past the sheet limits', () => {
+  it('sends the ticked rows with the numbers and text they have in the file', async () => {
+    const onChange = vi.fn();
+    const rows = [...sheet.rows, ['ROW-08', 'PR-003'], ['ROW-09', 'PR-004']];
+    render(
+      <Spreadsheet
+        fieldName="sheet"
+        value={[{ name: 'Data', rows, selectedRows: [{ row: 2, cells: rows[1] }] }]}
+        allowSelectRows
+        required
+        onChange={onChange}
+      />,
+    );
+    const grid = await drawnGrid();
+    expect(grid).toMatchObject({ pickRows: true, sortAndFilter: true, editable: false });
+    expect(grid.sheets[0].picked).toEqual([1]);
+    expect(screen.getByText('1 row selected')).toBeInTheDocument();
+
+    act(() => grid.onPick(0, [1, 3]));
+    expect(screen.getByText('2 rows selected')).toBeInTheDocument();
+    expect(onChange.mock.lastCall![0]).toMatchObject({
+      valid: true,
+      value: [
+        {
+          name: 'Data',
+          rows,
+          selectedRows: [
+            { row: 2, cells: ['ROW-07', 'PR-002'] },
+            { row: 4, cells: ['ROW-09', 'PR-004'] },
+          ],
+        },
+      ],
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /^Clear/ }));
+    const cleared = onChange.mock.lastCall![0];
+    expect(cleared).toMatchObject({ valid: false, issues: [{ path: '/', message: 'Select at least one row.' }] });
+    expect(cleared.value[0]).not.toHaveProperty('selectedRows');
+  });
+
+  it('turns sorting, filtering and ticking off where they do not apply', async () => {
+    const props = { fieldName: 'sheet', value: [sheet], allowSelectRows: true };
+    const { unmount } = render(<Spreadsheet {...props} allowEdit />);
+    expect(await drawnGrid()).toMatchObject({ editable: true, sortAndFilter: false });
+    unmount();
+    const readOnly = render(<Spreadsheet {...props} readOnly />);
+    expect(await drawnGrid()).toMatchObject({ editable: false, sortAndFilter: true, pickRows: false });
+    readOnly.unmount();
+    render(<Spreadsheet {...props} allowSortAndFilter={false} />);
+    expect(await drawnGrid()).toMatchObject({ sortAndFilter: false, pickRows: true });
+  });
+
+  it('says when a paste goes past the sheet limits', async () => {
     const onChange = vi.fn();
     render(<Spreadsheet fieldName="sheet" value={[sheet]} allowEdit onChange={onChange} />);
-    const grid = screen.getByRole('grid');
-    fireEvent.paste(grid, { clipboardData: { getData: () => Array.from({ length: 600 }, () => 'x').join('\n') } });
+    const grid = await drawnGrid();
+    act(() => grid.onTooLarge());
     expect(screen.getByRole('alert')).toHaveTextContent('That goes past this sheet’s 500 rows or 50 columns.');
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -315,39 +418,38 @@ describe('Spreadsheet', () => {
   it('turns editing off for a file cut at the limit', async () => {
     const big = Array.from({ length: 600 }, (_, index) => `row ${index + 1}`).join('\n');
     render(<Spreadsheet fieldName="sheet" src={csvUrl(big)} fileName="big.csv" allowEdit />);
-    await waitFor(() => expect(screen.getByRole('grid')).toHaveAttribute('aria-readonly', 'true'));
-    expect(screen.getByText(/Showing the first 500 of more than 500 rows\./)).toBeInTheDocument();
+    await screen.findByText(/Showing the first 500 of more than 500 rows\./);
+    expect(await drawnGrid()).toMatchObject({ editable: false });
     expect(screen.getByText(/Editing is off for files this large\./)).toBeInTheDocument();
   });
 
-  it('follows a link to another sheet on click, and from the keyboard with Enter', async () => {
+  it('follows a link to another sheet', async () => {
     render(<Spreadsheet fieldName="recon" src={reconUrl()} fileName="recon.xlsx" />);
-    const [toAnnex] = await screen.findAllByText('Click here');
-    expect(screen.getAllByRole('gridcell', { name: 'Click here' })[0]).toHaveAccessibleDescription(
-      'Link to Annex 1!A3',
-    );
+    await screen.findByRole('tab', { name: 'Summary' });
+    const grid = await drawnGrid();
+    const linked = { row: 1, column: 1 };
+    expect(grid.sheets[0].isLink(linked)).toBe(true);
+    expect(grid.sheets[0].isLink({ row: 1, column: 0 })).toBe(false);
+    act(() => grid.onActive(linked));
+    expect(screen.getByRole('status', { name: 'Selected cell' })).toHaveTextContent('link to Annex 1!A3');
 
-    await userEvent.click(toAnnex);
+    act(() => grid.onCellClick(linked));
     expect(screen.getByRole('tab', { name: 'Annex 1' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('status', { name: 'Selected cell' })).toHaveTextContent('A3');
     expect(screen.getByRole('textbox', { name: 'Selected cell value' })).toHaveValue('2026-04-03');
-    expect(screen.getByRole('grid', { name: 'Annex 1' })).toHaveFocus();
-
-    await userEvent.click(screen.getByRole('tab', { name: 'Summary' }));
-    await userEvent.click(screen.getByRole('gridcell', { name: 'Recorded by VG but missed by Vasanth' }));
-    await userEvent.keyboard('{ArrowRight}{Enter}');
-    expect(screen.getByRole('tab', { name: 'Annex 1' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('status', { name: 'Selected cell' })).toHaveTextContent('A3');
+    expect(fake.open).toHaveBeenLastCalledWith(1, { row: 2, column: 0 });
   });
 
   it('opens a web link in a new tab and says when a linked sheet is missing', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     try {
       render(<Spreadsheet fieldName="recon" src={reconUrl()} fileName="recon.xlsx" />);
-      await userEvent.click(await screen.findByText('Read more'));
+      await screen.findByRole('tab', { name: 'Summary' });
+      const grid = await drawnGrid();
+      act(() => grid.onCellClick({ row: 2, column: 1 }));
       expect(open).toHaveBeenCalledWith('https://example.com/policy', '_blank', 'noopener,noreferrer');
 
-      await userEvent.click(screen.getAllByText('Click here')[1]);
+      act(() => grid.onCellClick({ row: 3, column: 1 }));
       expect(screen.getByRole('alert')).toHaveTextContent(
         'This link goes to the sheet “Deleted”, which isn’t in this file.',
       );
@@ -364,7 +466,9 @@ describe('Spreadsheet', () => {
       Ledger: XLSX.utils.aoa_to_sheet(rows),
     });
     render(<Spreadsheet fieldName="recon" src={url} fileName="recon.xlsx" />);
-    await userEvent.click(await screen.findByText('Go to rows'));
+    await screen.findByRole('tab', { name: 'Summary' });
+    const grid = await drawnGrid();
+    act(() => grid.onCellClick({ row: 0, column: 0 }));
     expect(screen.getByRole('tab', { name: 'Ledger' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('status', { name: 'Selected cell' })).toHaveTextContent(`A${MAX_ROWS}`);
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -374,8 +478,16 @@ describe('Spreadsheet', () => {
 
   it('does not follow links when disabled', async () => {
     render(<Spreadsheet fieldName="recon" src={reconUrl()} fileName="recon.xlsx" disabled />);
-    await userEvent.click((await screen.findAllByText('Click here'))[0]);
+    await screen.findByRole('tab', { name: 'Summary' });
+    const grid = await drawnGrid();
+    act(() => grid.onCellClick({ row: 1, column: 1 }));
     expect(screen.getByRole('tab', { name: 'Summary' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('fills a panel with rows', () => {
+    expect(rowsThatFit(0)).toBe(5);
+    expect(rowsThatFit(664)).toBe(14);
+    expect(rowsThatFit(5000)).toBe(40);
   });
 
   it('reports invalid props and renders nothing', () => {

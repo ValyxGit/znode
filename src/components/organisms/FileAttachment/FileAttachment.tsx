@@ -1,9 +1,21 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
 import { FileTileBase } from '@/components/atoms/FileTile';
 import { SidePanel } from '@/components/atoms/SidePanel';
-import { Spreadsheet, resolveFormat } from '@/components/molecules/Spreadsheet';
+import { Spreadsheet, resolveFormat, rowsThatFit } from '@/components/molecules/Spreadsheet';
 import { defineComponent } from '@/contract';
 import { FileAttachmentPropsSchema, fileAttachmentMeta } from './FileAttachment.schema';
+
+/** The sheet, with as many rows as the panel has room for when it opens. */
+function PanelSheet(props: ComponentProps<typeof Spreadsheet>) {
+  const room = useRef<HTMLDivElement>(null);
+  const [visibleRows, setVisibleRows] = useState<number | null>(null);
+  useLayoutEffect(() => setVisibleRows(rowsThatFit(room.current?.clientHeight ?? 0)), []);
+  return (
+    <div ref={room} className="h-full">
+      {visibleRows !== null && <Spreadsheet {...props} visibleRows={visibleRows} />}
+    </div>
+  );
+}
 
 /**
  * A prepared or attached file: name, a short detail and, with `src`, a download. An .xlsx, .xls or .csv file with
@@ -35,7 +47,7 @@ export const FileAttachment = defineComponent({
         {opensAsSheet && (
           // The panel's content mounts only while it is open, so the file is read when the user opens it.
           <SidePanel open={open} onOpenChange={setOpen} label={name}>
-            <Spreadsheet {...sheet} src={url} fileName={name} />
+            <PanelSheet {...sheet} src={url} fileName={name} />
           </SidePanel>
         )}
       </>
