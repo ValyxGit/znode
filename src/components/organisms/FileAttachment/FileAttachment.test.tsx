@@ -22,17 +22,17 @@ describe('FileAttachment', () => {
   it.each(['a.csv', 'b.xlsx', 'C.XLS'])('opens %s in a side panel', (name) => {
     render(<FileAttachment name={name} src={src} />);
     expect(screen.getByRole('link', { name: `Download ${name}` })).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: (accessible) => accessible.startsWith(`Open ${name}`) }));
-    expect(screen.getByRole('dialog', { name })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name })).toBeInTheDocument();
   });
 
   it('closes the panel', () => {
     render(<FileAttachment name="a.csv" src={src} />);
     fireEvent.click(screen.getByRole('button', { name: /^Open a\.csv/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
   });
 
   it('puts the host’s baseUrl in front of src, for the download and the preview', async () => {

@@ -1,67 +1,121 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { createContext, useContext, useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { CancelIcon, Icon } from '@/icons';
 import { cn } from '@/lib/utils';
-import '@/styles/overlay-motion.css';
+
+const ContainerContext = createContext<HTMLElement | null | undefined>(undefined);
+
+/**
+ * The host wraps its cards in this to say where side panels go: `container` is the element the panel takes half of,
+ * a `relative` flex row whose other child (the chat) shrinks to make room. Pass null until that element is mounted.
+ */
+export function SidePanelContainer({ container, children }: { container: HTMLElement | null; children: ReactNode }) {
+  return <ContainerContext.Provider value={container}>{children}</ContainerContext.Provider>;
+}
 
 export type SidePanelProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Heading of the panel, e.g. the file name. Also names the dialog. */
+  /** Heading of the panel, e.g. the file name. Also names the region. */
   label: string;
   /** Name of the close button. Default "Close". */
   closeLabel?: string;
+  /** Anything: a component with its data, e.g. `<Spreadsheet {...ctx.child('sheet')} src={url} />`. */
   children: ReactNode;
   className?: string;
 };
 
 /**
- * A modal panel that slides in from the right edge of the window, 60% of its width (at least 640px; the full width on
- * small screens): a heading with a close button, then its content, which scrolls. Esc, the close button or a click outside closes it, and focus returns to what opened it.
+ * The one side panel, for any content. It sits beside the chat, half as wide as its parent (the host's
+ * SidePanelContainer; without one, the window), and the chat stays usable: no overlay, no sliding in. On a small screen
+ * it covers the parent. The content mounts only while the panel is open, and stays in the caller's React tree, so its
+ * events reach the caller as usual. One panel is open per parent: opening another closes the first.
+ * The close button or Esc inside the panel closes it.
  */
-export function SidePanel({ open, onOpenChange, label, closeLabel = 'Close', children, className }: SidePanelProps) {
-  // Radix returns focus only to its own Trigger; the opener here is the caller's button, so remember it.
-  const opener = useRef<HTMLElement | null>(null);
+export function SidePanel({ open, onOpenChange, ...panel }: SidePanelProps) {
+  const container = useContext(ContainerContext);
+  if (!open || container === null) return null;
+  return createPortal(
+    <Panel {...panel} docked={container !== undefined} onClose={() => onOpenChange(false)} />,
+    container ?? document.body,
+  );
+}
+
+/** The open panel of each parent, by how to close it. */
+const openPanels = new WeakMap<Element, { current: () => void }>();
+
+type PanelProps = Pick<SidePanelProps, 'label' | 'closeLabel' | 'children' | 'className'> & {
+  docked: boolean;
+  onClose: () => void;
+};
+
+function Panel({ label, closeLabel = 'Close', children, className, docked, onClose }: PanelProps) {
+  const labelId = useId();
+  const ref = useRef<HTMLElement>(null);
+  const close = useRef(onClose);
+  useLayoutEffect(() => {
+    close.current = onClose;
+  });
+
+  useLayoutEffect(() => {
+    const panel = ref.current;
+    const parent = panel?.parentElement;
+    if (!panel || !parent) return;
+    openPanels.get(parent)?.current();
+    openPanels.set(parent, close);
+
+    const opener = document.activeElement;
+    // Focus the panel, not its first control: the close button would open with a focus ring.
+    panel.focus({ preventScroll: true });
+    return () => {
+      if (openPanels.get(parent) === close) openPanels.delete(parent);
+      // Give focus back only if the panel still has it: the user may be typing in the chat, or in the next panel.
+      if (panel.contains(document.activeElement) && opener instanceof HTMLElement) opener.focus();
+    };
+  }, []);
+
+  function onKeyDown(event: KeyboardEvent) {
+    // A menu or a cell being edited handles its own Esc first.
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    event.preventDefault();
+    onClose();
+  }
+
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay data-slot="sheet-overlay" className="fixed inset-0 z-50 bg-neutral-900/20" />
-        <DialogPrimitive.Content
-          data-slot="sheet-content"
-          data-side="right"
-          aria-describedby={undefined}
-          onOpenAutoFocus={(event) => {
-            opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-            // Focus the panel, not its first control: the close button would open with a focus ring.
-            event.preventDefault();
-            (event.currentTarget as HTMLElement).focus();
-          }}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            opener.current?.focus();
-          }}
-          className={cn(
-            'fixed inset-y-0 inset-e-0 z-50 flex w-full md:w-[60vw] md:min-w-160 flex-col border-s border-border bg-background text-foreground shadow-popover outline-none',
-            className,
-          )}
+    // Esc is a shortcut for the close button, which is there for everyone else.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+    <section
+      ref={ref}
+      data-slot="side-panel"
+      aria-labelledby={labelId}
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
+      className={cn(
+        'flex w-1/2 min-w-0 shrink-0 flex-col border-s border-border bg-background text-foreground outline-none max-md:inset-0 max-md:w-full',
+        docked ? 'max-md:absolute max-md:z-10' : 'fixed inset-y-0 inset-e-0 z-50',
+        className,
+      )}
+    >
+      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-5">
+        <h2
+          id={labelId}
+          className="min-w-0 flex-1 truncate text-p-md font-medium text-neutral-700 dark:text-foreground"
         >
-          <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-5">
-            <DialogPrimitive.Title className="min-w-0 flex-1 truncate text-p-md font-medium text-neutral-700 dark:text-foreground">
-              {label}
-            </DialogPrimitive.Title>
-            <DialogPrimitive.Close
-              aria-label={closeLabel}
-              title={closeLabel}
-              className="flex size-8 shrink-0 items-center justify-center rounded-control text-neutral-700 outline-none hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:text-foreground dark:hover:bg-muted"
-            >
-              <Icon icon={CancelIcon} size={16} aria-hidden="true" />
-            </DialogPrimitive.Close>
-          </div>
-          <div className="min-h-0 flex-1 overflow-auto p-5">{children}</div>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+          {label}
+        </h2>
+        <button
+          type="button"
+          aria-label={closeLabel}
+          title={closeLabel}
+          onClick={onClose}
+          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-neutral-700 outline-none hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:text-foreground dark:hover:bg-muted"
+        >
+          <Icon icon={CancelIcon} size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto p-5">{children}</div>
+    </section>
   );
 }

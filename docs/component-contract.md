@@ -133,6 +133,20 @@ from JSON and are not exported from the package.
 **Layout parts.** ChoiceOptionsList, Popover, Command, SidePanel and ChatCardSurface take React nodes (a panel, a trigger), so they
 have no JSON contract. The component that uses them turns their events into its one `onChange`.
 
+**Side panel.** There is one, `SidePanel`, for anything that needs more room than the card: a spreadsheet, a report, the
+records behind a row. It sits beside the chat and takes half of its parent. Put any component and its data in it:
+
+```tsx
+<SidePanel open={open} onOpenChange={setOpen} label={name}>
+  <Spreadsheet {...ctx.child('sheet')} src={url} fileName={name} />
+</SidePanel>
+```
+
+The content mounts only while the panel is open, and its events and errors reach the component that opened it, as with
+any composed child. Opening a panel closes the one already open. The host says where panels go with
+`<SidePanelContainer container={element}>`; without it a panel takes half the window. Don't build another drawer or
+modal.
+
 **Labels.** Fields put their label, required marker and description in `FieldFrame`. Organisms that ask the main
 question of a card use `<FieldFrame variant="question">`. The size and weight come from `--text-label` and
 `--text-description` in `src/styles/theme.css`, one line each for every component; use the `text-label` and

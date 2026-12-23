@@ -1,7 +1,8 @@
 /**
  * Public components. Each is built with `defineComponent`, so it carries `propsSchema`, `valueSchema`
- * and `meta` as statics. Bases (`ButtonBase`, …) and layout parts (ChoiceOptionsList, Popover, Command, SidePanel)
- * are for composition inside znode and are not exported.
+ * and `meta` as statics. Bases (`ButtonBase`, …) and layout parts (ChoiceOptionsList, Popover, Command)
+ * are for composition inside znode and are not exported. The host needs two parts, so they are: ChatCardSurface and
+ * SidePanel, with the SidePanelContainer that says where panels go.
  */
 
 // Atoms
@@ -22,6 +23,7 @@ export { PillTabs, type PillTabsProps } from './atoms/PillTabs';
 export { RadioGroup, type RadioGroupProps } from './atoms/RadioGroup';
 export { Select, type SelectProps } from './atoms/Select';
 export { Separator, type SeparatorProps } from './atoms/Separator';
+export { SidePanel, SidePanelContainer, type SidePanelProps } from './atoms/SidePanel';
 export { Skeleton, type SkeletonProps } from './atoms/Skeleton';
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from './atoms/StatusBadge';
 export { StepList, type Step, type StepListProps } from './atoms/StepList';

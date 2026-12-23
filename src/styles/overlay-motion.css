@@ -1,8 +1,8 @@
 /* Radix owns presence, focus and dismissal. These animations retain its exit
    lifecycle without introducing a second JavaScript animation owner. */
 
-/* Motion tokens for the side panel, with the Valyx design app's values (apps/web/src/styles/transitions.css).
-   zoolander doesn't define them, so without these the panel appears with no motion. They sit in znode's
+/* Motion tokens for dialogs, with the Valyx design app's values (apps/web/src/styles/transitions.css).
+   zoolander doesn't define them. They sit in znode's
    `components` layer, so a host that defines the same tokens (unlayered) keeps its own values. The layer is named
    here too because components also import this file directly, which would otherwise add an unlayered copy. The
    dropdown tokens stay with the host: popovers and selects open as they do today. */
@@ -10,9 +10,7 @@
   :root {
     --duration-quick: 150ms;
     --duration-fast: 250ms;
-    --duration-medium: 350ms;
     --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --drawer-translate-x: 40px;
   }
 }
 
@@ -66,26 +64,6 @@
   transform-origin: center !important;
 }
 
-[data-slot='sheet-content'] {
-  --overlay-x: 0px;
-  --overlay-y: 0px;
-  --overlay-scale: 1;
-  --overlay-enter: var(--duration-medium);
-  --overlay-exit: var(--duration-fast);
-}
-[data-slot='sheet-content'][data-side='right'] {
-  --overlay-x: var(--drawer-translate-x);
-}
-[data-slot='sheet-content'][data-side='left'] {
-  --overlay-x: calc(-1 * var(--drawer-translate-x));
-}
-[data-slot='sheet-content'][data-side='bottom'] {
-  --overlay-y: var(--drawer-translate-x);
-}
-[data-slot='sheet-content'][data-side='top'] {
-  --overlay-y: calc(-1 * var(--drawer-translate-x));
-}
-
 :is(
   [data-slot='dropdown-menu-content'],
   [data-slot='dropdown-menu-sub-content'],
@@ -94,8 +72,7 @@
   [data-slot='popover-content'],
   [data-slot='select-content'],
   [data-slot='dialog-content'],
-  [data-slot='alert-dialog-content'],
-  [data-slot='sheet-content']
+  [data-slot='alert-dialog-content']
 ) {
   animation: valyx-overlay-enter var(--overlay-enter) var(--ease-smooth-out) both !important;
 }
@@ -107,22 +84,17 @@
   [data-slot='popover-content'],
   [data-slot='select-content'],
   [data-slot='dialog-content'],
-  [data-slot='alert-dialog-content'],
-  [data-slot='sheet-content']
+  [data-slot='alert-dialog-content']
 )[data-state='closed'] {
   animation-name: valyx-overlay-exit !important;
   animation-duration: var(--overlay-exit) !important;
   pointer-events: none !important;
 }
 
-:is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'], [data-slot='sheet-overlay']) {
+:is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay']) {
   animation: valyx-scrim-enter var(--duration-quick) var(--ease-smooth-out) both !important;
 }
-:is(
-  [data-slot='dialog-overlay'],
-  [data-slot='alert-dialog-overlay'],
-  [data-slot='sheet-overlay']
-)[data-state='closed'] {
+:is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'])[data-state='closed'] {
   animation-name: valyx-scrim-exit !important;
 }
 
@@ -174,10 +146,8 @@
     [data-slot='select-content'],
     [data-slot='dialog-content'],
     [data-slot='alert-dialog-content'],
-    [data-slot='sheet-content'],
     [data-slot='dialog-overlay'],
-    [data-slot='alert-dialog-overlay'],
-    [data-slot='sheet-overlay']
+    [data-slot='alert-dialog-overlay']
   ) {
     animation-duration: 0.01ms !important;
     transform: none !important;

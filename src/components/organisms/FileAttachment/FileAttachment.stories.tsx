@@ -50,7 +50,7 @@ export const Default: Story = {
     await expect(canvas.getByRole('link', { name: 'Download project-data.csv' })).toHaveAttribute('href', src);
     await userEvent.click(canvas.getByRole('button', { name: /^Open project-data\.csv/ }));
 
-    const panel = await screen.findByRole('dialog', { name: 'project-data.csv' });
+    const panel = await screen.findByRole('region', { name: 'project-data.csv' });
     // SheetJS loads on first use: allow for a busy test run, as the Spreadsheet stories do.
     await waitFor(() => expect(screen.getByRole('gridcell', { name: 'ROW-07' })).toBeVisible(), { timeout: 10_000 });
     await expect(screen.getByRole('link', { name: 'Download Excel' })).toHaveAttribute('href', src);
@@ -88,8 +88,7 @@ export const LoadFailed: Story = {
     const alert = await screen.findByRole('alert');
     await expect(alert).toHaveTextContent('Couldn’t show this spreadsheet');
     await expect(alert).toHaveTextContent('This file isn’t available.');
-    // The panel fades in, so wait for it to be fully shown.
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible());
+    await expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(screen.getByRole('link', { name: 'Download Excel' })).toHaveAttribute('href', missing);
   },
 };
