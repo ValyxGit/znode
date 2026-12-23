@@ -6,16 +6,10 @@ export const ButtonValueSchema = Type.String();
 
 export const ButtonPropsSchema = actionProps(ButtonValueSchema, {
   variant: Type.Optional(
-    Type.Union(
-      [
-        Type.Literal('primary'),
-        Type.Literal('secondary'),
-        Type.Literal('ghost'),
-        Type.Literal('destructive'),
-        Type.Literal('link'),
-      ],
-      { description: 'Default "secondary". Use "primary" at most once per card.' },
-    ),
+    Type.Union([Type.Literal('primary'), Type.Literal('secondary')], {
+      description:
+        'Default "secondary". "primary" is the one main action of the card, e.g. "Approve"; use it at most once. Every other button is "secondary", including "Reject" or "Discard".',
+    }),
   ),
   size: Type.Optional(
     Type.Union([Type.Literal('sm'), Type.Literal('default'), Type.Literal('lg')], {

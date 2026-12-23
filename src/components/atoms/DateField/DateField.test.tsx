@@ -11,8 +11,35 @@ describe('DateField', () => {
       expect.objectContaining({
         value: '2026-03-01',
         valid: false,
-        issues: [{ path: '/', message: 'Choose 2026-04-01 or later.' }],
+        issues: [{ path: '/', message: 'Choose 1 Apr 2026 or later.' }],
       }),
+    );
+  });
+
+  it('sends text that is not a date as invalid, even when optional, and says why on blur', () => {
+    const onChange = vi.fn();
+    render(<DateField fieldName="d" label="Date" onChange={onChange} />);
+    const input = screen.getByLabelText('Date');
+    fireEvent.change(input, { target: { value: '31/02/2026' } });
+    const issues = [{ path: '/', message: 'Enter a date as DD/MM/YYYY.' }];
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: '', valid: false, issues }));
+    expect(screen.queryByText('Enter a date as DD/MM/YYYY.')).toBeNull();
+    fireEvent.blur(input);
+    expect(screen.getByText('Enter a date as DD/MM/YYYY.')).toBeInTheDocument();
+    expect(input).toHaveValue('31/02/2026');
+    fireEvent.change(input, { target: { value: '' } });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: '', valid: true }));
+  });
+
+  it('tidies the typed date on blur', () => {
+    const onChange = vi.fn();
+    render(<DateField fieldName="d" label="Date" onChange={onChange} />);
+    const input = screen.getByLabelText('Date');
+    fireEvent.change(input, { target: { value: '5/1/27' } });
+    fireEvent.blur(input);
+    expect(input).toHaveValue('05/01/2027');
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ value: '2027-01-05', trigger: 'commit', valid: true }),
     );
   });
 

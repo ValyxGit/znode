@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, screen, waitFor } from 'storybook/test';
 import { FileTile } from './FileTile';
 
 const figma = (node: string) => ({
@@ -28,6 +28,20 @@ export const WithDownload: Story = {
   args: { downloadUrl: 'data:text/csv,project,amount' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Download project-data.csv' })).toHaveAttribute('download');
+  },
+};
+
+/** 320px wide: a long name is cut before its extension, and hovering shows it in full. */
+export const LongName: Story = {
+  args: { name: 'Customer ledger Q2 final reviewed by finance team.xlsx', details: '482 KB | 1,208 rows' },
+  play: async ({ args, canvasElement, userEvent }) => {
+    const tile = canvasElement.querySelector<HTMLElement>('[data-slot="file-tile"]')!;
+    const stem = tile.querySelector<HTMLElement>('[data-file-stem]')!;
+    await expect(tile.offsetWidth).toBe(320);
+    await expect(stem.scrollWidth).toBeGreaterThan(stem.clientWidth);
+    await userEvent.hover(tile);
+    await expect(await screen.findByRole('tooltip')).toHaveTextContent(args.name);
+    await waitFor(() => expect(document.querySelector('[data-slot="file-name-tooltip"]')).toBeVisible());
   },
 };
 

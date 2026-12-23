@@ -28,8 +28,8 @@ export type ActivityDetailsProps = Static<typeof ActivityDetailsPropsSchema>;
 export const activityDetailsMeta: ComponentMeta = {
   description: 'A two-column list of labels and values.',
   whenToUse:
-    'Summarising what the agent is about to do or has found, so the user can check it before answering: amounts, dates, counts, names.',
+    'Label and value pairs the user should check before answering, e.g. "Customer: Acme Traders", "Amount: ₹4,82,000". Every item needs both a real label and a value.',
   whenNotToUse:
-    'Not for steps in order (StepList). Not for up to four headline figures (SummaryMetrics). Not for many records (DataTable).',
+    'Not for points that are only text, such as findings or reasons (BulletList): never split a sentence into a label and a value. Not for steps in order (StepList). Not for up to four headline figures (SummaryMetrics). Not for many records (DataTable).',
   llm: true,
 };

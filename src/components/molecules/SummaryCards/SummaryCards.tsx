@@ -10,7 +10,7 @@ import {
 
 /**
  * Figma "Ledger review" (17336:11245): 12px-radius cards on a two-column grid 12px apart. Each has a neutral-50
- * header (14/20 heading, 13/18 muted line), a divider, then 13/18 lines on a 144px label column, 8px apart.
+ * header (heading, muted line), a divider, then 13/18 lines on a 144px label column, 8px apart.
  */
 function Card({ card, disabled, onOpen }: { card: SummaryCard; disabled?: boolean; onOpen: (value: string) => void }) {
   const id = useId();
@@ -20,12 +20,10 @@ function Card({ card, disabled, onOpen }: { card: SummaryCard; disabled?: boolea
       className="flex min-w-0 flex-col overflow-clip rounded-tile border border-border bg-background"
     >
       <div className="flex flex-col gap-1 border-b border-border bg-neutral-50 p-3 dark:bg-muted">
-        <h3 id={id} className="text-p-sm font-medium break-words text-foreground">
+        <h3 id={id} className="text-label break-words text-foreground">
           {card.label}
         </h3>
-        {card.description && (
-          <p className="text-[13px] leading-[18px] break-words text-muted-foreground">{card.description}</p>
-        )}
+        {card.description && <p className="text-description break-words text-muted-foreground">{card.description}</p>}
       </div>
       <div className="flex flex-col items-start gap-2 p-3">
         <dl className="grid w-full grid-cols-[minmax(0,144px)_minmax(0,1fr)] gap-x-2 gap-y-2 text-[13px] leading-[18px]">

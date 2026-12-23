@@ -6,6 +6,7 @@
 
 // Atoms
 export { ActivityDetails, type ActivityDetailsProps } from './atoms/ActivityDetails';
+export { BulletList, type BulletListProps } from './atoms/BulletList';
 export { Button, type ButtonProps } from './atoms/Button';
 export { CardIcon, type CardIconProps } from './atoms/CardIcon';
 export { ChatCardSurface, type ChatCardSurfaceProps } from './atoms/ChatCardSurface';

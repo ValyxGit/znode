@@ -1,24 +1,26 @@
-import { useId, useState } from 'react';
-import { InputBase } from '@/components/atoms/Input';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Value } from '@sinclair/typebox/value';
+import { InputBase, inputIssues } from '@/components/atoms/Input';
 import { ChoiceOptionsList, type ChoiceListItem } from '@/components/molecules/ChoiceOptionsList';
-import { FieldFrame, defineComponent } from '@/contract';
+import { FieldFrame, IsoDateString, defineComponent, type ValueIssue } from '@/contract';
 import { cardIcons } from '@/lib/icons';
 import { numberShortcutHint } from '@/lib/optionShortcuts';
 import { moveRadioSelection } from '@/lib/radioKeys';
 import { cn } from '@/lib/utils';
+import { OtherField } from './OtherField';
 import {
   SingleSelectPropsSchema,
   SingleSelectValueSchema,
   singleSelectMeta,
   type SingleSelectProps,
 } from './SingleSelect.schema';
-import { ChevronRightIcon, Icon, SearchIcon, TickIcon } from '@/icons';
+import { Icon, SearchIcon, TickIcon } from '@/icons';
 
 type CardOption = SingleSelectProps['options'][number];
 
 /**
  * One option drawn as a card (Figma "Source option"): 66px with a description, a 16px icon,
- * a 14/16 medium label over a 12/20 description and a trailing chevron, 8px apart.
+ * a 14/16 medium label over a 12/20 description, 8px apart. Only the chosen card has a mark at its end, a tick.
  */
 function OptionCard({
   option,
@@ -63,12 +65,7 @@ function OptionCard({
         </span>
         {option.description && <span className="mt-1 block text-p-xs text-muted-foreground">{option.description}</span>}
       </span>
-      <Icon
-        icon={selected ? TickIcon : ChevronRightIcon}
-        size={16}
-        aria-hidden="true"
-        className={cn('shrink-0', selected ? 'text-brand-600' : 'text-neutral-500')}
-      />
+      {selected && <Icon icon={TickIcon} size={16} aria-hidden="true" className="shrink-0 text-brand-600" />}
     </button>
   );
 }
@@ -126,7 +123,7 @@ function RadioCard({
   );
 }
 
-/** What the user has picked: one of the options, or their own text. */
+/** What the user has picked: one of the options, or "Other" with what they entered (maybe nothing yet). */
 type Choice = { kind: 'option'; value: string } | { kind: 'other'; text: string } | null;
 
 function initialChoice({ value, options, allowOther }: SingleSelectProps): Choice {
@@ -135,7 +132,18 @@ function initialChoice({ value, options, allowOther }: SingleSelectProps): Choic
   return allowOther ? { kind: 'other', text: value } : null;
 }
 
-/** One answer from a short list of options, with an optional free-text "Other". */
+/** An answer given through "Other" must suit its field, e.g. a number for "number". */
+function otherIssues(value: string, { options, allowOther, otherInputType = 'text' }: SingleSelectProps): ValueIssue[] {
+  if (!allowOther || !value || options.some((option) => option.value === value)) return [];
+  if (otherInputType === 'date')
+    return Value.Check(IsoDateString, value) ? [] : [{ path: '/', message: 'Choose a date.' }];
+  return otherInputType === 'textarea' ? [] : inputIssues(value, otherInputType);
+}
+
+/**
+ * One answer from a short list of options. With `allowOther`, "Other" is one more option; only once it is picked
+ * does its field (`otherInputType`: text, date, …) show under the list.
+ */
 export const SingleSelect = defineComponent({
   name: 'SingleSelect',
   tier: 'organism',
@@ -143,6 +151,7 @@ export const SingleSelect = defineComponent({
   propsSchema: SingleSelectPropsSchema,
   valueSchema: SingleSelectValueSchema,
   meta: singleSelectMeta,
+  validateValue: otherIssues,
   render: function SingleSelectView({ props, ctx }) {
     const {
       label,
@@ -153,7 +162,8 @@ export const SingleSelect = defineComponent({
       options,
       allowOther = false,
       otherLabel = 'Other',
-      otherPlaceholder = 'Other',
+      otherInputType = 'text',
+      otherPlaceholder = 'Type your answer',
       showShortcuts: showShortcutsProp = true,
       appearance = 'list',
       allowSearch = false,
@@ -164,6 +174,10 @@ export const SingleSelect = defineComponent({
     const id = useId();
     const [choice, setChoice] = useState<Choice>(() => initialChoice(props));
     const [otherText, setOtherText] = useState(choice?.kind === 'other' ? choice.text : '');
+    const committedOther = useRef(otherText);
+    const otherField = useRef<HTMLElement>(null);
+    const focusOther = useRef(false);
+    const usingArrows = useRef(false);
     const [query, setQuery] = useState('');
     const search = allowSearch && appearance === 'list' ? query.trim().toLowerCase() : '';
     const visibleOptions = search
@@ -171,7 +185,24 @@ export const SingleSelect = defineComponent({
           `${option.label} ${option.description ?? ''} ${option.value}`.toLowerCase().includes(search),
         )
       : options;
+    const otherChosen = choice?.kind === 'other';
     const chosen = choice?.kind === 'option' ? options.find((option) => option.value === choice.value) : undefined;
+
+    // Picking "Other" moves on to its field. Arrow keys only pass over the options, so they keep focus in the list.
+    useEffect(() => {
+      if (!focusOther.current) return;
+      focusOther.current = false;
+      otherField.current?.focus();
+    });
+
+    const trackArrows = {
+      onKeyDownCapture: (event: KeyboardEvent) => {
+        usingArrows.current = event.key.startsWith('Arrow');
+      },
+      onPointerDownCapture: () => {
+        usingArrows.current = false;
+      },
+    };
 
     const labelId = label ? `${id}-label` : undefined;
     const descriptionIds =
@@ -181,9 +212,7 @@ export const SingleSelect = defineComponent({
       kind: 'preset',
       id: option.value,
       label: option.label,
-      // A searchable list puts the description under the label (Figma "Single-select list / Searchable").
-      description: allowSearch ? undefined : option.description,
-      hint: allowSearch ? option.description : undefined,
+      hint: option.description,
       disabled: option.disabled,
       shortcut: showShortcuts && index < 9 ? index + 1 : undefined,
       selected: choice?.kind === 'option' && choice.value === option.value,
@@ -195,21 +224,50 @@ export const SingleSelect = defineComponent({
 
     if (allowOther) {
       items.push({
-        kind: 'text',
-        id: 'other',
+        kind: 'preset',
+        id: `${id}-other`,
         label: otherLabel,
-        placeholder: otherPlaceholder,
-        shortcut: showShortcuts ? options.length + 1 : undefined,
-        value: otherText,
-        selected: choice?.kind === 'other' && choice.text.trim() !== '',
-        onChange: (text) => {
-          setOtherText(text);
-          setChoice({ kind: 'other', text });
-          ctx.emit(text, 'input');
+        shortcut: showShortcuts && options.length < 9 ? options.length + 1 : undefined,
+        selected: otherChosen,
+        // A searchable list scrolls and filters; "Other" stays in view at its end.
+        className: allowSearch ? 'sticky bottom-0 bg-background' : undefined,
+        onSelect: () => {
+          focusOther.current = !usingArrows.current;
+          setChoice({ kind: 'other', text: otherText });
+          if (otherChosen) return;
+          committedOther.current = otherText;
+          // Without an entry yet the answer is not finished, so it is not a commit.
+          ctx.emit(otherText, otherText.trim() ? 'commit' : 'input');
         },
-        onCommit: (text) => ctx.emit(text, 'commit'),
       });
     }
+
+    const otherPanel = allowOther && otherChosen && (
+      <div className={cn(showShortcuts ? 'ps-8' : allowSearch && 'px-2')}>
+        <OtherField
+          fieldRef={otherField}
+          inputType={otherInputType}
+          label={otherLabel}
+          placeholder={otherPlaceholder}
+          value={otherText}
+          required={required}
+          disabled={disabled}
+          readOnly={readOnly}
+          onChange={(text, { trigger, issue } = { trigger: 'input' }) => {
+            if (readOnly) return;
+            setOtherText(text);
+            setChoice({ kind: 'other', text });
+            if (trigger === 'commit') committedOther.current = text;
+            ctx.emit(text, trigger, issue ? [{ path: '/', message: issue }] : undefined);
+          }}
+          onCommit={() => {
+            if (readOnly || committedOther.current === otherText) return;
+            committedOther.current = otherText;
+            ctx.emit(otherText, 'commit');
+          }}
+        />
+      </div>
+    );
 
     return (
       <FieldFrame
@@ -256,7 +314,7 @@ export const SingleSelect = defineComponent({
             })}
           </div>
         ) : allowSearch ? (
-          <div className="flex flex-col gap-[11px]">
+          <div className="flex flex-col gap-[11px]" {...trackArrows}>
             <div className="relative">
               <Icon
                 icon={SearchIcon}
@@ -277,13 +335,18 @@ export const SingleSelect = defineComponent({
                 }}
               />
             </div>
-            {visibleOptions.length ? (
+            {!visibleOptions.length && (
+              <p role="status" className="px-2 text-p-sm text-muted-foreground">
+                No options match your search.
+              </p>
+            )}
+            {items.length > 0 && (
               <div className="max-h-60 overflow-y-auto">
                 <ChoiceOptionsList
                   selectable
                   bleed={false}
                   chevrons={false}
-                  items={items.filter((item) => item.kind !== 'text')}
+                  items={items}
                   labelledBy={labelId}
                   describedBy={descriptionIds}
                   required={required}
@@ -291,31 +354,24 @@ export const SingleSelect = defineComponent({
                   readOnly={readOnly}
                 />
               </div>
-            ) : (
-              <p role="status" className="px-2 text-p-sm text-muted-foreground">
-                No options match your search.
-              </p>
             )}
-            {allowOther && (
-              <ChoiceOptionsList
-                bleed={false}
-                items={items.flatMap((item) => (item.kind === 'text' ? [{ ...item, showDivider: true }] : []))}
-                disabled={disabled}
-                readOnly={readOnly}
-              />
-            )}
+            {otherPanel}
           </div>
         ) : (
-          <ChoiceOptionsList
-            selectable
-            numberShortcuts={showShortcuts}
-            items={items}
-            labelledBy={labelId}
-            describedBy={descriptionIds}
-            required={required}
-            disabled={disabled}
-            readOnly={readOnly}
-          />
+          <div className="space-y-2" {...trackArrows}>
+            <ChoiceOptionsList
+              selectable
+              chevrons={false}
+              numberShortcuts={showShortcuts}
+              items={items}
+              labelledBy={labelId}
+              describedBy={descriptionIds}
+              required={required}
+              disabled={disabled}
+              readOnly={readOnly}
+            />
+            {otherPanel}
+          </div>
         )}
         {chosen?.details && chosen.details.length > 0 && (
           <ul aria-label={`${chosen.label}: details`} className="-mt-1 flex flex-col gap-2">

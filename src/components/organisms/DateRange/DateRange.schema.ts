@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { IsoDateString, fieldProps, type ComponentMeta } from '@/contract';
+import { IsoDateString, choiceFieldProps, type ComponentMeta } from '@/contract';
 
 /** A preset period the user can pick in one click. */
 export const DateRangeOptionSchema = Type.Object(
@@ -37,7 +37,7 @@ export const DateRangeValueSchema = Type.Object(
   { additionalProperties: false },
 );
 
-export const DateRangePropsSchema = fieldProps(DateRangeValueSchema, {
+export const DateRangePropsSchema = choiceFieldProps(DateRangeValueSchema, {
   options: Type.Array(DateRangeOptionSchema, {
     minItems: 1,
     maxItems: 8,

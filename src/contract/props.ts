@@ -16,8 +16,19 @@ const fieldName = Type.String({
     'Key the host stores this answer under, in camelCase, unique within the card, e.g. "sellerLedger". When the answer feeds a workflow input, use that input\'s name.',
 });
 
+const VALUE_DESCRIPTION =
+  'The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.';
+
+/** The user makes the choice, so the model must not make it for them, however sure it is. */
+const CHOICE_VALUE_DESCRIPTION =
+  'The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.';
+
 /** Props shared by every field: a component that holds a value. */
-export function fieldProps<V extends TSchema, P extends TProperties>(valueSchema: V, properties: P) {
+export function fieldProps<V extends TSchema, P extends TProperties>(
+  valueSchema: V,
+  properties: P,
+  valueDescription = VALUE_DESCRIPTION,
+) {
   return Type.Object(
     {
       fieldName,
@@ -46,16 +57,16 @@ export function fieldProps<V extends TSchema, P extends TProperties>(valueSchema
             'Shows the answer without letting the user change it, e.g. a card from earlier in the chat. Set it together with `value`.',
         }),
       ),
-      value: Type.Optional(
-        CloneType(valueSchema, {
-          description:
-            'The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.',
-        }),
-      ),
+      value: Type.Optional(CloneType(valueSchema, { description: valueDescription })),
       ...properties,
     },
     { additionalProperties: false },
   );
+}
+
+/** `fieldProps` for a field where the user picks from choices (radio, checkbox, list): it must start with none picked. */
+export function choiceFieldProps<V extends TSchema, P extends TProperties>(valueSchema: V, properties: P) {
+  return fieldProps(valueSchema, properties, CHOICE_VALUE_DESCRIPTION);
 }
 
 /** Props shared by every action: a control that sends its `value` with trigger `commit` (e.g. Button). */

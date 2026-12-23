@@ -42,8 +42,11 @@ const BANNED_PROPS: Record<string, string> = {
   items: 'options',
 };
 
-/** `items` is a list of label–value pairs here, not choices (plan, ActivityDetails row). */
-const BANNED_PROP_EXCEPTIONS: Record<string, string[]> = { ActivityDetails: ['items'] };
+/** `items` holds label–value pairs (ActivityDetails) or points of text (BulletList) here, not choices. */
+const BANNED_PROP_EXCEPTIONS: Record<string, string[]> = {
+  ActivityDetails: ['items'],
+  BulletList: ['items'],
+};
 
 type Folder = { tier: TierFolder; name: string; files: Record<string, string> };
 

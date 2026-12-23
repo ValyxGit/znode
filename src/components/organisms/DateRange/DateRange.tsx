@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ChoiceOptionsList, type ChoiceListItem } from '@/components/molecules/ChoiceOptionsList';
 import { DateRangeFields, dateRangeIssues, type DateRangeFieldsValue } from '@/components/molecules/DateRangeFields';
 import { FieldFrame, defineComponent, type ValueIssue } from '@/contract';
@@ -69,10 +69,13 @@ export const DateRange = defineComponent({
     const [customOpen, setCustomOpen] = useState(initial.answer?.kind === 'custom');
     const [other, setOther] = useState(initial.other);
 
+    const customInvalid = useRef(false);
+
     const customFields = ctx.child<DateRangeFieldsValue>('custom', (dates, event) => {
       setCustom(dates);
       setAnswer({ kind: 'custom' });
-      ctx.emit(dates, event.trigger);
+      customInvalid.current = !event.valid;
+      ctx.emit(dates, event.trigger, event.issues);
     });
 
     const items: ChoiceListItem[] = options.map((preset, index) => ({
@@ -110,6 +113,10 @@ export const DateRange = defineComponent({
           // Opening the custom row makes it the answer, even before both dates are filled.
           if (opening && answer?.kind !== 'custom') {
             setAnswer({ kind: 'custom' });
+            ctx.emit(custom, 'input');
+          } else if (!opening && customInvalid.current) {
+            // Closing drops a half-typed date, so judge the range again without it.
+            customInvalid.current = false;
             ctx.emit(custom, 'input');
           }
         },

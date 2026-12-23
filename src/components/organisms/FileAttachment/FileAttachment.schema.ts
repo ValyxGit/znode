@@ -13,12 +13,11 @@ export const FileAttachmentPropsSchema = displayProps({
     minLength: 1,
     description: 'File name with its extension, e.g. "seller-ledger.xlsx". The extension decides how it opens.',
   }),
-  details: Type.Optional(
-    Type.String({ description: 'Muted text beside the name, e.g. "1,204 rows" or the file size "37 KB".' }),
-  ),
+  details: Type.Optional(Type.String({ description: 'Muted text beside the name, e.g. "482 KB | 1,208 rows".' })),
   appearance: Type.Optional(
     Type.Union([Type.Literal('tile'), Type.Literal('chip')], {
-      description: '"tile" (default): a card with an icon and the details under the name. "chip": one compact line.',
+      description:
+        '"tile" (default): a 320px card with an icon and the details under the name. "chip": one compact line.',
     }),
   ),
   src: Type.Optional(

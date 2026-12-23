@@ -49,6 +49,7 @@ export const WithValue: Story = {
   },
 };
 
+/** Each description sits under its option's title; options that are not chosen have no arrow. */
 export const WithDescriptions: Story = {
   args: {
     description: 'I will compare the ledger against the bank statement for this period.',
@@ -59,15 +60,22 @@ export const WithDescriptions: Story = {
     ],
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Apr 1 – Jun 30')).toBeVisible();
+    const title = canvas.getByText('Q1 FY26');
+    const text = canvas.getByText('Apr 1 – Jun 30');
+    await expect(text.getBoundingClientRect().top).toBeGreaterThan(title.getBoundingClientRect().top);
     await expect(canvas.getByRole('radio', { name: /Q3 FY26/ })).toBeDisabled();
   },
 };
 
+/** "Other" is one more option; its field shows only once it is picked. */
 export const WithOther: Story = {
   args: { allowOther: true, otherLabel: 'Another period', otherPlaceholder: 'Type a period' },
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole('textbox', { name: 'Another period' }), 'FY25');
+    await expect(canvas.queryByRole('textbox')).toBeNull();
+    await userEvent.click(canvas.getByRole('radio', { name: 'Another period' }));
+    const field = canvas.getByRole('textbox', { name: 'Another period' });
+    await expect(field).toHaveFocus();
+    await userEvent.type(field, 'FY25');
 
     await expect(args.onChange).toHaveBeenLastCalledWith({
       fieldName: 'period',
@@ -76,6 +84,31 @@ export const WithOther: Story = {
       trigger: 'input',
       valid: true,
     });
+  },
+};
+
+/** `otherInputType` chooses the field, here a date picker. The value is then the date as YYYY-MM-DD. */
+export const WithOtherDate: Story = {
+  args: {
+    fieldName: 'dueDate',
+    label: 'When is the payment due?',
+    options: [
+      { value: 'today', label: 'Today' },
+      { value: 'month-end', label: 'End of this month' },
+    ],
+    allowOther: true,
+    otherLabel: 'Another date',
+    otherInputType: 'date',
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.queryByLabelText('Another date', { selector: 'input' })).toBeNull();
+    await userEvent.click(canvas.getByRole('radio', { name: 'Another date' }));
+    await userEvent.type(canvas.getByLabelText('Another date', { selector: 'input' }), '15/01/2027');
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ value: '2027-01-15', trigger: 'input', valid: true }),
+    );
+    await userEvent.click(canvas.getByRole('radio', { name: 'Today' }));
+    await expect(canvas.queryByLabelText('Another date', { selector: 'input' })).toBeNull();
   },
 };
 
@@ -132,9 +165,10 @@ const strategies = [
  */
 export const Radio: Story = {
   parameters: figma('17336-11474'),
-  args: { fieldName: 'strategy', label: undefined, appearance: 'radio', options: strategies, value: 'documents' },
+  args: { fieldName: 'strategy', label: undefined, appearance: 'radio', options: strategies },
   play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByRole('radio', { name: /Document numbers only/ })).toHaveAttribute('aria-checked', 'true');
+    // Nothing is chosen until the user chooses.
+    for (const radio of canvas.getAllByRole('radio')) await expect(radio).toHaveAttribute('aria-checked', 'false');
     await userEvent.click(canvas.getByRole('radio', { name: /Open items only/ }));
     await expect(args.onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'open', trigger: 'commit' }));
   },
@@ -147,7 +181,6 @@ export const RadioWithDetails: Story = {
     fieldName: 'categories',
     label: undefined,
     appearance: 'radio',
-    value: 'standard',
     options: [
       {
         value: 'standard',
@@ -164,6 +197,7 @@ export const RadioWithDetails: Story = {
     ],
   },
   play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: 'Standard list' }));
     await expect(canvas.getByRole('list', { name: 'Standard list: details' })).toHaveTextContent(
       'Document amount mismatch',
     );
@@ -198,9 +232,9 @@ export const Searchable: Story = {
     ],
   },
   play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getAllByRole('radio')).toHaveLength(11);
+    await expect(canvas.getAllByRole('radio')).toHaveLength(12);
     await userEvent.type(canvas.getByRole('searchbox'), 'BUY-33');
-    await expect(canvas.getAllByRole('radio')).toHaveLength(1);
+    await expect(canvas.getAllByRole('radio')).toHaveLength(2);
     await userEvent.click(canvas.getByRole('radio', { name: /Cedar Workspace/ }));
     await expect(args.onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ value: 'cedar', trigger: 'commit' }),
@@ -214,6 +248,7 @@ export const Searchable: Story = {
 export const Required: Story = {
   args: { required: true, allowOther: true },
   play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: 'Other' }));
     const other = canvas.getByRole('textbox', { name: 'Other' });
     await userEvent.type(other, 'x');
     await userEvent.clear(other);

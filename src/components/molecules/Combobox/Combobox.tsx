@@ -57,7 +57,7 @@ export const Combobox = defineComponent({
           <PopoverAnchor asChild>
             <div
               className={cn(
-                'flex min-h-8 w-full flex-wrap items-center gap-1 rounded-control border bg-background px-1.5 py-1 transition-colors',
+                'flex min-h-control w-full flex-wrap items-center gap-1 rounded-control border bg-background px-1.5 py-0.5 transition-colors',
                 open ? 'border-brand-500 ring-1 ring-brand-500' : 'border-neutral-200 dark:border-border',
                 disabled && 'opacity-50',
               )}
@@ -113,7 +113,7 @@ export const Combobox = defineComponent({
             align="start"
           >
             <Command>
-              <CommandInput placeholder={searchPlaceholder} className="h-8 text-p-sm" />
+              <CommandInput placeholder={searchPlaceholder} />
               <CommandList aria-label={label ?? 'Options'}>
                 <CommandEmpty className="py-3 text-center text-p-sm text-muted-foreground">{emptyMessage}</CommandEmpty>
                 <CommandGroup>

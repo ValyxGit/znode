@@ -23,6 +23,15 @@ export {
   type OnError,
   type ValueIssue,
 } from './events';
-export { IsoDateString, OptionSchema, actionProps, displayProps, fieldProps, hostSupplied, sensitive } from './props';
+export {
+  IsoDateString,
+  OptionSchema,
+  actionProps,
+  choiceFieldProps,
+  displayProps,
+  fieldProps,
+  hostSupplied,
+  sensitive,
+} from './props';
 export { FieldErrorState, type FieldErrorStateProps } from './FieldErrorState';
 export { FieldFrame, type FieldFrameProps } from './FieldFrame';

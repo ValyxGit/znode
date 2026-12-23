@@ -3,10 +3,11 @@ import { displayProps, hostSupplied, type ComponentMeta } from '@/contract';
 
 export const FileTilePropsSchema = displayProps({
   name: Type.String({ minLength: 1, description: 'File name, e.g. "project-data.csv".' }),
-  details: Type.Optional(Type.String({ description: 'Muted text beside the name, e.g. "12 records" or "37 B".' })),
+  details: Type.Optional(Type.String({ description: 'Muted text beside the name, e.g. "482 KB | 1,208 rows".' })),
   appearance: Type.Optional(
     Type.Union([Type.Literal('tile'), Type.Literal('chip')], {
-      description: '"tile" (default): a card with an icon and the details under the name. "chip": one compact line.',
+      description:
+        '"tile" (default): a 320px card with an icon and the details under the name. "chip": one compact line.',
     }),
   ),
   downloadUrl: Type.Optional(

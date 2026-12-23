@@ -86,7 +86,7 @@ export const FilterMenu = defineComponent({
               type="button"
               disabled={disabled}
               aria-label={`${label}: ${summary}`}
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-chip border border-border bg-background ps-3 pe-2 text-l-compact font-medium text-neutral-700 outline-none hover:bg-neutral-50 focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50 dark:text-foreground dark:hover:bg-muted"
+              className="inline-flex h-control shrink-0 cursor-pointer items-center gap-2 rounded-chip border border-border bg-background ps-3 pe-2 text-l-compact font-medium text-neutral-700 outline-none hover:bg-neutral-50 focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50 dark:text-foreground dark:hover:bg-muted"
             >
               <span className="truncate">{summary}</span>
               <Icon icon={ChevronDownIcon} size={12} aria-hidden="true" className="shrink-0" />
@@ -102,7 +102,6 @@ export const FilterMenu = defineComponent({
           <div>
             {allowSearch && (
               <InputBase
-                className="h-8"
                 value={query}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}

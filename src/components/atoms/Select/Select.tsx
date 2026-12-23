@@ -38,7 +38,7 @@ export const Select = defineComponent({
         >
           <SelectTrigger
             id={id}
-            className="h-9 w-full"
+            className="w-full"
             aria-readonly={readOnly || undefined}
             aria-describedby={description ? `${id}-description` : undefined}
           >

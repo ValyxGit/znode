@@ -17,6 +17,8 @@ export type ChoiceListPresetItem = {
   disabled?: boolean;
   /** In a `selectable` list: whether this option is the current answer. */
   selected?: boolean;
+  /** Extra classes on the row, e.g. to keep it in view while the list scrolls. */
+  className?: string;
   onSelect: () => void;
 };
 
@@ -117,6 +119,7 @@ export function ChoiceOptionsList({
           showChevron={chevrons}
           subdued={subdued}
           disabled={disabled || item.disabled}
+          className={item.className}
           selected={selectable ? Boolean(item.selected) : undefined}
           tabIndex={selectable ? (item === focusable ? 0 : -1) : undefined}
           onSelect={readOnly ? () => {} : item.onSelect}
@@ -193,7 +196,7 @@ export function ChoiceOptionsList({
         rows
       ) : composeFieldset ? (
         <fieldset className="min-w-0 space-y-1" aria-labelledby={labelledBy} aria-describedby={describedBy}>
-          {legend && <legend className="mb-1 text-p-sm font-medium">{legend}</legend>}
+          {legend && <legend className="mb-1 text-label">{legend}</legend>}
           {rows}
         </fieldset>
       ) : (

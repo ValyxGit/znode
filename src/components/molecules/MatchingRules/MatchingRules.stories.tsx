@@ -55,7 +55,8 @@ export const Default: Story = {
     const rule2 = canvas.getByRole('region', { name: 'Rule 2' });
     await userEvent.click(canvas.getAllByRole('combobox', { name: 'Your reference column' })[1]);
     await userEvent.click(await screen.findByRole('option', { name: 'Invoice Number' }));
-    await userEvent.click(canvas.getAllByRole('combobox', { name: 'Customer’s reference column' })[1]);
+    // The page stays hidden from role queries until the first menu has closed.
+    await userEvent.click((await canvas.findAllByRole('combobox', { name: 'Customer’s reference column' }))[1]);
     await userEvent.click(await screen.findByRole('option', { name: 'Narration' }));
     await expect(rule2).toHaveTextContent('Invoice Number');
     await expect(args.onChange).toHaveBeenLastCalledWith({

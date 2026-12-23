@@ -1,10 +1,10 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { fieldProps, type ComponentMeta } from '@/contract';
+import { choiceFieldProps, type ComponentMeta } from '@/contract';
 
 /** Whether the box is ticked. */
 export const CheckboxValueSchema = Type.Boolean();
 
-export const CheckboxPropsSchema = fieldProps(CheckboxValueSchema, {
+export const CheckboxPropsSchema = choiceFieldProps(CheckboxValueSchema, {
   label: Type.String({ description: 'Text beside the box.' }),
 });
 

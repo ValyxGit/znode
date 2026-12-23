@@ -1,7 +1,8 @@
-import { useId, useRef, useState } from 'react';
-import { DateFieldBase } from '@/components/atoms/DateField';
+import { useId, useState } from 'react';
+import { DateFieldBase, type DateFieldChange } from '@/components/atoms/DateField';
 import { LabelBase } from '@/components/atoms/Label';
 import { FieldFrame, defineComponent, type ValueIssue } from '@/contract';
+import { dateBoundsIssue } from '@/lib/dateRange';
 import {
   DateRangeFieldsPropsSchema,
   DateRangeFieldsValueSchema,
@@ -17,9 +18,10 @@ export function dateRangeIssues(
   if (!start) return [{ path: '/start', message: 'Enter a start date.' }];
   if (!end) return [{ path: '/end', message: 'Enter an end date.' }];
   if (end < start) return [{ path: '/end', message: 'The end date must be on or after the start date.' }];
-  if (min && start < min) return [{ path: '/start', message: `Choose ${min} or later.` }];
-  if (max && end > max) return [{ path: '/end', message: `Choose ${max} or earlier.` }];
-  return [];
+  const startIssue = dateBoundsIssue(start, { min });
+  if (startIssue) return [{ path: '/start', message: startIssue }];
+  const endIssue = dateBoundsIssue(end, { max });
+  return endIssue ? [{ path: '/end', message: endIssue }] : [];
 }
 
 export const DateRangeFields = defineComponent({
@@ -45,28 +47,25 @@ export const DateRangeFields = defineComponent({
     } = props;
     const id = useId();
     const [value, setValue] = useState<DateRangeFieldsValue>(props.value ?? { start: '', end: '' });
-    const committed = useRef(value);
+    // Half-typed dates, which can't be in the value.
+    const [unreadable, setUnreadable] = useState<{ start?: string; end?: string }>({});
     const orderError =
       value.start && value.end && value.end < value.start ? 'The end date must be on or after the start date.' : null;
 
-    function change(part: 'start' | 'end', date: string) {
-      if (readOnly) return;
+    function change(part: 'start' | 'end', date: string, { trigger, issue }: DateFieldChange) {
       const next = { ...value, [part]: date };
+      const nextUnreadable = { ...unreadable, [part]: issue };
       setValue(next);
-      ctx.emit(next, 'input');
-    }
-
-    function commit() {
-      if (committed.current === value) return;
-      committed.current = value;
-      ctx.emit(value, 'commit');
+      setUnreadable(nextUnreadable);
+      const issues = (['start', 'end'] as const).flatMap((key) =>
+        nextUnreadable[key] ? [{ path: `/${key}`, message: nextUnreadable[key] }] : [],
+      );
+      ctx.emit(next, trigger, issues);
     }
 
     const part = (key: 'start' | 'end', text: string) => (
       <div className="min-w-0 space-y-0.5">
-        <LabelBase htmlFor={`${id}-${key}`} className="leading-5 dark:text-foreground">
-          {text}
-        </LabelBase>
+        <LabelBase htmlFor={`${id}-${key}`}>{text}</LabelBase>
         <DateFieldBase
           id={`${id}-${key}`}
           value={value[key]}
@@ -77,8 +76,9 @@ export const DateRangeFields = defineComponent({
           readOnly={readOnly}
           invalid={key === 'end' && Boolean(orderError)}
           ariaDescribedBy={key === 'end' && orderError ? `${id}-error` : undefined}
-          onChange={(date) => change(key, date)}
-          onBlur={commit}
+          calendarLabel={`Open calendar, ${text}`}
+          error={dateBoundsIssue(value[key], { min, max })}
+          onChange={(date, details) => change(key, date, details)}
         />
       </div>
     );

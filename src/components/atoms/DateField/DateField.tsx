@@ -1,8 +1,10 @@
-import { useId, useRef, useState } from 'react';
-import { FieldFrame, defineComponent, type ValueIssue } from '@/contract';
+import { useId, useState } from 'react';
+import { FieldFrame, defineComponent } from '@/contract';
+import { dateBoundsIssue } from '@/lib/dateRange';
 import { DateFieldBase } from './DateFieldBase';
 import { DateFieldPropsSchema, DateFieldValueSchema, dateFieldMeta } from './DateField.schema';
 
+/** One date: typed as DD/MM/YYYY, or picked from a calendar opened with the icon. */
 export const DateField = defineComponent({
   name: 'DateField',
   tier: 'atom',
@@ -10,17 +12,14 @@ export const DateField = defineComponent({
   propsSchema: DateFieldPropsSchema,
   valueSchema: DateFieldValueSchema,
   meta: dateFieldMeta,
-  validateValue: (value, { min, max }): ValueIssue[] => {
-    if (!value) return [];
-    if (min && value < min) return [{ path: '/', message: `Choose ${min} or later.` }];
-    if (max && value > max) return [{ path: '/', message: `Choose ${max} or earlier.` }];
-    return [];
+  validateValue: (value, props) => {
+    const message = dateBoundsIssue(value, props);
+    return message ? [{ path: '/', message }] : [];
   },
   render: function DateFieldView({ props, ctx }) {
     const { label, description, required, disabled, readOnly, min, max } = props;
     const id = useId();
     const [value, setValue] = useState(props.value ?? '');
-    const committed = useRef(value);
 
     return (
       <FieldFrame
@@ -34,7 +33,6 @@ export const DateField = defineComponent({
       >
         <DateFieldBase
           id={id}
-          size="sm"
           value={value}
           min={min}
           max={max}
@@ -43,15 +41,10 @@ export const DateField = defineComponent({
           readOnly={readOnly}
           ariaLabelledBy={readOnly && label ? `${id}-label` : undefined}
           ariaDescribedBy={description ? `${id}-description` : undefined}
-          onChange={(next) => {
-            if (readOnly) return;
+          error={dateBoundsIssue(value, { min, max })}
+          onChange={(next, { trigger, issue }) => {
             setValue(next);
-            ctx.emit(next, 'input');
-          }}
-          onBlur={() => {
-            if (committed.current === value) return;
-            committed.current = value;
-            ctx.emit(value, 'commit');
+            ctx.emit(next, trigger, issue ? [{ path: '/', message: issue }] : undefined);
           }}
         />
       </FieldFrame>

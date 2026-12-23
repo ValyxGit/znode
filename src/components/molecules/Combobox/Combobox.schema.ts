@@ -1,10 +1,10 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { OptionSchema, fieldProps, type ComponentMeta } from '@/contract';
+import { OptionSchema, choiceFieldProps, type ComponentMeta } from '@/contract';
 
 /** The `value`s of the chosen options, in the order they were picked. */
 export const ComboboxValueSchema = Type.Array(Type.String());
 
-export const ComboboxPropsSchema = fieldProps(ComboboxValueSchema, {
+export const ComboboxPropsSchema = choiceFieldProps(ComboboxValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 1, description: 'The choices, in the order shown.' }),
   placeholder: Type.Optional(Type.String({ description: 'Default "Search and select…".' })),
   searchPlaceholder: Type.Optional(Type.String({ description: 'Default "Search…".' })),

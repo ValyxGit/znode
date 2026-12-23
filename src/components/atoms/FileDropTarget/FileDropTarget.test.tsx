@@ -16,7 +16,7 @@ describe('file helpers', () => {
 
   it('formats sizes and hints', () => {
     expect([formatBytes(900), formatBytes(2048), formatBytes(5 * 1024 * 1024)]).toEqual(['900 B', '2 KB', '5 MB']);
-    expect(acceptHint('.csv, .xlsx', 1024 * 1024)).toBe('CSV, XLSX up to 1 MB');
+    expect(acceptHint('.csv, .xlsx', 1024 * 1024)).toBe('CSV or XLSX · Up to 1 MB');
     expect(acceptHint(undefined, undefined)).toBe('');
   });
 
@@ -26,7 +26,7 @@ describe('file helpers', () => {
       maxSize: 2,
     });
     expect(ok.map((file) => file.name)).toEqual(['a.csv']);
-    expect(problem).toBe('b.csv is larger than 2 B.');
+    expect(problem).toBe('b.csv is too large. Choose a file up to 2 B.');
   });
 });
 

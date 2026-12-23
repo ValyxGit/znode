@@ -21,6 +21,19 @@ describe('DateRangeFields', () => {
     );
   });
 
+  it('keeps the range invalid while one date is half typed', () => {
+    const onChange = vi.fn();
+    render(<DateRangeFields fieldName="p" onChange={onChange} />);
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '01/0' } });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        value: { start: '', end: '' },
+        valid: false,
+        issues: [{ path: '/start', message: 'Enter a date as DD/MM/YYYY.' }],
+      }),
+    );
+  });
+
   it('is empty for `required` until both dates are set', () => {
     const onChange = vi.fn();
     render(<DateRangeFields fieldName="p" required onChange={onChange} />);

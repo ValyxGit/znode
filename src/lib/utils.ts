@@ -3,6 +3,8 @@ import { extendTailwindMerge } from 'tailwind-merge';
 
 const twMerge = extendTailwindMerge({
   extend: {
+    // Named sizes from theme.css, so `h-control` and `h-6` replace each other.
+    theme: { spacing: ['control'] },
     classGroups: {
       'font-size': [
         'text-display-lg',
@@ -22,6 +24,8 @@ const twMerge = extendTailwindMerge({
         'text-p-md',
         'text-p-sm',
         'text-p-xs',
+        'text-label',
+        'text-description',
         'text-overline',
         'text-overline-sm',
       ],

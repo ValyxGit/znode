@@ -13,7 +13,7 @@ export const ActivityDetails = defineComponent({
     return (
       <div className="min-w-0 space-y-1.5">
         {props.label && (
-          <p id={id} className="text-p-sm font-medium text-neutral-700 dark:text-foreground">
+          <p id={id} className="text-label text-foreground">
             {props.label}
           </p>
         )}

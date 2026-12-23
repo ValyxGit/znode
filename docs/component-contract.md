@@ -19,24 +19,26 @@ integrating them into zoolander. The design and its reasons are in [restructure-
 
 - `value` is the **initial** value only. After the first render the component keeps its own state; changing the prop
   later has no effect.
+- A field where the user picks from choices starts with nothing picked: the component never picks a default. Build its
+  schema with `choiceFieldProps`, which is `fieldProps` with a `value` description that tells the model not to preselect.
 - Choices are always `options: OptionSchema[]`, that is `{ value, label, description?, disabled? }`.
 
 ### Naming
 
-| Concept               | Use                                      | Not                                       |
-| --------------------- | ---------------------------------------- | ----------------------------------------- |
-| Storage key           | `fieldName`                              | `blockId`                                 |
-| Question or heading   | `label`                                  | `title`, `heading`, `legend`              |
-| Helper text           | `description`                            | `footerHint`, `subLabel`                  |
-| Choices               | `options`                                | `items`, `presets`, `slots`               |
-| Answer                | `value`                                  | `selectedIds`, `draft`, `checked`         |
-| Free-text alternative | `allowOther`, `otherLabel`               | `other: {…}`, `otherOptionLabel`          |
-| Text of a sub-part    | `<part><Prop>`, e.g. `searchPlaceholder` |                                           |
-| Capability or toggle  | `allow<X>`, `show<X>`                    |                                           |
-| Callbacks             | `onChange`, `onError` only               | `onAnswer`, `onOther`, `onDirtyChange`, … |
+| Concept               | Use                                          | Not                                       |
+| --------------------- | -------------------------------------------- | ----------------------------------------- |
+| Storage key           | `fieldName`                                  | `blockId`                                 |
+| Question or heading   | `label`                                      | `title`, `heading`, `legend`              |
+| Helper text           | `description`                                | `footerHint`, `subLabel`                  |
+| Choices               | `options`                                    | `items`, `presets`, `slots`               |
+| Answer                | `value`                                      | `selectedIds`, `draft`, `checked`         |
+| Free-text alternative | `allowOther`, `otherLabel`, `otherInputType` | `other: {…}`, `otherOptionLabel`          |
+| Text of a sub-part    | `<part><Prop>`, e.g. `searchPlaceholder`     |                                           |
+| Capability or toggle  | `allow<X>`, `show<X>`                        |                                           |
+| Callbacks             | `onChange`, `onError` only                   | `onAnswer`, `onOther`, `onDirtyChange`, … |
 
-`scripts/conventions.test.ts` fails on the names in the "Not" column. ActivityDetails is the one exception: its
-`items` are label–value pairs, not choices.
+`scripts/conventions.test.ts` fails on the names in the "Not" column. ActivityDetails and BulletList are the
+exceptions: their `items` are label–value pairs and points of text, not choices.
 
 ### Schema markers
 
@@ -118,7 +120,7 @@ to `componentChain`.
 ```tsx
 const customFields = ctx.child<DateRangeFieldsValue>('custom', (dates, event) => {
   setCustom(dates);
-  ctx.emit(dates, event.trigger);
+  ctx.emit(dates, event.trigger, event.issues); // a half-typed date is not in the value, so pass the reason on
 });
 
 <DateRangeFields {...customFields} value={custom} startLabel={startLabel} />;
@@ -132,7 +134,14 @@ from JSON and are not exported from the package.
 have no JSON contract. The component that uses them turns their events into its one `onChange`.
 
 **Labels.** Fields put their label, required marker and description in `FieldFrame`. Organisms that ask the main
-question of a card use `<FieldFrame variant="question">`.
+question of a card use `<FieldFrame variant="question">`. The size and weight come from `--text-label` and
+`--text-description` in `src/styles/theme.css`, one line each for every component; use the `text-label` and
+`text-description` classes where `FieldFrame` does not fit.
+
+**Input height.** Every one-line input is `--spacing-control` high (32px, `src/styles/theme.css`). `InputBase`,
+`SelectTrigger` and `DateFieldBase` already are, so don't set a height on them; a control you build yourself uses
+`h-control`, or `min-h-control` when it grows with its chips. Only an input drawn inside another line or box (a To line,
+a spreadsheet's formula bar) sets its own.
 
 ### Stories and tests
 

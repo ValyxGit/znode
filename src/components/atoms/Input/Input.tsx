@@ -1,11 +1,9 @@
 import { useId, useRef, useState } from 'react';
 import { readOnlyProps } from '@/lib/readOnly';
-import { FieldFrame, defineComponent, type ValueIssue } from '@/contract';
+import { FieldFrame, defineComponent } from '@/contract';
 import { InputBase } from './InputBase';
+import { inputIssues } from './inputIssues';
 import { InputPropsSchema, InputValueSchema, inputMeta } from './Input.schema';
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const Input = defineComponent({
   name: 'Input',
@@ -14,14 +12,7 @@ export const Input = defineComponent({
   propsSchema: InputPropsSchema,
   valueSchema: InputValueSchema,
   meta: inputMeta,
-  validateValue: (value, { inputType }): ValueIssue[] => {
-    if (!value.trim()) return [];
-    if (inputType === 'email' && !EMAIL.test(value.trim()))
-      return [{ path: '/', message: 'Enter a valid email address.' }];
-    if (inputType === 'number' && Number.isNaN(Number(value))) return [{ path: '/', message: 'Enter a number.' }];
-    if (inputType === 'time' && !TIME.test(value)) return [{ path: '/', message: 'Enter a time as HH:mm.' }];
-    return [];
-  },
+  validateValue: (value, { inputType }) => inputIssues(value, inputType),
   render: function InputView({ props, ctx }) {
     const { label, description, required, disabled, readOnly, inputType = 'text', placeholder, maxLength } = props;
     const id = useId();

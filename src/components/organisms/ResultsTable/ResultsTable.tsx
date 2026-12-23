@@ -38,6 +38,7 @@ export const ResultsTable = defineComponent({
     const {
       label,
       description,
+      required,
       disabled,
       readOnly,
       metrics,
@@ -103,6 +104,7 @@ export const ResultsTable = defineComponent({
         variant="question"
         label={label}
         description={description}
+        required={required}
         labelId={`${id}-label`}
         descriptionId={`${id}-description`}
         end={actions}

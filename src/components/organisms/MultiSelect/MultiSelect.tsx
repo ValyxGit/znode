@@ -176,7 +176,7 @@ export const MultiSelect = defineComponent({
               <hr className="border-border" />
               <InputBase
                 aria-label={otherLabel}
-                className="h-8 placeholder:text-neutral-500"
+                className="placeholder:text-neutral-500"
                 value={other}
                 placeholder={otherPlaceholder}
                 maxLength={1600}

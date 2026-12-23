@@ -13,17 +13,17 @@ export const DataTable = defineComponent({
     const { label, description, columns, rows, emptyMessage, maxHeight } = props;
     const id = useId();
     return (
-      // Figma "Source evidence panel" sections: 14px medium heading, 12/20 muted line, table 8px below.
+      // Figma "Source evidence panel" sections: heading, muted line, table 8px below.
       <div className="flex min-w-0 flex-col gap-2">
         {(label || description) && (
           <div>
             {label && (
-              <h3 id={`${id}-label`} className="text-p-sm font-medium text-neutral-700 dark:text-foreground">
+              <h3 id={`${id}-label`} className="text-label text-foreground">
                 {label}
               </h3>
             )}
             {description && (
-              <p id={`${id}-description`} className="text-p-xs text-muted-foreground">
+              <p id={`${id}-description`} className="text-description text-muted-foreground">
                 {description}
               </p>
             )}

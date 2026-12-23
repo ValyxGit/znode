@@ -47,15 +47,16 @@ type ColumnProps = {
   onChange: (value: string) => void;
 };
 
-/** Figma: a 14/20 heading 4px above a 36px picker with a 4px radius. */
+/** Figma: a heading 4px above a picker with a 4px radius. */
 function ColumnPicker({ id, label, value, options, placeholder, disabled, onChange }: ColumnProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={id} className="text-p-sm text-foreground">
+    // Bottom-aligned, so two pickers stay level when only one label wraps.
+    <div className="flex min-w-0 flex-col justify-end gap-1">
+      <label htmlFor={id} className="text-label text-foreground">
         {label}
       </label>
       <SelectBase value={value} disabled={disabled} onValueChange={onChange}>
-        <SelectTrigger id={id} className="h-9 w-full rounded-chip border-border px-[10px]">
+        <SelectTrigger id={id} className="w-full rounded-chip border-border px-[10px]">
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -208,7 +209,7 @@ export const MatchingRules = defineComponent({
                   >
                     {readOnly ? (
                       <>
-                        <h3 className="min-w-0 flex-1 text-p-sm font-medium break-words text-foreground">{name}</h3>
+                        <h3 className="min-w-0 flex-1 text-label break-words text-foreground">{name}</h3>
                         <span className="shrink-0 text-[13px] leading-[18px] text-muted-foreground">
                           {rule.enabled ? activeLabel : inactiveLabel}
                         </span>
@@ -259,7 +260,7 @@ export const MatchingRules = defineComponent({
                           disabled={!editable}
                           onChange={(event) => change(index, { enabled: event.currentTarget.checked })}
                         />
-                        <h3 className="min-w-0 flex-1 text-p-sm font-medium break-words text-foreground">
+                        <h3 className="min-w-0 flex-1 text-label break-words text-foreground">
                           <label htmlFor={`${ruleId}-enabled`}>{name}</label>
                         </h3>
                         <ButtonBase

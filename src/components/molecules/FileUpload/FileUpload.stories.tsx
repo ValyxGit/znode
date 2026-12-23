@@ -34,7 +34,7 @@ export const Default: Story = {
       valid: true,
     });
     await expect(canvas.getByText('hdfc-jan.csv')).toBeVisible();
-    await expect(canvas.queryByText('CSV, PDF up to 10 MB')).toBeNull();
+    await expect(canvas.getByText('CSV or PDF · Up to 10 MB')).toBeVisible();
   },
 };
 
@@ -53,8 +53,9 @@ export const Validated: Story = {
   play: async ({ args, canvas, userEvent }) => {
     await expect(canvas.getByText('1 record')).toBeVisible();
     await expect(canvas.getByText('CSV validated')).toBeVisible();
+    await expect(canvas.getByText('Replace CSV')).toBeVisible();
     const file = new File(['project,amount\nCedar,10'], 'project-data-v2.csv', { type: 'text/csv' });
-    await userEvent.upload(canvas.getByLabelText('Replace CSV'), file);
+    await userEvent.upload(canvas.getByLabelText('Add a data source', { selector: 'input' }), file);
     await expect(args.onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ value: [{ name: 'project-data-v2.csv', size: file.size, type: 'text/csv', file }] }),
     );
@@ -76,8 +77,8 @@ export const WithValue: Story = {
   args: { value: [{ name: 'icici-q4.pdf', size: 482_133, type: 'application/pdf' }] },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('icici-q4.pdf')).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Replace file' })).toBeVisible();
-    await expect(canvas.getByText('471 KB')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Remove icici-q4.pdf' })).toBeVisible();
+    await expect(canvas.getByText('Drop a file here or browse')).toBeVisible();
   },
 };
 
@@ -106,7 +107,7 @@ export const Uploads: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const file = new File(['date,amount\n2026-01-02,1200'], 'ours.csv', { type: 'text/csv' });
     await userEvent.upload(canvas.getByLabelText('Our ledger'), file);
-    await expect(canvas.getByText('Uploading…')).toBeVisible();
+    await expect(canvas.getByText('Reading the file…')).toBeVisible();
     await waitFor(() =>
       expect(args.onChange).toHaveBeenLastCalledWith({
         fieldName: 'ourLedger',
@@ -138,11 +139,28 @@ export const Multiple: Story = {
   },
 };
 
+/** A file over `maxSize` is left out with a message; the files already chosen stay. */
+export const TooLarge: Story = {
+  args: {
+    label: 'Customer ledger',
+    accept: '.csv,.xls,.xlsx',
+    maxSize: 1024,
+    value: [{ name: 'Customer ledger Q2.xlsx', size: 900, type: '' }],
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const input = canvas.getByLabelText('Customer ledger', { selector: 'input' });
+    await userEvent.upload(input, new File(['x'.repeat(2048)], 'Customer ledger Q3.csv', { type: 'text/csv' }));
+    await expect(canvas.getByText('Customer ledger Q3.csv is too large. Choose a file up to 1 KB.')).toBeVisible();
+    await expect(canvas.getByText('Customer ledger Q2.xlsx')).toBeVisible();
+    await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
 export const Required: Story = {
   args: { required: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByLabelText(/Bank statement/)).toBeRequired();
-    await expect(canvas.getByText('CSV, PDF up to 10 MB')).toBeVisible();
+    await expect(canvas.getByText('CSV or PDF · Up to 10 MB')).toBeVisible();
   },
 };
 

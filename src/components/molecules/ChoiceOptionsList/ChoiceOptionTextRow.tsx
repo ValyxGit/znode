@@ -46,7 +46,7 @@ export function ChoiceOptionTextRow({
           maxLength={maxLength}
           disabled={disabled}
           readOnly={readOnly}
-          className={cn('h-7 min-w-0 flex-1 placeholder:text-neutral-500', selected && 'border-brand-200')}
+          className={cn('min-w-0 flex-1 placeholder:text-neutral-500', selected && 'border-brand-200')}
           onChange={(event) => onChange(event.currentTarget.value)}
           onKeyDown={(event) => {
             if (!onCommit || event.key !== 'Enter' || event.nativeEvent.isComposing) return;

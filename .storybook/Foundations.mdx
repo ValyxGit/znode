@@ -32,7 +32,15 @@ export const Swatches = ({ name, steps }) => (
 export const TypeSample = ({ token, label }) => (
   <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, marginBottom: 8 }}>
     <code style={{ width: 96, flexShrink: 0, fontSize: 11 }}>text-{token}</code>
-    <span style={{ fontSize: `var(--text-${token})`, lineHeight: `var(--text-${token}--line-height)` }}>{label}</span>
+    <span
+      style={{
+        fontSize: `var(--text-${token})`,
+        lineHeight: `var(--text-${token}--line-height)`,
+        fontWeight: `var(--text-${token}--font-weight, 400)`,
+      }}
+    >
+      {label}
+    </span>
   </div>
 );
 
@@ -72,9 +80,17 @@ Brand marks the selected state and primary actions. Neutral carries text, border
 
 Paragraph tokens (`p-*`) are for reading text; label tokens (`l-*`) are tighter, for controls.
 
-<TypeSample token="p-md" label="Which period should I reconcile?" />
+Every one-line input (text input, select, date field, combobox, search box) is as high as `--spacing-control`, 32px.
+Use it as `h-control`, `min-h-control` or `size-control`; to change them all, edit that token in `src/styles/theme.css`.
+
+Every component's label and description use `text-label` and `text-description`. To change them everywhere, edit
+`--text-label` or `--text-description` in `src/styles/theme.css`.
+
+<TypeSample token="label" label="Which period should I reconcile?" />
+<TypeSample token="description" label="Helper text and descriptions" />
+<TypeSample token="p-md" label="Panel titles" />
 <TypeSample token="p-sm" label="Option labels, inputs and most card text" />
-<TypeSample token="p-xs" label="Helper text and descriptions" />
+<TypeSample token="p-xs" label="Option descriptions and errors" />
 <TypeSample token="l-md" label="Select triggers and menu items" />
 <TypeSample token="l-compact" label="Button labels" />
 

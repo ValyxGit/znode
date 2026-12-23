@@ -37,6 +37,19 @@ describe('DateRange', () => {
     );
   });
 
+  it('passes on a half-typed custom date, and drops it when the row closes', async () => {
+    const onChange = vi.fn();
+    render(<DateRange fieldName="p" options={options} onChange={onChange} />);
+    const row = screen.getByRole('button', { name: /Custom range/ });
+    await userEvent.click(row);
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '01/0' } });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ valid: false, issues: [{ path: '/start', message: 'Enter a date as DD/MM/YYYY.' }] }),
+    );
+    await userEvent.click(row);
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: { start: '', end: '' }, valid: true }));
+  });
+
   it('reports a malformed initial value', () => {
     const onError = vi.fn();
     render(

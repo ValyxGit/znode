@@ -21,7 +21,7 @@ export const Checkbox = defineComponent({
       <div className="min-w-0 space-y-1">
         <label
           htmlFor={id}
-          className="flex w-fit cursor-pointer items-center gap-2 text-p-sm text-neutral-700 has-disabled:cursor-not-allowed has-disabled:opacity-50 dark:text-foreground"
+          className="flex w-fit cursor-pointer items-center gap-2 text-label text-foreground has-disabled:cursor-not-allowed has-disabled:opacity-50"
         >
           <CheckboxBase
             id={id}
@@ -47,7 +47,7 @@ export const Checkbox = defineComponent({
           </span>
         </label>
         {description && (
-          <p id={`${id}-description`} className="ps-6 text-p-xs text-muted-foreground">
+          <p id={`${id}-description`} className="ps-6 text-description text-muted-foreground">
             {description}
           </p>
         )}

@@ -29,7 +29,7 @@ export const BalanceBreakdown = defineComponent({
         className="flex h-full min-w-0 flex-col overflow-clip rounded-tile border border-border bg-background"
       >
         <div className="flex flex-col gap-1 border-b border-border bg-neutral-50 p-3 dark:bg-muted">
-          <h3 id={`${id}-label`} className="text-p-sm font-medium break-words text-foreground">
+          <h3 id={`${id}-label`} className="text-label break-words text-foreground">
             {label}
             {required && (
               <span aria-hidden="true" className="ms-0.5 text-danger-600">
@@ -38,7 +38,7 @@ export const BalanceBreakdown = defineComponent({
             )}
           </h3>
           {description && (
-            <p id={`${id}-description`} className="text-[13px] leading-[18px] break-words text-muted-foreground">
+            <p id={`${id}-description`} className="text-description break-words text-muted-foreground">
               {description}
             </p>
           )}

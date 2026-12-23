@@ -51,8 +51,8 @@ export const CustomRange: Story = {
   args: { min: '2024-04-01', description: 'Statements before April 2024 are archived.' },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Custom range/ }));
-    await userEvent.type(canvas.getByLabelText('Start date'), '2026-01-01');
-    await userEvent.type(canvas.getByLabelText('End date'), '2026-01-31');
+    await userEvent.type(canvas.getByLabelText('Start date'), '01/01/2026');
+    await userEvent.type(canvas.getByLabelText('End date'), '31/01/2026');
     await expect(args.onChange).toHaveBeenLastCalledWith({
       fieldName: 'period',
       component: 'DateRange',
@@ -67,7 +67,7 @@ export const CustomRange: Story = {
 export const WithCustomValue: Story = {
   args: { value: { start: '2026-01-01', end: '2026-01-31' } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText('End date')).toHaveValue('2026-01-31');
+    await expect(canvas.getByLabelText('End date')).toHaveValue('31/01/2026');
   },
 };
 

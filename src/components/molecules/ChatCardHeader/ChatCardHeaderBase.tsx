@@ -17,7 +17,7 @@ export type ChatCardHeaderBaseProps = {
 
 /**
  * Figma "Chat card / Header": 16px in from the top and sides, 12px under the text, then an edge-to-edge
- * divider. A 14/20 medium title and a 13/18 subtitle 4px below it (71px in all; 49px with a title only).
+ * divider. The description sits 4px below the title.
  */
 export function ChatCardHeaderBase({
   label,
@@ -33,11 +33,11 @@ export function ChatCardHeaderBase({
       <div className="flex min-w-0 items-start gap-3 px-4 pt-4 pb-3">
         {icon && <CardIconBase icon={cardIcons[icon]} />}
         <div className="flex min-w-0 flex-1 flex-col gap-1 self-center">
-          <h2 id={labelId} className="text-p-sm font-medium break-words text-foreground">
+          <h2 id={labelId} className="text-label break-words text-foreground">
             {label}
           </h2>
           {description && (
-            <p id={descriptionId} className="text-[13px] leading-[18px] break-words text-muted-foreground">
+            <p id={descriptionId} className="text-description break-words text-muted-foreground">
               {description}
             </p>
           )}

@@ -35,7 +35,7 @@ export const Default: Story = {
   parameters: figma('17021-1053'),
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByLabelText('Drop CSV here');
-    await expect(input).toHaveAccessibleDescription('CSV up to 1 MB');
+    await expect(input).toHaveAccessibleDescription('CSV · Up to 1 MB');
     await userEvent.upload(input, csv());
     await expect(args.onChange).toHaveBeenLastCalledWith({
       fieldName: 'source',

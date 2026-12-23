@@ -136,7 +136,7 @@ export const RecipientInput = defineComponent({
         className={cn(
           'flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1',
           !row &&
-            'min-h-9 rounded-control border border-neutral-200 bg-background px-1.5 py-[5px] transition-[border-color,box-shadow] focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20',
+            'min-h-control rounded-control border border-neutral-200 bg-background px-1.5 py-[3px] transition-[border-color,box-shadow] focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20',
           !row && error && 'border-danger-500 focus-within:border-danger-500 focus-within:ring-danger-500/20',
           !row && disabled && 'bg-neutral-50',
         )}

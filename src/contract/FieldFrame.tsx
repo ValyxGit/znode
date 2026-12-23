@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
+const LABEL = 'text-label text-foreground';
+const DESCRIPTION = 'text-description text-muted-foreground';
+
 export type FieldFrameProps = {
   label?: string;
   description?: string;
@@ -8,7 +11,7 @@ export type FieldFrameProps = {
   /**
    * `field` (default): a small label above a control.
    * `question`: a heading for an organism that is the main question of a card (SingleSelect, DateRange, …).
-   * `row`: a muted label in a 64px column beside the control, for one line of a larger form (the "To" and
+   * `row`: a label in a column of at least 64px beside the control, for one line of a larger form (the "To" and
    * "Subject" lines of EmailDraft). The description is read by screen readers only.
    */
   variant?: 'field' | 'question' | 'row';
@@ -27,8 +30,8 @@ export type FieldFrameProps = {
 
 /**
  * Label, required marker and helper text around a component's control. Every field uses it, so they all look alike.
- * Type follows the Figma components: a 14/20 medium heading with a 12/20 muted description under it (a 40px block),
- * and 14/20 regular-weight field labels.
+ * Every variant uses the same type, set by `--text-label` and `--text-description` in `src/styles/theme.css` (see the
+ * component-typography skill). The red star is the only visible sign that a field is required.
  */
 export function FieldFrame({
   label,
@@ -58,12 +61,12 @@ export function FieldFrame({
     const heading = (label || description) && (
       <div className="min-w-0 flex-1">
         {text && (
-          <h3 id={labelId} className="text-p-sm font-medium text-foreground">
+          <h3 id={labelId} className={LABEL}>
             {text}
           </h3>
         )}
         {description && (
-          <p id={descriptionId} className="text-p-xs text-muted-foreground">
+          <p id={descriptionId} className={DESCRIPTION}>
             {description}
           </p>
         )}
@@ -92,7 +95,7 @@ export function FieldFrame({
   }
 
   if (variant === 'row') {
-    const rowLabel = 'w-16 shrink-0 text-p-sm font-normal text-muted-foreground';
+    const rowLabel = cn(LABEL, 'min-w-16 shrink-0');
     return (
       <div className={cn('flex min-w-0 items-center gap-3', className)}>
         {text &&
@@ -115,7 +118,7 @@ export function FieldFrame({
     );
   }
 
-  const labelClass = 'block text-p-sm font-normal text-foreground';
+  const labelClass = cn(LABEL, 'block');
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       {text &&
@@ -129,7 +132,7 @@ export function FieldFrame({
           </span>
         ))}
       {description && (
-        <p id={descriptionId} className="text-p-xs text-muted-foreground">
+        <p id={descriptionId} className={DESCRIPTION}>
           {description}
         </p>
       )}

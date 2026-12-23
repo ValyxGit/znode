@@ -61,7 +61,7 @@ export const SelectCombobox = defineComponent({
               aria-describedby={description ? `${id}-description` : undefined}
               disabled={disabled}
               className={cn(
-                'flex h-8 w-full items-center justify-between gap-2 rounded-control border bg-background px-3 text-left text-p-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                'flex h-control w-full items-center justify-between gap-2 rounded-control border bg-background px-3 text-left text-p-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 open ? 'border-brand-500 ring-2 ring-brand-500/30' : 'border-border hover:border-neutral-400',
               )}
             >
@@ -82,7 +82,7 @@ export const SelectCombobox = defineComponent({
             align="start"
           >
             <Command>
-              <CommandInput placeholder={searchPlaceholder} className="h-8 text-p-sm" />
+              <CommandInput placeholder={searchPlaceholder} />
               <CommandList aria-label={label ?? 'Options'}>
                 <CommandEmpty className="py-3 text-center text-p-sm text-muted-foreground">{emptyMessage}</CommandEmpty>
                 <CommandGroup>

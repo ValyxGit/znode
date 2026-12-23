@@ -41,7 +41,7 @@ export const StepList = defineComponent({
     if (collapsible) {
       return (
         <details open className="group rounded-control border border-border text-p-sm">
-          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2.5 rounded-control px-3 py-2 font-medium text-foreground outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:hover:bg-muted [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2.5 rounded-control px-3 py-2 text-label text-foreground outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:hover:bg-muted [&::-webkit-details-marker]:hidden">
             <Icon icon={TaskIcon} size={16} aria-hidden="true" className="shrink-0 text-muted-foreground" />
             <span id={`${id}-label`} className="min-w-0 flex-1">
               {label ?? `${steps.length} steps`}
@@ -63,7 +63,7 @@ export const StepList = defineComponent({
     return (
       <div className="flex min-w-0 flex-col gap-2">
         {label && (
-          <h3 id={`${id}-label`} className="text-p-sm font-medium text-foreground">
+          <h3 id={`${id}-label`} className="text-label text-foreground">
             {label}
           </h3>
         )}

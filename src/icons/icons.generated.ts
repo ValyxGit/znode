@@ -361,6 +361,19 @@ export const ListNumberIcon: IconData = {
     ['path', { d: 'M7.33333 12H14', strokeLinecap: 'round', stroke: 'currentColor' }],
   ],
 };
+export const LoadingIcon: IconData = {
+  viewBox: '0 0 16 16',
+  nodes: [
+    [
+      'path',
+      {
+        d: 'M8 2V4.5M8 11.5V14M14 8H11.5M4.5 8H2M12.243 3.757L10.475 5.525M5.525 10.475L3.757 12.243M12.243 12.243L10.475 10.475M5.525 5.525L3.757 3.757',
+        stroke: 'currentColor',
+        strokeLinecap: 'round',
+      },
+    ],
+  ],
+};
 export const LockKeyIcon: IconData = {
   viewBox: '0 0 16 16',
   nodes: [

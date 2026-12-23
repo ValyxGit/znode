@@ -47,7 +47,7 @@ export const VerificationCode = defineComponent({
       [challenge && `${id}-challenge`, description && `${id}-description`].filter(Boolean).join(' ') || undefined;
 
     return (
-      // Figma "Verification form / Code": a 14px medium label 8px above a 32px row.
+      // Figma "Verification form / Code": a label 8px above a 32px row.
       <FieldFrame
         variant="question"
         className="gap-2"
@@ -61,14 +61,13 @@ export const VerificationCode = defineComponent({
           {challenge && (
             <span
               id={`${id}-challenge`}
-              className="flex h-8 min-w-[75px] shrink-0 items-center rounded-chip border border-neutral-200 bg-neutral-100 px-2.5 text-p-sm font-medium text-foreground dark:border-border dark:bg-muted"
+              className="flex h-control min-w-[75px] shrink-0 items-center rounded-chip border border-neutral-200 bg-neutral-100 px-2.5 text-p-sm font-medium text-foreground dark:border-border dark:bg-muted"
             >
               <span className="sr-only">Reference </span>
               {challenge}
             </span>
           )}
           <InputBase
-            className="h-8"
             value={value}
             placeholder={placeholder}
             autoComplete="one-time-code"

@@ -40,8 +40,6 @@ export const CssCheck: Story = {
   },
 };
 
-export const Destructive: Story = { args: { variant: 'destructive', label: 'Discard draft', value: 'discard' } };
-
 export const WithoutValue: Story = {
   args: { label: 'Skip this step', value: undefined },
   play: async ({ args, canvas, userEvent }) => {

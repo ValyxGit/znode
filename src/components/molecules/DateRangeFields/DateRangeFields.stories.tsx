@@ -12,8 +12,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.type(canvas.getByLabelText('Start date'), '2026-04-01');
-    await userEvent.type(canvas.getByLabelText('End date'), '2026-06-30');
+    await userEvent.type(canvas.getByLabelText('Start date'), '01/04/2026');
+    await userEvent.type(canvas.getByLabelText('End date'), '30/06/2026');
     await expect(args.onChange).toHaveBeenLastCalledWith({
       fieldName: 'period',
       component: 'DateRangeFields',
@@ -30,7 +30,7 @@ export const WithValue: Story = {
     description: 'Transactions in this period are matched against the ledger.',
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByLabelText('End date')).toHaveValue('2026-03-31');
+    await expect(canvas.getByLabelText('End date')).toHaveValue('31/03/2026');
   },
 };
 

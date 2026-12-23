@@ -1,10 +1,10 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { OptionSchema, fieldProps, type ComponentMeta } from '@/contract';
+import { OptionSchema, choiceFieldProps, type ComponentMeta } from '@/contract';
 
 /** The `value`s of the ticked options, in option order. */
 export const CheckboxListValueSchema = Type.Array(Type.String());
 
-export const CheckboxListPropsSchema = fieldProps(CheckboxListValueSchema, {
+export const CheckboxListPropsSchema = choiceFieldProps(CheckboxListValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 1, description: 'The choices, in the order shown.' }),
   searchable: Type.Optional(Type.Boolean({ description: 'Show a search box that filters the options by label.' })),
   searchPlaceholder: Type.Optional(Type.String({ description: 'Default "Search…".' })),

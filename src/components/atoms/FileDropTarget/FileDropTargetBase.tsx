@@ -26,16 +26,16 @@ export function acceptsFile(file: { name: string; type: string }, accept: string
     );
 }
 
-/** "CSV, XLSX up to 1 MB" from `accept=".csv,.xlsx"` and `maxSize`. */
-export function acceptHint(accept: string | undefined, maxSize: number | undefined): string {
-  const types = accept
-    ?.split(',')
+/** "CSV, XLS or XLSX · Up to 10 MB" from `accept=".csv,.xls,.xlsx"` and `maxSize`; "… each" for several files. */
+export function acceptHint(accept: string | undefined, maxSize: number | undefined, multiple = false): string {
+  const names = (accept ?? '')
+    .split(',')
     .map((token) => token.trim())
     .filter(Boolean)
-    .map((token) => (token.startsWith('.') ? token.slice(1).toUpperCase() : token))
-    .join(', ');
-  const size = maxSize ? `up to ${formatBytes(maxSize)}` : '';
-  return [types, size].filter(Boolean).join(' ');
+    .map((token) => (token.startsWith('.') ? token.slice(1).toUpperCase() : token));
+  const types = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names.join('');
+  const size = maxSize ? `Up to ${formatBytes(maxSize)}${multiple ? ' each' : ''}` : '';
+  return [types, size].filter(Boolean).join(' · ');
 }
 
 /** Split files into the ones `accept` and `maxSize` allow and a message for the rest. */
@@ -46,7 +46,8 @@ export function checkFiles(
   const problems: string[] = [];
   const ok = files.filter((file) => {
     if (!acceptsFile(file, accept)) problems.push(`${file.name} is not an accepted file type.`);
-    else if (maxSize && file.size > maxSize) problems.push(`${file.name} is larger than ${formatBytes(maxSize)}.`);
+    else if (maxSize && file.size > maxSize)
+      problems.push(`${file.name} is too large. Choose a file up to ${formatBytes(maxSize)}.`);
     else return true;
     return false;
   });
@@ -56,11 +57,13 @@ export function checkFiles(
 export type FileDropTargetBaseProps = {
   /** The main line, e.g. "Drop CSV here". */
   label: ReactNode;
-  /** The muted line under it, e.g. "CSV up to 1 MB". */
+  /** The muted line under it, e.g. "CSV · Up to 1 MB". */
   description?: ReactNode;
   accept?: string;
   multiple?: boolean;
   disabled?: boolean;
+  /** Files are being read: faded, and takes no more until they are done. */
+  busy?: boolean;
   required?: boolean;
   invalid?: boolean;
   /** Files dropped or picked, before any `accept` or size check. */
@@ -85,7 +88,8 @@ export function FileDropTargetBase({
   description,
   accept,
   multiple,
-  disabled,
+  disabled: off,
+  busy,
   required,
   invalid,
   onFiles,
@@ -96,6 +100,7 @@ export function FileDropTargetBase({
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
 }: FileDropTargetBaseProps) {
+  const disabled = off || busy;
   const [dragging, setDragging] = useState(false);
   const uid = useId();
   // Named by its own text unless the caller names it (e.g. FileUpload's question); the text then describes it.
@@ -114,14 +119,17 @@ export function FileDropTargetBase({
   return (
     <div
       data-slot="file-drop-target"
+      role="group"
+      aria-disabled={busy || undefined}
+      aria-busy={busy || undefined}
       data-dragging={dragging || undefined}
       className={cn(
         'relative flex min-h-[58px] w-full min-w-0 items-center gap-2 rounded-control border border-dashed border-border bg-background px-3 py-2 text-start text-p-sm font-normal text-neutral-700 transition-colors dark:text-foreground',
         'hover:bg-neutral-50 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand-500/40 dark:hover:bg-muted',
         'data-dragging:border-brand-500 data-dragging:bg-brand-50 dark:data-dragging:bg-brand-700/20',
-        invalid && 'border-danger-500',
-        // No fade: the text names the input, so it must keep its contrast.
-        disabled && 'cursor-not-allowed bg-neutral-50 hover:bg-neutral-50 dark:hover:bg-muted',
+        // No fade when disabled: the text names the input, so it must keep its contrast. Busy is brief, and fades.
+        busy && 'opacity-50',
+        off && 'cursor-not-allowed bg-neutral-50 hover:bg-neutral-50 dark:hover:bg-muted',
         className,
       )}
       onDragEnter={over}

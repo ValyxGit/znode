@@ -39,7 +39,7 @@ export const FileDropTarget = defineComponent({
     });
     const [rejected, setRejected] = useState<string | null>(null);
     const problem = rejected ?? failure;
-    const hint = description ?? acceptHint(accept, maxSize);
+    const hint = description ?? acceptHint(accept, maxSize, allowMultiple);
 
     function pick(list: File[]) {
       const { ok, problem: message } = checkFiles(list, { accept, maxSize });

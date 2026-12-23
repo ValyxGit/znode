@@ -10,8 +10,8 @@ export const Label = defineComponent({
   render: function LabelView({ props }) {
     return (
       <div className="min-w-0 space-y-0.5">
-        <p className="text-p-sm font-medium text-neutral-700 dark:text-foreground">{props.label}</p>
-        {props.description && <p className="text-p-xs text-muted-foreground">{props.description}</p>}
+        <p className="text-label text-foreground">{props.label}</p>
+        {props.description && <p className="text-description text-muted-foreground">{props.description}</p>}
       </div>
     );
   },

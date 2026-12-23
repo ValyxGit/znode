@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { OptionSchema, fieldProps, type ComponentMeta } from '@/contract';
+import { OptionSchema, choiceFieldProps, type ComponentMeta } from '@/contract';
 
 /** A named set of options, picked in one click from the groups tab. */
 export const MultiSelectGroupSchema = Type.Object(
@@ -24,7 +24,7 @@ export const MultiSelectValueSchema = Type.Object(
   { additionalProperties: false },
 );
 
-export const MultiSelectPropsSchema = fieldProps(MultiSelectValueSchema, {
+export const MultiSelectPropsSchema = choiceFieldProps(MultiSelectValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 1, description: 'The choices, in the order shown.' }),
   groups: Type.Optional(
     Type.Array(MultiSelectGroupSchema, { description: 'When given, a second tab lists these groups.' }),

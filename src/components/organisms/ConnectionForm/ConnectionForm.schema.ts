@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { OptionSchema, fieldProps, hostSupplied, sensitive, type ComponentMeta } from '@/contract';
+import { OptionSchema, choiceFieldProps, hostSupplied, sensitive, type ComponentMeta } from '@/contract';
 
 export const ConnectionFormValueSchema = Type.Union([
   Type.Object(
@@ -25,7 +25,7 @@ export const ConnectionFormValueSchema = Type.Union([
   ),
 ]);
 
-export const ConnectionFormPropsSchema = fieldProps(ConnectionFormValueSchema, {
+export const ConnectionFormPropsSchema = choiceFieldProps(ConnectionFormValueSchema, {
   credentialOptions: Type.Optional(
     Type.Array(OptionSchema, {
       ...hostSupplied,

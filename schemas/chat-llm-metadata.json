@@ -53,7 +53,7 @@
       "Put every limit you know in the component's own props, never only in your message or the label: allowed file types in `accept` (\".xlsx,.xls,.csv\"), file size in `maxSize` (bytes: 15 MB = 15728640), date bounds in `min` and `max`, text length in `maxLength`. The component shows these limits and enforces them.",
       "Dates are \"YYYY-MM-DD\" strings everywhere, in props and in answers.",
       "In `options`, `value` is a short stable key, e.g. \"q1-fy27\"; `label` is what the user reads, e.g. \"Q1 FY27\". You get the `value` back.",
-      "Leave `value` out unless the user already answered or you know the answer for certain. Leave `disabled` out unless the schema description says otherwise. Use `readOnly` with `value` only to show an earlier answer again.",
+      "Leave `value` out unless the user already answered or you know the answer for certain. Where the user picks from choices (radio, checkbox, drop-down, period), never preselect: set `value` only to a choice the user already made. Leave `disabled` out unless the schema description says otherwise. Use `readOnly` with `value` only to show an earlier answer again.",
       "Set `required: true` when the card cannot be submitted without this answer. Leave it out for optional answers instead of writing \"(optional)\".",
       "Use an organism for the main question or result of a card, and atoms and molecules for supporting fields. Prefer the smallest component that does the job.",
       "Read a component's `answer` before you use it. Some fields send a request rather than an answer, e.g. ReconciliationSummary sends the line whose rows the user wants to see.",
@@ -203,6 +203,13 @@
         "use": [
           "SummaryCards"
         ]
+      },
+      {
+        "need": "Show a list of points: findings, reasons, things to check",
+        "use": [
+          "BulletList"
+        ],
+        "how": "Bullets by default; `appearance: \"numbered\"` when the order matters. Each point is one text. For label and value pairs use ActivityDetails."
       },
       {
         "need": "Show figures, facts, a plan or a status",
@@ -510,7 +517,7 @@
     },
     {
       "component": "FileUpload",
-      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS, CSV up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message. Copy `upload` exactly from the upload details you were given for the field; never invent a path."
+      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS or CSV · Up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message. Copy `upload` exactly from the upload details you were given for the field; never invent a path."
     },
     {
       "component": "FilterMenu",
@@ -550,7 +557,11 @@
     },
     {
       "component": "ActivityDetails",
-      "whenToUse": "Summarising what the agent is about to do or has found, so the user can check it before answering: amounts, dates, counts, names."
+      "whenToUse": "Label and value pairs the user should check before answering, e.g. \"Customer: Acme Traders\", \"Amount: ₹4,82,000\". Every item needs both a real label and a value."
+    },
+    {
+      "component": "BulletList",
+      "whenToUse": "Showing points that are each one piece of text: findings, reasons, assumptions, things to check, what is missing. Set `appearance` to \"numbered\" for a ranking or for points you refer to by number."
     },
     {
       "component": "Button",
@@ -639,7 +650,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "anyOf": [
               {
                 "additionalProperties": false,
@@ -816,7 +827,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "additionalProperties": false,
             "type": "object",
             "required": [
@@ -1917,11 +1928,11 @@
             "type": "string"
           },
           "details": {
-            "description": "Muted text beside the name, e.g. \"1,204 rows\" or the file size \"37 KB\".",
+            "description": "Muted text beside the name, e.g. \"482 KB | 1,208 rows\".",
             "type": "string"
           },
           "appearance": {
-            "description": "\"tile\" (default): a card with an icon and the details under the name. \"chip\": one compact line.",
+            "description": "\"tile\" (default): a 320px card with an icon and the details under the name. \"chip\": one compact line.",
             "anyOf": [
               {
                 "const": "tile",
@@ -1989,7 +2000,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "additionalProperties": false,
             "type": "object",
             "required": [
@@ -3230,10 +3241,10 @@
       "name": "SingleSelect",
       "tier": "organism",
       "category": "field",
-      "description": "A question with a short list of answers; the user picks exactly one, or types their own with \"Other\".",
+      "description": "A question with a short list of answers; the user picks exactly one, or picks \"Other\" and gives their own.",
       "whenToUse": "One answer from known choices (a period, an account, a matching strategy). Up to 9 as a numbered list; a longer list such as customers needs allowSearch. Use MultiSelect for several answers and DateRange for date periods.",
       "whenNotToUse": "Not for several answers (MultiSelect, CheckboxList). Not for a period (DateRange). Not for a choice beside other fields in the same card (Select, RadioGroup).",
-      "answer": "The chosen option's `value`, or the user's own words when they answer with \"Other\".",
+      "answer": "The chosen option's `value`, or what the user entered when they pick \"Other\" (YYYY-MM-DD when `otherInputType` is \"date\"). \"\" means they picked \"Other\" and have not filled it in.",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -3268,7 +3279,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "type": "string"
           },
           "options": {
@@ -3392,15 +3403,44 @@
             "type": "string"
           },
           "allowOther": {
-            "description": "Adds a free-text row after the options.",
+            "description": "Adds an \"Other\" option after the options. Picking it shows a field under the list for the user's own answer.",
             "type": "boolean"
           },
           "otherLabel": {
-            "description": "Accessible name of the free-text row. Default \"Other\".",
+            "description": "Text of the \"Other\" option, e.g. \"Another date\". Set it with `allowOther`, in words that fit the question; it falls back to \"Other\".",
             "type": "string"
           },
+          "otherInputType": {
+            "description": "The field shown once \"Other\" is picked. Default \"text\". Match it to the answer you need: \"date\" is a date picker (YYYY-MM-DD), \"time\" a time picker (HH:mm), \"number\" an amount or a count, \"textarea\" a longer explanation. For a start and an end date use DateRange.",
+            "anyOf": [
+              {
+                "const": "text",
+                "type": "string"
+              },
+              {
+                "const": "textarea",
+                "type": "string"
+              },
+              {
+                "const": "number",
+                "type": "string"
+              },
+              {
+                "const": "email",
+                "type": "string"
+              },
+              {
+                "const": "date",
+                "type": "string"
+              },
+              {
+                "const": "time",
+                "type": "string"
+              }
+            ]
+          },
           "otherPlaceholder": {
-            "description": "Placeholder of the free-text row. Default \"Other\".",
+            "description": "Placeholder of that field, e.g. \"Type a period\". Default \"Type your answer\". Not used by \"date\" and \"time\".",
             "type": "string"
           },
           "showShortcuts": {
@@ -3610,7 +3650,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "type": "array",
             "items": {
               "type": "string"
@@ -3747,7 +3787,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "type": "array",
             "items": {
               "type": "string"
@@ -4203,8 +4243,8 @@
       "tier": "molecule",
       "category": "field",
       "description": "A drop area for files. Each chosen file is uploaded at once to `upload` and sent up as `{ name, size, type, id }`.",
-      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS, CSV up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message. Copy `upload` exactly from the upload details you were given for the field; never invent a path.",
-      "whenNotToUse": "Not for showing a file you produced (FileAttachment). Not for two documents in one field: use one FileUpload each.",
+      "whenToUse": "Asking the user for a document: a bank statement, an invoice, a ledger export. One FileUpload per document, so a seller's and a buyer's ledger are two fields. Put the allowed types in `accept` and the size limit in `maxSize`; the drop area shows them (e.g. \"XLSX, XLS or CSV · Up to 15 MB\") and rejects other files, so do not repeat them in `label` or your message. Copy `upload` exactly from the upload details you were given for the field; never invent a path.",
+      "whenNotToUse": "Not for showing a file you produced (FileAttachment). Not for two documents in one field: use one FileUpload each. Set `allowMultiple` only when one request can take several files, e.g. supporting invoices.",
       "answer": "The uploaded files as `[{ \"name\", \"size\", \"type\", \"id\" }]`, where `id` is the stored document. You never handle their contents.",
       "propsSchema": {
         "additionalProperties": false,
@@ -4282,7 +4322,7 @@
             "type": "string"
           },
           "allowMultiple": {
-            "description": "Allow more than one file.",
+            "description": "true: the user may add several files. Default false: one file, and a new one replaces it.",
             "type": "boolean"
           },
           "maxSize": {
@@ -4291,15 +4331,15 @@
             "type": "integer"
           },
           "dropLabel": {
-            "description": "Text in the drop area. Default \"Drop a file here or browse\".",
+            "description": "Text in the drop area. Default \"Drop a file here or browse\", or \"Drop files here or browse\" with `allowMultiple`.",
             "type": "string"
           },
           "dropDescription": {
-            "description": "Muted line under it. Default: the accepted types and size limit, e.g. \"CSV up to 1 MB\".",
+            "description": "Muted line under it. Default: the accepted types and size limit, e.g. \"CSV, XLS or XLSX · Up to 10 MB\".",
             "type": "string"
           },
           "replaceLabel": {
-            "description": "Replace button of a single file. Default \"Replace file\".",
+            "description": "Text in the drop area once a single file is chosen, e.g. \"Replace CSV\". Default: `dropLabel`.",
             "type": "string"
           },
           "upload": {
@@ -5205,7 +5245,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "type": "string"
           },
           "options": {
@@ -5707,8 +5747,8 @@
       "tier": "atom",
       "category": "display",
       "description": "A two-column list of labels and values.",
-      "whenToUse": "Summarising what the agent is about to do or has found, so the user can check it before answering: amounts, dates, counts, names.",
-      "whenNotToUse": "Not for steps in order (StepList). Not for up to four headline figures (SummaryMetrics). Not for many records (DataTable).",
+      "whenToUse": "Label and value pairs the user should check before answering, e.g. \"Customer: Acme Traders\", \"Amount: ₹4,82,000\". Every item needs both a real label and a value.",
+      "whenNotToUse": "Not for points that are only text, such as findings or reasons (BulletList): never split a sentence into a label and a value. Not for steps in order (StepList). Not for up to four headline figures (SummaryMetrics). Not for many records (DataTable).",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -5778,6 +5818,64 @@
       }
     },
     {
+      "name": "BulletList",
+      "tier": "atom",
+      "category": "display",
+      "description": "A titled list of short points, with bullets or numbers.",
+      "whenToUse": "Showing points that are each one piece of text: findings, reasons, assumptions, things to check, what is missing. Set `appearance` to \"numbered\" for a ranking or for points you refer to by number.",
+      "whenNotToUse": "Not for label and value pairs such as \"Customer: Acme\" (ActivityDetails). Not for the steps of a workflow (StepList). Not for options the user picks from (SingleSelect, CheckboxList). Not for a list the user edits (ListEditor). Not for records with several columns (DataTable).",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "items"
+        ],
+        "properties": {
+          "label": {
+            "minLength": 1,
+            "description": "Title above the list, e.g. \"What I found\".",
+            "type": "string"
+          },
+          "description": {
+            "description": "Muted line under the title, e.g. \"From the June 2026 bank statement\".",
+            "type": "string"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "The points, one plain sentence or phrase each, in the order shown, e.g. \"3 invoices have no matching payment\". Do not type bullets or numbers in the text.",
+            "type": "array",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "appearance": {
+            "description": "\"bullet\" (default): points in no particular order. \"numbered\": 1, 2, 3, when the order or the count matters or you refer to a point by its number.",
+            "anyOf": [
+              {
+                "const": "bullet",
+                "type": "string"
+              },
+              {
+                "const": "numbered",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "example": {
+        "label": "What I found in the ledger",
+        "items": [
+          "3 invoices have no matching payment.",
+          "Invoice INV-2041 was paid twice, on 4 June and 11 June.",
+          "The closing balance differs from the bank statement by ₹12,400."
+        ]
+      }
+    },
+    {
       "name": "Button",
       "tier": "atom",
       "category": "action",
@@ -5811,7 +5909,7 @@
             "type": "string"
           },
           "variant": {
-            "description": "Default \"secondary\". Use \"primary\" at most once per card.",
+            "description": "Default \"secondary\". \"primary\" is the one main action of the card, e.g. \"Approve\"; use it at most once. Every other button is \"secondary\", including \"Reject\" or \"Discard\".",
             "anyOf": [
               {
                 "const": "primary",
@@ -5819,18 +5917,6 @@
               },
               {
                 "const": "secondary",
-                "type": "string"
-              },
-              {
-                "const": "ghost",
-                "type": "string"
-              },
-              {
-                "const": "destructive",
-                "type": "string"
-              },
-              {
-                "const": "link",
                 "type": "string"
               }
             ]
@@ -5905,7 +5991,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "type": "boolean"
           }
         }
@@ -5922,7 +6008,7 @@
       "name": "DateField",
       "tier": "atom",
       "category": "field",
-      "description": "One calendar date.",
+      "description": "One calendar date: the user types it (DD/MM/YYYY) or picks it from a calendar.",
       "whenToUse": "A single date such as a due date or an \"as on\" date. For a start and an end date use one DateRangeFields (or DateRange with presets), not two DateFields.",
       "whenNotToUse": "Not for a start and an end date (DateRangeFields, or DateRange with presets).",
       "answer": "The date as YYYY-MM-DD, or \"\" when none is picked.",
@@ -5974,12 +6060,12 @@
           },
           "min": {
             "format": "date",
-            "description": "YYYY-MM-DD",
+            "description": "Earliest date allowed, YYYY-MM-DD.",
             "type": "string"
           },
           "max": {
             "format": "date",
-            "description": "YYYY-MM-DD",
+            "description": "Latest date allowed, YYYY-MM-DD.",
             "type": "string"
           }
         }
@@ -6183,7 +6269,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "type": "string"
           },
           "options": {
@@ -6290,7 +6376,7 @@
             "type": "boolean"
           },
           "value": {
-            "description": "The answer to show already filled in. Leave it out unless the user answered before or you know the answer for certain. After the first render the component keeps its own state.",
+            "description": "The choice the user already made, e.g. earlier in the chat. Otherwise leave it out: nothing is chosen at first, and the user chooses. Never preselect a default, a guess or a recommendation; say what you recommend in `description`. After the first render the component keeps its own state.",
             "type": "string"
           },
           "options": {
@@ -6413,7 +6499,7 @@
       "category": "display",
       "description": "Numbered steps joined by a line, each with an optional muted description. Can fold away under a heading.",
       "whenToUse": "Showing what a workflow will do, in order, before the user approves it. For label and value pairs use ActivityDetails.",
-      "whenNotToUse": "Not for label and value pairs (ActivityDetails).",
+      "whenNotToUse": "Not for label and value pairs (ActivityDetails). Not for points that are not steps, even when numbered (BulletList).",
       "propsSchema": {
         "additionalProperties": false,
         "type": "object",

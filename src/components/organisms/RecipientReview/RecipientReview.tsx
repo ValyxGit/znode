@@ -90,7 +90,6 @@ export const RecipientReview = defineComponent({
               <div className="min-w-0 flex-1">
                 <InputBase
                   type="search"
-                  className="h-8"
                   value={query}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}

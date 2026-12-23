@@ -1,7 +1,7 @@
 import { defineComponent } from '@/contract';
 import { EmailMessagePropsSchema, emailMessageMeta } from './EmailMessage.schema';
 
-/** Design repo "Collections activity" reply: a medium subject, a muted "sender · email · received" line, the body. */
+/** Design repo "Collections activity" reply: the subject, a muted "sender · email · received" line, the body. */
 export const EmailMessage = defineComponent({
   name: 'EmailMessage',
   tier: 'atom',
@@ -13,8 +13,8 @@ export const EmailMessage = defineComponent({
     const byline = [senderName, senderEmail, received].filter(Boolean).join(' · ');
     return (
       <article aria-label={subject} className="flex min-w-0 flex-col gap-2 text-p-sm text-foreground">
-        <h3 className="font-medium break-words">{subject}</h3>
-        {byline && <p className="break-words text-muted-foreground">{byline}</p>}
+        <h3 className="text-label break-words">{subject}</h3>
+        {byline && <p className="text-description text-muted-foreground break-words">{byline}</p>}
         <p className="break-words whitespace-pre-line">{message}</p>
       </article>
     );

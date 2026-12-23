@@ -1,10 +1,10 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { OptionSchema, fieldProps, type ComponentMeta } from '@/contract';
+import { OptionSchema, choiceFieldProps, type ComponentMeta } from '@/contract';
 
 /** The chosen option's `value`. */
 export const RadioGroupValueSchema = Type.String();
 
-export const RadioGroupPropsSchema = fieldProps(RadioGroupValueSchema, {
+export const RadioGroupPropsSchema = choiceFieldProps(RadioGroupValueSchema, {
   options: Type.Array(OptionSchema, { minItems: 2, description: 'Two or more choices, in the order shown.' }),
 });
 

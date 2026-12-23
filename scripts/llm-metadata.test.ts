@@ -157,7 +157,7 @@ const RULES = [
   'Put every limit you know in the component\'s own props, never only in your message or the label: allowed file types in `accept` (".xlsx,.xls,.csv"), file size in `maxSize` (bytes: 15 MB = 15728640), date bounds in `min` and `max`, text length in `maxLength`. The component shows these limits and enforces them.',
   'Dates are "YYYY-MM-DD" strings everywhere, in props and in answers.',
   'In `options`, `value` is a short stable key, e.g. "q1-fy27"; `label` is what the user reads, e.g. "Q1 FY27". You get the `value` back.',
-  'Leave `value` out unless the user already answered or you know the answer for certain. Leave `disabled` out unless the schema description says otherwise. Use `readOnly` with `value` only to show an earlier answer again.',
+  'Leave `value` out unless the user already answered or you know the answer for certain. Where the user picks from choices (radio, checkbox, drop-down, period), never preselect: set `value` only to a choice the user already made. Leave `disabled` out unless the schema description says otherwise. Use `readOnly` with `value` only to show an earlier answer again.',
   'Set `required: true` when the card cannot be submitted without this answer. Leave it out for optional answers instead of writing "(optional)".',
   'Use an organism for the main question or result of a card, and atoms and molecules for supporting fields. Prefer the smallest component that does the job.',
   "Read a component's `answer` before you use it. Some fields send a request rather than an answer, e.g. ReconciliationSummary sends the line whose rows the user wants to see.",
@@ -216,6 +216,11 @@ const CHOOSE_COMPONENT: { need: string; use: string[]; how?: string }[] = [
     how: 'ReconciliationSummary for two ledgers. BalanceBreakdown for one.',
   },
   { need: 'Show readings to compare before the user confirms', use: ['SummaryCards'] },
+  {
+    need: 'Show a list of points: findings, reasons, things to check',
+    use: ['BulletList'],
+    how: 'Bullets by default; `appearance: "numbered"` when the order matters. Each point is one text. For label and value pairs use ActivityDetails.',
+  },
   {
     need: 'Show figures, facts, a plan or a status',
     use: ['SummaryMetrics', 'ActivityDetails', 'StepList', 'StatusBadge'],

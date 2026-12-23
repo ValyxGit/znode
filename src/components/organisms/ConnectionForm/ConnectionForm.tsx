@@ -116,9 +116,7 @@ export const ConnectionForm = defineComponent({
     if (open) {
       const field = (name: string, text: string, control: ReactNode) => (
         <div className="flex flex-col gap-1.5">
-          <LabelBase htmlFor={`${id}-${name}`} className="leading-5 text-foreground">
-            {text}
-          </LabelBase>
+          <LabelBase htmlFor={`${id}-${name}`}>{text}</LabelBase>
           {control}
         </div>
       );
@@ -196,7 +194,7 @@ export const ConnectionForm = defineComponent({
                       type="button"
                       size="icon-sm"
                       variant="ghost"
-                      className="absolute end-1 top-1 text-neutral-500 dark:text-muted-foreground"
+                      className="absolute inset-y-0 end-0.5 my-auto text-neutral-500 dark:text-muted-foreground"
                       aria-label={passwordVisible ? 'Hide password' : 'Show password'}
                       aria-controls={`${id}-password`}
                       aria-pressed={passwordVisible}
@@ -209,7 +207,7 @@ export const ConnectionForm = defineComponent({
                 )}
               </div>
               {allowSave && (
-                <LabelBase className="w-fit cursor-pointer leading-5 text-foreground">
+                <LabelBase className="w-fit cursor-pointer">
                   <CheckboxBase
                     checked={draft.save}
                     disabled={disabled}

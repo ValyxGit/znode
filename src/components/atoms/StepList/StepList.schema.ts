@@ -27,6 +27,7 @@ export const stepListMeta: ComponentMeta = {
     'Numbered steps joined by a line, each with an optional muted description. Can fold away under a heading.',
   whenToUse:
     'Showing what a workflow will do, in order, before the user approves it. For label and value pairs use ActivityDetails.',
-  whenNotToUse: 'Not for label and value pairs (ActivityDetails).',
+  whenNotToUse:
+    'Not for label and value pairs (ActivityDetails). Not for points that are not steps, even when numbered (BulletList).',
   llm: true,
 };

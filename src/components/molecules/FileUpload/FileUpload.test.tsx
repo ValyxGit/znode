@@ -35,24 +35,37 @@ describe('FileUpload', () => {
     render(<FileUpload accept=".csv" fieldName="f" label="File" maxSize={10} onChange={onChange} />);
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['01234567890'], 'big.csv')]);
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByText('big.csv is larger than 10 B.')).toBeInTheDocument();
+    expect(screen.getByText('big.csv is too large. Choose a file up to 10 B.')).toBeInTheDocument();
   });
 
   it('replaces the file in single mode', () => {
     const onChange = vi.fn();
     render(<FileUpload accept=".csv" fieldName="f" label="File" onChange={onChange} />);
     drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv')]);
-    drop(screen.getByLabelText('Replace file'), [new File(['b'], 'b.csv')]);
+    drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['b'], 'b.csv')]);
     expect(onChange.mock.lastCall?.[0].value.map((f: { name: string }) => f.name)).toEqual(['b.csv']);
   });
 
+  it('adds files to the ones already chosen with allowMultiple', () => {
+    const onChange = vi.fn();
+    render(<FileUpload accept=".csv" fieldName="f" label="File" allowMultiple onChange={onChange} />);
+    const names = () => onChange.mock.lastCall?.[0].value.map((f: { name: string }) => f.name);
+    drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a'], 'a.csv'), new File(['b'], 'b.csv')]);
+    drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['c'], 'c.csv')]);
+    expect(names()).toEqual(['a.csv', 'b.csv', 'c.csv']);
+    // The same name again replaces that file instead of listing it twice.
+    drop(screen.getByLabelText('File', { selector: 'input' }), [new File(['a2'], 'a.csv')]);
+    expect(names()).toEqual(['b.csv', 'c.csv', 'a.csv']);
+  });
+
   it('describes accepted types and the size limit', () => {
-    expect(acceptHint('.csv, .xlsx', 1024 * 1024)).toBe('CSV, XLSX up to 1 MB');
+    expect(acceptHint('.csv, .xlsx', 1024 * 1024)).toBe('CSV or XLSX · Up to 1 MB');
+    expect(acceptHint('.csv,.xls,.xlsx', 10 * 1024 * 1024, true)).toBe('CSV, XLS or XLSX · Up to 10 MB each');
     expect(acceptHint('application/pdf', undefined)).toBe('application/pdf');
     expect(acceptHint(undefined, undefined)).toBe('');
   });
 
-  it('shows a single file with the host validation in place of the drop area', () => {
+  it('shows a single file with the host validation under the drop area', () => {
     render(
       <FileUpload
         accept=".csv"
@@ -64,7 +77,7 @@ describe('FileUpload', () => {
     );
     expect(screen.getByText('1 record')).toBeInTheDocument();
     expect(screen.getByText('CSV validated')).toBeInTheDocument();
-    expect(screen.queryByText('Drop a file here or browse')).toBeNull();
+    expect(screen.getByText('Drop a file here or browse')).toBeInTheDocument();
   });
 });
 
@@ -93,7 +106,8 @@ describe('FileUpload with upload', () => {
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ value: [{ name: 'ours.csv', size: file.size, type: 'text/csv' }], valid: false }),
     );
-    expect(screen.getByText('Uploading…')).toBeInTheDocument();
+    expect(screen.getByText('Reading the file…')).toBeInTheDocument();
+    expect(screen.getByLabelText('Our ledger', { selector: 'input' })).toBeDisabled();
     const [href, init] = fetchMock.mock.lastCall as unknown as [string, RequestInit];
     expect(href).toBe('/aiWorkflow/documents/upload');
     expect(init).toMatchObject({ method: 'POST', credentials: 'include' });
@@ -109,7 +123,8 @@ describe('FileUpload with upload', () => {
         valid: true,
       }),
     );
-    expect(screen.queryByText('Uploading…')).toBeNull();
+    expect(screen.queryByText('Reading the file…')).toBeNull();
+    expect(screen.getByLabelText('Our ledger', { selector: 'input' })).toBeEnabled();
   });
 
   it('drops a file the server refused and shows only its message', async () => {

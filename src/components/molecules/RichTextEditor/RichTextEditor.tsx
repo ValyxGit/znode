@@ -132,7 +132,6 @@ function LinkTool({ editor, active, disabled }: { editor: Editor; active: boolea
         <InputBase
           aria-label="Link address"
           placeholder="https://"
-          className="h-8"
           value={href}
           aria-invalid={error || undefined}
           aria-describedby={error ? `${id}-error` : undefined}

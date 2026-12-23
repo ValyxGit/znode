@@ -33,7 +33,7 @@ function listIssues(value: string[], { itemLabel = 'Item', minItems = 0 }: ListE
 }
 
 /**
- * Design repo "Edit difference categories": a 14/20 label above a 36px field per item, a 36px delete button at the
+ * Design repo "Edit difference categories": a label above a field per item, a delete button as high as the field at the
  * end of each, 12px between items, and an add button under them. Typing sends `input`; leaving a field, adding and
  * deleting send `commit`.
  */
@@ -118,7 +118,7 @@ export const ListEditor = defineComponent({
                 return (
                   <li key={item.key} className="flex min-w-0 items-end gap-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <label htmlFor={inputId} className="text-p-sm text-foreground">
+                      <label htmlFor={inputId} className="text-label text-foreground">
                         {itemLabel} {index + 1}
                       </label>
                       <InputBase
@@ -127,7 +127,6 @@ export const ListEditor = defineComponent({
                           else inputs.current.delete(item.key);
                         }}
                         id={inputId}
-                        className="h-9"
                         value={item.text}
                         placeholder={placeholder}
                         disabled={disabled}
@@ -156,7 +155,7 @@ export const ListEditor = defineComponent({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="size-9 text-neutral-600"
+                        className="size-control text-neutral-600"
                         disabled={!editable || items.length <= minItems}
                         aria-label={`Delete ${itemLabel} ${index + 1}`}
                         title={`Delete ${itemLabel} ${index + 1}`}

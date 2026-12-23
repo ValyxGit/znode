@@ -6,7 +6,7 @@ import { DataTableBase } from '@/components/molecules/DataTable';
 import { defineComponent } from '@/contract';
 import { EvidencePanelPropsSchema, evidencePanelMeta } from './EvidencePanel.schema';
 
-const heading = 'text-p-sm font-medium text-neutral-700 dark:text-foreground';
+const heading = 'text-label text-foreground';
 
 /**
  * Figma "Source evidence panel": a bordered summary, then sections 20px apart (heading, 8px, table).
@@ -29,7 +29,7 @@ export const EvidencePanel = defineComponent({
             {section.label}
           </h3>
           {section.description && (
-            <p id={`${id}-section-${index}-description`} className="text-p-xs text-muted-foreground">
+            <p id={`${id}-section-${index}-description`} className="text-description text-muted-foreground">
               {section.description}
             </p>
           )}
@@ -65,7 +65,7 @@ export const EvidencePanel = defineComponent({
               <h3 id={`${id}-summary`} className={heading}>
                 {summary.label}
               </h3>
-              {summary.description && <p className="text-p-xs text-muted-foreground">{summary.description}</p>}
+              {summary.description && <p className="text-description text-muted-foreground">{summary.description}</p>}
             </div>
             {summary.status && <StatusBadgeBase label={summary.status.label} tone={summary.status.tone} />}
           </div>

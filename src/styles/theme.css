@@ -115,6 +115,19 @@
   --text-h6--line-height: 28px;
   --text-h6--letter-spacing: -0.02em;
 
+  /* The height of every one-line input: text input, select, date field, combobox, search box. Change it HERE and
+     nowhere else. Use it as `h-control`, `min-h-control` (an input that grows with its chips) or `size-control`. */
+  --spacing-control: 32px;
+
+  /* Every component's label and description. Change the size or weight HERE and nowhere else: all components follow.
+     The line height is a ratio, so the size is one line. */
+  --text-label: 14px;
+  --text-label--line-height: calc(20 / 14);
+  --text-label--font-weight: 500;
+  --text-description: 13px;
+  --text-description--line-height: calc(18 / 13);
+  --text-description--font-weight: 400;
+
   /* Paragraphs */
   --text-p-lg: 18px;
   --text-p-lg--line-height: 28px;
