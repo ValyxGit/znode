@@ -3943,6 +3943,10 @@ input[type="checkbox"].appearance-none:checked:after {
   z-index: 602 !important;
 }
 
+[data-radix-popper-content-wrapper]:has( > [class*="univer-"]) {
+  z-index: 1080 !important;
+}
+
 @property --tw-border-spacing-x {
   syntax: "<length>";
   inherits: false;
