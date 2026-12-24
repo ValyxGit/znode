@@ -187,6 +187,33 @@ export const SortAndFilter: Story = {
   },
 };
 
+/** "By conditions" compares: its list of conditions opens over the panel, and amounts compare by size. */
+export const FilterByCondition: Story = {
+  args: { value: ledger, allowEdit: false, fileName: 'ledger.xlsx' },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const grid = await spreadsheetGrid(canvasElement);
+    const bar = canvas.getByRole('textbox', { name: 'Selected cell value' });
+    grid.press(['ArrowRight', 'ArrowRight', 'ArrowRight']);
+    await grid.expectCell('D2');
+    grid.openSortAndFilter();
+    await userEvent.click(await screen.findByText('By conditions'));
+    await userEvent.click(await screen.findByRole('button', { name: 'None' }));
+    const condition = await screen.findByRole('menuitemradio', { name: 'Greater than' });
+    // On top of the panel, not behind it: what the pointer meets there is the condition.
+    await waitFor(() => {
+      const { left, top, width, height } = condition.getBoundingClientRect();
+      const met = document.elementFromPoint(left + width / 2, top + height / 2);
+      return expect(condition.contains(met)).toBe(true);
+    });
+    await userEvent.click(condition);
+    await userEvent.type(await screen.findByPlaceholderText('Input Values'), '40000');
+    await userEvent.click(screen.getByText('Confirm'));
+    grid.clickRow(3);
+    await waitFor(() => expect(bar).toHaveValue('INV-1051')); // 42,750.50; 9,500.00 is hidden
+    await grid.expectCell('A4');
+  },
+};
+
 /**
  * `allowSelectRows`: tick rows by their number (Shift for a run of rows, the corner for all, Space from the keyboard).
  * The answer has each ticked row with its number in the file and its cells. Ticks stay with their row when sorted.

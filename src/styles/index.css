@@ -10,3 +10,9 @@
 [data-radix-popper-content-wrapper] {
   z-index: 602 !important;
 }
+
+/* Univer's dropdowns (Spreadsheet) are Radix ones too, and open from its filter panel, which is at 1020: at 602 they
+   would open behind it. This is the z-index Univer gives them. */
+[data-radix-popper-content-wrapper]:has(> [class*='univer-']) {
+  z-index: 1080 !important;
+}
