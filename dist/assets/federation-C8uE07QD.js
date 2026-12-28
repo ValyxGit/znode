@@ -7485,28 +7485,39 @@ const ActivityDetails = defineComponent({
     return /* @__PURE__ */ __mf_2("div", { className: "min-w-0 space-y-1.5", children: [
       props.label && /* @__PURE__ */ __mf_1$1("p", { id, className: "text-label text-foreground", children: props.label }),
       props.appearance === "bordered" ? (
-        // Figma "Send confirmation": 36px rows, 12px inset, 4px radius.
+        // Figma "Send confirmation": 36px rows, 12px inset, 4px radius. A value that doesn't fit beside its label
+        // goes under it.
         /* @__PURE__ */ __mf_1$1(
           "dl",
           {
             "aria-labelledby": props.label ? id : void 0,
             className: "divide-y divide-border rounded-chip border border-border text-p-sm",
-            children: props.items.map((item, index2) => /* @__PURE__ */ __mf_2("div", { className: "flex min-h-9 items-center gap-4 px-3 py-2", children: [
-              /* @__PURE__ */ __mf_1$1("dt", { className: "min-w-0 text-foreground", children: item.label }),
-              /* @__PURE__ */ __mf_1$1("dd", { className: "ms-auto min-w-0 break-words text-end text-muted-foreground", children: item.value })
+            children: props.items.map((item, index2) => /* @__PURE__ */ __mf_2(
+              "div",
+              {
+                className: "flex min-h-9 flex-wrap items-center gap-x-4 gap-y-0.5 px-3 py-2",
+                children: [
+                  /* @__PURE__ */ __mf_1$1("dt", { className: "min-w-0 break-words text-foreground", children: item.label }),
+                  /* @__PURE__ */ __mf_1$1("dd", { className: "ms-auto min-w-0 break-words text-end text-muted-foreground", children: item.value })
+                ]
+              },
+              `${item.label}-${index2}`
+            ))
+          }
+        )
+      ) : (
+        // Labels take the width they need, up to 45%, so a long one can't squeeze the values.
+        /* @__PURE__ */ __mf_1$1(
+          "dl",
+          {
+            "aria-labelledby": props.label ? id : void 0,
+            className: "grid grid-cols-[fit-content(45%)_minmax(0,1fr)] gap-x-4 gap-y-2 text-p-sm",
+            children: props.items.map((item, index2) => /* @__PURE__ */ __mf_2("div", { className: "contents", children: [
+              /* @__PURE__ */ __mf_1$1("dt", { className: "min-w-0 break-words text-muted-foreground", children: item.label }),
+              /* @__PURE__ */ __mf_1$1("dd", { className: "min-w-0 break-words text-foreground", children: item.value })
             ] }, `${item.label}-${index2}`))
           }
         )
-      ) : /* @__PURE__ */ __mf_1$1(
-        "dl",
-        {
-          "aria-labelledby": props.label ? id : void 0,
-          className: "grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-p-sm",
-          children: props.items.map((item, index2) => /* @__PURE__ */ __mf_2("div", { className: "contents", children: [
-            /* @__PURE__ */ __mf_1$1("dt", { className: "text-muted-foreground", children: item.label }),
-            /* @__PURE__ */ __mf_1$1("dd", { className: "break-words text-foreground", children: item.value })
-          ] }, `${item.label}-${index2}`))
-        }
       )
     ] });
   }
@@ -23754,6 +23765,7 @@ gsapWithCSS.core.Tween;
 function prefersReducedMotion() {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+const PEEK = 32;
 function PillTabsBase({
   tabs,
   activeTab,
@@ -23779,11 +23791,16 @@ function PillTabsBase({
     }
     const wRect = wrapper.getBoundingClientRect();
     const aRect = activeBtn.getBoundingClientRect();
-    const targetX = aRect.left - wRect.left;
+    const targetX = aRect.left - wRect.left + wrapper.scrollLeft;
     const targetW = aRect.width;
     const targetH = aRect.height;
     const targetY = aRect.top - wRect.top;
+    const before = aRect.left - PEEK - wRect.left;
+    const after = aRect.right + PEEK - wRect.right;
+    const scrollBy = before < 0 ? before : Math.min(before, Math.max(after, 0));
+    const scrollLeft = wrapper.scrollLeft + scrollBy;
     if (!hasAnimatedRef.current || prefersReducedMotion()) {
+      wrapper.scrollLeft = scrollLeft;
       gsapWithCSS.set(pill, {
         x: targetX,
         y: targetY,
@@ -23794,6 +23811,7 @@ function PillTabsBase({
       hasAnimatedRef.current = true;
       setPillReady(true);
     } else {
+      gsapWithCSS.to(wrapper, { scrollLeft, duration: 0.25, ease: "power3.out", overwrite: "auto" });
       gsapWithCSS.to(pill, {
         x: targetX,
         y: targetY,
@@ -23813,7 +23831,8 @@ function PillTabsBase({
       role: "tablist",
       "aria-labelledby": labelledBy,
       "aria-orientation": "horizontal",
-      className: `relative bg-neutral-100 flex h-9 gap-[4px] items-center p-[4px] rounded-segment ${stretch ? "w-full" : "w-fit"} ${className}`,
+      tabIndex: tabs.every((tab) => tab.disabled) ? 0 : void 0,
+      className: `relative bg-neutral-100 flex h-9 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] gap-[4px] items-center p-[4px] rounded-segment ${stretch ? "w-full" : "w-fit"} ${className}`,
       children: [
         /* @__PURE__ */ __mf_1$1(
           "div",
@@ -26428,7 +26447,10 @@ const StepList = defineComponent({
     ] });
   }
 });
-const columns = ["grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4"];
+function columnWidth$1(metrics, boxed) {
+  const widths = metrics.flatMap(({ label, value }) => [value.length * (boxed ? 9.5 : 8.5), label.length * 5.5]);
+  return Math.ceil(Math.max(72, ...widths));
+}
 function SummaryMetricsBase({
   metrics,
   label,
@@ -26441,9 +26463,9 @@ function SummaryMetricsBase({
     {
       "aria-label": label,
       "data-slot": "summary-metrics",
+      style: { gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${columnWidth$1(metrics, boxed)}px), 1fr))` },
       className: cn(
         "grid min-w-0 gap-3",
-        columns[metrics.length - 1],
         boxed && "rounded-control border border-border bg-neutral-50 p-3 dark:bg-muted",
         className
       ),
@@ -26453,7 +26475,7 @@ function SummaryMetricsBase({
           "dd",
           {
             className: cn(
-              "truncate font-medium tabular-nums",
+              "font-medium break-words tabular-nums",
               boxed ? "text-p-lg text-foreground" : "text-p-md text-neutral-700 dark:text-foreground"
             ),
             children: metric.value
@@ -27684,7 +27706,7 @@ function cellText$1(cell) {
 }
 const alignEnd = (column) => (column.align ?? (column.kind === "number" ? "end" : "start")) === "end";
 function DataTableBase({
-  columns: columns2,
+  columns,
   rows,
   density = "default",
   emptyMessage = "No records",
@@ -27707,14 +27729,14 @@ function DataTableBase({
   }, [selectedCount, allSelected]);
   const scrollRef = __mf_31(null);
   const tableRef = __mf_31(null);
-  const columnsKey = columns2.map((column) => column.key).join("\0");
+  const columnsKey = columns.map((column) => column.key).join("\0");
   const [layout, setLayout] = __mf_32();
   const current = (layout == null ? void 0 : layout.columnsKey) === columnsKey ? layout : void 0;
   const widths = (current == null ? void 0 : current.custom) ?? (current == null ? void 0 : current.start);
   const [order, setOrder] = __mf_32();
-  const byKey = new Map(columns2.map((column) => [column.key, column]));
-  const ordered = (order == null ? void 0 : order.columnsKey) === columnsKey ? order.keys.map((key) => byKey.get(key)).filter(Boolean) : columns2;
-  const primaryKey = (_a2 = columns2[0]) == null ? void 0 : _a2.key;
+  const byKey = new Map(columns.map((column) => [column.key, column]));
+  const ordered = (order == null ? void 0 : order.columnsKey) === columnsKey ? order.keys.map((key) => byKey.get(key)).filter(Boolean) : columns;
+  const primaryKey = (_a2 = columns[0]) == null ? void 0 : _a2.key;
   const [drag, setDrag] = __mf_32();
   const stopDrag = __mf_31(null);
   __mf_28(() => {
@@ -27815,7 +27837,7 @@ function DataTableBase({
       return width === void 0 ? previous : { ...previous, custom: { ...previous.custom, [key]: width } };
     });
   }
-  const total = widths ? columns2.reduce(
+  const total = widths ? columns.reduce(
     (sum, column) => sum + (widths[column.key] ?? MIN_COLUMN_WIDTH$1),
     selection ? CHECKBOX_COLUMN_WIDTH : 0
   ) : 0;
@@ -27966,7 +27988,7 @@ function DataTableBase({
             /* @__PURE__ */ __mf_1$1("tbody", { children: rows.length === 0 ? /* @__PURE__ */ __mf_1$1("tr", { children: /* @__PURE__ */ __mf_1$1(
               "td",
               {
-                colSpan: columns2.length + (selection ? 1 : 0),
+                colSpan: columns.length + (selection ? 1 : 0),
                 className: "px-3 py-6 text-center text-p-xs text-muted-foreground",
                 children: emptyMessage
               }
@@ -28086,7 +28108,7 @@ const DataTable = defineComponent({
   propsSchema: DataTablePropsSchema,
   meta: dataTableMeta,
   render: function DataTableView({ props }) {
-    const { label, description, columns: columns2, rows, emptyMessage, maxHeight } = props;
+    const { label, description, columns, rows, emptyMessage, maxHeight } = props;
     const id = __mf_25();
     return (
       // Figma "Source evidence panel" sections: heading, muted line, table 8px below.
@@ -28098,7 +28120,7 @@ const DataTable = defineComponent({
         /* @__PURE__ */ __mf_1$1(
           DataTableBase,
           {
-            columns: columns2,
+            columns,
             rows,
             emptyMessage,
             maxHeight,
@@ -28719,11 +28741,11 @@ const RecipientInput = defineComponent({
             {
               title: roleLabel(address) === address ? void 0 : address,
               className: cn(
-                "inline-flex h-6 max-w-full items-center gap-1 rounded-chip bg-neutral-100 ps-2 text-p-xs text-foreground dark:bg-muted",
+                "inline-flex min-h-6 max-w-full items-center gap-1 rounded-chip bg-neutral-100 py-0.5 ps-2 text-p-xs text-foreground dark:bg-muted",
                 locked ? "pe-2" : "pe-1"
               ),
               children: [
-                /* @__PURE__ */ __mf_1$1("span", { className: "truncate", children: roleLabel(address) }),
+                /* @__PURE__ */ __mf_1$1("span", { className: "min-w-0 wrap-anywhere", children: roleLabel(address) }),
                 !locked && /* @__PURE__ */ __mf_1$1(
                   ButtonBase,
                   {
@@ -44889,9 +44911,9 @@ function createInlineMarkdownSpec(options) {
 function dedentLine(line, indentSize) {
   return line.replace(/^[ \t]*/, (whitespace2) => {
     const tabSize = 4;
-    let columns2 = 0;
-    for (const character of whitespace2) columns2 += character === "	" ? tabSize - columns2 % tabSize : 1;
-    return " ".repeat(Math.max(0, columns2 - indentSize));
+    let columns = 0;
+    for (const character of whitespace2) columns += character === "	" ? tabSize - columns % tabSize : 1;
+    return " ".repeat(Math.max(0, columns - indentSize));
   });
 }
 function continuesParagraph(line, blockTokens) {
@@ -54862,7 +54884,7 @@ function fitColumns(widths, available) {
   return scaled;
 }
 const isDark = () => document.documentElement.classList.contains("dark");
-const loadGrid = () => __vitePreload(() => import("./univerGrid-BiwFvjIM.js"), true ? [] : void 0);
+const loadGrid = () => __vitePreload(() => import("./univerGrid-CkPLJBdn.js"), true ? [] : void 0);
 const Spreadsheet = defineComponent({
   name: "Spreadsheet",
   tier: "molecule",
@@ -57231,8 +57253,8 @@ const EmailDraft = defineComponent({
     const subjectEditable = mode.kind !== "preview";
     const kept = (attachments == null ? void 0 : attachments.filter((attachment) => value.attachments.includes(attachment.value))) ?? [];
     const showCopiesButton = !(readOnly && value.cc.length === 0 && value.bcc.length === 0);
-    const toLine = /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 items-center border-b border-border pe-3", children: [
-      !shared ? /* @__PURE__ */ __mf_1$1(
+    const toLine = /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-wrap items-center border-b border-border pe-3", children: [
+      /* @__PURE__ */ __mf_1$1("div", { className: "flex min-w-0 flex-[1_1_240px]", children: !shared ? /* @__PURE__ */ __mf_1$1(
         RecipientInput,
         {
           ...ctx.child("to", (to) => update({ to }, "commit")),
@@ -57245,7 +57267,7 @@ const EmailDraft = defineComponent({
           disabled,
           readOnly
         }
-      ) : /* @__PURE__ */ __mf_1$1(FieldFrame, { variant: "row", label: "To", labelId: `${id}-to`, className: "flex-1 p-3", children: mode.kind === "template" || !recipient ? /* @__PURE__ */ __mf_1$1("span", { className: "truncate ps-px text-p-sm leading-6 text-muted-foreground", children: recipientsLabel }) : recipients && recipients.length > 1 ? /* @__PURE__ */ __mf_2(
+      ) : /* @__PURE__ */ __mf_1$1(FieldFrame, { variant: "row", label: "To", labelId: `${id}-to`, className: "flex-1 p-3", children: mode.kind === "template" || !recipient ? /* @__PURE__ */ __mf_1$1("span", { className: "min-w-0 ps-px text-p-sm leading-6 wrap-anywhere text-muted-foreground", children: recipientsLabel }) : recipients && recipients.length > 1 ? /* @__PURE__ */ __mf_2(
         SelectBase,
         {
           value: recipient.value,
@@ -57262,8 +57284,8 @@ const EmailDraft = defineComponent({
             /* @__PURE__ */ __mf_1$1(SelectContent, { children: recipients.map((item) => /* @__PURE__ */ __mf_1$1(SelectItem, { value: item.value, children: item.email }, item.value)) })
           ]
         }
-      ) : /* @__PURE__ */ __mf_1$1("span", { className: "truncate ps-px text-p-sm leading-6 text-foreground", children: recipient.email }) }),
-      /* @__PURE__ */ __mf_2("div", { className: "flex shrink-0 items-center gap-1", children: [
+      ) : /* @__PURE__ */ __mf_1$1("span", { className: "min-w-0 ps-px text-p-sm leading-6 wrap-anywhere text-foreground", children: recipient.email }) }) }),
+      /* @__PURE__ */ __mf_2("div", { className: "ms-auto flex shrink-0 items-center gap-1", children: [
         showCopiesButton && /* @__PURE__ */ __mf_1$1(
           ButtonBase,
           {
@@ -58017,7 +58039,7 @@ const RecipientReview = defineComponent({
     const visible = options.filter(
       (option) => (!option.status || kept.includes(option.status)) && words.every((word) => [option.label, option.email, option.group].join(" ").toLowerCase().includes(word))
     );
-    const columns2 = [
+    const columns = [
       { key: "recipient", label: columnLabels.recipient ?? "Recipient" },
       ...options.some((option) => option.group) ? [{ key: "group", label: columnLabels.group ?? "Group", align: "end" }] : [],
       ...statuses.length ? [{ key: "status", label: columnLabels.status ?? "Status" }] : []
@@ -58072,7 +58094,7 @@ const RecipientReview = defineComponent({
               DataTableBase,
               {
                 density: "compact",
-                columns: columns2,
+                columns,
                 rows,
                 emptyMessage: "No matching recipients",
                 labelledBy: label ? `${id}-label` : void 0,
@@ -58313,7 +58335,7 @@ const ResultsTable = defineComponent({
       disabled,
       readOnly,
       metrics,
-      columns: columns2,
+      columns,
       rows,
       allowSearch = true,
       searchPlaceholder = "Search",
@@ -58398,7 +58420,7 @@ const ResultsTable = defineComponent({
             /* @__PURE__ */ __mf_1$1(
               DataTableBase,
               {
-                columns: columns2,
+                columns,
                 rows: visible,
                 emptyMessage,
                 maxHeight,
@@ -58407,7 +58429,7 @@ const ResultsTable = defineComponent({
                 onRowActivate: allowOpenRow && !disabled && !readOnly ? (row) => update({ row: row.value }, "commit") : void 0,
                 rowActionLabel: (row) => {
                   var _a2;
-                  return `Open ${cellText$1(row.cells[((_a2 = columns2[0]) == null ? void 0 : _a2.key) ?? ""])}`;
+                  return `Open ${cellText$1(row.cells[((_a2 = columns[0]) == null ? void 0 : _a2.key) ?? ""])}`;
                 },
                 headerAccessory: (column) => {
                   const filter = filterFor.get(column.key);

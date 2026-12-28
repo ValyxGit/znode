@@ -21,6 +21,8 @@
  * Motion: the active pill is a single absolutely-positioned element that
  * slides between tabs (mirrors the Sidebar active pill). First paint snaps
  * with `gsap.set`; subsequent moves animate.
+ *
+ * Width: tabs that don't fit scroll sideways inside the bar, and the active tab is brought into view.
  */
 import { type ComponentType } from 'react';
 export interface PillTab<T extends string = string> {

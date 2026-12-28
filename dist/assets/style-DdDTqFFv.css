@@ -1345,6 +1345,10 @@
     flex: 1 !important;
   }
 
+  .flex-\[1_1_240px\] {
+    flex: 240px !important;
+  }
+
   .shrink {
     flex-shrink: 1 !important;
   }
@@ -1436,6 +1440,10 @@
     scroll-padding-block: var(--spacing) !important;
   }
 
+  .\[scrollbar-width\:none\] {
+    scrollbar-width: none !important;
+  }
+
   .list-decimal {
     list-style-type: decimal !important;
   }
@@ -1452,28 +1460,12 @@
     appearance: none !important;
   }
 
-  .grid-cols-1 {
-    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-  }
-
-  .grid-cols-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  .grid-cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-
-  .grid-cols-4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  }
-
   .grid-cols-\[1\.5rem_minmax\(0\,1fr\)\] {
     grid-template-columns: 1.5rem minmax(0, 1fr) !important;
   }
 
-  .grid-cols-\[auto_minmax\(0\,1fr\)\] {
-    grid-template-columns: auto minmax(0, 1fr) !important;
+  .grid-cols-\[fit-content\(45\%\)_minmax\(0\,1fr\)\] {
+    grid-template-columns: fit-content(45%) minmax(0, 1fr) !important;
   }
 
   .grid-cols-\[minmax\(0\,144px\)_minmax\(0\,1fr\)\] {
@@ -1642,6 +1634,10 @@
     column-gap: calc(var(--spacing) * 7) !important;
   }
 
+  .gap-y-0\.5 {
+    row-gap: calc(var(--spacing) * .5) !important;
+  }
+
   .gap-y-1 {
     row-gap: var(--spacing) !important;
   }
@@ -1702,6 +1698,10 @@
 
   .overflow-y-auto {
     overflow-y: auto !important;
+  }
+
+  .overflow-y-hidden {
+    overflow-y: hidden !important;
   }
 
   .rounded {

@@ -50,4 +50,4 @@ const __mfImport = (src) =>
   if (__mfReactServerModuleCache?.pendingShareLoads) {
     await Promise.all(__mfReactServerModuleCache.pendingShareLoads);
   }
-})().then(() => __mfImport("./federation-2_Ej7z6h.js"));
+})().then(() => __mfImport("./federation-C8uE07QD.js"));
