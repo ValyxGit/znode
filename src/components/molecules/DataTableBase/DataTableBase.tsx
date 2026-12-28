@@ -11,7 +11,8 @@ import { CheckboxBase } from '@/components/atoms/Checkbox';
 import { StatusBadgeBase } from '@/components/atoms/StatusBadge';
 import { DragVerticalIcon, Icon } from '@/icons';
 import { cn } from '@/lib/utils';
-import type { DataTableCell, DataTableColumn, DataTableRow } from './DataTable.schema';
+import type { DataTableCell, DataTableColumn, DataTableRow } from './DataTableBase.schema';
+import { cellFile, type DataTableFile } from './tableFile';
 
 /** Body rows in view under the heading before the table scrolls, unless `maxHeight` is given. */
 export const VISIBLE_ROWS = 5;
@@ -98,6 +99,10 @@ export type DataTableBaseProps = {
   /** Makes rows activatable (click or Enter on the first cell), e.g. to open the records behind a result. */
   onRowActivate?: (row: DataTableRow) => void;
   rowActionLabel?: (row: DataTableRow) => string;
+  /** The API origin, put in front of each cell's `href`. */
+  fileBaseUrl?: string;
+  /** Opens a cell's Excel or CSV file; the parent shows it in a SpreadsheetPanel. Without it every file downloads. */
+  onPreviewFile?: (file: DataTableFile) => void;
   className?: string;
 };
 
@@ -106,12 +111,45 @@ export function cellText(cell: DataTableCell | undefined): string {
   return typeof cell === 'string' ? cell : [cell.text, cell.description].filter(Boolean).join(' ');
 }
 
+/** The text of a cell with a file: a button that opens it in the side panel, or a download link. */
+function FileLink({
+  file,
+  onPreview,
+  children,
+}: {
+  file: DataTableFile;
+  onPreview?: (file: DataTableFile) => void;
+  children: ReactNode;
+}) {
+  const className =
+    // Above the row's own button, which covers the whole row.
+    'relative z-[1] inline-block max-w-full cursor-pointer rounded-sm text-start text-p-xs text-brand-600 underline underline-offset-2 outline-none hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:text-brand-500';
+  if (file.preview && onPreview) {
+    return (
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`Preview ${file.name}`}
+        className={className}
+        onClick={() => onPreview(file)}
+      >
+        {children}
+      </button>
+    );
+  }
+  return (
+    <a href={file.url} download={file.name} aria-label={`Download ${file.name}`} className={className}>
+      {children}
+    </a>
+  );
+}
+
 const alignEnd = (column: DataTableColumn) => (column.align ?? (column.kind === 'number' ? 'end' : 'start')) === 'end';
 
 /**
  * A table whose heading stays in view while the rows scroll both ways. It shows the heading and up to
  * {@link VISIBLE_ROWS} rows (or `maxHeight` pixels). The user can drag a heading's edge to resize its column
- * (double-click resets it) and its grip to move it. Widths and order are this component's own state: they are not
+ * (double-click resets it) and its grip to move it. A cell with `href` links to its file. Widths and order are this component's own state: they are not
  * part of any value and reset when it mounts again. Composed by DataTable, ResultsTable, EvidencePanel and
  * RecipientReview.
  */
@@ -127,6 +165,8 @@ export function DataTableBase({
   selection,
   onRowActivate,
   rowActionLabel,
+  fileBaseUrl,
+  onPreviewFile,
   className,
 }: DataTableBaseProps) {
   const compact = density === 'compact';
@@ -307,13 +347,22 @@ export function DataTableBase({
     if (cell === undefined || cell === '') return null;
     const { text, description, tone } =
       typeof cell === 'string' ? { text: cell, description: undefined, tone: undefined } : cell;
-    if (column.kind === 'badge') return <StatusBadgeBase label={text} tone={tone} />;
+    const file = cellFile(cell, fileBaseUrl);
+    const link = (content: ReactNode) =>
+      file ? (
+        <FileLink file={file} onPreview={onPreviewFile}>
+          {content}
+        </FileLink>
+      ) : (
+        content
+      );
+    if (column.kind === 'badge') return link(<StatusBadgeBase label={text} tone={tone} />);
     const highlighted = primary && selection?.highlight && selection.selected.has(row.value);
     const main = (
       <span
         className={cn(
           'block whitespace-pre-line',
-          column.emphasis && 'text-brand-500',
+          column.emphasis && !file && 'text-brand-500',
           highlighted && 'text-brand-700',
         )}
       >
@@ -325,15 +374,15 @@ export function DataTableBase({
         {primary && onRowActivate ? (
           <button
             type="button"
+            data-row-action=""
             aria-label={rowActionLabel?.(row)}
             className="block w-full cursor-pointer text-start text-p-xs font-normal outline-none after:absolute after:inset-0 after:content-['']"
             onClick={() => onRowActivate(row)}
           >
-            {main}
+            {!file && main}
           </button>
-        ) : (
-          main
-        )}
+        ) : null}
+        {(file || !primary || !onRowActivate) && link(main)}
         {description && <span className="block text-muted-foreground">{description}</span>}
       </>
     );
@@ -455,7 +504,7 @@ export function DataTableBase({
                   key={row.value}
                   className={cn(
                     onRowActivate &&
-                      'relative hover:bg-neutral-50 has-[button:focus-visible]:outline-2 has-[button:focus-visible]:-outline-offset-2 has-[button:focus-visible]:outline-brand-500 dark:hover:bg-muted',
+                      'relative hover:bg-neutral-50 has-[[data-row-action]:focus-visible]:outline-2 has-[[data-row-action]:focus-visible]:-outline-offset-2 has-[[data-row-action]:focus-visible]:outline-brand-500 dark:hover:bg-muted',
                   )}
                 >
                   {selection && (

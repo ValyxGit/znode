@@ -1,7 +1,7 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { StatusToneSchema } from '@/components/atoms/StatusBadge';
 import { MetricSchema } from '@/components/atoms/SummaryMetrics';
-import { DataTableColumnSchema, DataTableRowSchema } from '@/components/molecules/DataTable';
+import { DataTableColumnSchema, DataTableRowSchema, FileBaseUrlSchema } from '@/components/molecules/DataTableBase';
 import { displayProps, hostSupplied, type ComponentMeta } from '@/contract';
 
 const DetailSchema = Type.Object(
@@ -62,6 +62,7 @@ export const EvidencePanelPropsSchema = displayProps({
     Type.String({ ...hostSupplied, description: 'Link to the full records. Filled by the host.' }),
   ),
   detailsLabel: Type.Optional(Type.String({ description: 'Text of the details link. Default "Open details".' })),
+  baseUrl: Type.Optional(FileBaseUrlSchema),
 });
 
 export type EvidencePanelProps = Static<typeof EvidencePanelPropsSchema>;

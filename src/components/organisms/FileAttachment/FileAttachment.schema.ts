@@ -1,12 +1,7 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { UPLOAD_BASE_PATTERN } from '@/components/atoms/FileDropTarget';
 import { displayProps, hostSupplied, type ComponentMeta } from '@/contract';
-
-/**
- * The only link a FileAttachment takes: Valyx's file route on its own API, as a path. The model can write cards, so
- * the pattern is what stops it putting any other link (another host, a script) in front of the user.
- */
-export const FILE_SRC_PATTERN = '^/aiWorkflow/documents/file\\?documentRef=\\S+$';
+import { FILE_SRC_PATTERN } from '@/lib/links';
 
 export const FileAttachmentPropsSchema = displayProps({
   name: Type.String({

@@ -1,6 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { MetricSchema } from '@/components/atoms/SummaryMetrics';
-import { DataTableColumnSchema, DataTableRowSchema } from '@/components/molecules/DataTable';
+import { DataTableColumnSchema, DataTableRowSchema, FileBaseUrlSchema } from '@/components/molecules/DataTableBase';
 import { fieldProps, hostSupplied, type ComponentMeta } from '@/contract';
 
 export const ResultsTableValueSchema = Type.Object(
@@ -65,6 +65,7 @@ export const ResultsTablePropsSchema = fieldProps(ResultsTableValueSchema, {
         'Table height in pixels after which rows scroll under a fixed heading. Default: the heading and 5 rows.',
     }),
   ),
+  baseUrl: Type.Optional(FileBaseUrlSchema),
 });
 
 export type ResultsTableProps = Static<typeof ResultsTablePropsSchema>;

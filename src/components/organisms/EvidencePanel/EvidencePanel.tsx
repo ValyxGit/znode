@@ -1,8 +1,9 @@
-import { Fragment, useId, type ReactNode } from 'react';
+import { Fragment, useId, useState, type ReactNode } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { StatusBadgeBase } from '@/components/atoms/StatusBadge';
 import { SummaryMetricsBase } from '@/components/atoms/SummaryMetrics';
-import { DataTableBase } from '@/components/molecules/DataTable';
+import { DataTableBase, type DataTableFile } from '@/components/molecules/DataTableBase';
+import { SpreadsheetPanel } from '@/components/molecules/Spreadsheet';
 import { defineComponent } from '@/contract';
 import { EvidencePanelPropsSchema, evidencePanelMeta } from './EvidencePanel.schema';
 
@@ -18,9 +19,10 @@ export const EvidencePanel = defineComponent({
   category: 'display',
   propsSchema: EvidencePanelPropsSchema,
   meta: evidencePanelMeta,
-  render: function EvidencePanelView({ props }) {
-    const { summary, sections = [], footnote, detailsUrl, detailsLabel = 'Open details' } = props;
+  render: function EvidencePanelView({ props, ctx }) {
+    const { summary, sections = [], footnote, detailsUrl, detailsLabel = 'Open details', baseUrl } = props;
     const id = useId();
+    const [file, setFile] = useState<DataTableFile | null>(null);
 
     const sectionNodes = sections.map((section, index) => (
       <div key={`${section.label}-${index}`} className="flex min-w-0 flex-col gap-2">
@@ -38,6 +40,8 @@ export const EvidencePanel = defineComponent({
           columns={section.columns}
           rows={section.rows}
           emptyMessage={section.emptyMessage}
+          fileBaseUrl={baseUrl}
+          onPreviewFile={setFile}
           labelledBy={`${id}-section-${index}`}
           describedBy={section.description ? `${id}-section-${index}-description` : undefined}
         />
@@ -97,6 +101,14 @@ export const EvidencePanel = defineComponent({
             {link}
           </div>
         )}
+        <SpreadsheetPanel
+          {...ctx.child('sheet')}
+          open={file !== null}
+          onOpenChange={() => setFile(null)}
+          src={file?.url}
+          fileName={file?.name}
+          format={file?.format}
+        />
       </article>
     );
   },

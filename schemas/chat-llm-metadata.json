@@ -460,6 +460,10 @@
       "whenToUse": "The agent needs credentials to sign in somewhere on the user's behalf, e.g. the GST portal or a bank. The host fills the saved credentials."
     },
     {
+      "component": "DataTable",
+      "whenToUse": "Showing the records behind a result so the user can check them, e.g. the invoices a total was built from, or a list of files with their details: put `href` on the cell with the file name. For searching and filtering, use ResultsTable."
+    },
+    {
       "component": "DateRange",
       "whenToUse": "The main question of a card is \"which period?\" and you can offer at least one preset period (`options` needs one or more), e.g. \"Q1 FY27\" or \"Last financial year\" for a reconciliation. Without presets, use DateRangeFields."
     },
@@ -506,10 +510,6 @@
     {
       "component": "Combobox",
       "whenToUse": "Several answers from a long list (dozens of options) where space is tight. For a short visible list use CheckboxList."
-    },
-    {
-      "component": "DataTable",
-      "whenToUse": "Showing the records behind a result so the user can check them, e.g. the invoices a total was built from. For searching and filtering, use ResultsTable."
     },
     {
       "component": "DateRangeFields",
@@ -783,6 +783,239 @@
       "example": {
         "fieldName": "gstLogin",
         "label": "Sign in to the GST portal"
+      }
+    },
+    {
+      "name": "DataTable",
+      "tier": "organism",
+      "category": "display",
+      "description": "A read-only table of records with a heading, optional muted second lines, status badges and links to files. An Excel or CSV file can open in a side panel.",
+      "whenToUse": "Showing the records behind a result so the user can check them, e.g. the invoices a total was built from, or a list of files with their details: put `href` on the cell with the file name. For searching and filtering, use ResultsTable.",
+      "whenNotToUse": "Not when the user needs to search, filter or open rows (ResultsTable). Not for cells the user should edit (Spreadsheet). Not for one file on its own (FileAttachment).",
+      "propsSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "label": {
+            "description": "Heading above the table.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Muted line under the heading, e.g. the source.",
+            "type": "string"
+          },
+          "columns": {
+            "minItems": 1,
+            "maxItems": 12,
+            "description": "The columns, in order. Each row's `cells` are keyed by their `key`.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "key",
+                "label"
+              ],
+              "properties": {
+                "key": {
+                  "minLength": 1,
+                  "description": "Key of this column in each row's `cells`.",
+                  "type": "string"
+                },
+                "label": {
+                  "description": "Column heading.",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "\"text\" (default). \"number\": right-aligned, tabular figures. \"badge\": the cell text in a StatusBadge coloured by the cell's `tone`.",
+                  "anyOf": [
+                    {
+                      "const": "text",
+                      "type": "string"
+                    },
+                    {
+                      "const": "number",
+                      "type": "string"
+                    },
+                    {
+                      "const": "badge",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "align": {
+                  "description": "Text alignment. Default \"start\", or \"end\" for numbers.",
+                  "anyOf": [
+                    {
+                      "const": "start",
+                      "type": "string"
+                    },
+                    {
+                      "const": "end",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "emphasis": {
+                  "description": "Show this column's values in the brand colour, e.g. a difference.",
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "rows": {
+            "description": "One row per record, in the order shown.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "value",
+                "cells"
+              ],
+              "properties": {
+                "value": {
+                  "minLength": 1,
+                  "description": "Identifies the row in answers, e.g. a record ID.",
+                  "type": "string"
+                },
+                "cells": {
+                  "description": "Cell per column `key`. Missing cells are blank.",
+                  "type": "object",
+                  "patternProperties": {
+                    "^(.*)$": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "text"
+                          ],
+                          "properties": {
+                            "text": {
+                              "description": "Main text. A line break (\"\\n\") starts a new line.",
+                              "type": "string"
+                            },
+                            "description": {
+                              "description": "Muted line under the text, e.g. an ID.",
+                              "type": "string"
+                            },
+                            "tone": {
+                              "description": "Colour of the badge. Default \"neutral\" (grey).",
+                              "anyOf": [
+                                {
+                                  "const": "neutral",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "success",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "warning",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "danger",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "brand",
+                                  "type": "string"
+                                }
+                              ]
+                            },
+                            "href": {
+                              "pattern": "^/aiWorkflow/documents/file\\?documentRef=\\S+$",
+                              "maxLength": 2048,
+                              "description": "Makes the text a link to a file, exactly as given to you: \"/aiWorkflow/documents/file?documentRef=<reference, URL-encoded>\". Never another link. Clicking it downloads the file, or opens it with `isPreviewable`. Use the file name as `text`, e.g. \"seller-ledger.xlsx\".",
+                              "type": "string"
+                            },
+                            "isPreviewable": {
+                              "description": "With `href`: true opens an .xlsx, .xls or .csv file in a side panel as a spreadsheet, with its download. Any other file still downloads. Default false.",
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "emptyMessage": {
+            "description": "Shown when there are no rows. Default \"No records\".",
+            "type": "string"
+          },
+          "maxHeight": {
+            "minimum": 120,
+            "description": "Height in pixels after which the rows scroll under a fixed heading. Default: the heading and 5 rows.",
+            "type": "integer"
+          }
+        }
+      },
+      "example": {
+        "label": "Expected records",
+        "description": "Project source records",
+        "columns": [
+          {
+            "key": "date",
+            "label": "Date"
+          },
+          {
+            "key": "document",
+            "label": "Document"
+          },
+          {
+            "key": "reference",
+            "label": "Reference"
+          },
+          {
+            "key": "source",
+            "label": "Source record"
+          },
+          {
+            "key": "amount",
+            "label": "Amount",
+            "kind": "number"
+          }
+        ],
+        "rows": [
+          {
+            "value": "r5",
+            "cells": {
+              "date": "09 Nov 2026",
+              "document": "DOC-05\nDOC-05",
+              "reference": "REF-05",
+              "source": {
+                "text": "SOURCE-05\nSOURCE-05",
+                "description": "Row 2"
+              },
+              "amount": "12"
+            }
+          },
+          {
+            "value": "r6",
+            "cells": {
+              "date": "23 Nov 2026",
+              "document": "DOC-06\nDOC-06",
+              "reference": "REF-06",
+              "source": {
+                "text": "SOURCE-06\nSOURCE-06",
+                "description": "Row 3"
+              },
+              "amount": "6"
+            }
+          }
+        ]
       }
     },
     {
@@ -1761,6 +1994,16 @@
                                         "type": "string"
                                       }
                                     ]
+                                  },
+                                  "href": {
+                                    "pattern": "^/aiWorkflow/documents/file\\?documentRef=\\S+$",
+                                    "maxLength": 2048,
+                                    "description": "Makes the text a link to a file, exactly as given to you: \"/aiWorkflow/documents/file?documentRef=<reference, URL-encoded>\". Never another link. Clicking it downloads the file, or opens it with `isPreviewable`. Use the file name as `text`, e.g. \"seller-ledger.xlsx\".",
+                                    "type": "string"
+                                  },
+                                  "isPreviewable": {
+                                    "description": "With `href`: true opens an .xlsx, .xls or .csv file in a side panel as a spreadsheet, with its download. Any other file still downloads. Default false.",
+                                    "type": "boolean"
                                   }
                                 }
                               }
@@ -2485,8 +2728,8 @@
             }
           },
           "differences": {
-            "description": "The table of differences under the ledgers, e.g. \"Balance differences\" by category.",
             "additionalProperties": false,
+            "description": "The table of differences under the ledgers, e.g. \"Balance differences\" by category.",
             "type": "object",
             "required": [
               "columns",
@@ -2624,6 +2867,16 @@
                                       "type": "string"
                                     }
                                   ]
+                                },
+                                "href": {
+                                  "pattern": "^/aiWorkflow/documents/file\\?documentRef=\\S+$",
+                                  "maxLength": 2048,
+                                  "description": "Makes the text a link to a file, exactly as given to you: \"/aiWorkflow/documents/file?documentRef=<reference, URL-encoded>\". Never another link. Clicking it downloads the file, or opens it with `isPreviewable`. Use the file name as `text`, e.g. \"seller-ledger.xlsx\".",
+                                  "type": "string"
+                                },
+                                "isPreviewable": {
+                                  "description": "With `href`: true opens an .xlsx, .xls or .csv file in a side panel as a spreadsheet, with its download. Any other file still downloads. Default false.",
+                                  "type": "boolean"
                                 }
                               }
                             }
@@ -3044,6 +3297,16 @@
                                   "type": "string"
                                 }
                               ]
+                            },
+                            "href": {
+                              "pattern": "^/aiWorkflow/documents/file\\?documentRef=\\S+$",
+                              "maxLength": 2048,
+                              "description": "Makes the text a link to a file, exactly as given to you: \"/aiWorkflow/documents/file?documentRef=<reference, URL-encoded>\". Never another link. Clicking it downloads the file, or opens it with `isPreviewable`. Use the file name as `text`, e.g. \"seller-ledger.xlsx\".",
+                              "type": "string"
+                            },
+                            "isPreviewable": {
+                              "description": "With `href`: true opens an .xlsx, .xls or .csv file in a side panel as a spreadsheet, with its download. Any other file still downloads. Default false.",
+                              "type": "boolean"
                             }
                           }
                         }
@@ -3869,229 +4132,6 @@
             "value": "umbrella",
             "label": "Umbrella Pharma",
             "disabled": true
-          }
-        ]
-      }
-    },
-    {
-      "name": "DataTable",
-      "tier": "molecule",
-      "category": "display",
-      "description": "A read-only table of records with a heading, optional muted second lines and status badges.",
-      "whenToUse": "Showing the records behind a result so the user can check them, e.g. the invoices a total was built from. For searching and filtering, use ResultsTable.",
-      "whenNotToUse": "Not when the user needs to search, filter or open rows (ResultsTable). Not for cells the user should edit (Spreadsheet).",
-      "propsSchema": {
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "columns",
-          "rows"
-        ],
-        "properties": {
-          "label": {
-            "description": "Heading above the table.",
-            "type": "string"
-          },
-          "description": {
-            "description": "Muted line under the heading, e.g. the source.",
-            "type": "string"
-          },
-          "columns": {
-            "minItems": 1,
-            "maxItems": 12,
-            "description": "The columns, in order. Each row's `cells` are keyed by their `key`.",
-            "type": "array",
-            "items": {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "key",
-                "label"
-              ],
-              "properties": {
-                "key": {
-                  "minLength": 1,
-                  "description": "Key of this column in each row's `cells`.",
-                  "type": "string"
-                },
-                "label": {
-                  "description": "Column heading.",
-                  "type": "string"
-                },
-                "kind": {
-                  "description": "\"text\" (default). \"number\": right-aligned, tabular figures. \"badge\": the cell text in a StatusBadge coloured by the cell's `tone`.",
-                  "anyOf": [
-                    {
-                      "const": "text",
-                      "type": "string"
-                    },
-                    {
-                      "const": "number",
-                      "type": "string"
-                    },
-                    {
-                      "const": "badge",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "align": {
-                  "description": "Text alignment. Default \"start\", or \"end\" for numbers.",
-                  "anyOf": [
-                    {
-                      "const": "start",
-                      "type": "string"
-                    },
-                    {
-                      "const": "end",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "emphasis": {
-                  "description": "Show this column's values in the brand colour, e.g. a difference.",
-                  "type": "boolean"
-                }
-              }
-            }
-          },
-          "rows": {
-            "description": "One row per record, in the order shown.",
-            "type": "array",
-            "items": {
-              "additionalProperties": false,
-              "type": "object",
-              "required": [
-                "value",
-                "cells"
-              ],
-              "properties": {
-                "value": {
-                  "minLength": 1,
-                  "description": "Identifies the row in answers, e.g. a record ID.",
-                  "type": "string"
-                },
-                "cells": {
-                  "description": "Cell per column `key`. Missing cells are blank.",
-                  "type": "object",
-                  "patternProperties": {
-                    "^(.*)$": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "additionalProperties": false,
-                          "type": "object",
-                          "required": [
-                            "text"
-                          ],
-                          "properties": {
-                            "text": {
-                              "description": "Main text. A line break (\"\\n\") starts a new line.",
-                              "type": "string"
-                            },
-                            "description": {
-                              "description": "Muted line under the text, e.g. an ID.",
-                              "type": "string"
-                            },
-                            "tone": {
-                              "description": "Colour of the badge. Default \"neutral\" (grey).",
-                              "anyOf": [
-                                {
-                                  "const": "neutral",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "success",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "warning",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "danger",
-                                  "type": "string"
-                                },
-                                {
-                                  "const": "brand",
-                                  "type": "string"
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "emptyMessage": {
-            "description": "Shown when there are no rows. Default \"No records\".",
-            "type": "string"
-          },
-          "maxHeight": {
-            "minimum": 120,
-            "description": "Height in pixels after which the rows scroll under a fixed heading. Default: the heading and 5 rows.",
-            "type": "integer"
-          }
-        }
-      },
-      "example": {
-        "label": "Expected records",
-        "description": "Project source records",
-        "columns": [
-          {
-            "key": "date",
-            "label": "Date"
-          },
-          {
-            "key": "document",
-            "label": "Document"
-          },
-          {
-            "key": "reference",
-            "label": "Reference"
-          },
-          {
-            "key": "source",
-            "label": "Source record"
-          },
-          {
-            "key": "amount",
-            "label": "Amount",
-            "kind": "number"
-          }
-        ],
-        "rows": [
-          {
-            "value": "r5",
-            "cells": {
-              "date": "09 Nov 2026",
-              "document": "DOC-05\nDOC-05",
-              "reference": "REF-05",
-              "source": {
-                "text": "SOURCE-05\nSOURCE-05",
-                "description": "Row 2"
-              },
-              "amount": "12"
-            }
-          },
-          {
-            "value": "r6",
-            "cells": {
-              "date": "23 Nov 2026",
-              "document": "DOC-06\nDOC-06",
-              "reference": "REF-06",
-              "source": {
-                "text": "SOURCE-06\nSOURCE-06",
-                "description": "Row 3"
-              },
-              "amount": "6"
-            }
           }
         ]
       }

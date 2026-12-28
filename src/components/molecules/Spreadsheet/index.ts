@@ -1,5 +1,5 @@
 export { Spreadsheet } from './Spreadsheet';
-export { rowsThatFit } from './gridSizes';
+export { SpreadsheetPanel, type SpreadsheetPanelProps } from './SpreadsheetPanel';
 export {
   SheetSchema,
   SpreadsheetPropsSchema,
@@ -17,6 +17,5 @@ export {
   detectCsvDelimiter,
   parseAddress,
   parseClipboard,
-  resolveFormat,
   tidyRows,
 } from './spreadsheetFile';

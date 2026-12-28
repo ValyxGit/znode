@@ -18,6 +18,9 @@ import { cn } from '@/lib/utils';
 
 const ContainerContext = createContext<HTMLElement | null | undefined>(undefined);
 
+/** The panel this content is in: undefined outside a panel, null until that panel is mounted. */
+const OuterPanelContext = createContext<HTMLElement | null | undefined>(undefined);
+
 /**
  * The host wraps its cards in this to say where side panels go: `container` is the element the panel shares with the
  * chat, a `relative` flex row whose other child (the chat) shrinks and grows as the panel is resized. Pass null until that element is mounted.
@@ -43,14 +46,18 @@ export type SidePanelProps = {
  * SidePanelContainer; without one, the window), and the chat stays usable: no overlay, no sliding in. Dragging its edge
  * changes its width, and the chat takes the rest; the width is kept for the next panel. On a small screen it covers
  * the parent. The content mounts only while the panel is open, and stays in the caller's React tree, so its
- * events reach the caller as usual. One panel is open per parent: opening another closes the first.
+ * events reach the caller as usual. One panel is open per parent: opening another closes the first. A panel opened from
+ * inside a panel (a file of a table shown there) covers that one instead, and closing it goes back.
  * The close button or Esc inside the panel closes it.
  */
 export function SidePanel({ open, onOpenChange, ...panel }: SidePanelProps) {
-  const container = useContext(ContainerContext);
+  const host = useContext(ContainerContext);
+  const outer = useContext(OuterPanelContext);
+  const container = outer === undefined ? host : outer;
   if (!open || container === null) return null;
+  const placement = outer ? 'nested' : container ? 'docked' : 'window';
   return createPortal(
-    <Panel {...panel} docked={container !== undefined} onClose={() => onOpenChange(false)} />,
+    <Panel {...panel} placement={placement} onClose={() => onOpenChange(false)} />,
     container ?? document.body,
   );
 }
@@ -75,13 +82,16 @@ function widthLimits(parentWidth: number) {
 const openPanels = new WeakMap<Element, { current: () => void }>();
 
 type PanelProps = Pick<SidePanelProps, 'label' | 'closeLabel' | 'children' | 'className'> & {
-  docked: boolean;
+  /** Beside the chat, over half the window, or covering the panel it was opened from. */
+  placement: 'docked' | 'window' | 'nested';
   onClose: () => void;
 };
 
-function Panel({ label, closeLabel = 'Close', children, className, docked, onClose }: PanelProps) {
+function Panel({ label, closeLabel = 'Close', children, className, placement, onClose }: PanelProps) {
   const labelId = useId();
   const ref = useRef<HTMLElement>(null);
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const nested = placement === 'nested';
   const close = useRef(onClose);
   const [width, setWidth] = useState(chosenWidth);
   useLayoutEffect(() => {
@@ -94,16 +104,23 @@ function Panel({ label, closeLabel = 'Close', children, className, docked, onClo
     if (!panel || !parent) return;
     openPanels.get(parent)?.current();
     openPanels.set(parent, close);
+    setElement(panel);
 
     const opener = document.activeElement;
+    // What a nested panel covers can't be reached until it closes, except the outer panel's edge.
+    const covered = nested
+      ? [...parent.children].filter((child) => child !== panel && child.getAttribute('role') !== 'separator')
+      : [];
+    for (const child of covered) child.setAttribute('inert', '');
     // Focus the panel, not its first control: the close button would open with a focus ring.
     panel.focus({ preventScroll: true });
     return () => {
       if (openPanels.get(parent) === close) openPanels.delete(parent);
+      for (const child of covered) child.removeAttribute('inert');
       // Give focus back only if the panel still has it: the user may be typing in the chat, or in the next panel.
       if (panel.contains(document.activeElement) && opener instanceof HTMLElement) opener.focus();
     };
-  }, []);
+  }, [nested]);
 
   function onKeyDown(event: KeyboardEvent) {
     // A menu or a cell being edited handles its own Esc first.
@@ -133,13 +150,15 @@ function Panel({ label, closeLabel = 'Close', children, className, docked, onClo
       tabIndex={-1}
       onKeyDown={onKeyDown}
       className={cn(
-        'flex w-(--side-panel-width) min-w-0 shrink-0 flex-col border-s border-border bg-background text-foreground outline-none max-md:inset-0 max-md:w-full',
-        docked ? 'relative max-md:absolute max-md:z-10' : 'fixed inset-y-0 inset-e-0 z-50',
+        'flex min-w-0 shrink-0 flex-col bg-background text-foreground outline-none',
+        nested ? 'absolute inset-0 z-10' : 'w-(--side-panel-width) border-s border-border max-md:inset-0 max-md:w-full',
+        placement === 'docked' && 'relative max-md:absolute max-md:z-10',
+        placement === 'window' && 'fixed inset-y-0 inset-e-0 z-50',
         className,
       )}
       style={panelStyle}
     >
-      <ResizeHandle panel={ref} width={width} onResize={resize} />
+      {!nested && <ResizeHandle panel={ref} width={width} onResize={resize} />}
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-5">
         <h2
           id={labelId}
@@ -157,7 +176,9 @@ function Panel({ label, closeLabel = 'Close', children, className, docked, onClo
           <Icon icon={CancelIcon} size={16} aria-hidden="true" />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto p-5">{children}</div>
+      <div className="min-h-0 flex-1 overflow-auto p-5">
+        <OuterPanelContext.Provider value={element}>{children}</OuterPanelContext.Provider>
+      </div>
     </section>
   );
 }

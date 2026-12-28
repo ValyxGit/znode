@@ -1,3 +1,9 @@
+/**
+ * The only link to a file that card JSON may carry: Valyx's file route on its own API, as a path. The model can write
+ * cards, so the pattern is what stops it putting any other link (another host, a script) in front of the user.
+ */
+export const FILE_SRC_PATTERN = '^/aiWorkflow/documents/file\\?documentRef=\\S+$';
+
 /** Schemes that run code when a link is followed, instead of opening or downloading something. */
 const SCRIPT_SCHEMES = new Set(['javascript:', 'vbscript:']);
 

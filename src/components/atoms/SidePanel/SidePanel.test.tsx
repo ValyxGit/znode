@@ -77,6 +77,34 @@ describe('SidePanel', () => {
     expect(screen.getByRole('region', { name: 'a.csv' })).toBeInTheDocument();
   });
 
+  it('covers the panel it is opened from, and goes back to it when closed', async () => {
+    render(
+      <Host>
+        <Opener label="report">
+          <Opener label="ledger.xlsx" />
+        </Opener>
+      </Host>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Open report' }));
+    const outer = screen.getByRole('region', { name: 'report' });
+    const opener = screen.getByRole('button', { name: 'Open ledger.xlsx' });
+    await userEvent.click(opener);
+
+    const inner = screen.getByRole('region', { name: 'ledger.xlsx' });
+    expect(inner.parentElement).toBe(outer);
+    expect(inner).toHaveFocus();
+    expect(opener.closest('[inert]')).not.toBeNull();
+    // Only the outer panel has an edge to drag.
+    expect(screen.getAllByRole('separator')).toHaveLength(1);
+
+    // Esc closes only the inner one.
+    await userEvent.keyboard('{Escape}');
+    expect(inner).not.toBeInTheDocument();
+    expect(outer).toBeInTheDocument();
+    expect(opener.closest('[inert]')).toBeNull();
+    expect(opener).toHaveFocus();
+  });
+
   it('closes with its button or Esc, and gives focus back', async () => {
     render(
       <Host>

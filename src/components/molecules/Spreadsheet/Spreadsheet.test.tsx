@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import * as XLSX from 'xlsx';
 import { describe, expect, it, vi } from 'vitest';
+import { resolveFormat } from '@/lib/spreadsheetFormat';
 import { Spreadsheet } from './Spreadsheet';
 import { rowsThatFit } from './gridSizes';
 import { amountOf, sortKeys } from './sortKeys';
@@ -13,7 +14,6 @@ import {
   loadWorkbook,
   parseAddress,
   parseClipboard,
-  resolveFormat,
   resolveLink,
   tidyRows,
 } from './spreadsheetFile';

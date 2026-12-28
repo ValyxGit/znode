@@ -1,7 +1,8 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { ButtonBase } from '@/components/atoms/Button/ButtonBase';
 import { BalanceBreakdown } from '@/components/molecules/BalanceBreakdown';
-import { DataTable } from '@/components/molecules/DataTable';
+import { DataTableSection, type DataTableFile } from '@/components/molecules/DataTableBase';
+import { SpreadsheetPanel } from '@/components/molecules/Spreadsheet';
 import { FieldFrame, defineComponent } from '@/contract';
 import {
   ReconciliationSummaryPropsSchema,
@@ -34,10 +35,11 @@ export const ReconciliationSummary = defineComponent({
       difference,
       downloadUrl,
       downloadLabel = 'Download report',
+      baseUrl,
     } = props;
     const labelId = useId();
     const descriptionId = useId();
-    const table = ctx.child('differences');
+    const [file, setFile] = useState<DataTableFile | null>(null);
 
     const download = downloadUrl && !disabled && (
       <ButtonBase asChild variant="secondary" size="icon-sm">
@@ -80,9 +82,17 @@ export const ReconciliationSummary = defineComponent({
           </div>
           {differences && (
             <div className="mt-3">
-              <DataTable {...differences} onError={table.onError} />
+              <DataTableSection {...differences} fileBaseUrl={baseUrl} onPreviewFile={setFile} />
             </div>
           )}
+          <SpreadsheetPanel
+            {...ctx.child('sheet')}
+            open={file !== null}
+            onOpenChange={() => setFile(null)}
+            src={file?.url}
+            fileName={file?.name}
+            format={file?.format}
+          />
           {differenceLabel && difference !== undefined && (
             <div className="flex min-w-0 items-center gap-2 rounded-tile border border-border bg-neutral-50 p-3 text-p-sm font-medium text-foreground dark:bg-muted">
               <span className="min-w-0 flex-1 break-words">{differenceLabel}</span>

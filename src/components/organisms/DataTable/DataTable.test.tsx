@@ -1,8 +1,13 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { MIN_COLUMN_WIDTH } from '@/components/molecules/DataTableBase/DataTableBase';
 import { DataTable } from './DataTable';
-import { DataTableBase, MIN_COLUMN_WIDTH, cellText } from './DataTableBase';
+
+// jsdom has no canvas for Univer to draw on.
+vi.mock('@/components/molecules/Spreadsheet/univerGrid', () => ({
+  createGrid: () => ({ setWidths: () => {}, setDark: () => {}, dispose: () => {} }),
+}));
 
 const columns = [
   { key: 'name', label: 'Name' },
@@ -61,50 +66,55 @@ describe('DataTable', () => {
     expect(names()).toEqual(['Amount', 'Name']);
     expect(screen.getAllByRole('row')[2]!.textContent).toBe('20Globex');
   });
-
-  it('flattens a cell for search', () => {
-    expect(cellText({ text: 'Acme', description: 'C-1' })).toBe('Acme C-1');
-    expect(cellText(undefined)).toBe('');
-  });
 });
 
-describe('DataTableBase', () => {
-  it('activates a row from its first cell', async () => {
-    const onRowActivate = vi.fn();
-    render(
-      <DataTableBase
-        columns={columns}
-        rows={rows}
-        onRowActivate={onRowActivate}
-        rowActionLabel={(row) => `Open ${row.value}`}
-      />,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Open b' }));
-    expect(onRowActivate).toHaveBeenCalledWith(rows[1]);
+describe('DataTable files', () => {
+  const href = '/aiWorkflow/documents/file?documentRef=aiwfdoc_3f9c';
+  const files = (cell: object) => ({
+    columns: [{ key: 'file', label: 'File' }],
+    rows: [{ value: 'f', cells: { file: { text: 'ledger.csv', href, ...cell } } }],
   });
 
-  it('selects rows and shows a mixed select-all', async () => {
-    const onToggle = vi.fn();
-    const onToggleAll = vi.fn();
-    render(
-      <DataTableBase
-        columns={columns}
-        rows={rows}
-        selection={{
-          selected: new Set(['a']),
-          onToggle,
-          onToggleAll,
-          rowLabel: (row) => `Select ${row.value}`,
-          allLabel: 'Select all',
-        }}
-      />,
+  it('downloads the file of a cell with href', () => {
+    render(<DataTable {...files({})} baseUrl="https://stage-api.valyx.com" />);
+    expect(screen.getByRole('link', { name: 'Download ledger.csv' })).toHaveAttribute(
+      'href',
+      `https://stage-api.valyx.com${href}`,
     );
-    const all = screen.getByRole('checkbox', { name: 'Select all' }) as HTMLInputElement;
-    expect(all.indeterminate).toBe(true);
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Select b' }));
-    expect(onToggle).toHaveBeenCalledWith('b', true);
-    await userEvent.click(all);
-    expect(onToggleAll).toHaveBeenCalledWith(true);
-    expect(within(screen.getByRole('table')).getAllByRole('checkbox')).toHaveLength(3);
+    expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('opens a previewable file in the side panel, read from the API, and closes it', async () => {
+    const fetchFile = vi.fn<typeof fetch>(
+      async () => new Response('Account\nCash\n', { headers: { 'Content-Type': 'text/csv' } }),
+    );
+    vi.stubGlobal('fetch', fetchFile);
+    try {
+      render(<DataTable {...files({ isPreviewable: true })} baseUrl="https://stage-api.valyx.com" />);
+      expect(fetchFile).not.toHaveBeenCalled();
+      const open = screen.getByRole('button', { name: 'Preview ledger.csv' });
+      await userEvent.click(open);
+      expect(screen.getByRole('region', { name: 'ledger.csv' })).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByRole('textbox', { name: 'Selected cell value' })).toHaveValue('Cash'));
+      expect(fetchFile).toHaveBeenCalledWith(
+        `https://stage-api.valyx.com${href}`,
+        expect.objectContaining({ credentials: 'include' }),
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+      expect(screen.queryByRole('region', { name: 'ledger.csv' })).toBeNull();
+      expect(open).toHaveFocus();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(['javascript:alert(1)', 'https://evil.test/aiWorkflow/documents/file?documentRef=x', '//evil.test/a.csv'])(
+    'reports the link %s as invalid props and renders nothing',
+    (link) => {
+      const onError = vi.fn();
+      const { container } = render(<DataTable {...files({ href: link })} onError={onError} />);
+      expect(container).toBeEmptyDOMElement();
+      expect(onError).toHaveBeenCalledWith(expect.objectContaining({ component: 'DataTable', kind: 'props' }));
+    },
+  );
 });

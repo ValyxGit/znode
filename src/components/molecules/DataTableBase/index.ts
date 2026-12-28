@@ -1,13 +1,13 @@
-export { DataTable } from './DataTable';
 export { DataTableBase, cellText, type DataTableBaseProps, type DataTableSelection } from './DataTableBase';
+export { DataTableSection, type DataTableSectionProps } from './DataTableSection';
+export { cellFile, type DataTableFile } from './tableFile';
 export {
   DataTableCellSchema,
   DataTableColumnSchema,
-  DataTablePropsSchema,
   DataTableRowSchema,
-  dataTableMeta,
+  FileBaseUrlSchema,
+  dataTableProps,
   type DataTableCell,
   type DataTableColumn,
-  type DataTableProps,
   type DataTableRow,
-} from './DataTable.schema';
+} from './DataTableBase.schema';

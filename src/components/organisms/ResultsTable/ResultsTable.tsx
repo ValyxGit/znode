@@ -2,8 +2,9 @@ import { useId, useState } from 'react';
 import { ButtonBase } from '@/components/atoms/Button';
 import { InputBase } from '@/components/atoms/Input';
 import { SummaryMetricsBase } from '@/components/atoms/SummaryMetrics';
-import { DataTableBase, cellText, type DataTableRow } from '@/components/molecules/DataTable';
+import { DataTableBase, cellText, type DataTableFile, type DataTableRow } from '@/components/molecules/DataTableBase';
 import { FilterMenu } from '@/components/molecules/FilterMenu';
+import { SpreadsheetPanel } from '@/components/molecules/Spreadsheet';
 import { FieldFrame, defineComponent } from '@/contract';
 import {
   ResultsTablePropsSchema,
@@ -52,8 +53,10 @@ export const ResultsTable = defineComponent({
       downloadUrl,
       emptyMessage = 'No matching results',
       maxHeight,
+      baseUrl,
     } = props;
     const id = useId();
+    const [file, setFile] = useState<DataTableFile | null>(null);
     const [value, setValue] = useState<ResultsTableValue>(() => ({
       search: props.value?.search ?? '',
       filters: props.value?.filters ?? {},
@@ -134,6 +137,8 @@ export const ResultsTable = defineComponent({
           rows={visible}
           emptyMessage={emptyMessage}
           maxHeight={maxHeight}
+          fileBaseUrl={baseUrl}
+          onPreviewFile={setFile}
           labelledBy={label ? `${id}-label` : undefined}
           describedBy={description ? `${id}-description` : undefined}
           onRowActivate={
@@ -164,6 +169,14 @@ export const ResultsTable = defineComponent({
               />
             );
           }}
+        />
+        <SpreadsheetPanel
+          {...ctx.child('sheet')}
+          open={file !== null}
+          onOpenChange={() => setFile(null)}
+          src={file?.url}
+          fileName={file?.name}
+          format={file?.format}
         />
         <p role="status" className="sr-only">
           {`${visible.length} of ${rows.length} rows`}

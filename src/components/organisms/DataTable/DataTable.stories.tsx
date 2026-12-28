@@ -95,6 +95,69 @@ export const WithStatus: Story = {
   },
 };
 
+/**
+ * A cell with `href` links to its file. With `isPreviewable`, an Excel or CSV file opens in a side panel; any other
+ * file, or one without it, downloads.
+ */
+export const WithFiles: Story = {
+  args: {
+    label: 'Files from this run',
+    description: undefined,
+    columns: [
+      { key: 'file', label: 'File' },
+      { key: 'rows', label: 'Rows', kind: 'number' },
+      { key: 'status', label: 'Status', kind: 'badge' },
+    ],
+    rows: [
+      {
+        value: 'ledger',
+        cells: {
+          file: {
+            text: 'seller-ledger.xlsx',
+            description: 'Opens in the side panel',
+            href: '/aiWorkflow/documents/file?documentRef=aiwfdoc_3f9c',
+            isPreviewable: true,
+          },
+          rows: '1,204',
+          status: { text: 'Matched', tone: 'success' },
+        },
+      },
+      {
+        value: 'export',
+        cells: {
+          file: {
+            text: 'bank-export.csv',
+            description: 'Downloads',
+            href: '/aiWorkflow/documents/file?documentRef=aiwfdoc_71b2',
+          },
+          rows: '318',
+          status: { text: 'Matched', tone: 'success' },
+        },
+      },
+      {
+        value: 'statement',
+        cells: {
+          file: {
+            text: 'statement-q4.pdf',
+            description: 'Downloads: not a spreadsheet',
+            href: '/aiWorkflow/documents/file?documentRef=aiwfdoc_90ad',
+            isPreviewable: true,
+          },
+          status: { text: 'Not read', tone: 'warning' },
+        },
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Preview seller-ledger.xlsx' })).toBeVisible();
+    await expect(canvas.getByRole('link', { name: 'Download bank-export.csv' })).toHaveAttribute(
+      'href',
+      '/aiWorkflow/documents/file?documentRef=aiwfdoc_71b2',
+    );
+    await expect(canvas.getByRole('link', { name: 'Download statement-q4.pdf' })).toBeVisible();
+  },
+};
+
 export const Empty: Story = {
   args: { rows: [], emptyMessage: 'No records for this period' },
   play: async ({ canvas }) => {

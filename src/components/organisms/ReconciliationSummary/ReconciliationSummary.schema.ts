@@ -1,6 +1,6 @@
-import { CloneType, Type, type Static } from '@sinclair/typebox';
+import { Type, type Static } from '@sinclair/typebox';
 import { BalanceLineSchema } from '@/components/molecules/BalanceBreakdown';
-import { DataTablePropsSchema } from '@/components/molecules/DataTable';
+import { FileBaseUrlSchema, dataTableProps } from '@/components/molecules/DataTableBase';
 import { fieldProps, hostSupplied, type ComponentMeta } from '@/contract';
 
 /** `"<ledger value>:<line value>"` for the line whose rows were opened last, e.g. `"yours:invoice"`. */
@@ -33,7 +33,8 @@ export const ReconciliationSummaryPropsSchema = fieldProps(ReconciliationSummary
     description: 'One balance card per ledger, side by side.',
   }),
   differences: Type.Optional(
-    CloneType(DataTablePropsSchema, {
+    Type.Object(dataTableProps, {
+      additionalProperties: false,
       description: 'The table of differences under the ledgers, e.g. "Balance differences" by category.',
     }),
   ),
@@ -49,6 +50,7 @@ export const ReconciliationSummaryPropsSchema = fieldProps(ReconciliationSummary
     }),
   ),
   downloadLabel: Type.Optional(Type.String({ description: 'Name of the download button. Default "Download report".' })),
+  baseUrl: Type.Optional(FileBaseUrlSchema),
 });
 
 export type LedgerBalance = Static<typeof LedgerBalanceSchema>;

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { InputBase } from '@/components/atoms/Input';
-import { DataTableBase, type DataTableColumn, type DataTableRow } from '@/components/molecules/DataTable';
+import { DataTableBase, type DataTableColumn, type DataTableRow } from '@/components/molecules/DataTableBase';
 import { FilterMenu } from '@/components/molecules/FilterMenu';
 import { FieldFrame, defineComponent } from '@/contract';
 import { RecipientReviewPropsSchema, RecipientReviewValueSchema, recipientReviewMeta } from './RecipientReview.schema';

@@ -130,7 +130,7 @@ const customFields = ctx.child<DateRangeFieldsValue>('custom', (dates, event) =>
 styled primitive, `<Name>Base` (`ButtonBase`, `InputBase`, `KbdBase`, …), from the atom's folder. Bases are not rendered
 from JSON and are not exported from the package.
 
-**Layout parts.** ChoiceOptionsList, Popover, Command, SidePanel and ChatCardSurface take React nodes (a panel, a trigger), so they
+**Layout parts.** ChoiceOptionsList, Popover, Command, SidePanel, DataTableBase and ChatCardSurface take React nodes (a panel, a trigger), so they
 have no JSON contract. The component that uses them turns their events into its one `onChange`.
 
 **Side panel.** There is one, `SidePanel`, for anything that needs more room than the card: a spreadsheet, a report, the
@@ -144,7 +144,9 @@ width, and the chat takes the rest. Put any component and its data in it:
 ```
 
 The content mounts only while the panel is open, and its events and errors reach the component that opened it, as with
-any composed child. Opening a panel closes the one already open. The host says where panels go with
+any composed child. Opening a panel closes the one already open, except from inside a panel: the new one then covers it,
+and closing it goes back. For an Excel or CSV file use `SpreadsheetPanel` (`molecules/Spreadsheet`), as FileAttachment and
+the tables do. The host says where panels go with
 `<SidePanelContainer container={element}>`; without it a panel opens over half the window. Don't build another drawer or
 modal.
 

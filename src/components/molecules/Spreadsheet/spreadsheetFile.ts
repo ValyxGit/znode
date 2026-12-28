@@ -1,3 +1,4 @@
+import { resolveFormat, type SpreadsheetFormat } from '@/lib/spreadsheetFormat';
 import type { Sheet } from './Spreadsheet.schema';
 
 /** Preview limits (as in zoolander's SpreadsheetRenderer): parsing stops past them and the grid says so. */
@@ -10,8 +11,6 @@ export const MAX_COLUMNS = 50;
 export const MAX_FILE_BYTES = 15 * 1024 * 1024;
 
 const TOO_LARGE = 'This file is too large to show.';
-
-export type SpreadsheetFormat = 'xlsx' | 'xls' | 'csv';
 
 /** A worksheet as read from a file: `rows` stop at the limits, the totals say how much there really is. */
 export type LoadedSheet = Sheet & {
@@ -79,25 +78,6 @@ export function detectCsvDelimiter(text: string): string {
   }
   const [best, bestCount] = [...counts].reduce((a, b) => (b[1] > a[1] ? b : a));
   return bestCount > 0 ? best : ',';
-}
-
-const MIME_FORMATS: Record<string, SpreadsheetFormat> = {
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
-  'application/vnd.ms-excel': 'xls',
-  'text/csv': 'csv',
-};
-
-/** The explicit format, else the file name's extension, else the MIME type (attachments often come as octet-stream). */
-export function resolveFormat(source: {
-  format?: SpreadsheetFormat;
-  fileName?: string;
-  mimeType?: string | null;
-}): SpreadsheetFormat | null {
-  if (source.format) return source.format;
-  const extension = /\.([a-z0-9]+)$/i.exec(source.fileName ?? '')?.[1]?.toLowerCase();
-  if (extension === 'xlsx' || extension === 'xls' || extension === 'csv') return extension;
-  const mimeType = (source.mimeType ?? '').toLowerCase().split(';')[0].trim();
-  return MIME_FORMATS[mimeType] ?? null;
 }
 
 /**
