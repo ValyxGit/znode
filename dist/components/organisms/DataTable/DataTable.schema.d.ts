@@ -1,4 +1,6 @@
-export declare const DataTable: import("@/contract").ChatComponent<import("@sinclair/typebox").TObject<{
+import { type Static } from '@sinclair/typebox';
+import { type ComponentMeta } from '@/contract';
+export declare const DataTablePropsSchema: import("@sinclair/typebox").TObject<{
     label: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     columns: import("@sinclair/typebox").TArray<import("@sinclair/typebox").TObject<{
@@ -14,9 +16,14 @@ export declare const DataTable: import("@/contract").ChatComponent<import("@sinc
             text: import("@sinclair/typebox").TString;
             description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
             tone: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"neutral">, import("@sinclair/typebox").TLiteral<"success">, import("@sinclair/typebox").TLiteral<"warning">, import("@sinclair/typebox").TLiteral<"danger">, import("@sinclair/typebox").TLiteral<"brand">]>>;
+            href: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+            isPreviewable: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
         }>]>>;
     }>>;
     emptyMessage: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     maxHeight: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TInteger>;
-}>, import("@sinclair/typebox").TNever>;
-//# sourceMappingURL=DataTable.d.ts.map
+    baseUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+}>;
+export type DataTableProps = Static<typeof DataTablePropsSchema>;
+export declare const dataTableMeta: ComponentMeta;
+//# sourceMappingURL=DataTable.schema.d.ts.map

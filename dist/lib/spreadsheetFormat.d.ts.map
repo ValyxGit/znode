@@ -1,0 +1,1 @@
+{"version":3,"file":"spreadsheetFormat.d.ts","sourceRoot":"","sources":["../../src/lib/spreadsheetFormat.ts"],"names":[],"mappings":"AAAA,MAAM,MAAM,iBAAiB,GAAG,MAAM,GAAG,KAAK,GAAG,KAAK,CAAC;AAQvD,wHAAwH;AACxH,wBAAgB,aAAa,CAAC,MAAM,EAAE;IACpC,MAAM,CAAC,EAAE,iBAAiB,CAAC;IAC3B,QAAQ,CAAC,EAAE,MAAM,CAAC;IAClB,QAAQ,CAAC,EAAE,MAAM,GAAG,IAAI,CAAC;CAC1B,GAAG,iBAAiB,GAAG,IAAI,CAM3B"}

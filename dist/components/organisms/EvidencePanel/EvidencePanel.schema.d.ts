@@ -16,6 +16,8 @@ export declare const EvidenceSectionSchema: import("@sinclair/typebox").TObject<
             text: import("@sinclair/typebox").TString;
             description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
             tone: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"neutral">, import("@sinclair/typebox").TLiteral<"success">, import("@sinclair/typebox").TLiteral<"warning">, import("@sinclair/typebox").TLiteral<"danger">, import("@sinclair/typebox").TLiteral<"brand">]>>;
+            href: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+            isPreviewable: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
         }>]>>;
     }>>;
     emptyMessage: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
@@ -53,6 +55,8 @@ export declare const EvidencePanelPropsSchema: import("@sinclair/typebox").TObje
                 text: import("@sinclair/typebox").TString;
                 description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
                 tone: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"neutral">, import("@sinclair/typebox").TLiteral<"success">, import("@sinclair/typebox").TLiteral<"warning">, import("@sinclair/typebox").TLiteral<"danger">, import("@sinclair/typebox").TLiteral<"brand">]>>;
+                href: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+                isPreviewable: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
             }>]>>;
         }>>;
         emptyMessage: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
@@ -60,6 +64,7 @@ export declare const EvidencePanelPropsSchema: import("@sinclair/typebox").TObje
     footnote: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     detailsUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     detailsLabel: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+    baseUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
 }>;
 export type EvidencePanelProps = Static<typeof EvidencePanelPropsSchema>;
 export declare const evidencePanelMeta: ComponentMeta;

@@ -1,4 +1,4 @@
-import { type DataTableRow } from '@/components/molecules/DataTable';
+import { type DataTableRow } from '@/components/molecules/DataTableBase';
 /** Matches when every word of the query appears somewhere in the row. */
 export declare function matchesSearch(row: DataTableRow, query: string): boolean;
 /** A report with totals, search, column filters and a table. Never submits. */
@@ -33,6 +33,8 @@ export declare const ResultsTable: import("@/contract").ChatComponent<import("@s
             text: import("@sinclair/typebox").TString;
             description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
             tone: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"neutral">, import("@sinclair/typebox").TLiteral<"success">, import("@sinclair/typebox").TLiteral<"warning">, import("@sinclair/typebox").TLiteral<"danger">, import("@sinclair/typebox").TLiteral<"brand">]>>;
+            href: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+            isPreviewable: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
         }>]>>;
     }>>;
     allowSearch: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
@@ -47,6 +49,7 @@ export declare const ResultsTable: import("@/contract").ChatComponent<import("@s
     downloadUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     emptyMessage: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     maxHeight: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TInteger>;
+    baseUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
 }>, import("@sinclair/typebox").TObject<{
     search: import("@sinclair/typebox").TString;
     filters: import("@sinclair/typebox").TRecord<import("@sinclair/typebox").TString, import("@sinclair/typebox").TArray<import("@sinclair/typebox").TString>>;

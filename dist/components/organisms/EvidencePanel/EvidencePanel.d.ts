@@ -35,6 +35,8 @@ export declare const EvidencePanel: import("@/contract").ChatComponent<import("@
                 text: import("@sinclair/typebox").TString;
                 description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
                 tone: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"neutral">, import("@sinclair/typebox").TLiteral<"success">, import("@sinclair/typebox").TLiteral<"warning">, import("@sinclair/typebox").TLiteral<"danger">, import("@sinclair/typebox").TLiteral<"brand">]>>;
+                href: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+                isPreviewable: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
             }>]>>;
         }>>;
         emptyMessage: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
@@ -42,5 +44,6 @@ export declare const EvidencePanel: import("@/contract").ChatComponent<import("@
     footnote: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     detailsUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     detailsLabel: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+    baseUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
 }>, import("@sinclair/typebox").TNever>;
 //# sourceMappingURL=EvidencePanel.d.ts.map

@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
-import type { DataTableCell, DataTableColumn, DataTableRow } from './DataTable.schema';
+import type { DataTableCell, DataTableColumn, DataTableRow } from './DataTableBase.schema';
+import { type DataTableFile } from './tableFile';
 /** Body rows in view under the heading before the table scrolls, unless `maxHeight` is given. */
 export declare const VISIBLE_ROWS = 5;
 /** Narrowest a column can be dragged to. */
@@ -36,15 +37,19 @@ export type DataTableBaseProps = {
     /** Makes rows activatable (click or Enter on the first cell), e.g. to open the records behind a result. */
     onRowActivate?: (row: DataTableRow) => void;
     rowActionLabel?: (row: DataTableRow) => string;
+    /** The API origin, put in front of each cell's `href`. */
+    fileBaseUrl?: string;
+    /** Opens a cell's Excel or CSV file; the parent shows it in a SpreadsheetPanel. Without it every file downloads. */
+    onPreviewFile?: (file: DataTableFile) => void;
     className?: string;
 };
 export declare function cellText(cell: DataTableCell | undefined): string;
 /**
  * A table whose heading stays in view while the rows scroll both ways. It shows the heading and up to
  * {@link VISIBLE_ROWS} rows (or `maxHeight` pixels). The user can drag a heading's edge to resize its column
- * (double-click resets it) and its grip to move it. Widths and order are this component's own state: they are not
+ * (double-click resets it) and its grip to move it. A cell with `href` links to its file. Widths and order are this component's own state: they are not
  * part of any value and reset when it mounts again. Composed by DataTable, ResultsTable, EvidencePanel and
  * RecipientReview.
  */
-export declare function DataTableBase({ columns, rows, density, emptyMessage, maxHeight, labelledBy, describedBy, headerAccessory, selection, onRowActivate, rowActionLabel, className, }: DataTableBaseProps): import("react").JSX.Element;
+export declare function DataTableBase({ columns, rows, density, emptyMessage, maxHeight, labelledBy, describedBy, headerAccessory, selection, onRowActivate, rowActionLabel, fileBaseUrl, onPreviewFile, className, }: DataTableBaseProps): import("react").JSX.Element;
 //# sourceMappingURL=DataTableBase.d.ts.map

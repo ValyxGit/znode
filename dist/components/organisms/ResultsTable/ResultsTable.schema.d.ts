@@ -42,6 +42,8 @@ export declare const ResultsTablePropsSchema: import("@sinclair/typebox").TObjec
             text: import("@sinclair/typebox").TString;
             description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
             tone: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"neutral">, import("@sinclair/typebox").TLiteral<"success">, import("@sinclair/typebox").TLiteral<"warning">, import("@sinclair/typebox").TLiteral<"danger">, import("@sinclair/typebox").TLiteral<"brand">]>>;
+            href: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+            isPreviewable: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
         }>]>>;
     }>>;
     allowSearch: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
@@ -56,6 +58,7 @@ export declare const ResultsTablePropsSchema: import("@sinclair/typebox").TObjec
     downloadUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     emptyMessage: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     maxHeight: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TInteger>;
+    baseUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
 }>;
 export type ResultsTableProps = Static<typeof ResultsTablePropsSchema>;
 export type ResultsTableValue = Static<typeof ResultsTableValueSchema>;

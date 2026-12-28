@@ -18359,6 +18359,7 @@ const FileDropTarget = defineComponent({
     ] });
   }
 });
+const FILE_SRC_PATTERN = "^/aiWorkflow/documents/file\\?documentRef=\\S+$";
 const SCRIPT_SCHEMES = /* @__PURE__ */ new Set(["javascript:", "vbscript:"]);
 function fileLinkProblem(url) {
   var _a2;
@@ -26107,14 +26108,18 @@ const Separator = defineComponent({
   }
 });
 const ContainerContext = __mf_10(void 0);
+const OuterPanelContext = __mf_10(void 0);
 function SidePanelContainer({ container, children }) {
   return /* @__PURE__ */ __mf_1$1(ContainerContext.Provider, { value: container, children });
 }
 function SidePanel({ open, onOpenChange, ...panel }) {
-  const container = __mf_21(ContainerContext);
+  const host = __mf_21(ContainerContext);
+  const outer = __mf_21(OuterPanelContext);
+  const container = outer === void 0 ? host : outer;
   if (!open || container === null) return null;
+  const placement = outer ? "nested" : container ? "docked" : "window";
   return __mf_1$2(
-    /* @__PURE__ */ __mf_1$1(Panel, { ...panel, docked: container !== void 0, onClose: () => onOpenChange(false) }),
+    /* @__PURE__ */ __mf_1$1(Panel, { ...panel, placement, onClose: () => onOpenChange(false) }),
     container ?? document.body
   );
 }
@@ -26129,9 +26134,11 @@ function widthLimits(parentWidth) {
   return parentWidth > 0 && min2 <= max2 ? { min: min2, max: max2 } : { min: HALF, max: HALF };
 }
 const openPanels = /* @__PURE__ */ new WeakMap();
-function Panel({ label, closeLabel = "Close", children, className, docked, onClose }) {
+function Panel({ label, closeLabel = "Close", children, className, placement, onClose }) {
   const labelId = __mf_25();
   const ref = __mf_31(null);
+  const [element, setElement] = __mf_32(null);
+  const nested = placement === "nested";
   const close2 = __mf_31(onClose);
   const [width, setWidth] = __mf_32(chosenWidth);
   __mf_28(() => {
@@ -26144,13 +26151,17 @@ function Panel({ label, closeLabel = "Close", children, className, docked, onClo
     if (!panel || !parent) return;
     (_a2 = openPanels.get(parent)) == null ? void 0 : _a2.current();
     openPanels.set(parent, close2);
+    setElement(panel);
     const opener = document.activeElement;
+    const covered = nested ? [...parent.children].filter((child) => child !== panel && child.getAttribute("role") !== "separator") : [];
+    for (const child of covered) child.setAttribute("inert", "");
     panel.focus({ preventScroll: true });
     return () => {
       if (openPanels.get(parent) === close2) openPanels.delete(parent);
+      for (const child of covered) child.removeAttribute("inert");
       if (panel.contains(document.activeElement) && opener instanceof HTMLElement) opener.focus();
     };
-  }, []);
+  }, [nested]);
   function onKeyDown(event) {
     if (event.key !== "Escape" || event.defaultPrevented) return;
     event.preventDefault();
@@ -26175,13 +26186,15 @@ function Panel({ label, closeLabel = "Close", children, className, docked, onClo
         tabIndex: -1,
         onKeyDown,
         className: cn(
-          "flex w-(--side-panel-width) min-w-0 shrink-0 flex-col border-s border-border bg-background text-foreground outline-none max-md:inset-0 max-md:w-full",
-          docked ? "relative max-md:absolute max-md:z-10" : "fixed inset-y-0 inset-e-0 z-50",
+          "flex min-w-0 shrink-0 flex-col bg-background text-foreground outline-none",
+          nested ? "absolute inset-0 z-10" : "w-(--side-panel-width) border-s border-border max-md:inset-0 max-md:w-full",
+          placement === "docked" && "relative max-md:absolute max-md:z-10",
+          placement === "window" && "fixed inset-y-0 inset-e-0 z-50",
           className
         ),
         style: panelStyle,
         children: [
-          /* @__PURE__ */ __mf_1$1(ResizeHandle, { panel: ref, width, onResize: resize }),
+          !nested && /* @__PURE__ */ __mf_1$1(ResizeHandle, { panel: ref, width, onResize: resize }),
           /* @__PURE__ */ __mf_2("div", { className: "flex h-14 shrink-0 items-center gap-3 border-b border-border px-5", children: [
             /* @__PURE__ */ __mf_1$1(
               "h2",
@@ -26203,7 +26216,7 @@ function Panel({ label, closeLabel = "Close", children, className, docked, onClo
               }
             )
           ] }),
-          /* @__PURE__ */ __mf_1$1("div", { className: "min-h-0 flex-1 overflow-auto p-5", children })
+          /* @__PURE__ */ __mf_1$1("div", { className: "min-h-0 flex-1 overflow-auto p-5", children: /* @__PURE__ */ __mf_1$1(OuterPanelContext.Provider, { value: element, children }) })
         ]
       }
     )
@@ -27672,463 +27685,6 @@ const Combobox = defineComponent({
           )
         ] })
       }
-    );
-  }
-});
-const VISIBLE_ROWS = 5;
-const MIN_COLUMN_WIDTH$1 = 48;
-const MAX_START_COLUMN_WIDTH = 320;
-const CHECKBOX_COLUMN_WIDTH = 40;
-function trackPointer(doc2, onMove, onEnd) {
-  const stop = () => {
-    doc2.removeEventListener("pointermove", onMove);
-    doc2.removeEventListener("pointerup", stop);
-    doc2.removeEventListener("pointercancel", stop);
-    onEnd();
-  };
-  doc2.addEventListener("pointermove", onMove);
-  doc2.addEventListener("pointerup", stop);
-  doc2.addEventListener("pointercancel", stop);
-  return stop;
-}
-function readWidths(table, max2) {
-  const widths = {};
-  for (const th of table.querySelectorAll("thead th[data-column]")) {
-    const measured = th.getBoundingClientRect().width;
-    const width = max2 === void 0 ? measured : Math.min(Math.ceil(measured), max2);
-    widths[th.dataset.column] = Math.max(width, MIN_COLUMN_WIDTH$1);
-  }
-  return widths;
-}
-function cellText$1(cell) {
-  if (cell === void 0) return "";
-  return typeof cell === "string" ? cell : [cell.text, cell.description].filter(Boolean).join(" ");
-}
-const alignEnd = (column) => (column.align ?? (column.kind === "number" ? "end" : "start")) === "end";
-function DataTableBase({
-  columns,
-  rows,
-  density = "default",
-  emptyMessage = "No records",
-  maxHeight,
-  labelledBy,
-  describedBy,
-  headerAccessory,
-  selection,
-  onRowActivate,
-  rowActionLabel,
-  className
-}) {
-  var _a2, _b;
-  const compact = density === "compact";
-  const selectAll2 = __mf_31(null);
-  const selectedCount = selection ? rows.filter((row) => selection.selected.has(row.value)).length : 0;
-  const allSelected = rows.length > 0 && selectedCount === rows.length;
-  __mf_24(() => {
-    if (selectAll2.current) selectAll2.current.indeterminate = selectedCount > 0 && !allSelected;
-  }, [selectedCount, allSelected]);
-  const scrollRef = __mf_31(null);
-  const tableRef = __mf_31(null);
-  const columnsKey = columns.map((column) => column.key).join("\0");
-  const [layout, setLayout] = __mf_32();
-  const current = (layout == null ? void 0 : layout.columnsKey) === columnsKey ? layout : void 0;
-  const widths = (current == null ? void 0 : current.custom) ?? (current == null ? void 0 : current.start);
-  const [order, setOrder] = __mf_32();
-  const byKey = new Map(columns.map((column) => [column.key, column]));
-  const ordered = (order == null ? void 0 : order.columnsKey) === columnsKey ? order.keys.map((key) => byKey.get(key)).filter(Boolean) : columns;
-  const primaryKey = (_a2 = columns[0]) == null ? void 0 : _a2.key;
-  const [drag, setDrag] = __mf_32();
-  const stopDrag = __mf_31(null);
-  __mf_28(() => {
-    const box = scrollRef.current;
-    const table = tableRef.current;
-    if (current || !box || !table) return;
-    const measure = () => {
-      if (box.clientWidth === 0) return false;
-      setLayout({ columnsKey, start: readWidths(table, MAX_START_COLUMN_WIDTH) });
-      return true;
-    };
-    if (measure()) return;
-    const observer = new ResizeObserver(() => measure() && observer.disconnect());
-    observer.observe(box);
-    return () => observer.disconnect();
-  }, [current, columnsKey]);
-  const [fitHeight, setFitHeight] = __mf_32();
-  __mf_28(() => {
-    const box = scrollRef.current;
-    const table = tableRef.current;
-    if (maxHeight !== void 0 || !box || !table) return;
-    const measure = () => {
-      var _a3;
-      const bodyRows = (_a3 = table.tBodies[0]) == null ? void 0 : _a3.rows;
-      const last = bodyRows && bodyRows.length > VISIBLE_ROWS ? bodyRows[VISIBLE_ROWS - 1] : void 0;
-      const content = last ? last.getBoundingClientRect().bottom - table.getBoundingClientRect().top : 0;
-      setFitHeight(content > 0 ? Math.ceil(content + box.offsetHeight - box.clientHeight) : void 0);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(table);
-    return () => observer.disconnect();
-  }, [maxHeight]);
-  __mf_24(() => () => {
-    var _a3;
-    return (_a3 = stopDrag.current) == null ? void 0 : _a3.call(stopDrag);
-  }, []);
-  function beginDrag(next, onMove) {
-    var _a3;
-    const table = tableRef.current;
-    (_a3 = stopDrag.current) == null ? void 0 : _a3.call(stopDrag);
-    stopDrag.current = trackPointer(table.ownerDocument, onMove, () => {
-      stopDrag.current = null;
-      setDrag(void 0);
-    });
-    setDrag(next);
-  }
-  function startResize(event, key) {
-    const table = tableRef.current;
-    if (event.button !== 0 || !table) return;
-    event.preventDefault();
-    const base2 = readWidths(table);
-    const startWidth = base2[key] ?? MIN_COLUMN_WIDTH$1;
-    const startX = event.clientX;
-    const direction = getComputedStyle(table).direction === "rtl" ? -1 : 1;
-    const setCustom = (custom) => setLayout((previous) => ({
-      columnsKey,
-      start: (previous == null ? void 0 : previous.columnsKey) === columnsKey ? previous.start : base2,
-      custom
-    }));
-    beginDrag({ kind: "resize", key }, (moveEvent) => {
-      const width = startWidth + (moveEvent.clientX - startX) * direction;
-      setCustom({ ...base2, [key]: Math.max(MIN_COLUMN_WIDTH$1, width) });
-    });
-    setCustom(base2);
-  }
-  function startMove(event, key) {
-    const table = tableRef.current;
-    const box = scrollRef.current;
-    if (event.button !== 0 || !table || !box) return;
-    event.preventDefault();
-    const rtl = getComputedStyle(table).direction === "rtl";
-    beginDrag({ kind: "move", key }, (moveEvent) => {
-      const x = moveEvent.clientX;
-      const edge = box.getBoundingClientRect();
-      if (x < edge.left + 32) box.scrollLeft -= 16;
-      else if (x > edge.right - 32) box.scrollLeft += 16;
-      const headings = [...table.querySelectorAll("thead th[data-column]")];
-      const keys2 = headings.map((th2) => th2.dataset.column);
-      const from2 = keys2.indexOf(key);
-      const to = headings.findIndex((th2) => {
-        const { left: left2, right: right2 } = th2.getBoundingClientRect();
-        return x >= left2 && x < right2;
-      });
-      if (from2 === -1 || to === -1 || to === from2) return;
-      const { left, right } = headings[to].getBoundingClientRect();
-      const middle = (left + right) / 2;
-      const later = to > from2 !== rtl;
-      if (later ? x < middle : x > middle) return;
-      keys2.splice(to, 0, ...keys2.splice(from2, 1));
-      setOrder({ columnsKey, keys: keys2 });
-    });
-  }
-  function resetWidth(key) {
-    setLayout((previous) => {
-      if ((previous == null ? void 0 : previous.columnsKey) !== columnsKey || !previous.custom) return previous;
-      const width = previous.start[key];
-      return width === void 0 ? previous : { ...previous, custom: { ...previous.custom, [key]: width } };
-    });
-  }
-  const total = widths ? columns.reduce(
-    (sum, column) => sum + (widths[column.key] ?? MIN_COLUMN_WIDTH$1),
-    selection ? CHECKBOX_COLUMN_WIDTH : 0
-  ) : 0;
-  const tableStyle = widths && { tableLayout: "fixed", width: `max(${total}px, 100%)` };
-  const fillKey = (current == null ? void 0 : current.custom) ? (_b = ordered[ordered.length - 1]) == null ? void 0 : _b.key : void 0;
-  const th = cn(
-    "sticky top-0 z-10 border-b border-border text-start text-p-xs whitespace-nowrap",
-    compact ? "h-[37px] bg-neutral-100 px-3 font-semibold text-foreground dark:bg-muted" : "h-10 bg-neutral-50 px-3 font-medium text-muted-foreground dark:bg-muted"
-  );
-  const td = cn(
-    "px-3 align-middle text-p-xs",
-    compact ? "py-1 text-foreground" : "py-2.5 text-neutral-700 dark:text-foreground"
-  );
-  const dataCell = "overflow-hidden break-words";
-  const checkboxCell = "w-10 ps-2 pe-0";
-  function renderCell(row, column, primary) {
-    const cell = row.cells[column.key];
-    if (cell === void 0 || cell === "") return null;
-    const { text, description, tone } = typeof cell === "string" ? { text: cell, description: void 0, tone: void 0 } : cell;
-    if (column.kind === "badge") return /* @__PURE__ */ __mf_1$1(StatusBadgeBase, { label: text, tone });
-    const highlighted = primary && (selection == null ? void 0 : selection.highlight) && selection.selected.has(row.value);
-    const main = /* @__PURE__ */ __mf_1$1(
-      "span",
-      {
-        className: cn(
-          "block whitespace-pre-line",
-          column.emphasis && "text-brand-500",
-          highlighted && "text-brand-700"
-        ),
-        children: text
-      }
-    );
-    return /* @__PURE__ */ __mf_2(__mf_0, { children: [
-      primary && onRowActivate ? /* @__PURE__ */ __mf_1$1(
-        "button",
-        {
-          type: "button",
-          "aria-label": rowActionLabel == null ? void 0 : rowActionLabel(row),
-          className: "block w-full cursor-pointer text-start text-p-xs font-normal outline-none after:absolute after:inset-0 after:content-['']",
-          onClick: () => onRowActivate(row),
-          children: main
-        }
-      ) : main,
-      description && /* @__PURE__ */ __mf_1$1("span", { className: "block text-muted-foreground", children: description })
-    ] });
-  }
-  return /* @__PURE__ */ __mf_1$1(
-    "div",
-    {
-      ref: scrollRef,
-      "data-slot": "data-table",
-      className: cn(
-        "min-w-0 overflow-auto border border-border bg-background",
-        compact ? "rounded-chip" : "rounded-control",
-        drag && "select-none",
-        (drag == null ? void 0 : drag.kind) === "resize" && "cursor-col-resize",
-        (drag == null ? void 0 : drag.kind) === "move" && "cursor-grabbing",
-        className
-      ),
-      style: { maxHeight: maxHeight ?? fitHeight },
-      tabIndex: onRowActivate || selection ? void 0 : 0,
-      role: onRowActivate || selection ? void 0 : "region",
-      "aria-labelledby": onRowActivate || selection ? void 0 : labelledBy,
-      children: /* @__PURE__ */ __mf_2(
-        "table",
-        {
-          ref: tableRef,
-          "aria-labelledby": labelledBy,
-          "aria-describedby": describedBy,
-          className: cn("border-separate border-spacing-0", !widths && "w-max"),
-          style: tableStyle,
-          children: [
-            widths && /* @__PURE__ */ __mf_2("colgroup", { children: [
-              selection && /* @__PURE__ */ __mf_1$1("col", { style: { width: CHECKBOX_COLUMN_WIDTH } }),
-              ordered.map((column) => /* @__PURE__ */ __mf_1$1(
-                "col",
-                {
-                  className: cn((drag == null ? void 0 : drag.kind) === "move" && drag.key === column.key && "bg-neutral-50 dark:bg-muted"),
-                  style: column.key === fillKey ? void 0 : { width: widths[column.key] ?? MIN_COLUMN_WIDTH$1 }
-                },
-                column.key
-              ))
-            ] }),
-            /* @__PURE__ */ __mf_1$1("thead", { children: /* @__PURE__ */ __mf_2("tr", { children: [
-              selection && /* @__PURE__ */ __mf_1$1("th", { scope: "col", className: cn(th, checkboxCell), children: /* @__PURE__ */ __mf_1$1(
-                CheckboxBase,
-                {
-                  ref: selectAll2,
-                  "aria-label": selection.allLabel,
-                  className: "align-middle",
-                  checked: allSelected,
-                  disabled: selection.disabled || rows.length === 0,
-                  "aria-readonly": selection.readOnly || void 0,
-                  onChange: (event) => !selection.readOnly && selection.onToggleAll(event.currentTarget.checked)
-                }
-              ) }),
-              ordered.map((column) => {
-                const accessory = headerAccessory == null ? void 0 : headerAccessory(column);
-                const moving = (drag == null ? void 0 : drag.kind) === "move" && drag.key === column.key;
-                return /* @__PURE__ */ __mf_2(
-                  "th",
-                  {
-                    scope: "col",
-                    "data-column": column.key,
-                    "data-moving": moving || void 0,
-                    className: cn(th, alignEnd(column) && "text-end", "data-[moving]:text-foreground"),
-                    children: [
-                      /* @__PURE__ */ __mf_2("span", { className: "flex min-w-0 items-center gap-1", children: [
-                        /* @__PURE__ */ __mf_2(
-                          "span",
-                          {
-                            className: cn("flex min-w-0 flex-1 items-center gap-1.5", alignEnd(column) && "flex-row-reverse"),
-                            children: [
-                              /* @__PURE__ */ __mf_1$1("span", { className: "truncate", children: column.label }),
-                              accessory
-                            ]
-                          }
-                        ),
-                        /* @__PURE__ */ __mf_1$1(
-                          "span",
-                          {
-                            "aria-hidden": "true",
-                            "data-slot": "column-grip",
-                            "data-moving": moving || void 0,
-                            className: "-me-1 flex shrink-0 cursor-grab touch-none select-none text-neutral-400 hover:text-neutral-600 data-[moving]:cursor-grabbing data-[moving]:text-brand-500",
-                            onPointerDown: (event) => startMove(event, column.key),
-                            children: /* @__PURE__ */ __mf_1$1(Icon, { icon: DragVerticalIcon, size: 14 })
-                          }
-                        )
-                      ] }),
-                      /* @__PURE__ */ __mf_1$1(
-                        "span",
-                        {
-                          "aria-hidden": "true",
-                          "data-slot": "column-resizer",
-                          "data-resizing": (drag == null ? void 0 : drag.kind) === "resize" && drag.key === column.key || void 0,
-                          className: "absolute inset-y-0 end-0 w-2 cursor-col-resize touch-none select-none border-e-2 border-transparent hover:border-neutral-300 data-[resizing]:border-brand-500",
-                          onPointerDown: (event) => startResize(event, column.key),
-                          onDoubleClick: () => resetWidth(column.key)
-                        }
-                      )
-                    ]
-                  },
-                  column.key
-                );
-              })
-            ] }) }),
-            /* @__PURE__ */ __mf_1$1("tbody", { children: rows.length === 0 ? /* @__PURE__ */ __mf_1$1("tr", { children: /* @__PURE__ */ __mf_1$1(
-              "td",
-              {
-                colSpan: columns.length + (selection ? 1 : 0),
-                className: "px-3 py-6 text-center text-p-xs text-muted-foreground",
-                children: emptyMessage
-              }
-            ) }) : rows.map((row, index2) => {
-              const last = index2 === rows.length - 1;
-              const border = !last && "border-b border-border";
-              return /* @__PURE__ */ __mf_2(
-                "tr",
-                {
-                  className: cn(
-                    onRowActivate && "relative hover:bg-neutral-50 has-[button:focus-visible]:outline-2 has-[button:focus-visible]:-outline-offset-2 has-[button:focus-visible]:outline-brand-500 dark:hover:bg-muted"
-                  ),
-                  children: [
-                    selection && /* @__PURE__ */ __mf_1$1("td", { className: cn(td, checkboxCell, border), children: /* @__PURE__ */ __mf_1$1(
-                      CheckboxBase,
-                      {
-                        "aria-label": selection.rowLabel(row),
-                        className: "relative z-[1] align-middle",
-                        checked: selection.selected.has(row.value),
-                        disabled: selection.disabled,
-                        "aria-readonly": selection.readOnly || void 0,
-                        onChange: (event) => !selection.readOnly && selection.onToggle(row.value, event.currentTarget.checked)
-                      }
-                    ) }),
-                    ordered.map((column) => /* @__PURE__ */ __mf_1$1(
-                      "td",
-                      {
-                        className: cn(
-                          td,
-                          dataCell,
-                          border,
-                          alignEnd(column) && "text-end",
-                          column.kind === "number" && "tabular-nums"
-                        ),
-                        children: renderCell(row, column, column.key === primaryKey)
-                      },
-                      column.key
-                    ))
-                  ]
-                },
-                row.value
-              );
-            }) })
-          ]
-        }
-      )
-    }
-  );
-}
-const DataTableColumnSchema = Type.Object(
-  {
-    key: Type.String({ minLength: 1, description: "Key of this column in each row's `cells`." }),
-    label: Type.String({ description: "Column heading." }),
-    kind: Type.Optional(
-      Type.Union([Type.Literal("text"), Type.Literal("number"), Type.Literal("badge")], {
-        description: '"text" (default). "number": right-aligned, tabular figures. "badge": the cell text in a StatusBadge coloured by the cell\'s `tone`.'
-      })
-    ),
-    align: Type.Optional(
-      Type.Union([Type.Literal("start"), Type.Literal("end")], {
-        description: 'Text alignment. Default "start", or "end" for numbers.'
-      })
-    ),
-    emphasis: Type.Optional(
-      Type.Boolean({ description: "Show this column's values in the brand colour, e.g. a difference." })
-    )
-  },
-  { additionalProperties: false }
-);
-const DataTableCellSchema = Type.Union([
-  Type.String(),
-  Type.Object(
-    {
-      text: Type.String({ description: 'Main text. A line break ("\\n") starts a new line.' }),
-      description: Type.Optional(Type.String({ description: "Muted line under the text, e.g. an ID." })),
-      tone: Type.Optional(StatusToneSchema)
-    },
-    { additionalProperties: false }
-  )
-]);
-const DataTableRowSchema = Type.Object(
-  {
-    value: Type.String({ minLength: 1, description: "Identifies the row in answers, e.g. a record ID." }),
-    cells: Type.Record(Type.String(), DataTableCellSchema, {
-      description: "Cell per column `key`. Missing cells are blank."
-    })
-  },
-  { additionalProperties: false }
-);
-const DataTablePropsSchema = displayProps({
-  label: Type.Optional(Type.String({ description: "Heading above the table." })),
-  description: Type.Optional(Type.String({ description: "Muted line under the heading, e.g. the source." })),
-  columns: Type.Array(DataTableColumnSchema, {
-    minItems: 1,
-    maxItems: 12,
-    description: "The columns, in order. Each row's `cells` are keyed by their `key`."
-  }),
-  rows: Type.Array(DataTableRowSchema, { description: "One row per record, in the order shown." }),
-  emptyMessage: Type.Optional(Type.String({ description: 'Shown when there are no rows. Default "No records".' })),
-  maxHeight: Type.Optional(
-    Type.Integer({
-      minimum: 120,
-      description: "Height in pixels after which the rows scroll under a fixed heading. Default: the heading and 5 rows."
-    })
-  )
-});
-const dataTableMeta = {
-  description: "A read-only table of records with a heading, optional muted second lines and status badges.",
-  whenToUse: "Showing the records behind a result so the user can check them, e.g. the invoices a total was built from. For searching and filtering, use ResultsTable.",
-  whenNotToUse: "Not when the user needs to search, filter or open rows (ResultsTable). Not for cells the user should edit (Spreadsheet).",
-  llm: true
-};
-const DataTable = defineComponent({
-  name: "DataTable",
-  tier: "molecule",
-  category: "display",
-  propsSchema: DataTablePropsSchema,
-  meta: dataTableMeta,
-  render: function DataTableView({ props }) {
-    const { label, description, columns, rows, emptyMessage, maxHeight } = props;
-    const id = __mf_25();
-    return (
-      // Figma "Source evidence panel" sections: heading, muted line, table 8px below.
-      /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-col gap-2", children: [
-        (label || description) && /* @__PURE__ */ __mf_2("div", { children: [
-          label && /* @__PURE__ */ __mf_1$1("h3", { id: `${id}-label`, className: "text-label text-foreground", children: label }),
-          description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-description`, className: "text-description text-muted-foreground", children: description })
-        ] }),
-        /* @__PURE__ */ __mf_1$1(
-          DataTableBase,
-          {
-            columns,
-            rows,
-            emptyMessage,
-            maxHeight,
-            labelledBy: label ? `${id}-label` : void 0,
-            describedBy: description ? `${id}-description` : void 0
-          }
-        )
-      ] })
     );
   }
 });
@@ -54648,6 +54204,19 @@ const spreadsheetMeta = {
   answer: 'When editing is allowed, every worksheet with the user\'s edits: `[{ "name", "rows" }]`, rows of cell text starting at A1. With `allowSelectRows`, each worksheet with ticked rows also has `selectedRows`: `[{ "row", "cells" }]`, where `row` is the row number in the file. Rows hidden by a filter are not in it.',
   llm: true
 };
+const MIME_FORMATS = {
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/vnd.ms-excel": "xls",
+  "text/csv": "csv"
+};
+function resolveFormat(source) {
+  var _a2, _b;
+  if (source.format) return source.format;
+  const extension = (_b = (_a2 = /\.([a-z0-9]+)$/i.exec(source.fileName ?? "")) == null ? void 0 : _a2[1]) == null ? void 0 : _b.toLowerCase();
+  if (extension === "xlsx" || extension === "xls" || extension === "csv") return extension;
+  const mimeType = (source.mimeType ?? "").toLowerCase().split(";")[0].trim();
+  return MIME_FORMATS[mimeType] ?? null;
+}
 const MAX_ROWS = 500;
 const MAX_COLUMNS = 50;
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
@@ -54689,19 +54258,6 @@ function detectCsvDelimiter(text) {
   }
   const [best, bestCount] = [...counts].reduce((a, b) => b[1] > a[1] ? b : a);
   return bestCount > 0 ? best : ",";
-}
-const MIME_FORMATS = {
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
-  "application/vnd.ms-excel": "xls",
-  "text/csv": "csv"
-};
-function resolveFormat(source) {
-  var _a2, _b;
-  if (source.format) return source.format;
-  const extension = (_b = (_a2 = /\.([a-z0-9]+)$/i.exec(source.fileName ?? "")) == null ? void 0 : _a2[1]) == null ? void 0 : _b.toLowerCase();
-  if (extension === "xlsx" || extension === "xls" || extension === "csv") return extension;
-  const mimeType = (source.mimeType ?? "").toLowerCase().split(";")[0].trim();
-  return MIME_FORMATS[mimeType] ?? null;
 }
 function tidyRows(rows) {
   var _a2;
@@ -54828,7 +54384,7 @@ function editedFileName(fileName) {
   const base2 = (fileName ?? "spreadsheet").replace(/\.(xlsx|xls|csv)$/i, "");
   return `${base2}-edited.xlsx`;
 }
-const MIN_COLUMN_WIDTH = 64;
+const MIN_COLUMN_WIDTH$1 = 64;
 const MAX_COLUMN_WIDTH = 320;
 const CELL_PADDING = 21;
 const SORT_BUTTON = 22;
@@ -54848,7 +54404,7 @@ function fromValue(value) {
     };
   });
 }
-const cellText = (rows, { row, column }) => {
+const cellText$1 = (rows, { row, column }) => {
   var _a2;
   return ((_a2 = rows[row]) == null ? void 0 : _a2[column]) ?? "";
 };
@@ -54873,7 +54429,7 @@ function measureColumns(rows, columnCount, headingExtra) {
       if (!text) return max2;
       return Math.max(max2, measure(text.split(/\r?\n/).join(" ↵ ")) + (index2 === 0 ? headingExtra : 0));
     }, 0);
-    return Math.min(MAX_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, Math.ceil(widest2 + CELL_PADDING)));
+    return Math.min(MAX_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH$1, Math.ceil(widest2 + CELL_PADDING)));
   });
 }
 function fitColumns(widths, available) {
@@ -54884,7 +54440,7 @@ function fitColumns(widths, available) {
   return scaled;
 }
 const isDark = () => document.documentElement.classList.contains("dark");
-const loadGrid = () => __vitePreload(() => import("./univerGrid-CkPLJBdn.js"), true ? [] : void 0);
+const loadGrid = () => __vitePreload(() => import("./univerGrid-dr8XNywz.js"), true ? [] : void 0);
 const Spreadsheet = defineComponent({
   name: "Spreadsheet",
   tier: "molecule",
@@ -55092,7 +54648,7 @@ const Spreadsheet = defineComponent({
         theme.disconnect();
       };
     }, [grid]);
-    const activeValue = cellText(rows, active);
+    const activeValue = cellText$1(rows, active);
     const commitDraft = __mf_20(() => {
       const text = draftRef.current;
       draftRef.current = null;
@@ -55197,7 +54753,7 @@ const Spreadsheet = defineComponent({
       sheet.totalColumns > MAX_COLUMNS && `the first ${MAX_COLUMNS} of ${sheet.totalColumns} columns`
     ].filter(Boolean).join(" and ");
     const link = activeValue ? linkAt(sheet, active) : null;
-    const heading2 = active.row > 0 ? cellText(rows, { row: 0, column: active.column }) : "";
+    const heading2 = active.row > 0 ? cellText$1(rows, { row: 0, column: active.column }) : "";
     const pickedHere = (picked[sheetIndex] ?? []).filter((row) => rows[row]).length;
     let body;
     if (load.status === "loading") {
@@ -55365,6 +54921,18 @@ const Spreadsheet = defineComponent({
     );
   }
 });
+function PanelSheet(props) {
+  const room = __mf_31(null);
+  const [visibleRows, setVisibleRows] = __mf_32(null);
+  __mf_28(() => {
+    var _a2;
+    return setVisibleRows(rowsThatFit(((_a2 = room.current) == null ? void 0 : _a2.clientHeight) ?? 0));
+  }, []);
+  return /* @__PURE__ */ __mf_1$1("div", { ref: room, className: "h-full", children: visibleRows !== null && /* @__PURE__ */ __mf_1$1(Spreadsheet, { ...props, visibleRows }) });
+}
+function SpreadsheetPanel({ open, onOpenChange, ...sheet }) {
+  return /* @__PURE__ */ __mf_1$1(SidePanel, { open, onOpenChange, label: sheet.fileName ?? "Spreadsheet", children: /* @__PURE__ */ __mf_1$1(PanelSheet, { ...sheet }) }, sheet.src);
+}
 const SummaryCardsValueSchema = Type.String({ minLength: 1 });
 const SummaryCardSchema = Type.Object(
   {
@@ -56766,6 +56334,537 @@ const ConnectionForm = defineComponent({
     ) });
   }
 });
+const hasExtension = (name) => /\.[a-z][a-z0-9]{1,5}$/i.test(name);
+function cellFile(cell, baseUrl = "") {
+  if (!cell || typeof cell === "string" || !cell.href) return null;
+  const name = cell.text.replace(/\s+/g, " ").trim();
+  const reference = new URLSearchParams(cell.href.slice(cell.href.indexOf("?"))).get("documentRef") ?? "";
+  const typed = [name, reference].find(hasExtension);
+  const format2 = typed === void 0 ? null : resolveFormat({ fileName: typed });
+  return {
+    name,
+    url: `${baseUrl}${cell.href}`,
+    ...format2 && { format: format2 },
+    preview: cell.isPreviewable === true && (format2 !== null || typed === void 0)
+  };
+}
+const VISIBLE_ROWS = 5;
+const MIN_COLUMN_WIDTH = 48;
+const MAX_START_COLUMN_WIDTH = 320;
+const CHECKBOX_COLUMN_WIDTH = 40;
+function trackPointer(doc2, onMove, onEnd) {
+  const stop = () => {
+    doc2.removeEventListener("pointermove", onMove);
+    doc2.removeEventListener("pointerup", stop);
+    doc2.removeEventListener("pointercancel", stop);
+    onEnd();
+  };
+  doc2.addEventListener("pointermove", onMove);
+  doc2.addEventListener("pointerup", stop);
+  doc2.addEventListener("pointercancel", stop);
+  return stop;
+}
+function readWidths(table, max2) {
+  const widths = {};
+  for (const th of table.querySelectorAll("thead th[data-column]")) {
+    const measured = th.getBoundingClientRect().width;
+    const width = max2 === void 0 ? measured : Math.min(Math.ceil(measured), max2);
+    widths[th.dataset.column] = Math.max(width, MIN_COLUMN_WIDTH);
+  }
+  return widths;
+}
+function cellText(cell) {
+  if (cell === void 0) return "";
+  return typeof cell === "string" ? cell : [cell.text, cell.description].filter(Boolean).join(" ");
+}
+function FileLink({
+  file,
+  onPreview,
+  children
+}) {
+  const className = (
+    // Above the row's own button, which covers the whole row.
+    "relative z-[1] inline-block max-w-full cursor-pointer rounded-sm text-start text-p-xs text-brand-600 underline underline-offset-2 outline-none hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500/40 dark:text-brand-500"
+  );
+  if (file.preview && onPreview) {
+    return /* @__PURE__ */ __mf_1$1(
+      "button",
+      {
+        type: "button",
+        "aria-haspopup": "dialog",
+        "aria-label": `Preview ${file.name}`,
+        className,
+        onClick: () => onPreview(file),
+        children
+      }
+    );
+  }
+  return /* @__PURE__ */ __mf_1$1("a", { href: file.url, download: file.name, "aria-label": `Download ${file.name}`, className, children });
+}
+const alignEnd = (column) => (column.align ?? (column.kind === "number" ? "end" : "start")) === "end";
+function DataTableBase({
+  columns,
+  rows,
+  density = "default",
+  emptyMessage = "No records",
+  maxHeight,
+  labelledBy,
+  describedBy,
+  headerAccessory,
+  selection,
+  onRowActivate,
+  rowActionLabel,
+  fileBaseUrl,
+  onPreviewFile,
+  className
+}) {
+  var _a2, _b;
+  const compact = density === "compact";
+  const selectAll2 = __mf_31(null);
+  const selectedCount = selection ? rows.filter((row) => selection.selected.has(row.value)).length : 0;
+  const allSelected = rows.length > 0 && selectedCount === rows.length;
+  __mf_24(() => {
+    if (selectAll2.current) selectAll2.current.indeterminate = selectedCount > 0 && !allSelected;
+  }, [selectedCount, allSelected]);
+  const scrollRef = __mf_31(null);
+  const tableRef = __mf_31(null);
+  const columnsKey = columns.map((column) => column.key).join("\0");
+  const [layout, setLayout] = __mf_32();
+  const current = (layout == null ? void 0 : layout.columnsKey) === columnsKey ? layout : void 0;
+  const widths = (current == null ? void 0 : current.custom) ?? (current == null ? void 0 : current.start);
+  const [order, setOrder] = __mf_32();
+  const byKey = new Map(columns.map((column) => [column.key, column]));
+  const ordered = (order == null ? void 0 : order.columnsKey) === columnsKey ? order.keys.map((key) => byKey.get(key)).filter(Boolean) : columns;
+  const primaryKey = (_a2 = columns[0]) == null ? void 0 : _a2.key;
+  const [drag, setDrag] = __mf_32();
+  const stopDrag = __mf_31(null);
+  __mf_28(() => {
+    const box = scrollRef.current;
+    const table = tableRef.current;
+    if (current || !box || !table) return;
+    const measure = () => {
+      if (box.clientWidth === 0) return false;
+      setLayout({ columnsKey, start: readWidths(table, MAX_START_COLUMN_WIDTH) });
+      return true;
+    };
+    if (measure()) return;
+    const observer = new ResizeObserver(() => measure() && observer.disconnect());
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [current, columnsKey]);
+  const [fitHeight, setFitHeight] = __mf_32();
+  __mf_28(() => {
+    const box = scrollRef.current;
+    const table = tableRef.current;
+    if (maxHeight !== void 0 || !box || !table) return;
+    const measure = () => {
+      var _a3;
+      const bodyRows = (_a3 = table.tBodies[0]) == null ? void 0 : _a3.rows;
+      const last = bodyRows && bodyRows.length > VISIBLE_ROWS ? bodyRows[VISIBLE_ROWS - 1] : void 0;
+      const content = last ? last.getBoundingClientRect().bottom - table.getBoundingClientRect().top : 0;
+      setFitHeight(content > 0 ? Math.ceil(content + box.offsetHeight - box.clientHeight) : void 0);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [maxHeight]);
+  __mf_24(() => () => {
+    var _a3;
+    return (_a3 = stopDrag.current) == null ? void 0 : _a3.call(stopDrag);
+  }, []);
+  function beginDrag(next, onMove) {
+    var _a3;
+    const table = tableRef.current;
+    (_a3 = stopDrag.current) == null ? void 0 : _a3.call(stopDrag);
+    stopDrag.current = trackPointer(table.ownerDocument, onMove, () => {
+      stopDrag.current = null;
+      setDrag(void 0);
+    });
+    setDrag(next);
+  }
+  function startResize(event, key) {
+    const table = tableRef.current;
+    if (event.button !== 0 || !table) return;
+    event.preventDefault();
+    const base2 = readWidths(table);
+    const startWidth = base2[key] ?? MIN_COLUMN_WIDTH;
+    const startX = event.clientX;
+    const direction = getComputedStyle(table).direction === "rtl" ? -1 : 1;
+    const setCustom = (custom) => setLayout((previous) => ({
+      columnsKey,
+      start: (previous == null ? void 0 : previous.columnsKey) === columnsKey ? previous.start : base2,
+      custom
+    }));
+    beginDrag({ kind: "resize", key }, (moveEvent) => {
+      const width = startWidth + (moveEvent.clientX - startX) * direction;
+      setCustom({ ...base2, [key]: Math.max(MIN_COLUMN_WIDTH, width) });
+    });
+    setCustom(base2);
+  }
+  function startMove(event, key) {
+    const table = tableRef.current;
+    const box = scrollRef.current;
+    if (event.button !== 0 || !table || !box) return;
+    event.preventDefault();
+    const rtl = getComputedStyle(table).direction === "rtl";
+    beginDrag({ kind: "move", key }, (moveEvent) => {
+      const x = moveEvent.clientX;
+      const edge = box.getBoundingClientRect();
+      if (x < edge.left + 32) box.scrollLeft -= 16;
+      else if (x > edge.right - 32) box.scrollLeft += 16;
+      const headings = [...table.querySelectorAll("thead th[data-column]")];
+      const keys2 = headings.map((th2) => th2.dataset.column);
+      const from2 = keys2.indexOf(key);
+      const to = headings.findIndex((th2) => {
+        const { left: left2, right: right2 } = th2.getBoundingClientRect();
+        return x >= left2 && x < right2;
+      });
+      if (from2 === -1 || to === -1 || to === from2) return;
+      const { left, right } = headings[to].getBoundingClientRect();
+      const middle = (left + right) / 2;
+      const later = to > from2 !== rtl;
+      if (later ? x < middle : x > middle) return;
+      keys2.splice(to, 0, ...keys2.splice(from2, 1));
+      setOrder({ columnsKey, keys: keys2 });
+    });
+  }
+  function resetWidth(key) {
+    setLayout((previous) => {
+      if ((previous == null ? void 0 : previous.columnsKey) !== columnsKey || !previous.custom) return previous;
+      const width = previous.start[key];
+      return width === void 0 ? previous : { ...previous, custom: { ...previous.custom, [key]: width } };
+    });
+  }
+  const total = widths ? columns.reduce(
+    (sum, column) => sum + (widths[column.key] ?? MIN_COLUMN_WIDTH),
+    selection ? CHECKBOX_COLUMN_WIDTH : 0
+  ) : 0;
+  const tableStyle = widths && { tableLayout: "fixed", width: `max(${total}px, 100%)` };
+  const fillKey = (current == null ? void 0 : current.custom) ? (_b = ordered[ordered.length - 1]) == null ? void 0 : _b.key : void 0;
+  const th = cn(
+    "sticky top-0 z-10 border-b border-border text-start text-p-xs whitespace-nowrap",
+    compact ? "h-[37px] bg-neutral-100 px-3 font-semibold text-foreground dark:bg-muted" : "h-10 bg-neutral-50 px-3 font-medium text-muted-foreground dark:bg-muted"
+  );
+  const td = cn(
+    "px-3 align-middle text-p-xs",
+    compact ? "py-1 text-foreground" : "py-2.5 text-neutral-700 dark:text-foreground"
+  );
+  const dataCell = "overflow-hidden break-words";
+  const checkboxCell = "w-10 ps-2 pe-0";
+  function renderCell(row, column, primary) {
+    const cell = row.cells[column.key];
+    if (cell === void 0 || cell === "") return null;
+    const { text, description, tone } = typeof cell === "string" ? { text: cell, description: void 0, tone: void 0 } : cell;
+    const file = cellFile(cell, fileBaseUrl);
+    const link = (content) => file ? /* @__PURE__ */ __mf_1$1(FileLink, { file, onPreview: onPreviewFile, children: content }) : content;
+    if (column.kind === "badge") return link(/* @__PURE__ */ __mf_1$1(StatusBadgeBase, { label: text, tone }));
+    const highlighted = primary && (selection == null ? void 0 : selection.highlight) && selection.selected.has(row.value);
+    const main = /* @__PURE__ */ __mf_1$1(
+      "span",
+      {
+        className: cn(
+          "block whitespace-pre-line",
+          column.emphasis && !file && "text-brand-500",
+          highlighted && "text-brand-700"
+        ),
+        children: text
+      }
+    );
+    return /* @__PURE__ */ __mf_2(__mf_0, { children: [
+      primary && onRowActivate ? /* @__PURE__ */ __mf_1$1(
+        "button",
+        {
+          type: "button",
+          "data-row-action": "",
+          "aria-label": rowActionLabel == null ? void 0 : rowActionLabel(row),
+          className: "block w-full cursor-pointer text-start text-p-xs font-normal outline-none after:absolute after:inset-0 after:content-['']",
+          onClick: () => onRowActivate(row),
+          children: !file && main
+        }
+      ) : null,
+      (file || !primary || !onRowActivate) && link(main),
+      description && /* @__PURE__ */ __mf_1$1("span", { className: "block text-muted-foreground", children: description })
+    ] });
+  }
+  return /* @__PURE__ */ __mf_1$1(
+    "div",
+    {
+      ref: scrollRef,
+      "data-slot": "data-table",
+      className: cn(
+        "min-w-0 overflow-auto border border-border bg-background",
+        compact ? "rounded-chip" : "rounded-control",
+        drag && "select-none",
+        (drag == null ? void 0 : drag.kind) === "resize" && "cursor-col-resize",
+        (drag == null ? void 0 : drag.kind) === "move" && "cursor-grabbing",
+        className
+      ),
+      style: { maxHeight: maxHeight ?? fitHeight },
+      tabIndex: onRowActivate || selection ? void 0 : 0,
+      role: onRowActivate || selection ? void 0 : "region",
+      "aria-labelledby": onRowActivate || selection ? void 0 : labelledBy,
+      children: /* @__PURE__ */ __mf_2(
+        "table",
+        {
+          ref: tableRef,
+          "aria-labelledby": labelledBy,
+          "aria-describedby": describedBy,
+          className: cn("border-separate border-spacing-0", !widths && "w-max"),
+          style: tableStyle,
+          children: [
+            widths && /* @__PURE__ */ __mf_2("colgroup", { children: [
+              selection && /* @__PURE__ */ __mf_1$1("col", { style: { width: CHECKBOX_COLUMN_WIDTH } }),
+              ordered.map((column) => /* @__PURE__ */ __mf_1$1(
+                "col",
+                {
+                  className: cn((drag == null ? void 0 : drag.kind) === "move" && drag.key === column.key && "bg-neutral-50 dark:bg-muted"),
+                  style: column.key === fillKey ? void 0 : { width: widths[column.key] ?? MIN_COLUMN_WIDTH }
+                },
+                column.key
+              ))
+            ] }),
+            /* @__PURE__ */ __mf_1$1("thead", { children: /* @__PURE__ */ __mf_2("tr", { children: [
+              selection && /* @__PURE__ */ __mf_1$1("th", { scope: "col", className: cn(th, checkboxCell), children: /* @__PURE__ */ __mf_1$1(
+                CheckboxBase,
+                {
+                  ref: selectAll2,
+                  "aria-label": selection.allLabel,
+                  className: "align-middle",
+                  checked: allSelected,
+                  disabled: selection.disabled || rows.length === 0,
+                  "aria-readonly": selection.readOnly || void 0,
+                  onChange: (event) => !selection.readOnly && selection.onToggleAll(event.currentTarget.checked)
+                }
+              ) }),
+              ordered.map((column) => {
+                const accessory = headerAccessory == null ? void 0 : headerAccessory(column);
+                const moving = (drag == null ? void 0 : drag.kind) === "move" && drag.key === column.key;
+                return /* @__PURE__ */ __mf_2(
+                  "th",
+                  {
+                    scope: "col",
+                    "data-column": column.key,
+                    "data-moving": moving || void 0,
+                    className: cn(th, alignEnd(column) && "text-end", "data-[moving]:text-foreground"),
+                    children: [
+                      /* @__PURE__ */ __mf_2("span", { className: "flex min-w-0 items-center gap-1", children: [
+                        /* @__PURE__ */ __mf_2(
+                          "span",
+                          {
+                            className: cn("flex min-w-0 flex-1 items-center gap-1.5", alignEnd(column) && "flex-row-reverse"),
+                            children: [
+                              /* @__PURE__ */ __mf_1$1("span", { className: "truncate", children: column.label }),
+                              accessory
+                            ]
+                          }
+                        ),
+                        /* @__PURE__ */ __mf_1$1(
+                          "span",
+                          {
+                            "aria-hidden": "true",
+                            "data-slot": "column-grip",
+                            "data-moving": moving || void 0,
+                            className: "-me-1 flex shrink-0 cursor-grab touch-none select-none text-neutral-400 hover:text-neutral-600 data-[moving]:cursor-grabbing data-[moving]:text-brand-500",
+                            onPointerDown: (event) => startMove(event, column.key),
+                            children: /* @__PURE__ */ __mf_1$1(Icon, { icon: DragVerticalIcon, size: 14 })
+                          }
+                        )
+                      ] }),
+                      /* @__PURE__ */ __mf_1$1(
+                        "span",
+                        {
+                          "aria-hidden": "true",
+                          "data-slot": "column-resizer",
+                          "data-resizing": (drag == null ? void 0 : drag.kind) === "resize" && drag.key === column.key || void 0,
+                          className: "absolute inset-y-0 end-0 w-2 cursor-col-resize touch-none select-none border-e-2 border-transparent hover:border-neutral-300 data-[resizing]:border-brand-500",
+                          onPointerDown: (event) => startResize(event, column.key),
+                          onDoubleClick: () => resetWidth(column.key)
+                        }
+                      )
+                    ]
+                  },
+                  column.key
+                );
+              })
+            ] }) }),
+            /* @__PURE__ */ __mf_1$1("tbody", { children: rows.length === 0 ? /* @__PURE__ */ __mf_1$1("tr", { children: /* @__PURE__ */ __mf_1$1(
+              "td",
+              {
+                colSpan: columns.length + (selection ? 1 : 0),
+                className: "px-3 py-6 text-center text-p-xs text-muted-foreground",
+                children: emptyMessage
+              }
+            ) }) : rows.map((row, index2) => {
+              const last = index2 === rows.length - 1;
+              const border = !last && "border-b border-border";
+              return /* @__PURE__ */ __mf_2(
+                "tr",
+                {
+                  className: cn(
+                    onRowActivate && "relative hover:bg-neutral-50 has-[[data-row-action]:focus-visible]:outline-2 has-[[data-row-action]:focus-visible]:-outline-offset-2 has-[[data-row-action]:focus-visible]:outline-brand-500 dark:hover:bg-muted"
+                  ),
+                  children: [
+                    selection && /* @__PURE__ */ __mf_1$1("td", { className: cn(td, checkboxCell, border), children: /* @__PURE__ */ __mf_1$1(
+                      CheckboxBase,
+                      {
+                        "aria-label": selection.rowLabel(row),
+                        className: "relative z-[1] align-middle",
+                        checked: selection.selected.has(row.value),
+                        disabled: selection.disabled,
+                        "aria-readonly": selection.readOnly || void 0,
+                        onChange: (event) => !selection.readOnly && selection.onToggle(row.value, event.currentTarget.checked)
+                      }
+                    ) }),
+                    ordered.map((column) => /* @__PURE__ */ __mf_1$1(
+                      "td",
+                      {
+                        className: cn(
+                          td,
+                          dataCell,
+                          border,
+                          alignEnd(column) && "text-end",
+                          column.kind === "number" && "tabular-nums"
+                        ),
+                        children: renderCell(row, column, column.key === primaryKey)
+                      },
+                      column.key
+                    ))
+                  ]
+                },
+                row.value
+              );
+            }) })
+          ]
+        }
+      )
+    }
+  );
+}
+function DataTableSection({ label, description, ...table }) {
+  const id = __mf_25();
+  return /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-col gap-2", children: [
+    (label || description) && /* @__PURE__ */ __mf_2("div", { children: [
+      label && /* @__PURE__ */ __mf_1$1("h3", { id: `${id}-label`, className: "text-label text-foreground", children: label }),
+      description && /* @__PURE__ */ __mf_1$1("p", { id: `${id}-description`, className: "text-description text-muted-foreground", children: description })
+    ] }),
+    /* @__PURE__ */ __mf_1$1(
+      DataTableBase,
+      {
+        ...table,
+        labelledBy: label ? `${id}-label` : void 0,
+        describedBy: description ? `${id}-description` : void 0
+      }
+    )
+  ] });
+}
+const DataTableColumnSchema = Type.Object(
+  {
+    key: Type.String({ minLength: 1, description: "Key of this column in each row's `cells`." }),
+    label: Type.String({ description: "Column heading." }),
+    kind: Type.Optional(
+      Type.Union([Type.Literal("text"), Type.Literal("number"), Type.Literal("badge")], {
+        description: '"text" (default). "number": right-aligned, tabular figures. "badge": the cell text in a StatusBadge coloured by the cell\'s `tone`.'
+      })
+    ),
+    align: Type.Optional(
+      Type.Union([Type.Literal("start"), Type.Literal("end")], {
+        description: 'Text alignment. Default "start", or "end" for numbers.'
+      })
+    ),
+    emphasis: Type.Optional(
+      Type.Boolean({ description: "Show this column's values in the brand colour, e.g. a difference." })
+    )
+  },
+  { additionalProperties: false }
+);
+const DataTableCellSchema = Type.Union([
+  Type.String(),
+  Type.Object(
+    {
+      text: Type.String({ description: 'Main text. A line break ("\\n") starts a new line.' }),
+      description: Type.Optional(Type.String({ description: "Muted line under the text, e.g. an ID." })),
+      tone: Type.Optional(StatusToneSchema),
+      href: Type.Optional(
+        Type.String({
+          pattern: FILE_SRC_PATTERN,
+          maxLength: 2048,
+          description: 'Makes the text a link to a file, exactly as given to you: "/aiWorkflow/documents/file?documentRef=<reference, URL-encoded>". Never another link. Clicking it downloads the file, or opens it with `isPreviewable`. Use the file name as `text`, e.g. "seller-ledger.xlsx".'
+        })
+      ),
+      isPreviewable: Type.Optional(
+        Type.Boolean({
+          description: "With `href`: true opens an .xlsx, .xls or .csv file in a side panel as a spreadsheet, with its download. Any other file still downloads. Default false."
+        })
+      )
+    },
+    { additionalProperties: false }
+  )
+]);
+const DataTableRowSchema = Type.Object(
+  {
+    value: Type.String({ minLength: 1, description: "Identifies the row in answers, e.g. a record ID." }),
+    cells: Type.Record(Type.String(), DataTableCellSchema, {
+      description: "Cell per column `key`. Missing cells are blank."
+    })
+  },
+  { additionalProperties: false }
+);
+const FileBaseUrlSchema = Type.String({
+  ...hostSupplied,
+  pattern: UPLOAD_BASE_PATTERN,
+  maxLength: 200,
+  description: "Origin of the API, set by the host and put in front of each cell's `href`. Leave out for the page origin."
+});
+const dataTableProps = {
+  label: Type.Optional(Type.String({ description: "Heading above the table." })),
+  description: Type.Optional(Type.String({ description: "Muted line under the heading, e.g. the source." })),
+  columns: Type.Array(DataTableColumnSchema, {
+    minItems: 1,
+    maxItems: 12,
+    description: "The columns, in order. Each row's `cells` are keyed by their `key`."
+  }),
+  rows: Type.Array(DataTableRowSchema, { description: "One row per record, in the order shown." }),
+  emptyMessage: Type.Optional(Type.String({ description: 'Shown when there are no rows. Default "No records".' })),
+  maxHeight: Type.Optional(
+    Type.Integer({
+      minimum: 120,
+      description: "Height in pixels after which the rows scroll under a fixed heading. Default: the heading and 5 rows."
+    })
+  )
+};
+const DataTablePropsSchema = displayProps({ ...dataTableProps, baseUrl: Type.Optional(FileBaseUrlSchema) });
+const dataTableMeta = {
+  description: "A read-only table of records with a heading, optional muted second lines, status badges and links to files. An Excel or CSV file can open in a side panel.",
+  whenToUse: "Showing the records behind a result so the user can check them, e.g. the invoices a total was built from, or a list of files with their details: put `href` on the cell with the file name. For searching and filtering, use ResultsTable.",
+  whenNotToUse: "Not when the user needs to search, filter or open rows (ResultsTable). Not for cells the user should edit (Spreadsheet). Not for one file on its own (FileAttachment).",
+  llm: true
+};
+const DataTable = defineComponent({
+  name: "DataTable",
+  tier: "organism",
+  category: "display",
+  propsSchema: DataTablePropsSchema,
+  meta: dataTableMeta,
+  render: function DataTableView({ props, ctx }) {
+    const { baseUrl, ...table } = props;
+    const [file, setFile] = __mf_32(null);
+    return /* @__PURE__ */ __mf_2(__mf_0, { children: [
+      /* @__PURE__ */ __mf_1$1(DataTableSection, { ...table, fileBaseUrl: baseUrl, onPreviewFile: setFile }),
+      /* @__PURE__ */ __mf_1$1(
+        SpreadsheetPanel,
+        {
+          ...ctx.child("sheet"),
+          open: file !== null,
+          onOpenChange: () => setFile(null),
+          src: file == null ? void 0 : file.url,
+          fileName: file == null ? void 0 : file.name,
+          format: file == null ? void 0 : file.format
+        }
+      )
+    ] });
+  }
+});
 const DateRangeOptionSchema = Type.Object(
   {
     value: Type.String({ minLength: 1, description: "Sent back as `option` when this period is picked." }),
@@ -57573,7 +57672,8 @@ const EvidencePanelPropsSchema = displayProps({
   detailsUrl: Type.Optional(
     Type.String({ ...hostSupplied, description: "Link to the full records. Filled by the host." })
   ),
-  detailsLabel: Type.Optional(Type.String({ description: 'Text of the details link. Default "Open details".' }))
+  detailsLabel: Type.Optional(Type.String({ description: 'Text of the details link. Default "Open details".' })),
+  baseUrl: Type.Optional(FileBaseUrlSchema)
 });
 const evidencePanelMeta = {
   description: "The evidence behind one result: a summary with status and figures, then tables of the source records.",
@@ -57588,9 +57688,10 @@ const EvidencePanel = defineComponent({
   category: "display",
   propsSchema: EvidencePanelPropsSchema,
   meta: evidencePanelMeta,
-  render: function EvidencePanelView({ props }) {
-    const { summary: summary2, sections = [], footnote, detailsUrl, detailsLabel = "Open details" } = props;
+  render: function EvidencePanelView({ props, ctx }) {
+    const { summary: summary2, sections = [], footnote, detailsUrl, detailsLabel = "Open details", baseUrl } = props;
     const id = __mf_25();
+    const [file, setFile] = __mf_32(null);
     const sectionNodes = sections.map((section, index2) => /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 flex-col gap-2", children: [
       /* @__PURE__ */ __mf_2("div", { children: [
         /* @__PURE__ */ __mf_1$1("h3", { id: `${id}-section-${index2}`, className: heading, children: section.label }),
@@ -57602,6 +57703,8 @@ const EvidencePanel = defineComponent({
           columns: section.columns,
           rows: section.rows,
           emptyMessage: section.emptyMessage,
+          fileBaseUrl: baseUrl,
+          onPreviewFile: setFile,
           labelledBy: `${id}-section-${index2}`,
           describedBy: section.description ? `${id}-section-${index2}-description` : void 0
         }
@@ -57641,11 +57744,21 @@ const EvidencePanel = defineComponent({
         last,
         !sections.length && footnote && /* @__PURE__ */ __mf_1$1("p", { className: "text-p-xs text-muted-foreground", children: footnote }),
         link
-      ] })
+      ] }),
+      /* @__PURE__ */ __mf_1$1(
+        SpreadsheetPanel,
+        {
+          ...ctx.child("sheet"),
+          open: file !== null,
+          onOpenChange: () => setFile(null),
+          src: file == null ? void 0 : file.url,
+          fileName: file == null ? void 0 : file.name,
+          format: file == null ? void 0 : file.format
+        }
+      )
     ] });
   }
 });
-const FILE_SRC_PATTERN = "^/aiWorkflow/documents/file\\?documentRef=\\S+$";
 const FileAttachmentPropsSchema = displayProps({
   name: Type.String({
     minLength: 1,
@@ -57679,15 +57792,6 @@ const fileAttachmentMeta = {
   whenNotToUse: "Not for asking the user for a file (FileUpload). Not for a sheet the user should check or edit in the card itself (Spreadsheet).",
   llm: true
 };
-function PanelSheet(props) {
-  const room = __mf_31(null);
-  const [visibleRows, setVisibleRows] = __mf_32(null);
-  __mf_28(() => {
-    var _a2;
-    return setVisibleRows(rowsThatFit(((_a2 = room.current) == null ? void 0 : _a2.clientHeight) ?? 0));
-  }, []);
-  return /* @__PURE__ */ __mf_1$1("div", { ref: room, className: "h-full", children: visibleRows !== null && /* @__PURE__ */ __mf_1$1(Spreadsheet, { ...props, visibleRows }) });
-}
 const FileAttachment = defineComponent({
   name: "FileAttachment",
   tier: "organism",
@@ -57697,7 +57801,6 @@ const FileAttachment = defineComponent({
   render: function FileAttachmentView({ props, ctx }) {
     const { name, details, appearance, src, baseUrl } = props;
     const [open, setOpen] = __mf_32(false);
-    const sheet = ctx.child("sheet");
     const url = src ? `${baseUrl ?? ""}${src}` : void 0;
     const opensAsSheet = Boolean(url) && resolveFormat({ fileName: name }) !== null;
     return /* @__PURE__ */ __mf_2(__mf_0, { children: [
@@ -57711,8 +57814,7 @@ const FileAttachment = defineComponent({
           onOpen: opensAsSheet ? () => setOpen(true) : void 0
         }
       ),
-      opensAsSheet && // The panel's content mounts only while it is open, so the file is read when the user opens it.
-      /* @__PURE__ */ __mf_1$1(SidePanel, { open, onOpenChange: setOpen, label: name, children: /* @__PURE__ */ __mf_1$1(PanelSheet, { ...sheet, src: url, fileName: name }) })
+      opensAsSheet && /* @__PURE__ */ __mf_1$1(SpreadsheetPanel, { ...ctx.child("sheet"), open, onOpenChange: setOpen, src: url, fileName: name })
     ] });
   }
 });
@@ -58150,7 +58252,8 @@ const ReconciliationSummaryPropsSchema = fieldProps(ReconciliationSummaryValueSc
     description: "One balance card per ledger, side by side."
   }),
   differences: Type.Optional(
-    CloneType(DataTablePropsSchema, {
+    Type.Object(dataTableProps, {
+      additionalProperties: false,
       description: 'The table of differences under the ledgers, e.g. "Balance differences" by category.'
     })
   ),
@@ -58165,7 +58268,8 @@ const ReconciliationSummaryPropsSchema = fieldProps(ReconciliationSummaryValueSc
       description: "The full report. A download button shows at the top end when it is set."
     })
   ),
-  downloadLabel: Type.Optional(Type.String({ description: 'Name of the download button. Default "Download report".' }))
+  downloadLabel: Type.Optional(Type.String({ description: 'Name of the download button. Default "Download report".' })),
+  baseUrl: Type.Optional(FileBaseUrlSchema)
 });
 const reconciliationSummaryMeta = {
   description: 'The result of a ledger reconciliation: a balance card per ledger, a table of differences and the closing difference. Pressing a row count sends "<ledger>:<line>".',
@@ -58193,11 +58297,12 @@ const ReconciliationSummary = defineComponent({
       differenceLabel,
       difference,
       downloadUrl,
-      downloadLabel = "Download report"
+      downloadLabel = "Download report",
+      baseUrl
     } = props;
     const labelId = __mf_25();
     const descriptionId = __mf_25();
-    const table = ctx.child("differences");
+    const [file, setFile] = __mf_32(null);
     const download = downloadUrl && !disabled && /* @__PURE__ */ __mf_1$1(ButtonBase, { asChild: true, variant: "secondary", size: "icon-sm", children: /* @__PURE__ */ __mf_1$1("a", { href: downloadUrl, download: "", "aria-label": downloadLabel, title: downloadLabel, children: /* @__PURE__ */ __mf_1$1(Icon, { icon: DownloadIcon, size: 16, "aria-hidden": "true" }) }) });
     return /* @__PURE__ */ __mf_1$1(
       FieldFrame,
@@ -58231,7 +58336,18 @@ const ReconciliationSummary = defineComponent({
                 },
                 ledger.value
               )) }),
-              differences && /* @__PURE__ */ __mf_1$1("div", { className: "mt-3", children: /* @__PURE__ */ __mf_1$1(DataTable, { ...differences, onError: table.onError }) }),
+              differences && /* @__PURE__ */ __mf_1$1("div", { className: "mt-3", children: /* @__PURE__ */ __mf_1$1(DataTableSection, { ...differences, fileBaseUrl: baseUrl, onPreviewFile: setFile }) }),
+              /* @__PURE__ */ __mf_1$1(
+                SpreadsheetPanel,
+                {
+                  ...ctx.child("sheet"),
+                  open: file !== null,
+                  onOpenChange: () => setFile(null),
+                  src: file == null ? void 0 : file.url,
+                  fileName: file == null ? void 0 : file.name,
+                  format: file == null ? void 0 : file.format
+                }
+              ),
               differenceLabel && difference !== void 0 && /* @__PURE__ */ __mf_2("div", { className: "flex min-w-0 items-center gap-2 rounded-tile border border-border bg-neutral-50 p-3 text-p-sm font-medium text-foreground dark:bg-muted", children: [
                 /* @__PURE__ */ __mf_1$1("span", { className: "min-w-0 flex-1 break-words", children: differenceLabel }),
                 /* @__PURE__ */ __mf_1$1("span", { className: "shrink-0 text-end whitespace-nowrap", children: difference })
@@ -58301,7 +58417,8 @@ const ResultsTablePropsSchema = fieldProps(ResultsTableValueSchema, {
       minimum: 120,
       description: "Table height in pixels after which rows scroll under a fixed heading. Default: the heading and 5 rows."
     })
-  )
+  ),
+  baseUrl: Type.Optional(FileBaseUrlSchema)
 });
 const resultsTableMeta = {
   description: "A report: heading, optional totals, a search box, column filters and a table. Search narrows at once; filters apply on Apply.",
@@ -58311,12 +58428,12 @@ const resultsTableMeta = {
   llm: true
 };
 function distinct(rows, column) {
-  return [...new Set(rows.map((row) => cellText$1(row.cells[column])).filter(Boolean))];
+  return [...new Set(rows.map((row) => cellText(row.cells[column])).filter(Boolean))];
 }
 function matchesSearch(row, query) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const text = Object.values(row.cells).map(cellText$1).join(" ").toLowerCase();
+  const text = Object.values(row.cells).map(cellText).join(" ").toLowerCase();
   return words.every((word) => text.includes(word));
 }
 const ResultsTable = defineComponent({
@@ -58344,9 +58461,11 @@ const ResultsTable = defineComponent({
       allowEdit = false,
       downloadUrl,
       emptyMessage = "No matching results",
-      maxHeight
+      maxHeight,
+      baseUrl
     } = props;
     const id = __mf_25();
+    const [file, setFile] = __mf_32(null);
     const [value, setValue] = __mf_32(() => {
       var _a2, _b, _c, _d;
       return {
@@ -58363,7 +58482,7 @@ const ResultsTable = defineComponent({
     }
     const filterFor = new Map(filters.map((filter) => [filter.column, filter]));
     const visible = rows.filter(
-      (row) => matchesSearch(row, value.search) && Object.entries(value.filters).every(([column, kept]) => kept.includes(cellText$1(row.cells[column])))
+      (row) => matchesSearch(row, value.search) && Object.entries(value.filters).every(([column, kept]) => kept.includes(cellText(row.cells[column])))
     );
     const actions = (allowEdit || downloadUrl) && /* @__PURE__ */ __mf_2("div", { className: "flex items-center gap-2", children: [
       allowEdit && /* @__PURE__ */ __mf_1$1(
@@ -58424,12 +58543,14 @@ const ResultsTable = defineComponent({
                 rows: visible,
                 emptyMessage,
                 maxHeight,
+                fileBaseUrl: baseUrl,
+                onPreviewFile: setFile,
                 labelledBy: label ? `${id}-label` : void 0,
                 describedBy: description ? `${id}-description` : void 0,
                 onRowActivate: allowOpenRow && !disabled && !readOnly ? (row) => update({ row: row.value }, "commit") : void 0,
                 rowActionLabel: (row) => {
                   var _a2;
-                  return `Open ${cellText$1(row.cells[((_a2 = columns[0]) == null ? void 0 : _a2.key) ?? ""])}`;
+                  return `Open ${cellText(row.cells[((_a2 = columns[0]) == null ? void 0 : _a2.key) ?? ""])}`;
                 },
                 headerAccessory: (column) => {
                   const filter = filterFor.get(column.key);
@@ -58456,6 +58577,17 @@ const ResultsTable = defineComponent({
                     }
                   );
                 }
+              }
+            ),
+            /* @__PURE__ */ __mf_1$1(
+              SpreadsheetPanel,
+              {
+                ...ctx.child("sheet"),
+                open: file !== null,
+                onOpenChange: () => setFile(null),
+                src: file == null ? void 0 : file.url,
+                fileName: file == null ? void 0 : file.name,
+                format: file == null ? void 0 : file.format
               }
             ),
             /* @__PURE__ */ __mf_1$1("p", { role: "status", className: "sr-only", children: `${visible.length} of ${rows.length} rows` })

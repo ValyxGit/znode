@@ -1,4 +1,9 @@
 /**
+ * The only link to a file that card JSON may carry: Valyx's file route on its own API, as a path. The model can write
+ * cards, so the pattern is what stops it putting any other link (another host, a script) in front of the user.
+ */
+export declare const FILE_SRC_PATTERN = "^/aiWorkflow/documents/file\\?documentRef=\\S+$";
+/**
  * Why `url` can't be used as a link to a file, as the end of a sentence about the prop ("must be a URL."), or null
  * when it can. Any scheme is allowed (http(s), blob:, data:,
  * a path on the page's own origin, …) except one that would run a script. Parsed as the browser would, so

@@ -30,7 +30,6 @@ export { Textarea, type TextareaProps } from './atoms/Textarea';
 export { ChatCardHeader, type ChatCardHeaderProps } from './molecules/ChatCardHeader';
 export { CheckboxList, type CheckboxListProps } from './molecules/CheckboxList';
 export { Combobox, type ComboboxProps } from './molecules/Combobox';
-export { DataTable, type DataTableColumn, type DataTableProps, type DataTableRow } from './molecules/DataTable';
 export { DateRangeFields, type DateRangeFieldsProps, type DateRangeFieldsValue } from './molecules/DateRangeFields';
 export { FileUpload, type FileUploadItem, type FileUploadProps } from './molecules/FileUpload';
 export { FilterMenu, type FilterMenuProps } from './molecules/FilterMenu';
@@ -44,6 +43,8 @@ export { MatchingRules, type MatchingRule, type MatchingRulesProps, type Matchin
 export { ListEditor, type ListEditorProps, type ListEditorValue } from './molecules/ListEditor';
 export { VerificationCode, type VerificationCodeProps } from './molecules/VerificationCode';
 export { ConnectionForm, type ConnectionFormProps, type ConnectionFormValue } from './organisms/ConnectionForm';
+export { DataTable, type DataTableProps } from './organisms/DataTable';
+export type { DataTableColumn, DataTableRow } from './molecules/DataTableBase';
 export { DateRange, type DateRangeProps, type DateRangeValue } from './organisms/DateRange';
 export { EmailDraft, type EmailDraftProps, type EmailDraftValue } from './organisms/EmailDraft';
 export { EvidencePanel, type EvidencePanelProps } from './organisms/EvidencePanel';

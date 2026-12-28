@@ -23,7 +23,8 @@ export type SidePanelProps = {
  * SidePanelContainer; without one, the window), and the chat stays usable: no overlay, no sliding in. Dragging its edge
  * changes its width, and the chat takes the rest; the width is kept for the next panel. On a small screen it covers
  * the parent. The content mounts only while the panel is open, and stays in the caller's React tree, so its
- * events reach the caller as usual. One panel is open per parent: opening another closes the first.
+ * events reach the caller as usual. One panel is open per parent: opening another closes the first. A panel opened from
+ * inside a panel (a file of a table shown there) covers that one instead, and closing it goes back.
  * The close button or Esc inside the panel closes it.
  */
 export declare function SidePanel({ open, onOpenChange, ...panel }: SidePanelProps): import("react").ReactPortal | null;

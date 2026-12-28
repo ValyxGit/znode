@@ -53,6 +53,8 @@ export declare const ReconciliationSummaryPropsSchema: import("@sinclair/typebox
                 text: import("@sinclair/typebox").TString;
                 description: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
                 tone: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TUnion<[import("@sinclair/typebox").TLiteral<"neutral">, import("@sinclair/typebox").TLiteral<"success">, import("@sinclair/typebox").TLiteral<"warning">, import("@sinclair/typebox").TLiteral<"danger">, import("@sinclair/typebox").TLiteral<"brand">]>>;
+                href: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+                isPreviewable: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
             }>]>>;
         }>>;
         emptyMessage: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
@@ -62,6 +64,7 @@ export declare const ReconciliationSummaryPropsSchema: import("@sinclair/typebox
     difference: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     downloadUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     downloadLabel: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
+    baseUrl: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
 }>;
 export type LedgerBalance = Static<typeof LedgerBalanceSchema>;
 export type ReconciliationSummaryProps = Static<typeof ReconciliationSummaryPropsSchema>;

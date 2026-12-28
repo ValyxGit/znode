@@ -1,3 +1,4 @@
+import { type SpreadsheetFormat } from '@/lib/spreadsheetFormat';
 import type { Sheet } from './Spreadsheet.schema';
 /** Preview limits (as in zoolander's SpreadsheetRenderer): parsing stops past them and the grid says so. */
 export declare const MAX_ROWS = 500;
@@ -7,7 +8,6 @@ export declare const MAX_COLUMNS = 50;
  * `sheetRows` says: 15 MB takes about half a second, and much more could freeze or crash the tab.
  */
 export declare const MAX_FILE_BYTES: number;
-export type SpreadsheetFormat = 'xlsx' | 'xls' | 'csv';
 /** A worksheet as read from a file: `rows` stop at the limits, the totals say how much there really is. */
 export type LoadedSheet = Sheet & {
     /** Rows in the file, or null when parsing stopped early and the reader didn't record the extent. */
@@ -45,12 +45,6 @@ export declare function resolveLink(target: string): LinkTarget | null;
  * SheetJS's own sniffing looks further into the file, so a one-column CSV whose text has ";" was split.
  */
 export declare function detectCsvDelimiter(text: string): string;
-/** The explicit format, else the file name's extension, else the MIME type (attachments often come as octet-stream). */
-export declare function resolveFormat(source: {
-    format?: SpreadsheetFormat;
-    fileName?: string;
-    mimeType?: string | null;
-}): SpreadsheetFormat | null;
 /**
  * Rectangular rows: every row as long as the widest, with trailing blank rows and columns dropped.
  * This is the shape the grid shows and the value carries.
