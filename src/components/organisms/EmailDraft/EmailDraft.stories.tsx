@@ -97,6 +97,35 @@ export const Default: Story = {
   },
 };
 
+/** A 320px screen: Cc/Bcc goes below the address, so the user can read who gets the email. */
+export const NarrowScreen: Story = {
+  globals: { viewport: { value: 'mobile1' } },
+  args: { value: { ...draft, to: ['accounts.payable@juniper.example'] } },
+  play: async ({ canvas, canvasElement }) => {
+    const address = canvas.getByText('accounts.payable@juniper.example');
+    await expect(address.scrollWidth).toBeLessThanOrEqual(address.clientWidth);
+    await expect(getComputedStyle(address).textOverflow).toBe('clip');
+    await expect(canvas.getByRole('button', { name: 'Cc/Bcc' }).getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      address.getBoundingClientRect().bottom,
+    );
+    const page = canvasElement.ownerDocument.documentElement;
+    await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+  },
+};
+
+/** A 320px screen: the chosen recipient's address stays clear of the buttons. */
+export const NarrowScreenPreview: Story = {
+  globals: { viewport: { value: 'mobile1' } },
+  args: { label: 'Email to 2 recipients', value: template, variables, recipients },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Preview' }));
+    const address = canvas.getByText('hello@juniper.example').getBoundingClientRect();
+    await expect(
+      canvas.getByRole('button', { name: 'Shared email' }).getBoundingClientRect().top,
+    ).toBeGreaterThanOrEqual(address.bottom);
+  },
+};
+
 /** A draft with copies opens with the Cc and Bcc lines showing. */
 export const WithValue: Story = {
   args: { value: { ...draft, cc: ['studio@juniper.example'] } },

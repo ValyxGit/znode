@@ -21,11 +21,16 @@
  * Motion: the active pill is a single absolutely-positioned element that
  * slides between tabs (mirrors the Sidebar active pill). First paint snaps
  * with `gsap.set`; subsequent moves animate.
+ *
+ * Width: tabs that don't fit scroll sideways inside the bar, and the active tab is brought into view.
  */
 
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import gsap from 'gsap';
 import { prefersReducedMotion } from '@/lib/motion';
+
+/** How much of the neighbouring tab stays visible beside the active one, to show that the bar scrolls. */
+const PEEK = 32;
 
 export interface PillTab<T extends string = string> {
   id: T;
@@ -89,12 +94,19 @@ function PillTabsBase<T extends string = string>({
 
     const wRect = wrapper.getBoundingClientRect();
     const aRect = activeBtn.getBoundingClientRect();
-    const targetX = aRect.left - wRect.left;
+    // The pill scrolls with the tabs, so its place is relative to the bar's content, not to its visible part.
+    const targetX = aRect.left - wRect.left + wrapper.scrollLeft;
     const targetW = aRect.width;
     const targetH = aRect.height;
     const targetY = aRect.top - wRect.top;
 
+    const before = aRect.left - PEEK - wRect.left;
+    const after = aRect.right + PEEK - wRect.right;
+    const scrollBy = before < 0 ? before : Math.min(before, Math.max(after, 0));
+    const scrollLeft = wrapper.scrollLeft + scrollBy;
+
     if (!hasAnimatedRef.current || prefersReducedMotion()) {
+      wrapper.scrollLeft = scrollLeft;
       gsap.set(pill, {
         x: targetX,
         y: targetY,
@@ -105,6 +117,7 @@ function PillTabsBase<T extends string = string>({
       hasAnimatedRef.current = true;
       setPillReady(true);
     } else {
+      gsap.to(wrapper, { scrollLeft, duration: 0.25, ease: 'power3.out', overwrite: 'auto' });
       gsap.to(pill, {
         x: targetX,
         y: targetY,
@@ -124,7 +137,10 @@ function PillTabsBase<T extends string = string>({
       role="tablist"
       aria-labelledby={labelledBy}
       aria-orientation="horizontal"
-      className={`relative bg-neutral-100 flex h-9 gap-[4px] items-center p-[4px] rounded-segment ${stretch ? 'w-full' : 'w-fit'} ${className}`}
+      // Disabled tabs can't take focus, so the bar itself must, to stay scrollable by keyboard
+      // (axe scrollable-region-focusable).
+      tabIndex={tabs.every((tab) => tab.disabled) ? 0 : undefined}
+      className={`relative bg-neutral-100 flex h-9 max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none] gap-[4px] items-center p-[4px] rounded-segment ${stretch ? 'w-full' : 'w-fit'} ${className}`}
     >
       <div
         ref={pillRef}

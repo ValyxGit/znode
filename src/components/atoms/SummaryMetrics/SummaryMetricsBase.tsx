@@ -1,10 +1,15 @@
 import { cn } from '@/lib/utils';
 import type { Metric } from './SummaryMetrics.schema';
 
-const columns = ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'];
+/** About how wide the longest text is, in px: figures are 18px or 16px medium, labels 12px. */
+function columnWidth(metrics: Metric[], boxed: boolean): number {
+  const widths = metrics.flatMap(({ label, value }) => [value.length * (boxed ? 9.5 : 8.5), label.length * 5.5]);
+  return Math.ceil(Math.max(72, ...widths));
+}
 
 /**
- * Figures in equal columns, 12px apart. `boxed`: Figma "Results table" totals (78px grey panel, 18/28 figures).
+ * Figures in equal columns, 12px apart. When the longest one doesn't fit its column, figures move to a new row; an
+ * amount is never cut. `boxed`: Figma "Results table" totals (78px grey panel, 18/28 figures).
  * `plain`: Figma "Source evidence panel" summary (16/24 figures, no panel).
  */
 export function SummaryMetricsBase({
@@ -23,9 +28,9 @@ export function SummaryMetricsBase({
     <dl
       aria-label={label}
       data-slot="summary-metrics"
+      style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${columnWidth(metrics, boxed)}px), 1fr))` }}
       className={cn(
         'grid min-w-0 gap-3',
-        columns[metrics.length - 1],
         boxed && 'rounded-control border border-border bg-neutral-50 p-3 dark:bg-muted',
         className,
       )}
@@ -35,7 +40,7 @@ export function SummaryMetricsBase({
           <dt className="truncate text-p-xs text-muted-foreground">{metric.label}</dt>
           <dd
             className={cn(
-              'truncate font-medium tabular-nums',
+              'font-medium break-words tabular-nums',
               boxed ? 'text-p-lg text-foreground' : 'text-p-md text-neutral-700 dark:text-foreground',
             )}
           >

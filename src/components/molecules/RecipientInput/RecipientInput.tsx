@@ -148,11 +148,12 @@ export const RecipientInput = defineComponent({
                 key={address}
                 title={roleLabel(address) === address ? undefined : address}
                 className={cn(
-                  'inline-flex h-6 max-w-full items-center gap-1 rounded-chip bg-neutral-100 ps-2 text-p-xs text-foreground dark:bg-muted',
+                  'inline-flex min-h-6 max-w-full items-center gap-1 rounded-chip bg-neutral-100 py-0.5 ps-2 text-p-xs text-foreground dark:bg-muted',
                   locked ? 'pe-2' : 'pe-1',
                 )}
               >
-                <span className="truncate">{roleLabel(address)}</span>
+                {/* Wraps instead of truncating: the user must be able to read who gets the email. */}
+                <span className="min-w-0 wrap-anywhere">{roleLabel(address)}</span>
                 {!locked && (
                   <ButtonBase
                     type="button"

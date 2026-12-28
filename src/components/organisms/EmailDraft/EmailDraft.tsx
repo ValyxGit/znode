@@ -205,49 +205,56 @@ export const EmailDraft = defineComponent({
     const kept = attachments?.filter((attachment) => value.attachments.includes(attachment.value)) ?? [];
     const showCopiesButton = !(readOnly && value.cc.length === 0 && value.bcc.length === 0);
 
+    // The line needs about 240px, 100px of it for the label and padding; with less, the actions go below the addresses.
     const toLine = (
-      <div className="flex min-w-0 items-center border-b border-border pe-3">
-        {!shared ? (
-          <RecipientInput
-            {...ctx.child<string[]>('to', (to) => update({ to }, 'commit'))}
-            label="To"
-            appearance="row"
-            value={value.to}
-            options={contactOptions}
-            roles={recipientRoles}
-            required={required}
-            disabled={disabled}
-            readOnly={readOnly}
-          />
-        ) : (
-          <FieldFrame variant="row" label="To" labelId={`${id}-to`} className="flex-1 p-3">
-            {mode.kind === 'template' || !recipient ? (
-              <span className="truncate ps-px text-p-sm leading-6 text-muted-foreground">{recipientsLabel}</span>
-            ) : recipients && recipients.length > 1 ? (
-              <SelectBase
-                value={recipient.value}
-                onValueChange={(next) => setMode({ kind: 'preview', recipient: next })}
-              >
-                <SelectTrigger
-                  aria-labelledby={`${id}-to`}
-                  className="h-6 w-auto min-w-0 border-0 px-0 text-foreground shadow-none"
+      <div className="flex min-w-0 flex-wrap items-center border-b border-border pe-3">
+        <div className="flex min-w-0 flex-[1_1_240px]">
+          {!shared ? (
+            <RecipientInput
+              {...ctx.child<string[]>('to', (to) => update({ to }, 'commit'))}
+              label="To"
+              appearance="row"
+              value={value.to}
+              options={contactOptions}
+              roles={recipientRoles}
+              required={required}
+              disabled={disabled}
+              readOnly={readOnly}
+            />
+          ) : (
+            <FieldFrame variant="row" label="To" labelId={`${id}-to`} className="flex-1 p-3">
+              {mode.kind === 'template' || !recipient ? (
+                <span className="min-w-0 ps-px text-p-sm leading-6 wrap-anywhere text-muted-foreground">
+                  {recipientsLabel}
+                </span>
+              ) : recipients && recipients.length > 1 ? (
+                <SelectBase
+                  value={recipient.value}
+                  onValueChange={(next) => setMode({ kind: 'preview', recipient: next })}
                 >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {recipients.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.email}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </SelectBase>
-            ) : (
-              <span className="truncate ps-px text-p-sm leading-6 text-foreground">{recipient.email}</span>
-            )}
-          </FieldFrame>
-        )}
-        <div className="flex shrink-0 items-center gap-1">
+                  <SelectTrigger
+                    aria-labelledby={`${id}-to`}
+                    className="h-6 w-auto min-w-0 border-0 px-0 text-foreground shadow-none"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {recipients.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.email}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </SelectBase>
+              ) : (
+                <span className="min-w-0 ps-px text-p-sm leading-6 wrap-anywhere text-foreground">
+                  {recipient.email}
+                </span>
+              )}
+            </FieldFrame>
+          )}
+        </div>
+        <div className="ms-auto flex shrink-0 items-center gap-1">
           {showCopiesButton && (
             <ButtonBase
               type="button"

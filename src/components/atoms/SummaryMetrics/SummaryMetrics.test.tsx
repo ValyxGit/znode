@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SummaryMetrics } from './SummaryMetrics';
 
 describe('SummaryMetrics', () => {
-  it('lays the figures out in one column each', () => {
+  it('keeps the figures in order, in columns that fit the width', () => {
     render(
       <SummaryMetrics
         label="Totals"
@@ -14,7 +14,7 @@ describe('SummaryMetrics', () => {
       />,
     );
     const list = screen.getByLabelText('Totals');
-    expect(list).toHaveClass('grid-cols-2');
+    expect(list.style.gridTemplateColumns).toContain('auto-fit');
     expect(screen.getAllByRole('term').map((term) => term.textContent)).toEqual(['A', 'B']);
   });
 });

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { PillTabs } from './PillTabs';
 
 const meta = {
@@ -63,6 +63,54 @@ export const ReadOnly: Story = {
     await userEvent.click(canvas.getByRole('tab', { name: 'Customers' }));
     await expect(canvas.getByRole('tab', { name: 'Groups' })).toHaveAttribute('aria-selected', 'true');
     await expect(args.onChange).not.toHaveBeenCalled();
+  },
+};
+
+const manyOptions = [
+  { value: 'customers', label: 'Customers' },
+  { value: 'groups', label: 'Customer groups' },
+  { value: 'regions', label: 'Regions' },
+  { value: 'owners', label: 'Sales owners' },
+];
+
+/** A 320px screen: the tabs scroll inside the bar, which starts at the chosen tab. */
+export const NarrowScreen: Story = {
+  globals: { viewport: { value: 'mobile1' } },
+  args: { options: manyOptions, value: 'owners' },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const bar = canvas.getByRole('tablist').getBoundingClientRect();
+    const page = canvasElement.ownerDocument.documentElement;
+    await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+    const inView = (name: string) => {
+      const tab = canvas.getByRole('tab', { name }).getBoundingClientRect();
+      return tab.left >= bar.left && tab.right <= bar.right;
+    };
+    await expect(inView('Sales owners')).toBe(true);
+    await expect(inView('Customers')).toBe(false);
+
+    await userEvent.click(canvas.getByRole('tab', { name: 'Customers' }));
+    await expect(args.onChange).toHaveBeenCalledWith(expect.objectContaining({ value: 'customers' }));
+    await waitFor(() => expect(inView('Customers')).toBe(true));
+    // The white pill lands on the tab, wherever the bar is scrolled to.
+    const pill = canvasElement.querySelector('[role=tablist] > [aria-hidden]')!;
+    await waitFor(() =>
+      expect(
+        Math.abs(
+          pill.getBoundingClientRect().left -
+            canvas.getByRole('tab', { name: 'Customers' }).getBoundingClientRect().left,
+        ),
+      ).toBeLessThan(1),
+    );
+  },
+};
+
+/** Disabled tabs can't take focus, so the bar does, to stay scrollable by keyboard. */
+export const NarrowScreenDisabled: Story = {
+  globals: { viewport: { value: 'mobile1' } },
+  args: { options: manyOptions, disabled: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole('tablist')).toHaveFocus();
   },
 };
 

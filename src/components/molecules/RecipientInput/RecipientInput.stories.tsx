@@ -55,6 +55,18 @@ export const Row: Story = {
   },
 };
 
+/** A 320px screen: a long address wraps, so it can be read in full. */
+export const NarrowScreen: Story = {
+  globals: { viewport: { value: 'mobile1' } },
+  args: { label: 'To', appearance: 'row', value: ['accounts.payable@juniper-studio.example'] },
+  play: async ({ canvas }) => {
+    const address = canvas.getByText('accounts.payable@juniper-studio.example');
+    await expect(address.scrollWidth).toBeLessThanOrEqual(address.clientWidth);
+    await expect(getComputedStyle(address).textOverflow).toBe('clip');
+    await expect(canvas.getByRole('button', { name: /^Remove/ })).toBeVisible();
+  },
+};
+
 /** Text that is not an address stays in the field with a message; pasted lists are split. */
 export const InvalidAddress: Story = {
   play: async ({ args, canvas, userEvent }) => {

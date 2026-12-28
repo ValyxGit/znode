@@ -18,6 +18,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const longItems = [
+  { label: 'Customer', value: 'Acme Traders Pvt Ltd' },
+  { label: 'Outstanding balance after adjustments', value: '₹4,82,000' },
+  { label: 'Contact', value: 'accounts.payable@acme-traders.example' },
+  { label: 'Send on', value: '12 Jan 2026, 10:00' },
+];
+
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Customer')).toBeVisible();
@@ -25,7 +32,6 @@ export const Default: Story = {
   },
 };
 
-/** At least one item is needed. */
 /** One bordered row per item, e.g. who an email goes to before it is sent (Figma "Send confirmation"). */
 export const Bordered: Story = {
   parameters: {
@@ -45,6 +51,30 @@ export const Bordered: Story = {
   },
 };
 
+/** A 320px screen: a long label wraps, and the values keep at least half of the width. */
+export const NarrowScreen: Story = {
+  globals: { viewport: { value: 'mobile1' } },
+  args: { items: longItems },
+  play: async ({ canvas, canvasElement }) => {
+    const list = canvasElement.querySelector('dl')!.getBoundingClientRect();
+    for (const value of canvas.getAllByRole('definition'))
+      await expect(value.getBoundingClientRect().width).toBeGreaterThan(list.width * 0.45);
+  },
+};
+
+/** A 320px screen: a value that doesn't fit beside its label goes under it, and an amount stays in one piece. */
+export const NarrowScreenBordered: Story = {
+  globals: { viewport: { value: 'mobile1' } },
+  args: { label: undefined, appearance: 'bordered', items: longItems },
+  play: async ({ canvas }) => {
+    const label = canvas.getByText('Outstanding balance after adjustments').getBoundingClientRect();
+    const amount = canvas.getByText('₹4,82,000').getBoundingClientRect();
+    await expect(amount.top).toBeGreaterThanOrEqual(label.bottom);
+    await expect(amount.height).toBeLessThan(24);
+  },
+};
+
+/** At least one item is needed. */
 export const InvalidProps: Story = {
   tags: ['invalid-props'],
   args: { items: [] },
