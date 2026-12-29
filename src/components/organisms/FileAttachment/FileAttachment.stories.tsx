@@ -37,7 +37,7 @@ function mockFileRoute() {
 /** The file route is mocked in every story. */
 const meta = {
   component: FileAttachment,
-  args: { name: 'project-data.csv', details: '1 record', src, onError: fn() },
+  args: { name: 'project-data.csv', details: '1 record', src, onChange: fn(), onError: fn() },
   beforeEach: () => mockFileRoute(),
 } satisfies Meta<typeof FileAttachment>;
 
@@ -63,6 +63,40 @@ export const Default: Story = {
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(panel).not.toBeInTheDocument());
     await expect(canvas.getByRole('button', { name: /^Open project-data\.csv/ })).toHaveFocus();
+  },
+};
+
+/**
+ * Selecting cells sends a `select` event: the reference as text, and the `id` of an empty element kept beside the
+ * cells, where the host can put its composer. Closing the panel sends null.
+ */
+export const SelectCells: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /^Open project-data\.csv/ }));
+    const grid = await spreadsheetGrid(await screen.findByRole('region', { name: 'project-data.csv' }));
+    await expect(args.onChange).not.toHaveBeenCalled(); // the cell it opens on is not the user's selection
+
+    grid.clickRow(2);
+    const event = { fieldName: 'FileAttachment', component: 'FileAttachment', trigger: 'select', valid: true };
+    // Hidden until there is a selection.
+    const anchor = await screen.findByRole('group', { name: 'Selected cells' });
+    await waitFor(() =>
+      expect(args.onChange).toHaveBeenLastCalledWith({
+        ...event,
+        value: { text: 'Cell A2 · id · project-data.csv', anchorId: anchor.id },
+      }),
+    );
+    // Right under row 2: the letters (28), the first row (32), row 2 (33), then a gap.
+    await expect(anchor.getBoundingClientRect().top - grid.panel.getBoundingClientRect().top).toBeCloseTo(97, 0);
+
+    // Out of the way of the sort and filter menu.
+    grid.openSortAndFilter();
+    await waitFor(() => expect(anchor).not.toBeVisible());
+    await userEvent.click(await screen.findByText('Cancel'));
+    await waitFor(() => expect(anchor).toBeVisible());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(args.onChange).toHaveBeenLastCalledWith({ ...event, value: null }));
   },
 };
 

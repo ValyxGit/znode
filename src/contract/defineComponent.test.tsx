@@ -59,6 +59,36 @@ const FormOrganism = defineComponent({
   ),
 });
 
+/** Atom: shows something the user can point at. */
+const PointAtom = defineComponent({
+  name: 'PointAtom',
+  tier: 'atom',
+  category: 'display',
+  propsSchema: displayProps({}),
+  meta,
+  render: ({ ctx: { select } }) => (
+    <button onClick={() => select({ text: 'Cell A1', anchorId: 'anchor' })} onBlur={() => select(null)}>
+      Point
+    </button>
+  ),
+});
+
+/** Molecule: a field that shows PointAtom, wired like any other child. */
+const PointMolecule = defineComponent({
+  name: 'PointMolecule',
+  tier: 'molecule',
+  category: 'field',
+  valueSchema: Type.String(),
+  propsSchema: fieldProps(Type.String(), {}),
+  meta,
+  render: ({ ctx: { child } }) => {
+    const { onChange, onError } = child('point', () => {
+      throw new Error('a selection is not a value');
+    });
+    return <PointAtom onChange={onChange} onError={onError} />;
+  },
+});
+
 const Boom = defineComponent({
   name: 'Boom',
   tier: 'atom',
@@ -227,5 +257,18 @@ describe('defineComponent', () => {
     expect(TextAtom.propsSchema.properties.fieldName).toBeDefined();
     expect(TextAtom.valueSchema).toBeDefined();
     expect(TextAtom.meta.llm).toBe(false);
+  });
+
+  it('passes a selection up as the parent’s own, without it becoming a value', async () => {
+    const onChange = vi.fn();
+    render(<PointMolecule fieldName="sheet" required onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Point' }));
+    await userEvent.tab();
+
+    const event = { fieldName: 'sheet', component: 'PointMolecule', trigger: 'select', valid: true };
+    expect(onChange.mock.calls).toEqual([
+      [{ ...event, value: { text: 'Cell A1', anchorId: 'anchor' } }],
+      [{ ...event, value: null }],
+    ]);
   });
 });

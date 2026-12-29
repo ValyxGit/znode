@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from '
 import type { Static, TNever, TObject, TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { ComponentErrorBoundary } from './ComponentErrorBoundary';
-import type { ChangeEvent, ChangeTrigger, ErrorEvent, OnChange, OnError, ValueIssue } from './events';
+import type { ChangeEvent, ChangeTrigger, ErrorEvent, OnChange, OnError, SelectEvent, ValueIssue } from './events';
 import { propsErrorMessage } from './propsErrorMessage';
 
 export type Tier = 'atom' | 'molecule' | 'organism';
@@ -44,15 +44,18 @@ export type RenderContext<V> = {
    * the user entered can't be put in the value (e.g. a half-typed date): the event is then invalid for that reason.
    */
   emit: (value: V, trigger?: ChangeTrigger, entryIssues?: ValueIssue[]) => void;
+  /** Tell the host what the user pointed at (trigger `select`), or null. It is not a value: nothing is validated. */
+  select: (selection: SelectEvent['value']) => void;
   /**
-   * Wire a composed child. Its value changes go to `onValue` (the parent then emits its own full value);
+   * Wire a composed child. Its value changes go to `onValue` (the parent then emits its own full value); what the user
+   * points at in it goes straight up as the parent's own `select`;
    * its errors go up with this component prepended to `componentChain`.
    */
   child: <CV = unknown>(part: string, onValue?: (value: CV, event: ChangeEvent<CV>) => void) => ChildProps<CV>;
 };
 
 type Callbacks<V extends TSchema> = [V] extends [TNever]
-  ? { onError?: OnError }
+  ? { onChange?: (event: SelectEvent) => void; onError?: OnError }
   : { onChange?: OnChange<Static<V>>; onError?: OnError };
 
 export type ChatComponentProps<P extends TObject, V extends TSchema = TNever> = Static<P> & Callbacks<V>;
@@ -174,8 +177,13 @@ export function defineComponent<P extends TObject, V extends TSchema = TNever>(
       );
     });
 
-    const ctx = useMemo<RenderContext<Val>>(
-      () => ({
+    const ctx = useMemo<RenderContext<Val>>(() => {
+      const select = (selection: SelectEvent['value']) => {
+        const { onChange: send, fieldName: name } = latest.current;
+        send?.({ fieldName: name ?? def.name, component: def.name, value: selection, trigger: 'select', valid: true });
+      };
+      return {
+        select,
         emit(value, trigger = 'input', entryIssues) {
           const { onChange: send, fieldName: name, props } = latest.current;
           if (!send) return;
@@ -192,16 +200,15 @@ export function defineComponent<P extends TObject, V extends TSchema = TNever>(
         child(part, onValue) {
           return {
             fieldName: `${latest.current.fieldName ?? def.name}.${part}`,
-            onChange: (event) => onValue?.(event.value, event),
+            onChange: (event) => (event.trigger === 'select' ? select(event.value) : onValue?.(event.value, event)),
             onError: (event) =>
               latest.current.onError?.(
                 withField({ ...event, componentChain: [def.name, ...event.componentChain] }, latest.current.fieldName),
               ),
           };
         },
-      }),
-      [],
-    );
+      };
+    }, []);
 
     // On any error the component renders nothing: the host (zoolander) gets `onError` and decides what to show.
     if (propsError) return null;

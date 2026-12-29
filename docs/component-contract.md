@@ -71,6 +71,12 @@ onError?(e: {
 
 - There is no event on mount: zoolander already has the initial `value` and `required` from its JSON.
 - Internal steps (tabs, search, "Other", opening a row) all end in the same `onChange` carrying the full value.
+- One more `trigger`, `select`, says what the user pointed at, not an answer: today, cells in the spreadsheet side panel.
+  Its `value` is `{ text, anchorId }`, or null when nothing is selected any more. `text` is the reference, ready for a
+  message ("Cell A15 · id · Tab “Annex 1” · recon.xlsx"); `anchorId` is the `id` of an empty element the component keeps
+  beside the selection, where zoolander puts its own composer. Any component can send it with `ctx.select(…)`;
+  `ctx.child` passes it up as the parent's own, so organisms do nothing for it. It is the only event a display
+  component sends. znode never sends the message.
 - Components never submit. zoolander reads `valid` from each field's last event.
 - One exception: upload fields (FileUpload, FileDropTarget) with an `upload` prop send each picked file to that
   endpoint themselves (see [File uploads](#file-uploads)). They still never submit the card.

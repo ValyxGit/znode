@@ -2,7 +2,9 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { ButtonBase } from '@/components/atoms/Button';
 import { InputBase } from '@/components/atoms/Input';
 import { FieldFrame, defineComponent } from '@/contract';
+import { resolveFormat } from '@/lib/spreadsheetFormat';
 import { cn } from '@/lib/utils';
+import { SelectionAnchor } from './SelectionAnchor';
 import {
   SpreadsheetPropsSchema,
   SpreadsheetValueSchema,
@@ -22,6 +24,7 @@ import {
   type LinkTarget,
   type LoadedSheet,
 } from './spreadsheetFile';
+import { describeSelection, headingOf, selectionText } from './selectionText';
 import { LETTER_ROW, PICKER_WIDTH, PINNED_ROW, ROW, ROW_NUMBER_WIDTH, SCROLLBAR, gridHeightFor } from './gridSizes';
 import type { Address, Grid, GridOptions } from './univerGrid';
 import { DownloadIcon, Icon } from '@/icons';
@@ -133,6 +136,7 @@ export const Spreadsheet = defineComponent({
       allowEdit,
       allowSortAndFilter = true,
       allowSelectRows,
+      allowAsk,
       activeSheet,
       activeCell,
       visibleRows = DEFAULT_VISIBLE_ROWS,
@@ -193,6 +197,15 @@ export const Spreadsheet = defineComponent({
     const draftRef = useRef(draft);
     draftRef.current = draft;
     const [problem, setProblem] = useState('');
+    /** The cells the user selected, as the host was told: "Cells B2:D5 · recon.xlsx". Empty when none. */
+    const [selection, setSelection] = useState('');
+    const pointing = Boolean(allowAsk) && !editable && !disabled;
+    const anchorId = `${id}-selection`;
+    const select = (text: string) => {
+      if (!text && !selection) return;
+      setSelection(text);
+      ctx.select(text ? { text, anchorId } : null);
+    };
 
     /** The grid's size: blank rows fill it, like a worksheet; an editable sheet keeps free rows to add to. */
     const extent = (sheetRows: readonly string[][]) => ({
@@ -234,7 +247,9 @@ export const Spreadsheet = defineComponent({
 
     // Read by the grid, which outlives a render: always the latest state and handlers.
     const latest = useRef<
-      Pick<GridOptions, 'onActive' | 'onCellClick' | 'onPick' | 'onEdit'> & { options: () => GridOptions }
+      Pick<GridOptions, 'onActive' | 'onCellClick' | 'onSelect' | 'onKeyDown' | 'onPick' | 'onEdit'> & {
+        options: () => GridOptions;
+      }
     >(null as never);
     latest.current = {
       onActive: (cell) => {
@@ -244,6 +259,26 @@ export const Spreadsheet = defineComponent({
       onCellClick: (cell) => {
         const link = linkAt(sheet, cell);
         if (link && !disabled) followLink(link);
+      },
+      onSelect: (ranges) => {
+        if (!pointing) return;
+        const cells = describeSelection(ranges);
+        // A CSV has no tabs: "Sheet1" is only what the reader calls it.
+        const tab = resolveFormat({ format, fileName }) === 'csv' ? undefined : sheet?.name;
+        const name = fileName ?? label ?? 'Spreadsheet';
+        select(cells && selectionText(cells, { name, tab, heading: headingOf(ranges, rows[0]) }));
+      },
+      // While the host shows its composer by the cells, Esc closes it and typing on the cells types in it.
+      onKeyDown: (event) => {
+        const anchor = document.getElementById(anchorId);
+        if (!selection || !anchor?.hasChildNodes()) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          select('');
+        } else if (event.key.length === 1 && event.key !== ' ' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+          // The focus moves before the character is typed, so it lands in the composer.
+          anchor.querySelector('textarea')?.focus();
+        }
       },
       onPick: (index, chosen) => {
         const next = { ...picked, [index]: chosen };
@@ -286,6 +321,8 @@ export const Spreadsheet = defineComponent({
           onReady: () => setShown(true),
           onActive: (cell) => latest.current.onActive(cell),
           onCellClick: (cell) => latest.current.onCellClick(cell),
+          onSelect: (ranges) => latest.current.onSelect(ranges),
+          onKeyDown: (event) => latest.current.onKeyDown(event),
           onPick: (index, chosen) => latest.current.onPick(index, chosen),
           onEdit: (index, edited) => latest.current.onEdit(index, edited),
           onTooLarge: () => setProblem(`That goes past this sheet’s ${MAX_ROWS} rows or ${MAX_COLUMNS} columns.`),
@@ -313,6 +350,7 @@ export const Spreadsheet = defineComponent({
         gone = true;
         setGrid(null);
         setShown(false);
+        latest.current.onSelect([]);
         made?.dispose();
       };
     }, [ready, attempt, src, visibleRows, editable, sortAndFilter, canSelectRows]);
@@ -387,6 +425,7 @@ export const Spreadsheet = defineComponent({
           : '',
       );
       setPlace({ sheet: index, cell: next });
+      select('');
       grid?.open(index, next);
     };
 
@@ -541,6 +580,7 @@ export const Spreadsheet = defineComponent({
               Loading spreadsheet…
             </div>
           )}
+          {pointing && grid && <SelectionAnchor id={anchorId} grid={grid} selection={selection} />}
         </div>
       );
     }

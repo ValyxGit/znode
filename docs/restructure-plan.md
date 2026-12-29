@@ -50,6 +50,7 @@ onError?(e: { fieldName?; component; componentChain: string[]; kind: 'props' | '
 **Rules**
 
 - Components never submit the card.
+- `onChange` also carries `trigger: 'select'`: what the user pointed at (`{ text, anchorId }` or null), not an answer. See the contract doc, "Events out".
 - Internal cases (tabs, search, "Other", expanding rows) all end up as the same `onChange` carrying the full value.
 - When a parent composes a child, the parent consumes the child's `onChange` and emits its own full value.
 - Child errors are passed up unchanged, with the child added to `componentChain`.
@@ -66,7 +67,7 @@ Categories:
 
 - **field:** holds a value.
 - **action:** Button; emits its `value` with trigger `commit`.
-- **display:** `onError` only.
+- **display:** `onError`, and `onChange` only for `select`.
 
 **Naming table** (enforced by a check)
 

@@ -21,6 +21,7 @@ export {
   type ErrorKind,
   type OnChange,
   type OnError,
+  type SelectEvent,
   type ValueIssue,
 } from './events';
 export {

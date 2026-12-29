@@ -2,7 +2,12 @@
  * The grid of a Spreadsheet, drawn by Univer (free, Apache-2.0 packages only). Loaded on first use: it is large.
  * React owns everything around it (the value bar, the tabs, the messages); this file is the only one that knows Univer.
  */
-import { DISABLE_AUTO_FOCUS_KEY, UniverSheetsCorePreset } from '@univerjs/preset-sheets-core';
+import {
+  DISABLE_AUTO_FOCUS_KEY,
+  IRenderManagerService,
+  SheetScrollManagerService,
+  UniverSheetsCorePreset,
+} from '@univerjs/preset-sheets-core';
 import coreEnUS from '@univerjs/preset-sheets-core/locales/en-US';
 import { UniverSheetsFilterPreset } from '@univerjs/preset-sheets-filter';
 import filterEnUS from '@univerjs/preset-sheets-filter/locales/en-US';
@@ -16,6 +21,7 @@ import {
   IContextService,
   LifecycleStages,
   LocaleType,
+  RANGE_TYPE,
   VerticalAlign,
   WrapStrategy,
   createUniver,
@@ -28,6 +34,7 @@ import {
 import '@univerjs/preset-sheets-core/lib/index.css';
 import '@univerjs/preset-sheets-sort/lib/index.css';
 import '@univerjs/preset-sheets-filter/lib/index.css';
+import type { SelectedRange } from './selectionText';
 import { sortKeys } from './sortKeys';
 import { parseClipboard } from './spreadsheetFile';
 
@@ -73,6 +80,10 @@ export type GridOptions = {
   /** The selected cell, as the file numbers its rows, whatever the sort. */
   onActive: (address: Address) => void;
   onCellClick: (address: Address) => void;
+  /** What the user has selected, once they let go; empty when it holds no data. Not called for a cell the grid opens on. */
+  onSelect: (ranges: SelectedRange[]) => void;
+  /** A key pressed on the cells, before the grid acts on it. Prevent its default to keep it from the grid. */
+  onKeyDown: (event: KeyboardEvent) => void;
   /** Picked rows that are showing, as indexes into the sheet's `rows`, in the file's order. */
   onPick: (sheetIndex: number, rows: number[]) => void;
   onEdit: (sheetIndex: number, rows: string[][]) => void;
@@ -86,6 +97,10 @@ export type Grid = {
   setCell: (address: Address, text: string) => void;
   setWidths: (sheetIndex: number, widths: readonly number[]) => void;
   clearPicked: () => void;
+  /** Where the selected cells are, in pixels from the grid's corner; null when out of view or under the filter menu. */
+  selectionBox: () => { top: number; bottom: number; left: number } | null;
+  /** Calls back whenever `selectionBox` may have changed on its own, e.g. by scrolling. Returns the way to stop. */
+  onBoxChange: (listener: () => void) => () => void;
   setDark: (dark: boolean) => void;
   focus: () => void;
   dispose: () => void;
@@ -112,6 +127,10 @@ const PICK_WIDTH = 24;
 const SORT = 'sheet.mutation.reorder-range';
 const SELECT = 'sheet.operation.set-selections';
 const EDIT = 'sheet.mutation.set-range-values';
+/** `type` of a SELECT that ends a move; 0 and 1 are a drag starting and moving. */
+const MOVE_END = 2;
+const OPEN_FILTER_MENU = 'sheet.operation.open-filter-panel';
+const CLOSE_FILTER_MENU = 'sheet.operation.close-filter-panel';
 const FILTERS = new Set([
   'sheet.mutation.set-filter-criteria',
   'sheet.mutation.remove-filter',
@@ -147,6 +166,11 @@ export function createGrid(host: HTMLElement, options: GridOptions): Grid {
   };
   window.addEventListener('keydown', onWindowKeyDown, true);
   window.addEventListener('paste', onWindowPaste, true);
+
+  /** The user has clicked or pressed a key since the sheet opened: a selection before that is the grid's own. */
+  let acted = false;
+  const onAct = () => (acted = true);
+  for (const type of ['pointerdown', 'keydown'] as const) container.addEventListener(type, onAct, true);
 
   const { univer, univerAPI } = createUniver({
     locale: LocaleType.EN_US,
@@ -377,7 +401,11 @@ export function createGrid(host: HTMLElement, options: GridOptions): Grid {
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (workbook.isCellEditing()) return;
-    if (event.key === 'Tab') {
+    // Only on the cells: the filter panel has a text box of its own in here.
+    if (event.target === editor() || event.target === canvas()) options.onKeyDown(event);
+    if (event.defaultPrevented) {
+      event.stopImmediatePropagation();
+    } else if (event.key === 'Tab') {
       // Tab leaves the grid, as it leaves any other control, instead of moving from cell to cell.
       event.stopImmediatePropagation();
     } else if (event.key === 'Enter' && !editable && isLinkAt(shownActive())) {
@@ -389,7 +417,7 @@ export function createGrid(host: HTMLElement, options: GridOptions): Grid {
       // Excel's shortcut for the sort and filter button of the selected cell's column.
       event.preventDefault();
       event.stopImmediatePropagation();
-      run('sheet.operation.open-filter-panel', { subUnitId: sheetId(current), col: shownActive().column });
+      run(OPEN_FILTER_MENU, { subUnitId: sheetId(current), col: shownActive().column });
     } else if (event.key.toLowerCase() === 'x' && (event.metaKey || event.ctrlKey) && editable) {
       // Cut is copy, then clear. Univer's clears only when its own paste follows, and pasting is ours.
       event.preventDefault();
@@ -448,6 +476,61 @@ export function createGrid(host: HTMLElement, options: GridOptions): Grid {
     options.onActive({ row: toFile(row), column });
   };
 
+  function reportSelection() {
+    const { rows, columnCount } = sheets[current];
+    const lastRow = worksheet().getMaxRows() - 1;
+    const ranges = (worksheet().getSelection()?.getActiveRangeList() ?? []).flatMap((item): SelectedRange[] => {
+      const { startRow, endRow, startColumn, endColumn, rangeType } = item.getRange();
+      const all = rangeType === RANGE_TYPE.ALL;
+      const wholeRows =
+        all || rangeType === RANGE_TYPE.ROW || (columnCount > 1 && startColumn <= 0 && endColumn >= columnCount - 1);
+      const wholeColumns = all || rangeType === RANGE_TYPE.COLUMN || (startRow <= 0 && endRow >= lastRow);
+      const [from, to] = wholeColumns ? [0, lastRow] : [startRow, endRow];
+      const inRange = order[current].slice(from, to + 1).map((fileRow, at) => ({ fileRow, row: from + at }));
+      const data = inRange.filter(({ fileRow }) => fileRow < rows.length);
+      const showing = data.filter(({ row }) => isShowing(row));
+      if (!showing.length) return [];
+      return [
+        {
+          // Rows a filter hides were not selected, so whole columns are then named by the rows that show.
+          rows:
+            wholeColumns && showing.length === data.length
+              ? null
+              : showing.map(({ fileRow }) => fileRow).sort((a, b) => a - b),
+          columns: wholeRows ? null : [startColumn, endColumn],
+        },
+      ];
+    });
+    options.onSelect(ranges);
+  }
+
+  let filterMenuOpen = false;
+  const boxListeners = new Set<() => void>();
+
+  function selectionBox() {
+    if (filterMenuOpen) return null;
+    const range = worksheet().getSelection()?.getActiveRange();
+    const view = canvas()?.getBoundingClientRect();
+    if (!range || !view) return null;
+    const { startRow, endRow, startColumn, endColumn } = range.getRange();
+    const { sheetViewStartRow, sheetViewStartColumn, offsetX, offsetY } = worksheet().getScrollState();
+    const cell = (row: number, column: number) => worksheet().getRange(row, column).getCellRect();
+    const lastRow = worksheet().getMaxRows() - 1;
+    // The letters, the row numbers and the first row stay in place; the rest moves under them.
+    const pinnedEnd = sizes.letterRow + sizes.pinnedRow;
+    const firstShown = cell(Math.min(lastRow, 1 + sheetViewStartRow), sheetViewStartColumn);
+    const down = (y: number) => pinnedEnd + y - firstShown.top - offsetY;
+    const top = startRow > 0 ? down(cell(startRow, 0).top) : sizes.letterRow;
+    const bottom = endRow > 0 ? down(cell(Math.min(endRow, lastRow), 0).bottom) : pinnedEnd;
+    const across = (x: number) => headerWidth + x - firstShown.left - offsetX;
+    const lastColumn = sheets[current].columnCount - 1;
+    const left = across(cell(0, Math.max(0, startColumn)).left);
+    const right = across(cell(0, endColumn >= 0 ? Math.min(endColumn, lastColumn) : lastColumn).right);
+    if ((endRow > 0 && bottom <= pinnedEnd) || top >= view.height) return null;
+    if (right <= headerWidth || left >= view.width) return null;
+    return { top: Math.max(sizes.letterRow, top), bottom: Math.min(view.height, bottom), left };
+  }
+
   function readRows(index: number): string[][] {
     const sheet = worksheet(index).getSheet();
     const [rowCount, columnCount] = [sheet.getRowCount(), sheet.getColumnCount()];
@@ -494,7 +577,12 @@ export function createGrid(host: HTMLElement, options: GridOptions): Grid {
   let editPending = false;
   const listeners = [
     univerAPI.addEvent(univerAPI.Event.CommandExecuted, ({ id, params }) => {
-      if (id === SELECT) return reportActive();
+      if (id === SELECT) {
+        reportActive();
+        const { type = MOVE_END } = params as { type?: number };
+        if (ready && acted && type >= MOVE_END) reportSelection();
+        return;
+      }
       if (id === SORT) {
         const { subUnitId, order: moved } = params as { subUnitId: string; order: Record<string, number> };
         const index = sheets.findIndex((_, item) => sheetId(item) === subUnitId);
@@ -502,7 +590,13 @@ export function createGrid(host: HTMLElement, options: GridOptions): Grid {
         for (const [row, from] of Object.entries(moved)) order[index][Number(row)] = before[from];
         drawPicked();
         reportActive();
+        // The highlight stays where it is while the records under it change.
+        options.onSelect([]);
+      } else if (id === OPEN_FILTER_MENU || id === CLOSE_FILTER_MENU) {
+        filterMenuOpen = id === OPEN_FILTER_MENU;
+        for (const listener of boxListeners) listener();
       } else if (FILTERS.has(id) && ready) {
+        options.onSelect([]);
         // Rows the filter hides are dropped from the picked ones: what is sent is what can be seen.
         queueMicrotask(() => {
           const showing = new Set(dataRows().map((row) => toFile(row)));
@@ -543,6 +637,7 @@ export function createGrid(host: HTMLElement, options: GridOptions): Grid {
   function open(index: number, active: Address) {
     current = index;
     lastPicked = null;
+    acted = false;
     workbook.setActiveSheet(sheetId(index));
     const row = toShown(active.row);
     worksheet().getRange(row, active.column).activate();
@@ -591,6 +686,17 @@ export function createGrid(host: HTMLElement, options: GridOptions): Grid {
       picked[current].clear();
       drawPicked();
       reportPicked();
+    },
+    selectionBox,
+    onBoxChange: (listener) => {
+      boxListeners.add(listener);
+      // Not `Event.Scroll`: Univer starts sending that some seconds after the grid is drawn.
+      const render = univer.__getInjector().get(IRenderManagerService).getRenderUnitById(unitId);
+      const scrolling = render?.with(SheetScrollManagerService).validViewportScrollInfo$.subscribe(listener);
+      return () => {
+        boxListeners.delete(listener);
+        scrolling?.unsubscribe();
+      };
     },
     setDark: (dark) => univerAPI.toggleDarkMode(dark),
     focus,

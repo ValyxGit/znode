@@ -11,7 +11,7 @@ znode is a **component library for interactive cards in a chat session**. The us
 3. **One input/output contract for every component**, whatever its tier (plan, "The single component contract"):
    - Props are JSON data described by one TypeBox `PropsSchema`.
    - Fields take `fieldName` (required), plus `label`, `description`, `required`, `disabled`, `readOnly` and `value` as needed. `value` is only the initial value from JSON; after that the component keeps its own state.
-   - The only callbacks are **`onChange`** and **`onError`**. `onChange` always carries the **full** current value.
+   - The only callbacks are **`onChange`** and **`onError`**. `onChange` always carries the **full** current value. The one exception is trigger `select` (`ctx.select`): what the user pointed at, for zoolander's composer, never an answer.
    - Components never submit.
    - Invalid props and render errors are reported with `onError` and render nothing; zoolander decides what to show. They don't throw.
    - Child errors bubble up with `componentChain` extended.

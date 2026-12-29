@@ -67,6 +67,13 @@ export const SpreadsheetPropsSchema = fieldProps(SpreadsheetValueSchema, {
         'Tick boxes beside the row numbers, to let the user pick records, e.g. the invoices to follow up. With `required`, at least one row must be ticked. Default false.',
     }),
   ),
+  allowAsk: Type.Optional(
+    Type.Boolean({
+      ...hostSupplied,
+      description:
+        'Selecting cells sends a `select` event, so the host can offer a composer to ask about them. Set by the side panel. Off while cells can be edited.',
+    }),
+  ),
   activeSheet: Type.Optional(Type.String({ minLength: 1, description: 'Worksheet to open on. Default the first.' })),
   activeCell: Type.Optional(
     Type.String({
