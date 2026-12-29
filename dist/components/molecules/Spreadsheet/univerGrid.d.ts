@@ -1,6 +1,7 @@
 import '@univerjs/preset-sheets-core/lib/index.css';
 import '@univerjs/preset-sheets-sort/lib/index.css';
 import '@univerjs/preset-sheets-filter/lib/index.css';
+import type { SelectedRange } from './selectionText';
 export type Address = {
     row: number;
     column: number;
@@ -43,6 +44,10 @@ export type GridOptions = {
     /** The selected cell, as the file numbers its rows, whatever the sort. */
     onActive: (address: Address) => void;
     onCellClick: (address: Address) => void;
+    /** What the user has selected, once they let go; empty when it holds no data. Not called for a cell the grid opens on. */
+    onSelect: (ranges: SelectedRange[]) => void;
+    /** A key pressed on the cells, before the grid acts on it. Prevent its default to keep it from the grid. */
+    onKeyDown: (event: KeyboardEvent) => void;
     /** Picked rows that are showing, as indexes into the sheet's `rows`, in the file's order. */
     onPick: (sheetIndex: number, rows: number[]) => void;
     onEdit: (sheetIndex: number, rows: string[][]) => void;
@@ -55,6 +60,14 @@ export type Grid = {
     setCell: (address: Address, text: string) => void;
     setWidths: (sheetIndex: number, widths: readonly number[]) => void;
     clearPicked: () => void;
+    /** Where the selected cells are, in pixels from the grid's corner; null when out of view or under the filter menu. */
+    selectionBox: () => {
+        top: number;
+        bottom: number;
+        left: number;
+    } | null;
+    /** Calls back whenever `selectionBox` may have changed on its own, e.g. by scrolling. Returns the way to stop. */
+    onBoxChange: (listener: () => void) => () => void;
     setDark: (dark: boolean) => void;
     focus: () => void;
     dispose: () => void;

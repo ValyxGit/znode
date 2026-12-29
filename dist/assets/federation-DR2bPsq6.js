@@ -6256,8 +6256,8 @@ function propsErrorMessage(error, root) {
     case ValueErrorType.ObjectAdditionalProperties: {
       const parent = parentPath(path);
       const allowed = Object.entries(s.properties ?? {}).filter(([, prop]) => prop["x-host"] !== true).map(([key]) => key);
-      const list = allowed.length ? ` Allowed: ${allowed.join(", ")}.` : "";
-      return parent ? `"${parent}" has an unknown key "${lastKey(path)}".${list}` : `Unknown prop "${lastKey(path)}".${list}`;
+      const list2 = allowed.length ? ` Allowed: ${allowed.join(", ")}.` : "";
+      return parent ? `"${parent}" has an unknown key "${lastKey(path)}".${list2}` : `Unknown prop "${lastKey(path)}".${list2}`;
     }
     case ValueErrorType.String:
       return `${at2} must be text, not ${came}.`;
@@ -6372,8 +6372,13 @@ function defineComponent(def) {
         )
       );
     });
-    const ctx = __mf_29(
-      () => ({
+    const ctx = __mf_29(() => {
+      const select = (selection) => {
+        const { onChange: send, fieldName: name } = latest.current;
+        send == null ? void 0 : send({ fieldName: name ?? def.name, component: def.name, value: selection, trigger: "select", valid: true });
+      };
+      return {
+        select,
         emit(value, trigger = "input", entryIssues) {
           const { onChange: send, fieldName: name, props } = latest.current;
           if (!send) return;
@@ -6390,7 +6395,7 @@ function defineComponent(def) {
         child(part, onValue) {
           return {
             fieldName: `${latest.current.fieldName ?? def.name}.${part}`,
-            onChange: (event) => onValue == null ? void 0 : onValue(event.value, event),
+            onChange: (event) => event.trigger === "select" ? select(event.value) : onValue == null ? void 0 : onValue(event.value, event),
             onError: (event) => {
               var _a3, _b;
               return (_b = (_a3 = latest.current).onError) == null ? void 0 : _b.call(
@@ -6400,9 +6405,8 @@ function defineComponent(def) {
             }
           };
         }
-      }),
-      []
-    );
+      };
+    }, []);
     if (propsError) return null;
     return /* @__PURE__ */ __mf_1$1(
       ComponentErrorBoundary,
@@ -9757,14 +9761,14 @@ function getSideList(side, isStart, rtl) {
 }
 function getOppositeAxisPlacements(placement, flipAlignment, direction, rtl) {
   const alignment = getAlignment(placement);
-  let list = getSideList(getSide$1(placement), direction === "start", rtl);
+  let list2 = getSideList(getSide$1(placement), direction === "start", rtl);
   if (alignment) {
-    list = list.map((side) => side + "-" + alignment);
+    list2 = list2.map((side) => side + "-" + alignment);
     if (flipAlignment) {
-      list = list.concat(list.map(getOppositeAlignmentPlacement));
+      list2 = list2.concat(list2.map(getOppositeAlignmentPlacement));
     }
   }
-  return list;
+  return list2;
 }
 function getOppositePlacement(placement) {
   const side = getSide$1(placement);
@@ -10634,10 +10638,10 @@ function getNearestOverflowAncestor(node) {
   }
   return getNearestOverflowAncestor(parentNode2);
 }
-function getOverflowAncestors(node, list, traverseIframes) {
+function getOverflowAncestors(node, list2, traverseIframes) {
   var _node$ownerDocument2;
-  if (list === void 0) {
-    list = [];
+  if (list2 === void 0) {
+    list2 = [];
   }
   if (traverseIframes === void 0) {
     traverseIframes = true;
@@ -10647,9 +10651,9 @@ function getOverflowAncestors(node, list, traverseIframes) {
   const win = getWindow(scrollableAncestor);
   if (isBody) {
     const frameElement = getFrameElement(win);
-    return list.concat(win, win.visualViewport || [], isOverflowElement(scrollableAncestor) ? scrollableAncestor : [], frameElement && traverseIframes ? getOverflowAncestors(frameElement) : []);
+    return list2.concat(win, win.visualViewport || [], isOverflowElement(scrollableAncestor) ? scrollableAncestor : [], frameElement && traverseIframes ? getOverflowAncestors(frameElement) : []);
   } else {
-    return list.concat(scrollableAncestor, getOverflowAncestors(scrollableAncestor, [], traverseIframes));
+    return list2.concat(scrollableAncestor, getOverflowAncestors(scrollableAncestor, [], traverseIframes));
   }
 }
 function getFrameElement(win) {
@@ -18330,8 +18334,8 @@ const FileDropTarget = defineComponent({
     const [rejected, setRejected] = __mf_32(null);
     const problem = rejected ?? failure;
     const hint = description ?? acceptHint(accept, maxSize, allowMultiple);
-    function pick(list) {
-      const { ok, problem: message2 } = checkFiles(list, { accept, maxSize });
+    function pick(list2) {
+      const { ok, problem: message2 } = checkFiles(list2, { accept, maxSize });
       setRejected(message2);
       if (!ok.length) return;
       const picked = allowMultiple ? ok : ok.slice(0, 1);
@@ -27896,8 +27900,8 @@ const FileUpload = defineComponent({
     const dropLabel = !allowMultiple && hasFile && replaceLabel || (props.dropLabel ?? (allowMultiple ? "Drop files here or browse" : "Drop a file here or browse"));
     const hint = props.dropDescription ?? acceptHint(accept, maxSize, allowMultiple);
     const checked = !allowMultiple && hasFile && !reading && !problem ? validation : void 0;
-    function pick(list) {
-      const { ok, problem: problem2 } = checkFiles(list, { accept, maxSize });
+    function pick(list2) {
+      const { ok, problem: problem2 } = checkFiles(list2, { accept, maxSize });
       setRejected(problem2);
       if (!ok.length) return;
       const picked = allowMultiple ? ok : ok.slice(0, 1);
@@ -35160,20 +35164,20 @@ function liftToOuterList(state, dispatch, range) {
   return true;
 }
 function liftOutOfList(state, dispatch, range) {
-  let tr2 = state.tr, list = range.parent;
+  let tr2 = state.tr, list2 = range.parent;
   for (let pos = range.end, i = range.endIndex - 1, e = range.startIndex; i > e; i--) {
-    pos -= list.child(i).nodeSize;
+    pos -= list2.child(i).nodeSize;
     tr2.delete(pos - 1, pos + 1);
   }
   let $start = tr2.doc.resolve(range.start), item = $start.nodeAfter;
   if (tr2.mapping.map(range.end) != range.start + $start.nodeAfter.nodeSize)
     return false;
-  let atStart = range.startIndex == 0, atEnd = range.endIndex == list.childCount;
+  let atStart = range.startIndex == 0, atEnd = range.endIndex == list2.childCount;
   let parent = $start.node(-1), indexBefore = $start.index(-1);
-  if (!parent.canReplace(indexBefore + (atStart ? 0 : 1), indexBefore + 1, item.content.append(atEnd ? Fragment.empty : Fragment.from(list))))
+  if (!parent.canReplace(indexBefore + (atStart ? 0 : 1), indexBefore + 1, item.content.append(atEnd ? Fragment.empty : Fragment.from(list2))))
     return false;
   let start = $start.pos, end = start + item.nodeSize;
-  tr2.step(new ReplaceAroundStep(start - (atStart ? 1 : 0), end + (atEnd ? 1 : 0), start + 1, end - 1, new Slice((atStart ? Fragment.empty : Fragment.from(list.copy(Fragment.empty))).append(atEnd ? Fragment.empty : Fragment.from(list.copy(Fragment.empty))), atStart ? 0 : 1, atEnd ? 0 : 1), atStart ? 0 : 1));
+  tr2.step(new ReplaceAroundStep(start - (atStart ? 1 : 0), end + (atEnd ? 1 : 0), start + 1, end - 1, new Slice((atStart ? Fragment.empty : Fragment.from(list2.copy(Fragment.empty))).append(atEnd ? Fragment.empty : Fragment.from(list2.copy(Fragment.empty))), atStart ? 0 : 1, atEnd ? 0 : 1), atStart ? 0 : 1));
   dispatch(tr2.scrollIntoView());
   return true;
 }
@@ -39024,8 +39028,8 @@ class WidgetType {
     this.spec = spec || noSpec;
     this.side = this.spec.side || 0;
   }
-  map(mapping, span, offset2, oldOffset) {
-    let { pos, deleted } = mapping.mapResult(span.from + oldOffset, this.side < 0 ? -1 : 1);
+  map(mapping, span2, offset2, oldOffset) {
+    let { pos, deleted } = mapping.mapResult(span2.from + oldOffset, this.side < 0 ? -1 : 1);
     return deleted ? null : new Decoration(pos - offset2, pos - offset2, this);
   }
   valid() {
@@ -39044,19 +39048,19 @@ class InlineType {
     this.attrs = attrs;
     this.spec = spec || noSpec;
   }
-  map(mapping, span, offset2, oldOffset) {
-    let from2 = mapping.map(span.from + oldOffset, this.spec.inclusiveStart ? -1 : 1) - offset2;
-    let to = mapping.map(span.to + oldOffset, this.spec.inclusiveEnd ? 1 : -1) - offset2;
+  map(mapping, span2, offset2, oldOffset) {
+    let from2 = mapping.map(span2.from + oldOffset, this.spec.inclusiveStart ? -1 : 1) - offset2;
+    let to = mapping.map(span2.to + oldOffset, this.spec.inclusiveEnd ? 1 : -1) - offset2;
     return from2 >= to ? null : new Decoration(from2, to, this);
   }
-  valid(_, span) {
-    return span.from < span.to;
+  valid(_, span2) {
+    return span2.from < span2.to;
   }
   eq(other) {
     return this == other || other instanceof InlineType && compareObjs(this.attrs, other.attrs) && compareObjs(this.spec, other.spec);
   }
-  static is(span) {
-    return span.type instanceof InlineType;
+  static is(span2) {
+    return span2.type instanceof InlineType;
   }
   destroy() {
   }
@@ -39066,18 +39070,18 @@ class NodeType2 {
     this.attrs = attrs;
     this.spec = spec || noSpec;
   }
-  map(mapping, span, offset2, oldOffset) {
-    let from2 = mapping.mapResult(span.from + oldOffset, 1);
+  map(mapping, span2, offset2, oldOffset) {
+    let from2 = mapping.mapResult(span2.from + oldOffset, 1);
     if (from2.deleted)
       return null;
-    let to = mapping.mapResult(span.to + oldOffset, -1);
+    let to = mapping.mapResult(span2.to + oldOffset, -1);
     if (to.deleted || to.pos <= from2.pos)
       return null;
     return new Decoration(from2.pos - offset2, to.pos - offset2, this);
   }
-  valid(node, span, cursor) {
-    let found2 = cursor.nodeAt(span.from);
-    return !!found2 && !found2.isText && span.from + found2.nodeSize == span.to;
+  valid(node, span2, cursor) {
+    let found2 = cursor.nodeAt(span2.from);
+    return !!found2 && !found2.isText && span2.from + found2.nodeSize == span2.to;
   }
   eq(other) {
     return this == other || other instanceof NodeType2 && compareObjs(this.attrs, other.attrs) && compareObjs(this.spec, other.spec);
@@ -39190,11 +39194,11 @@ class DecorationSet {
   }
   findInner(start, end, result, offset2, predicate) {
     for (let i = 0; i < this.local.length; i++) {
-      let span = this.local[i];
-      if (span.from > end)
+      let span2 = this.local[i];
+      if (span2.from > end)
         break;
-      if (span.to >= start && (!predicate || predicate(span.spec)))
-        result.push(span.copy(span.from + offset2, span.to + offset2));
+      if (span2.to >= start && (!predicate || predicate(span2.spec)))
+        result.push(span2.copy(span2.from + offset2, span2.to + offset2));
     }
     for (let i = 0; i < this.children.length; i += 3) {
       if (this.children[i] >= end)
@@ -39286,11 +39290,11 @@ class DecorationSet {
     for (let i = 0; i < children.length; i += 3) {
       let found2;
       let from2 = children[i] + offset2, to = children[i + 1] + offset2;
-      for (let j = 0, span; j < decorations.length; j++)
-        if (span = decorations[j]) {
-          if (span.from > from2 && span.to < to) {
+      for (let j = 0, span2; j < decorations.length; j++)
+        if (span2 = decorations[j]) {
+          if (span2.from > from2 && span2.to < to) {
             decorations[j] = null;
-            (found2 || (found2 = [])).push(span);
+            (found2 || (found2 = [])).push(span2);
           }
         }
       if (!found2)
@@ -39306,10 +39310,10 @@ class DecorationSet {
       }
     }
     if (local.length) {
-      for (let i = 0, span; i < decorations.length; i++)
-        if (span = decorations[i]) {
+      for (let i = 0, span2; i < decorations.length; i++)
+        if (span2 = decorations[i]) {
           for (let j = 0; j < local.length; j++)
-            if (local[j].eq(span, offset2)) {
+            if (local[j].eq(span2, offset2)) {
               if (local == this.local)
                 local = this.local.slice();
               local.splice(j--, 1);
@@ -39539,8 +39543,8 @@ function moveSpans(spans, offset2) {
     return spans;
   let result = [];
   for (let i = 0; i < spans.length; i++) {
-    let span = spans[i];
-    result.push(new Decoration(span.from + offset2, span.to + offset2, span.type));
+    let span2 = spans[i];
+    result.push(new Decoration(span2.from + offset2, span2.to + offset2, span2.type));
   }
   return result;
 }
@@ -39565,9 +39569,9 @@ function takeSpansForNode(spans, node, offset2) {
   if (node.isLeaf)
     return null;
   let end = offset2 + node.nodeSize, found2 = null;
-  for (let i = 0, span; i < spans.length; i++) {
-    if ((span = spans[i]) && span.from > offset2 && span.to < end) {
-      (found2 || (found2 = [])).push(span);
+  for (let i = 0, span2; i < spans.length; i++) {
+    if ((span2 = spans[i]) && span2.from > offset2 && span2.to < end) {
+      (found2 || (found2 = [])).push(span2);
       spans[i] = null;
     }
   }
@@ -39609,24 +39613,24 @@ function byPos(a, b) {
 function removeOverlap(spans) {
   let working = spans;
   for (let i = 0; i < working.length - 1; i++) {
-    let span = working[i];
-    if (span.from != span.to)
+    let span2 = working[i];
+    if (span2.from != span2.to)
       for (let j = i + 1; j < working.length; j++) {
         let next = working[j];
-        if (next.from == span.from) {
-          if (next.to != span.to) {
+        if (next.from == span2.from) {
+          if (next.to != span2.to) {
             if (working == spans)
               working = spans.slice();
-            working[j] = next.copy(next.from, span.to);
-            insertAhead(working, j + 1, next.copy(span.to, next.to));
+            working[j] = next.copy(next.from, span2.to);
+            insertAhead(working, j + 1, next.copy(span2.to, next.to));
           }
           continue;
         } else {
-          if (next.from < span.to) {
+          if (next.from < span2.to) {
             if (working == spans)
               working = spans.slice();
-            working[i] = span.copy(span.from, next.from);
-            insertAhead(working, j, span.copy(next.from, span.to));
+            working[i] = span2.copy(span2.from, next.from);
+            insertAhead(working, j, span2.copy(next.from, span2.to));
           }
           break;
         }
@@ -43455,33 +43459,33 @@ function areListTypesCompatible(typeA, typeB) {
   return normalizeListType(typeA) === normalizeListType(typeB);
 }
 const joinListBackwards = (tr2, listType) => {
-  const list = findParentNode((node) => node.type === listType)(tr2.selection);
-  if (!list) return true;
-  const before = tr2.doc.resolve(Math.max(0, list.pos - 1)).before(list.depth);
+  const list2 = findParentNode((node) => node.type === listType)(tr2.selection);
+  if (!list2) return true;
+  const before = tr2.doc.resolve(Math.max(0, list2.pos - 1)).before(list2.depth);
   if (before === void 0) return true;
   const nodeBefore = tr2.doc.nodeAt(before);
-  if (!(list.node.type === (nodeBefore === null || nodeBefore === void 0 ? void 0 : nodeBefore.type) && canJoin(tr2.doc, list.pos))) return true;
-  if (!areListTypesCompatible(list.node.attrs.type, nodeBefore === null || nodeBefore === void 0 ? void 0 : nodeBefore.attrs.type)) return true;
-  tr2.join(list.pos);
+  if (!(list2.node.type === (nodeBefore === null || nodeBefore === void 0 ? void 0 : nodeBefore.type) && canJoin(tr2.doc, list2.pos))) return true;
+  if (!areListTypesCompatible(list2.node.attrs.type, nodeBefore === null || nodeBefore === void 0 ? void 0 : nodeBefore.attrs.type)) return true;
+  tr2.join(list2.pos);
   return true;
 };
 const joinListForwards = (tr2, listType) => {
-  const list = findParentNode((node) => node.type === listType)(tr2.selection);
-  if (!list) return true;
-  const after = tr2.doc.resolve(list.start).after(list.depth);
+  const list2 = findParentNode((node) => node.type === listType)(tr2.selection);
+  if (!list2) return true;
+  const after = tr2.doc.resolve(list2.start).after(list2.depth);
   if (after === void 0) return true;
   const nodeAfter = tr2.doc.nodeAt(after);
-  if (!(list.node.type === (nodeAfter === null || nodeAfter === void 0 ? void 0 : nodeAfter.type) && canJoin(tr2.doc, after))) return true;
-  if (!areListTypesCompatible(list.node.attrs.type, nodeAfter === null || nodeAfter === void 0 ? void 0 : nodeAfter.attrs.type)) return true;
+  if (!(list2.node.type === (nodeAfter === null || nodeAfter === void 0 ? void 0 : nodeAfter.type) && canJoin(tr2.doc, after))) return true;
+  if (!areListTypesCompatible(list2.node.attrs.type, nodeAfter === null || nodeAfter === void 0 ? void 0 : nodeAfter.attrs.type)) return true;
   tr2.join(after);
   return true;
 };
 function createInnerSelectionForWholeDocList(tr2) {
   const doc2 = tr2.doc;
-  const list = doc2.firstChild;
-  if (!list) return null;
+  const list2 = doc2.firstChild;
+  if (!list2) return null;
   const $start = doc2.resolve(1);
-  const $end = doc2.resolve(list.nodeSize - 1);
+  const $end = doc2.resolve(list2.nodeSize - 1);
   return TextSelection.between($start, $end);
 }
 const toggleList = (listTypeOrName, itemTypeOrName, keepMarks, attributes = {}) => ({ editor, tr: tr2, state, dispatch, chain, commands, can }) => {
@@ -54104,6 +54108,65 @@ const SelectCombobox = defineComponent({
     );
   }
 });
+const MIME_FORMATS = {
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/vnd.ms-excel": "xls",
+  "text/csv": "csv"
+};
+function resolveFormat(source) {
+  var _a2, _b;
+  if (source.format) return source.format;
+  const extension = (_b = (_a2 = /\.([a-z0-9]+)$/i.exec(source.fileName ?? "")) == null ? void 0 : _a2[1]) == null ? void 0 : _b.toLowerCase();
+  if (extension === "xlsx" || extension === "xls" || extension === "csv") return extension;
+  const mimeType = (source.mimeType ?? "").toLowerCase().split(";")[0].trim();
+  return MIME_FORMATS[mimeType] ?? null;
+}
+const GAP = 4;
+const EDGE = 8;
+function SelectionAnchor({ id, grid, selection }) {
+  const anchor = __mf_31(null);
+  const place = __mf_20(() => {
+    const element = anchor.current;
+    const area = element == null ? void 0 : element.parentElement;
+    if (!element || !area) return;
+    const cells = grid.selectionBox();
+    element.style.visibility = cells ? "visible" : "hidden";
+    if (!cells) return;
+    const lowest = area.clientHeight - element.offsetHeight - EDGE;
+    const under = cells.bottom + GAP;
+    const over = cells.top - GAP - element.offsetHeight;
+    const top = under <= lowest ? under : over >= EDGE ? over : lowest;
+    const furthest = area.clientWidth - element.offsetWidth - EDGE;
+    element.style.top = `${Math.max(EDGE, top)}px`;
+    element.style.left = `${Math.max(EDGE, Math.min(cells.left, furthest))}px`;
+  }, [grid]);
+  __mf_28(() => {
+    var _a2;
+    if (!selection) return;
+    place();
+    const stopFollowing = grid.onBoxChange(place);
+    const size2 = new ResizeObserver(place);
+    if (anchor.current) size2.observe(anchor.current);
+    if ((_a2 = anchor.current) == null ? void 0 : _a2.parentElement) size2.observe(anchor.current.parentElement);
+    return () => {
+      stopFollowing();
+      size2.disconnect();
+    };
+  }, [grid, place, selection]);
+  return /* @__PURE__ */ __mf_1$1(
+    "div",
+    {
+      ref: anchor,
+      id,
+      "data-slot": "spreadsheet-selection",
+      role: "group",
+      "aria-label": "Selected cells",
+      tabIndex: -1,
+      className: "absolute z-10 w-96 max-w-[calc(100%-1rem)] outline-none",
+      style: { visibility: "hidden" }
+    }
+  );
+}
 const LETTER_ROW = 28;
 const PINNED_ROW = 32;
 const ROW = 33;
@@ -54178,6 +54241,12 @@ const SpreadsheetPropsSchema = fieldProps(SpreadsheetValueSchema, {
       description: "Tick boxes beside the row numbers, to let the user pick records, e.g. the invoices to follow up. With `required`, at least one row must be ticked. Default false."
     })
   ),
+  allowAsk: Type.Optional(
+    Type.Boolean({
+      ...hostSupplied,
+      description: "Selecting cells sends a `select` event, so the host can offer a composer to ask about them. Set by the side panel. Off while cells can be edited."
+    })
+  ),
   activeSheet: Type.Optional(Type.String({ minLength: 1, description: "Worksheet to open on. Default the first." })),
   activeCell: Type.Optional(
     Type.String({
@@ -54204,19 +54273,6 @@ const spreadsheetMeta = {
   answer: 'When editing is allowed, every worksheet with the user\'s edits: `[{ "name", "rows" }]`, rows of cell text starting at A1. With `allowSelectRows`, each worksheet with ticked rows also has `selectedRows`: `[{ "row", "cells" }]`, where `row` is the row number in the file. Rows hidden by a filter are not in it.',
   llm: true
 };
-const MIME_FORMATS = {
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
-  "application/vnd.ms-excel": "xls",
-  "text/csv": "csv"
-};
-function resolveFormat(source) {
-  var _a2, _b;
-  if (source.format) return source.format;
-  const extension = (_b = (_a2 = /\.([a-z0-9]+)$/i.exec(source.fileName ?? "")) == null ? void 0 : _a2[1]) == null ? void 0 : _b.toLowerCase();
-  if (extension === "xlsx" || extension === "xls" || extension === "csv") return extension;
-  const mimeType = (source.mimeType ?? "").toLowerCase().split(";")[0].trim();
-  return MIME_FORMATS[mimeType] ?? null;
-}
 const MAX_ROWS = 500;
 const MAX_COLUMNS = 50;
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
@@ -54384,6 +54440,53 @@ function editedFileName(fileName) {
   const base2 = (fileName ?? "spreadsheet").replace(/\.(xlsx|xls|csv)$/i, "");
   return `${base2}-edited.xlsx`;
 }
+function runsOf(rows) {
+  const runs = [];
+  for (const row of rows) {
+    const last = runs.at(-1);
+    if (last && row === last[1] + 1) last[1] = row;
+    else runs.push([row, row]);
+  }
+  return runs;
+}
+const span = (first2, last, joint) => first2 === last ? first2 : `${first2}${joint}${last}`;
+function list(noun, parts, isOne) {
+  return parts.length ? [`${noun}${isOne ? "" : "s"} ${parts.join(", ")}`] : [];
+}
+function describeSelection(ranges) {
+  if (ranges.some(({ rows, columns }) => !rows && !columns)) return "the whole sheet";
+  const cells = [];
+  const rowRuns = [];
+  const columnRuns = [];
+  for (const { rows, columns } of ranges) {
+    const [from2, to] = columns ? columns.map(columnLetter) : ["", ""];
+    if (!rows) columnRuns.push(span(from2, to, "–"));
+    else {
+      for (const [first2, last] of runsOf(rows)) {
+        if (columns) cells.push(span(`${from2}${first2 + 1}`, `${to}${last + 1}`, ":"));
+        else rowRuns.push(span(`${first2 + 1}`, `${last + 1}`, "–"));
+      }
+    }
+  }
+  const isOne = (parts) => parts.length === 1 && !/[–:]/.test(parts[0]);
+  return [
+    ...list("column", columnRuns, isOne(columnRuns)),
+    ...list("row", rowRuns, isOne(rowRuns)),
+    ...list("cell", cells, isOne(cells))
+  ].join(", ");
+}
+function headingOf(ranges, firstRow = []) {
+  if (ranges.length !== 1) return "";
+  const [{ rows, columns }] = ranges;
+  if (!columns || columns[0] !== columns[1]) return "";
+  if (rows && (rows.length !== 1 || rows[0] === 0)) return "";
+  return (firstRow[columns[0]] ?? "").replace(/\s+/g, " ").trim();
+}
+function selectionText(cells, file) {
+  const place = `${cells[0].toUpperCase()}${cells.slice(1)}`;
+  const parts = [place, file.heading, file.tab && `Tab “${file.tab}”`, file.name];
+  return parts.filter(Boolean).join(" · ");
+}
 const MIN_COLUMN_WIDTH$1 = 64;
 const MAX_COLUMN_WIDTH = 320;
 const CELL_PADDING = 21;
@@ -54440,7 +54543,7 @@ function fitColumns(widths, available) {
   return scaled;
 }
 const isDark = () => document.documentElement.classList.contains("dark");
-const loadGrid = () => __vitePreload(() => import("./univerGrid-dr8XNywz.js"), true ? [] : void 0);
+const loadGrid = () => __vitePreload(() => import("./univerGrid-bXREDo03.js"), true ? [] : void 0);
 const Spreadsheet = defineComponent({
   name: "Spreadsheet",
   tier: "molecule",
@@ -54468,6 +54571,7 @@ const Spreadsheet = defineComponent({
       allowEdit,
       allowSortAndFilter = true,
       allowSelectRows,
+      allowAsk,
       activeSheet,
       activeCell,
       visibleRows = DEFAULT_VISIBLE_ROWS,
@@ -54517,6 +54621,14 @@ const Spreadsheet = defineComponent({
     const draftRef = __mf_31(draft);
     draftRef.current = draft;
     const [problem, setProblem] = __mf_32("");
+    const [selection, setSelection2] = __mf_32("");
+    const pointing = Boolean(allowAsk) && !editable && !disabled;
+    const anchorId = `${id}-selection`;
+    const select = (text) => {
+      if (!text && !selection) return;
+      setSelection2(text);
+      ctx.select(text ? { text, anchorId } : null);
+    };
     const extent = (sheetRows) => ({
       rowCount: Math.min(MAX_ROWS, Math.max(sheetRows.length + (editable ? SPARE_ROWS : 0), visibleRows)),
       columnCount: Math.max(widest(sheetRows), editable ? EDITABLE_MIN_COLUMNS : 1)
@@ -54556,6 +54668,25 @@ const Spreadsheet = defineComponent({
       onCellClick: (cell) => {
         const link2 = linkAt(sheet, cell);
         if (link2 && !disabled) followLink(link2);
+      },
+      onSelect: (ranges) => {
+        if (!pointing) return;
+        const cells = describeSelection(ranges);
+        const tab = resolveFormat({ format: format2, fileName }) === "csv" ? void 0 : sheet == null ? void 0 : sheet.name;
+        const name = fileName ?? label ?? "Spreadsheet";
+        select(cells && selectionText(cells, { name, tab, heading: headingOf(ranges, rows[0]) }));
+      },
+      // While the host shows its composer by the cells, Esc closes it and typing on the cells types in it.
+      onKeyDown: (event) => {
+        var _a3;
+        const anchor = document.getElementById(anchorId);
+        if (!selection || !(anchor == null ? void 0 : anchor.hasChildNodes())) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          select("");
+        } else if (event.key.length === 1 && event.key !== " " && !event.metaKey && !event.ctrlKey && !event.altKey) {
+          (_a3 = anchor.querySelector("textarea")) == null ? void 0 : _a3.focus();
+        }
       },
       onPick: (index2, chosen) => {
         const next = { ...picked, [index2]: chosen };
@@ -54598,6 +54729,8 @@ const Spreadsheet = defineComponent({
           onReady: () => setShown(true),
           onActive: (cell) => latest.current.onActive(cell),
           onCellClick: (cell) => latest.current.onCellClick(cell),
+          onSelect: (ranges) => latest.current.onSelect(ranges),
+          onKeyDown: (event) => latest.current.onKeyDown(event),
           onPick: (index2, chosen) => latest.current.onPick(index2, chosen),
           onEdit: (index2, edited) => latest.current.onEdit(index2, edited),
           onTooLarge: () => setProblem(`That goes past this sheet’s ${MAX_ROWS} rows or ${MAX_COLUMNS} columns.`)
@@ -54624,6 +54757,7 @@ const Spreadsheet = defineComponent({
         gone = true;
         setGrid(null);
         setShown(false);
+        latest.current.onSelect([]);
         made == null ? void 0 : made.dispose();
       };
     }, [ready, attempt, src, visibleRows, editable, sortAndFilter, canSelectRows]);
@@ -54687,6 +54821,7 @@ const Spreadsheet = defineComponent({
         cut2 ? `${columnLetter(cell.column)}${cell.row + 1} on “${there.name}” is past what this preview shows. Download the file to see it.` : ""
       );
       setPlace({ sheet: index2, cell: next });
+      select("");
       grid == null ? void 0 : grid.open(index2, next);
     };
     const followLink = (link2) => {
@@ -54812,7 +54947,8 @@ const Spreadsheet = defineComponent({
                 className: "absolute inset-0 flex items-center justify-center bg-background text-p-xs text-muted-foreground",
                 children: "Loading spreadsheet…"
               }
-            )
+            ),
+            pointing && grid && /* @__PURE__ */ __mf_1$1(SelectionAnchor, { id: anchorId, grid, selection })
           ]
         }
       );
@@ -54928,7 +55064,7 @@ function PanelSheet(props) {
     var _a2;
     return setVisibleRows(rowsThatFit(((_a2 = room.current) == null ? void 0 : _a2.clientHeight) ?? 0));
   }, []);
-  return /* @__PURE__ */ __mf_1$1("div", { ref: room, className: "h-full", children: visibleRows !== null && /* @__PURE__ */ __mf_1$1(Spreadsheet, { ...props, visibleRows }) });
+  return /* @__PURE__ */ __mf_1$1("div", { ref: room, className: "h-full", children: visibleRows !== null && /* @__PURE__ */ __mf_1$1(Spreadsheet, { ...props, visibleRows, allowAsk: true }) });
 }
 function SpreadsheetPanel({ open, onOpenChange, ...sheet }) {
   return /* @__PURE__ */ __mf_1$1(SidePanel, { open, onOpenChange, label: sheet.fileName ?? "Spreadsheet", children: /* @__PURE__ */ __mf_1$1(PanelSheet, { ...sheet }) }, sheet.src);
@@ -57920,7 +58056,7 @@ const MultiSelect = defineComponent({
       if (nextOther.trim()) value.other = nextOther;
       ctx.emit(value, trigger);
     }
-    const list = ctx.child("selected", (values, event) => {
+    const list2 = ctx.child("selected", (values, event) => {
       setSelected(values);
       emit({ selected: values }, event.trigger);
     });
@@ -57976,7 +58112,7 @@ const MultiSelect = defineComponent({
                   children: /* @__PURE__ */ __mf_1$1(
                     CheckboxList,
                     {
-                      ...list,
+                      ...list2,
                       options,
                       value: selected,
                       searchable: true,

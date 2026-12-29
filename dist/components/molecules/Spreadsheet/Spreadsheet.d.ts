@@ -26,6 +26,7 @@ export declare const Spreadsheet: import("@/contract").ChatComponent<import("@si
     allowEdit: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
     allowSortAndFilter: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
     allowSelectRows: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
+    allowAsk: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TBoolean>;
     activeSheet: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     activeCell: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TString>;
     visibleRows: import("@sinclair/typebox").TOptional<import("@sinclair/typebox").TInteger>;

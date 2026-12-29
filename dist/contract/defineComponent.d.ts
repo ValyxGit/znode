@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import type { Static, TNever, TObject, TSchema } from '@sinclair/typebox';
-import type { ChangeEvent, ChangeTrigger, OnChange, OnError, ValueIssue } from './events';
+import type { ChangeEvent, ChangeTrigger, OnChange, OnError, SelectEvent, ValueIssue } from './events';
 export type Tier = 'atom' | 'molecule' | 'organism';
 /** field: holds a value. action: sends its `value` on activation (Button). display: shows data, reports errors only. */
 export type Category = 'field' | 'action' | 'display';
@@ -36,13 +36,17 @@ export type RenderContext<V> = {
      * the user entered can't be put in the value (e.g. a half-typed date): the event is then invalid for that reason.
      */
     emit: (value: V, trigger?: ChangeTrigger, entryIssues?: ValueIssue[]) => void;
+    /** Tell the host what the user pointed at (trigger `select`), or null. It is not a value: nothing is validated. */
+    select: (selection: SelectEvent['value']) => void;
     /**
-     * Wire a composed child. Its value changes go to `onValue` (the parent then emits its own full value);
+     * Wire a composed child. Its value changes go to `onValue` (the parent then emits its own full value); what the user
+     * points at in it goes straight up as the parent's own `select`;
      * its errors go up with this component prepended to `componentChain`.
      */
     child: <CV = unknown>(part: string, onValue?: (value: CV, event: ChangeEvent<CV>) => void) => ChildProps<CV>;
 };
 type Callbacks<V extends TSchema> = [V] extends [TNever] ? {
+    onChange?: (event: SelectEvent) => void;
     onError?: OnError;
 } : {
     onChange?: OnChange<Static<V>>;

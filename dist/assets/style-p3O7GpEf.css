@@ -1265,6 +1265,10 @@
     width: calc(var(--spacing) * 72) !important;
   }
 
+  .w-96 {
+    width: calc(var(--spacing) * 96) !important;
+  }
+
   .w-\[320px\] {
     width: 320px !important;
   }
@@ -1291,6 +1295,10 @@
 
   .max-w-\[320px\] {
     max-width: 320px !important;
+  }
+
+  .max-w-\[calc\(100\%-1rem\)\] {
+    max-width: calc(100% - 1rem) !important;
   }
 
   .max-w-\[min\(100\%\,320px\)\] {
